@@ -12208,3 +12208,10 @@ The override was not rejected,Chưa từ chối được đề nghị ghi đè
 Open the head of infection control workspace,Vào khu Trưởng khoa KSNK
 month must be in the form YYYY-MM.,month phải có dạng YYYY-MM.
 date must be in the form YYYY-MM-DD.,date phải có dạng YYYY-MM-DD.
+Your TraceCore account has been created.,Tài khoản TraceCore của bạn đã được tạo.,
+Username: {0},Tên đăng nhập: {0},
+The system administrator will give you a temporary password in person. It is never sent by email.,Quản trị hệ thống sẽ trao trực tiếp mật khẩu tạm cho bạn. Mật khẩu không bao giờ được gửi qua email.,
+At your first sign-in you must set a new password.,Lần đăng nhập đầu tiên bạn phải đặt mật khẩu mới.,
+"If your role uses two-factor authentication, a verification code will be sent to this email.","Nếu vai trò của bạn dùng xác thực hai bước, mã xác minh sẽ được gửi về email này.",
+Sign in at: {0},Đăng nhập tại: {0},
+Your TraceCore account,Tài khoản TraceCore của bạn,

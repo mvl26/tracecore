@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import frappe
 from frappe import _
-from frappe.utils import cint, date_diff, getdate, now_datetime, today
+from frappe.utils import cint, date_diff, escape_html, get_url, getdate, now_datetime, today
 from frappe.utils.password import check_password, get_decrypted_password, update_password
 
 from tracecore.core import audit, station_auth
@@ -64,6 +64,10 @@ def validate_user(doc, method=None):
 	before = doc.get_doc_before_save()
 	if doc.is_new():
 		require_r10(install_creation=True)
+		# A-163 a: không gửi email link đặt mật khẩu của Frappe (gửi thư riêng không chứa mật khẩu/khóa đặt lại);
+		# mật khẩu R10 đặt khi tạo là mật khẩu tạm, phải đổi ở lần đăng nhập đầu
+		doc.flags.no_welcome_mail = True
+		doc.flags.tc_temporary_password = bool(doc.get("new_password"))
 	elif before and cint(doc.enabled) != cint(before.enabled):
 		require_r10()
 	if before and str(doc.last_password_reset_date) != str(before.last_password_reset_date):
@@ -78,7 +82,41 @@ def validate_user(doc, method=None):
 			)
 
 
+def _setup_new_account(doc):
+	"""A-163 a: chạy sau khi Frappe lưu mật khẩu của User mới (on_update trong lúc insert)."""
+	if doc.flags.tc_account_ready or doc.name in frappe.STANDARD_USERS:
+		return
+	doc.flags.tc_account_ready = True
+	if doc.flags.tc_temporary_password:
+		# như R10 đặt lại (FR-M9-09.1): Frappe chuyển người dùng sang trang đổi mật khẩu khi đăng nhập
+		frappe.db.set_value("User", doc.name, "last_password_reset_date", "1900-01-01")
+	if cint(doc.send_welcome_email) and doc.email:
+		send_account_email(doc.email)
+
+
+def send_account_email(email):
+	"""Thư báo tài khoản: tên đăng nhập + link trang đăng nhập; không chứa mật khẩu hay khóa đặt lại (FR-M9-09.1)."""
+	login_url = get_url("/login")
+	lines = (
+		_("Your TraceCore account has been created."),
+		_("Username: {0}").format(escape_html(email)),
+		_(
+			"The system administrator will give you a temporary password in person. It is never sent by email."
+		),
+		_("At your first sign-in you must set a new password."),
+		_("If your role uses two-factor authentication, a verification code will be sent to this email."),
+		_("Sign in at: {0}").format(f'<a href="{escape_html(login_url)}">{escape_html(login_url)}</a>'),
+	)
+	frappe.sendmail(
+		recipients=[email],
+		subject=_("Your TraceCore account"),
+		message="".join(f"<p>{line}</p>" for line in lines),
+	)
+
+
 def user_updated(doc, method=None):
+	if method == "on_update" and doc.flags.in_insert:
+		_setup_new_account(doc)
 	before = doc.get_doc_before_save()
 	if before and before.enabled and not doc.enabled:
 		for employee in frappe.get_all("Employee", filters={"user_id": doc.name}, pluck="name"):
