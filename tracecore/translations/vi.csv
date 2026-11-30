@@ -12209,3 +12209,50 @@ Open the head of infection control workspace,Vào khu Trưởng khoa KSNK
 month must be in the form YYYY-MM.,month phải có dạng YYYY-MM.
 date must be in the form YYYY-MM-DD.,date phải có dạng YYYY-MM-DD.
 "Employee {0} is linked to login account {1}; unlink the account before deleting.","Nhân viên {0} đang gắn tài khoản đăng nhập {1}; gỡ tài khoản trước khi xóa."
+Add ward or room,Thêm buồng/phòng
+All standard sets of {0} have been recorded.,Đã ghi đủ bộ tiêu chuẩn của {0}.
+"Ask the CSSD head nurse to add its standard sets, or request set types one by one.","Nhờ điều dưỡng trưởng CSSD khai bộ tiêu chuẩn, hoặc đề nghị từng loại bộ."
+Care Unit,Khoa / buồng / phòng,Label Template
+"Choose a procedure type from the list, or leave it empty.","Chọn loại hình phẫu thuật trong danh sách, hoặc để trống."
+"Choose a procedure type from the list, then send the request again.",Chọn loại hình phẫu thuật trong danh sách rồi gửi lại đề nghị.
+"Choose a room from the list, or leave the room empty.","Chọn phòng trong danh sách, hoặc để trống ô phòng."
+Choose the unit type (ward or room) of {0}.,Chọn loại đơn vị (buồng hoặc phòng) cho {0}.
+"Clinical specialty of this set type (A-167, FR-M1-03.11); the list of set types can be filtered by it.",Chuyên khoa của loại bộ; danh sách loại bộ lọc được theo chuyên khoa.,Instrument Set Type
+"Instrument set types and quantities usually needed for this procedure type (A-167, FR-M9-35). Suggested on issue requests and at T8.",Các loại bộ và số lượng thường cần cho loại hình phẫu thuật này; được gợi ý khi lập đề nghị cấp và tại T8.,Surgical Procedure Group
+Not chosen,Không chọn
+Not chosen: request set types one by one,Không chọn: đề nghị từng loại bộ
+Operating Room,Phòng mổ,Department
+Patient Room,Phòng bệnh,Department
+Procedure Room,Phòng thủ thuật,Department
+Ward,Buồng,Department
+Other,Khác,Department
+Department,Khoa,Care Unit
+Ward,Buồng,Care Unit
+Operating Room,Phòng mổ,Care Unit
+Procedure Room,Phòng thủ thuật,Care Unit
+Patient Room,Phòng bệnh,Care Unit
+Other,Khác,Care Unit
+Procedure Type,Loại hình phẫu thuật,Usage Record
+Procedure type,Loại hình phẫu thuật
+Procedure type not found,Không tìm thấy loại hình phẫu thuật
+Procedure type {0} does not exist.,Loại hình phẫu thuật {0} không tồn tại.
+Procedure type {0} has no standard sets.,Loại hình phẫu thuật {0} chưa có bộ tiêu chuẩn.
+Room (from list),Phòng (chọn trong danh sách),Usage Record
+Room not in this department,Phòng không thuộc khoa này
+Specialty,Chuyên khoa,Instrument Set Type
+Standard Sets,Bộ tiêu chuẩn,Surgical Procedure Group
+Standard sets to request: {0},Bộ tiêu chuẩn sẽ đề nghị: {0}
+Still missing for {0}: {1}.,Còn thiếu theo {0}: {1}.
+Surgical Procedure Standard Set,Bộ tiêu chuẩn của loại hình phẫu thuật
+Unit Code,Mã đơn vị,Department
+Unit Type,Loại đơn vị,Department
+"Department, ward or room in the department tree (A-167). A department under the root gets Department automatically.","Khoa, buồng hoặc phòng trong cây khoa. Khoa ngay dưới gốc tự nhận loại Khoa.",Department
+QR code KP-#### issued by TraceCore; it is never reused.,Mã QR KP-#### do TraceCore cấp; không cấp lại.,Department
+Unit type {0} is not valid.,Loại đơn vị {0} không hợp lệ.
+a department without a unit type,khoa chưa có loại đơn vị
+active units: {0},đơn vị con đang dùng: {0}
+packs at the department: {0},gói đang ở khoa: {0}
+{0} cannot be disabled while it still has {1}. Disable the units or return the packs first.,Không thể vô hiệu {0} khi còn {1}. Hãy vô hiệu các đơn vị con hoặc thu gói về trước.
+{0} cannot be placed under {1} ({2}).,{0} không thể đặt dưới {1} ({2}).
+{0} is not an active room of {1}.,{0} không phải phòng đang dùng của {1}.
+{0} requests were sent for the standard sets.,Đã gửi {0} đề nghị cho các bộ tiêu chuẩn.

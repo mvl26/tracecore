@@ -164,6 +164,8 @@ doctype_js = {
 	"Employee": "public/js/employee.js",
 	"Batch": "public/js/batch.js",
 	"Zone Station": "public/js/zone_station.js",
+	# FEAT-103 (A-167): cây Khoa → Buồng → Phòng, nút thêm đơn vị con và in nhãn QR KP-####
+	"Department": "public/js/department.js",
 	# Đổi nhân viên không xóa Khoa đã nhập (thay fetch_from employee.department)
 	"Occupational Exposure": "public/js/occupational_exposure.js",
 }
@@ -405,6 +407,11 @@ doc_events = {
 		"after_insert": "tracecore.core.account.user_updated",
 		"on_update": "tracecore.core.account.user_updated",
 		"on_trash": "tracecore.core.audit.block_delete",
+	},
+	# FEAT-103 (A-167 P4): loại đơn vị, vị trí trong cây, chặn vô hiệu khi còn đơn vị con / gói tại khoa, mã KP-
+	"Department": {
+		"validate": "tracecore.admin_reports.care_units.validate",
+		"on_update": "tracecore.admin_reports.care_units.on_update",
 	},
 	"Employee": {
 		"onload": "tracecore.core.account.employee_onload",

@@ -9,9 +9,29 @@
 const T8_SCAN = "tracecore.v1.usage.scan";
 const T8_CONFIRM = "tracecore.v1.usage.confirm";
 const T8_PATIENT_CODE = "tracecore.v1.usage.set_patient_code";
-const T8_FIELDS = ["patient_code", "surgery_code", "surgeon", "room", "department_reason"];
+const T8_FIELDS = [
+	"patient_code",
+	"surgery_code",
+	"surgeon",
+	"room",
+	"room_unit",
+	"procedure_group",
+	"department_reason",
+];
 // giữ ca mổ và phòng cho gói kế tiếp của cùng ca (FR-M2-17.3); mã bệnh nhân không giữ lại
-const T8_KEEP = ["surgery_code", "surgeon", "room"];
+const T8_KEEP = ["surgery_code", "surgeon", "room", "room_unit", "procedure_group"];
+
+// FEAT-103 (A-167 c1): câu báo bộ tiêu chuẩn còn thiếu của ca mổ sau khi xác nhận; null khi không chọn loại hình
+function t8StandardCheckText(check) {
+	if (!check) return null;
+	const missing = check.missing || [];
+	if (!missing.length)
+		return __("All standard sets of {0} have been recorded.", [check.procedure_name]);
+	return __("Still missing for {0}: {1}.", [
+		check.procedure_name,
+		missing.map((row) => `${row.set_name} \u00d7${row.missing}`).join(", "),
+	]);
+}
 
 function t8Date(value) {
 	const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(value || "");
@@ -313,6 +333,8 @@ class T8Usage {
 			surgery_code: this.draft.surgery_code || "",
 			surgeon: this.draft.surgeon || "",
 			room: this.draft.room || "",
+			room_unit: this.draft.room_unit || "",
+			procedure_group: this.draft.procedure_group || "",
 			emergency: this.emergency ? 1 : 0,
 			department_reason: this.card.department_mismatch
 				? this.draft.department_reason || ""
@@ -343,10 +365,15 @@ class T8Usage {
 				title: __("Pack {0} recorded as used", [cycleId]),
 				reason: emergency
 					? __("Enter the patient code within 24 hours.")
-					: __("{0} pack(s) are linked to surgery {1}.", [
-							(res.surgery_packs || []).length,
-							this.draft.surgery_code,
-					  ]),
+					: [
+							__("{0} pack(s) are linked to surgery {1}.", [
+								(res.surgery_packs || []).length,
+								this.draft.surgery_code,
+							]),
+							t8StandardCheckText(res.standard_check),
+					  ]
+							.filter(Boolean)
+							.join(" "),
 				action: __("Scan the next pack of this surgery, or finish."),
 			};
 			this.show();
@@ -542,6 +569,43 @@ class T8Usage {
 		</div>`;
 	}
 
+	// FEAT-103: danh sách chọn (phòng của khoa, loại hình phẫu thuật); không bắt buộc (A-167 a1, c1)
+	selectHtml(name, label, options) {
+		const current = this.draft[name] || "";
+		const items = options
+			.map(
+				(row) =>
+					`<option value="${esc(row.value)}"${
+						row.value === current ? " selected" : ""
+					}>${esc(row.label)}</option>`
+			)
+			.join("");
+		return `<div class="tc-field">
+			<label for="tc-t8-${name}">${esc(label)}</label>
+			<select id="tc-t8-${name}"><option value="">${esc(__("Not chosen"))}</option>${items}</select>
+		</div>`;
+	}
+
+	roomHtml() {
+		const rooms = (this.options && this.options.rooms) || [];
+		if (!rooms.length) return this.fieldHtml("room", __("Room"));
+		return this.selectHtml(
+			"room_unit",
+			__("Room"),
+			rooms.map((row) => ({ value: row.name, label: row.department_name }))
+		);
+	}
+
+	procedureHtml() {
+		const procedures = (this.options && this.options.procedures) || [];
+		if (!procedures.length) return "";
+		return this.selectHtml(
+			"procedure_group",
+			__("Procedure type"),
+			procedures.map((row) => ({ value: row.procedure, label: row.procedure_name }))
+		);
+	}
+
 	cardHtml() {
 		const card = this.card;
 		const missing = (code) => this.fieldError === code;
@@ -604,7 +668,8 @@ class T8Usage {
 				error: missing("DATA_INCOMPLETE"),
 			})}
 			${this.fieldHtml("surgeon", __("Surgeon"))}
-			${this.fieldHtml("room", __("Room"))}
+			${this.roomHtml()}
+			${this.procedureHtml()}
 			<div class="tc-actions">
 				<button type="button" class="tc-btn tc-btn-primary" data-action="confirm">${esc(
 					__("Confirm: record use of this pack")
@@ -629,8 +694,11 @@ class T8Usage {
 				client_ts: clientTs(),
 			});
 			if (version !== station.sessionVersion) return;
-			if (res && res.ok !== false) this.overview = res;
-			else this.overviewFailed = station.failureCause(null, res);
+			if (res && res.ok !== false) {
+				this.overview = res;
+				// phòng và loại hình giữ qua các lần xác nhận (overview bị xóa sau mỗi gói)
+				this.options = { rooms: res.rooms || [], procedures: res.procedures || [] };
+			} else this.overviewFailed = station.failureCause(null, res);
 		} catch (error) {
 			if (error.sessionEnded) return;
 			this.overviewFailed = station.failureCause(error);

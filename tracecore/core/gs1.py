@@ -67,6 +67,7 @@ _INTERNAL_CODES = (
 	("pack", re.compile(r"CY-\d{6}-(?:T\d{2,3}-)?\d{4}")),  # offline: T<số trạm> (A-40)
 	("wash_batch", re.compile(r"LR-\d{6}-\d{2}")),
 	("load", re.compile(r"ME-\d{6}-\d{2}")),
+	("unit", re.compile(r"KP-\d{4}")),  # khoa / buồng / phòng (A-167)
 )
 
 

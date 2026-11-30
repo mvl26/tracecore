@@ -36,6 +36,12 @@ MASTER_DELETE_ROLE = "R10"
 
 # Quyền thêm theo amendment cho vai trò ngoài R01-R10 (ký hiệu SEC như ma trận, không bao giờ có delete):
 # Instrument: System Manager đọc/ghi (FEAT-014, A-06 I15).
+# Quyền ở permlevel > 0 (ký hiệu SEC, không có create/delete): A-167 b1 — R02 sửa riêng bảng Bộ tiêu chuẩn của
+# loại hình phẫu thuật, phần chuyên môn KSNK (permlevel 0) giữ quyền theo ma trận
+PERMLEVEL_GRANTS: dict[str, dict[int, dict[str, str]]] = {
+	"Surgical Procedure Group": {1: {"TC R01": "RW", "TC R02": "RW", "System Manager": "RW"}},
+}
+
 AMENDMENT_GRANTS: dict[str, dict[str, str]] = {
 	"Instrument": {"System Manager": "RW"},
 	# FEAT-015 A-09 S12: System Manager đọc/tạo/ghi loại bộ; Set BOM Item chỉ đọc (dòng bất biến, chỉ bom_versions ghi)
@@ -164,6 +170,22 @@ def build_custom_docperms(existing_doctypes: set[str] | None = None) -> list[dic
 					**flags_for(row.doctype, symbols),
 				}
 			)
+		for level, grants in PERMLEVEL_GRANTS.get(row.doctype, {}).items():
+			for role, symbols in grants.items():
+				flags = {k: v for k, v in permission_flags(symbols).items() if k not in ("create", "delete")}
+				name = hashlib.sha256(f"{row.doctype}:{role}:{level}".encode()).hexdigest()[:10]
+				records.append(
+					{
+						"doctype": "Custom DocPerm",
+						"name": name,
+						"parent": row.doctype,
+						"parenttype": "DocType",
+						"parentfield": "permissions",
+						"role": role,
+						"permlevel": level,
+						**flags,
+					}
+				)
 	return records
 
 

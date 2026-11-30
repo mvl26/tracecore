@@ -1133,6 +1133,7 @@ erDiagram
 | Wash Batch / Laundry Batch | `LR-.YY.MM.DD.-.##` / `LG-.YY.MM.DD.-.##` | FR-M2-03, FR-M3-03 |
 | Sterilization Load | `ME-.YY.MM.DD.-.##` | FR-M2-09 |
 | Employee / Equipment / Sterile Location & Waste Storage Location / Zone Station / Printer roll / Waste Container | `NV-.#####` / `TB-.####` / `KE-.####` / `TR-.###` / `CN-.#####` / `CT-.YY.MM.DD.-.#####` | FR-M9-07, FR-M10-01.5 |
+| Khoa / Buồng / Phòng (Department, A-167 P4) | tên theo HRMS; mã QR `KP-####` ở `Department.tc_unit_code`, cấp qua `core.code_registry` (prefix `KP`), `parse_scan` trả `unit`, không cấp lại | FR-M9-34 |
 | Par Level (A-11, S11) | `PAR-.#####` | FR-M8-01, FR-M8-02 |
 | Par Override (A-18, Q10) | `GD-.YYYY.-.#####` | FR-M8-04 |
 | Zone (khu, Zone Station không phải trạm) | `ZONE-.##`; 3 khu mặc định giữ `ZONE-DIRTY/CLEAN/STERILE` (A-03, E1, đã duyệt (người dùng xác nhận 21/10/2026)) | FR-M9-03 |
