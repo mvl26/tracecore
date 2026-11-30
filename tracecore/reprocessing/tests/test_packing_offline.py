@@ -95,7 +95,7 @@ class TestOfflineGenerate(OfflinePackCase):
 		self.assertEqual(get_datetime(gate), moment)  # FR-M1-06.4: cổng theo thời điểm ở trạm
 
 	def test_offline_generate_future_client_ts_uses_station_time(self):
-		# A-160: giờ đóng gói theo giờ máy khách kể cả ở tương lai; chỉ ghi Audit Log lệch giờ
+		# A-168: giờ đóng gói theo giờ máy khách kể cả ở tương lai; chỉ ghi Audit Log lệch giờ
 		moment = add_to_date(now_datetime(), hours=1).replace(microsecond=0)
 		self.backdate_session(add_to_date(now_datetime(), hours=-1))
 		frappe.db.set_value(

@@ -63,7 +63,7 @@ def _block(case, fn, *args, **kwargs):
 
 
 def _skew_logged(station_ts):
-	"""A-160: lệch giờ quá ngưỡng ghi Audit Log Override / CLIENT_CLOCK_SKEW với client_ts của trạm."""
+	"""A-168: lệch giờ quá ngưỡng ghi Audit Log Override / CLIENT_CLOCK_SKEW với client_ts của trạm."""
 	return frappe.db.exists(
 		"Audit Log",
 		{"action": "Override", "reason": client_time.SKEW_REASON, "client_ts": station_ts},
@@ -599,7 +599,7 @@ class TestGenerate(IsolatedTestCase):
 		self.assertEqual(result["pack"]["packed_at"], "2026-10-21 00:30:00")
 
 	def test_generate_uses_station_clock_when_skewed(self):
-		# A-160: thời điểm đóng gói theo giờ máy khách; lệch giờ server quá tc_client_ts_max_skew_seconds vẫn sinh
+		# A-168: thời điểm đóng gói theo giờ máy khách; lệch giờ server quá tc_client_ts_max_skew_seconds vẫn sinh
 		# Cycle ID theo client_ts, chỉ ghi Audit Log Override / CLIENT_CLOCK_SKEW
 		server = _utc_now()
 		for minutes in (6, -6):

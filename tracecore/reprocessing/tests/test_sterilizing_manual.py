@@ -190,7 +190,7 @@ class TestSterilizingManual(FrappeTestCase):
 		self.assertEqual((block.code, block.http_status), ("LOAD_NOT_OPEN", 409))
 
 	def test_skewed_client_ts_is_accepted_and_logged(self):
-		# A-160: nhập dữ liệu theo giờ máy khách; lệch giờ server chỉ ghi Audit Log
+		# A-168: nhập dữ liệu theo giờ máy khách; lệch giờ server chỉ ghi Audit Log
 		skewed = client_time.utc_now() - timedelta(seconds=client_time.max_skew_seconds() + 3600)
 		self.save(client_ts=skewed)
 		self.assertTrue(

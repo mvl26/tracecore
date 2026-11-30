@@ -136,7 +136,7 @@ def confirm(
 		if replay:
 			check_not_future(
 				ts
-			)  # thời điểm sử dụng theo giờ máy khách; tương lai quá ngưỡng chỉ ghi Audit Log (A-160)
+			)  # thời điểm sử dụng theo giờ máy khách; tương lai quá ngưỡng chỉ ghi Audit Log (A-168)
 		code = _decrypt(patient_code_enc) if patient_code_enc else patient_code
 		return usage_service.confirm(
 			cycle_id,

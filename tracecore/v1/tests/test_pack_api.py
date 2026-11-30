@@ -589,7 +589,7 @@ class TestGenerate(PackApiCase):
 		self.assertEqual(frappe.db.count("Pack", {"set_unit": ready.set_id}), 0)
 
 	def test_generate_with_station_clock_skew_uses_station_time(self):
-		# A-160: giờ trạm lệch giờ server > 5 phút vẫn sinh Cycle ID theo giờ trạm, ghi Audit Log CLIENT_CLOCK_SKEW
+		# A-168: giờ trạm lệch giờ server > 5 phút vẫn sinh Cycle ID theo giờ trạm, ghi Audit Log CLIENT_CLOCK_SKEW
 		from tracecore.core.client_time import SKEW_REASON, parse_client_ts
 
 		ready = make_t4_ready_set()
