@@ -165,6 +165,7 @@ def issue_overview(department=None):
 		"department": name,
 		"max_qty": issue_request.MAX_QTY,
 		"options": issue_request.options(name),
+		"procedures": issue_request.procedures(),
 		"requests": issue_request.requests_on(name, today()),
 	}
 
@@ -180,6 +181,18 @@ def request_issue(department=None, set_type=None, qty=None, needed_by=None, clie
 	name = _ward(department)
 	try:
 		created = issue_request.create(name, set_type, qty, needed_by, parse_client_ts(client_ts))
+	except issue_request.RequestRejected as error:
+		return {"ok": False, "error": error.as_dict()}
+	return {**issue_overview(name), **created}
+
+
+@frappe.whitelist(methods=["POST"])
+@idempotent
+def request_issue_procedure(department=None, procedure=None, needed_by=None, client_ts=None):
+	"""Đề nghị cấp theo loại hình phẫu thuật (FEAT-103, FR-M9-35): một đề nghị cho mỗi bộ tiêu chuẩn."""
+	name = _ward(department)
+	try:
+		created = issue_request.create_for_procedure(name, procedure, needed_by, parse_client_ts(client_ts))
 	except issue_request.RequestRejected as error:
 		return {"ok": False, "error": error.as_dict()}
 	return {**issue_overview(name), **created}

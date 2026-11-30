@@ -1135,8 +1135,25 @@ class TcFlowPage {
 			.join("");
 		const done = notice ? `<p class="tcf-done" role="status">${tcfEsc(notice)}</p>` : "";
 		const soon = TcFlow.clientTs(new Date(Date.now() + 2 * 3600 * 1000)).slice(0, 16);
+		// FEAT-103 (A-167, FR-M9-35): đề nghị cả bộ tiêu chuẩn của một loại hình phẫu thuật
+		const procedures = (data.procedures || []).filter((row) => (row.sets || []).length);
+		this.issueProcedures = procedures;
+		const procedureField = procedures.length
+			? `<label class="tcf-field"><span>${tcfEsc(__("Procedure type"))}</span>
+					<select class="tcf-select tcf-issue-proc"><option value="">${tcfEsc(
+						__("Not chosen: request set types one by one")
+					)}</option>${procedures
+					.map(
+						(row) =>
+							`<option value="${tcfEsc(row.procedure)}">${tcfEsc(
+								row.procedure_name
+							)}</option>`
+					)
+					.join("")}</select></label>`
+			: "";
 		const form = options
 			? `<div class="tcf-form">
+					${procedureField}
 					<label class="tcf-field"><span>${tcfEsc(__("Set type"))}</span>
 						<select class="tcf-select tcf-issue-type">${options}</select></label>
 					<label class="tcf-field"><span>${tcfEsc(__("Quantity"))}</span>
@@ -1147,6 +1164,7 @@ class TcFlowPage {
 					<label class="tcf-field"><span>${tcfEsc(__("Department par level"))}</span>
 						<output class="tcf-input tcf-issue-par" aria-live="polite"></output></label>
 				</div>
+				<p class="tcf-note tcf-issue-proc-sets" aria-live="polite"></p>
 				<button type="button" class="tcf-btn tcf-issue-send" data-action="tcf-issue-send">${tcfEsc(
 					__("Send issue request")
 				)}</button>`
@@ -1199,8 +1217,26 @@ class TcFlowPage {
 		].join(" · ");
 	}
 
+	// chọn loại hình phẫu thuật: hiện bộ tiêu chuẩn, khóa ô loại bộ và số lượng (gửi một đề nghị cho mỗi bộ)
+	syncIssueProcedure() {
+		const select = this.el(".tcf-issue-proc");
+		const out = this.el(".tcf-issue-proc-sets");
+		if (!select || !out) return;
+		const chosen = (this.issueProcedures || []).find((row) => row.procedure === select.value);
+		[".tcf-issue-type", ".tcf-issue-qty"].forEach((selector) => {
+			const box = this.el(selector);
+			if (box) box.disabled = Boolean(chosen);
+		});
+		out.textContent = chosen
+			? __("Standard sets to request: {0}", [
+					chosen.sets.map((row) => `${row.set_name} \u00d7${row.qty}`).join(", "),
+			  ])
+			: "";
+	}
+
 	onChange(event) {
-		if (event.target.closest(".tcf-issue-type")) this.syncIssuePar();
+		if (event.target.closest(".tcf-issue-proc")) this.syncIssueProcedure();
+		else if (event.target.closest(".tcf-issue-type")) this.syncIssuePar();
 		// Sổ tiệt khuẩn điện tử: đổi máy hoặc ngày thì nạp lại
 		else if (event.target.closest(".tcf-log-machine, .tcf-log-date") && this.lead === "log") {
 			this.logMachine = this.el(".tcf-log-machine").value || null;
@@ -1226,12 +1262,17 @@ class TcFlowPage {
 			return;
 		}
 		const needed = box.querySelector(".tcf-issue-needed").value;
-		const fields = {
-			department: dept.name,
-			set_type: box.querySelector(".tcf-issue-type").value,
-			qty: box.querySelector(".tcf-issue-qty").value.trim(),
-			needed_by: needed ? `${needed.replace("T", " ")}:00` : "",
-		};
+		const procBox = box.querySelector(".tcf-issue-proc");
+		const procedure = procBox ? procBox.value : "";
+		const neededBy = needed ? `${needed.replace("T", " ")}:00` : "";
+		const fields = procedure
+			? { department: dept.name, procedure, needed_by: neededBy }
+			: {
+					department: dept.name,
+					set_type: box.querySelector(".tcf-issue-type").value,
+					qty: box.querySelector(".tcf-issue-qty").value.trim(),
+					needed_by: neededBy,
+			  };
 		// gửi lại cùng nội dung sau lỗi mạng: dùng lại khóa và client_ts cũ để máy chủ không tạo đề nghị thứ hai
 		const fingerprint = JSON.stringify(fields);
 		if (!this.issueAttempt || this.issueAttempt.fingerprint !== fingerprint)
@@ -1247,7 +1288,9 @@ class TcFlowPage {
 		this.paneAlert("issue");
 		try {
 			const result = await this.post(
-				"tracecore.v1.flow.request_issue",
+				procedure
+					? "tracecore.v1.flow.request_issue_procedure"
+					: "tracecore.v1.flow.request_issue",
 				attempt.body,
 				attempt.key
 			);
@@ -1263,7 +1306,14 @@ class TcFlowPage {
 				);
 				return;
 			}
-			box.innerHTML = this.issueHtml(result, __("Request {0} was sent.", [result.request]));
+			box.innerHTML = this.issueHtml(
+				result,
+				procedure
+					? __("{0} requests were sent for the standard sets.", [
+							(result.requests || []).length,
+					  ])
+					: __("Request {0} was sent.", [result.request])
+			);
 			this.syncIssuePar();
 		} catch (error) {
 			this.paneAlert(

@@ -13,7 +13,7 @@ from frappe import _
 from frappe.utils import add_to_date, cint, formatdate, getdate, now_datetime, today
 from frappe.utils.password import get_decrypted_password
 
-from tracecore.core import audit, gs1, step_gate, zones
+from tracecore.core import audit, care_units, gs1, step_gate, zones
 from tracecore.core.errors import Block, BlockedError
 from tracecore.reprocessing import pack_display, storage
 
@@ -210,6 +210,75 @@ def _surgery_packs(surgery_code):
 	)
 
 
+def _room(room_unit, department):
+	"""Phòng chọn ở T8 (không bắt buộc, A-167 a1): phải là phòng đang dùng thuộc khoa của người quét."""
+	room_unit = room_unit.strip() if isinstance(room_unit, str) else ""
+	if not room_unit:
+		return None
+	if room_unit in {row.name for row in care_units.rooms_of(department)}:
+		return room_unit
+	raise _blocked(
+		"ROOM_INVALID",
+		_("Room not in this department"),
+		_("{0} is not an active room of {1}.").format(room_unit, department or "-"),
+		_("Choose a room from the list, or leave the room empty."),
+	)
+
+
+def _procedure(procedure_group):
+	procedure_group = procedure_group.strip() if isinstance(procedure_group, str) else ""
+	if not procedure_group:
+		return None
+	if frappe.db.exists("Surgical Procedure Group", procedure_group):
+		return procedure_group
+	raise _blocked(
+		"PROCEDURE_INVALID",
+		_("Procedure type not found"),
+		_("Procedure type {0} does not exist.").format(procedure_group),
+		_("Choose a procedure type from the list, or leave it empty."),
+	)
+
+
+def standard_check(procedure, surgery_code):
+	"""Bộ tiêu chuẩn còn thiếu của ca mổ (A-167 c1): so loại bộ đã dùng cùng mã ca mổ với bộ tiêu chuẩn; None nếu
+	không chọn loại hình phẫu thuật."""
+	if not procedure:
+		return None
+	from tracecore.reprocessing import issue_request
+
+	found = next((row for row in issue_request.procedures() if row["procedure"] == procedure), None) or {}
+	used = {}
+	for set_type in frappe.get_all(
+		"Usage Record", filters={"surgery_code": surgery_code, "docstatus": 1}, pluck="set_type"
+	):
+		used[set_type] = used.get(set_type, 0) + 1
+	missing = [
+		{
+			**row,
+			"required": row["qty"],
+			"used": used.get(row["set_type"], 0),
+			"missing": row["qty"] - used.get(row["set_type"], 0),
+		}
+		for row in found.get("sets", [])
+		if used.get(row["set_type"], 0) < row["qty"]
+	]
+	return {
+		"procedure": procedure,
+		"procedure_name": found.get("procedure_name", procedure),
+		"missing": missing,
+	}
+
+
+def t8_options(employee):
+	"""Phòng của khoa người quét và loại hình phẫu thuật kèm bộ tiêu chuẩn cho màn T8 (chỉ đọc)."""
+	from tracecore.reprocessing import issue_request
+
+	return {
+		"rooms": care_units.rooms_of(_scanner_department(employee)),
+		"procedures": issue_request.procedures(),
+	}
+
+
 def _card(pack, employee):
 	pack_department = _pack_department(pack)
 	scanner_department = _scanner_department(employee)
@@ -265,6 +334,8 @@ def confirm(
 	department_reason=None,
 	client_ts=None,
 	used_at=None,
+	room_unit=None,
+	procedure_group=None,
 ):
 	"""Xác nhận sử dụng một gói (FR-M2-17): Usage Record ghi sổ, Pack → Used, Set Unit → Chờ tiếp nhận.
 
@@ -302,6 +373,8 @@ def confirm(
 		pack = storage._lock_pack(storage._pack_name(cycle_id))
 		_check_usable(pack, getdate(used_at) if used_at else None)
 		card = _card(pack, employee)
+		room = _room(room_unit, card["scanner_department"] or card["pack_department"])
+		procedure = _procedure(procedure_group)
 		reason = _optional(department_reason, MAX_REASON)
 		if card["department_mismatch"] and not reason:
 			raise _blocked(
@@ -333,6 +406,8 @@ def confirm(
 				"surgery_code": surgery_code,
 				"surgeon": _optional(surgeon, MAX_NAME),
 				"room": _optional(room, MAX_CODE),
+				"room_unit": room,
+				"procedure_group": procedure,
 			}
 		)
 		record.flags.tc_usage = True
@@ -352,6 +427,7 @@ def confirm(
 		"emergency": bool(record.emergency),
 		"patient_code_due": record.patient_code_due,
 		"surgery_packs": _surgery_packs(surgery_code),
+		"standard_check": standard_check(procedure, surgery_code),
 	}
 
 

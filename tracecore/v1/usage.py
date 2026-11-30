@@ -81,7 +81,10 @@ def overview(station, client_ts=None, token=None):
 	return _run(
 		station,
 		client_ts,
-		lambda _ts: usage_service.department_overview(usage_service._scanner_department(_scanner_employee())),
+		lambda _ts: {
+			**usage_service.department_overview(usage_service._scanner_department(_scanner_employee())),
+			**usage_service.t8_options(_scanner_employee()),  # FEAT-103: phòng, loại hình phẫu thuật
+		},
 	)
 
 
@@ -123,6 +126,8 @@ def confirm(
 	patient_code_enc=None,
 	client_ts=None,
 	token=None,
+	room_unit=None,
+	procedure_group=None,
 ):
 	"""Xác nhận sử dụng (SCR-37 bước 2): Usage Record, Pack → Used, Set Unit → Chờ tiếp nhận; không trả mã rõ.
 
@@ -150,6 +155,8 @@ def confirm(
 			department_reason,
 			ts,
 			used_at=to_system_time(ts) if replay else None,
+			room_unit=room_unit,
+			procedure_group=procedure_group,
 		)
 
 	return _run(station, client_ts, call, "Pack", cycle_id)

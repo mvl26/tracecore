@@ -28,12 +28,19 @@ CONTAINER_PREFIX = (
 CONTAINER_SERIAL_DIGITS = 5
 # Mã đối tượng QR nội bộ (§5.3.3): prefix sổ → (khóa series, số chữ số). Khóa series trùng naming series
 # của DocType (vd Equipment `TB-.####`) nên hai đường cấp dùng chung một bộ đếm.
-CODE_FORMATS = {"NV": ("NV-", 5), "TB": ("TB-", 4), "KE": ("KE-", 4), "TR": ("TR-", 3), "CN": ("CN-", 5)}
+CODE_FORMATS = {
+	"NV": ("NV-", 5),
+	"TB": ("TB-", 4),
+	"KE": ("KE-", 4),
+	"TR": ("TR-", 3),
+	"CN": ("CN-", 5),
+	"KP": ("KP-", 4),
+}
 CARD_PREFIX = "CARD"  # thẻ có sẵn của bệnh viện đăng ký làm mã thẻ (FR-M9-07.4)
 CARD_MIN_LENGTH = 4
 CARD_MAX_LENGTH = 40
 # Tiền tố mã hệ thống: thẻ bệnh viện không được bắt đầu bằng các tiền tố này (dễ lẫn với mã do hệ thống sinh)
-SYSTEM_CODE_PREFIXES = ("NV-", "TB-", "KE-", "TR-", "CN-", "CT-", "CY-", "LR-", "ME-")
+SYSTEM_CODE_PREFIXES = ("NV-", "TB-", "KE-", "TR-", "CN-", "CT-", "CY-", "LR-", "ME-", "KP-")
 
 
 SET_TYPE_CODE = re.compile(r"[A-Z0-9]{2,8}")  # mã loại bộ nằm trong Set ID (§5.3.3, A-02)

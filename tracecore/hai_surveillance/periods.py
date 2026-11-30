@@ -13,7 +13,7 @@ import frappe
 from frappe import _
 from frappe.utils import add_months, cint, get_last_day, getdate, now_datetime, today
 
-from tracecore.core import audit
+from tracecore.core import audit, care_units
 from tracecore.core.errors import Block, BlockedError
 
 DOCTYPE = "IC Reporting Period"
@@ -189,7 +189,10 @@ def _missing_wards(month):
 		return 0
 	expected = (end - start).days + 1
 	wards = frappe.get_all(
-		"Department", filters={"tc_inpatient": 1, "disabled": 0, "is_group": 0}, pluck="name"
+		"Department",
+		filters={"tc_inpatient": 1, "disabled": 0},
+		or_filters=care_units.department_or_filters(),  # A-167: khoa có buồng/phòng con là nhóm nhưng vẫn là khoa
+		pluck="name",
 	)
 	if not wards:
 		return 0
