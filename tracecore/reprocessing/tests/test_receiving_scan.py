@@ -106,7 +106,7 @@ class TestReceivingScan(ReceivingCase):
 		self.assertEqual(self.code_of(self.scan, self.receipt, self.new_set()), "RECEIPT_CLOSED")
 
 	def test_station_clock_far_from_the_server_clock_is_accepted_and_logged(self):
-		# A-160: lệch giờ trạm không chặn quét, chỉ ghi Audit Log Override
+		# A-168: lệch giờ trạm không chặn quét, chỉ ghi Audit Log Override
 		stale = self.now() - timedelta(hours=3)
 		before = frappe.db.count("Audit Log", {"reason": client_time.SKEW_REASON})
 		self.scan(self.receipt, self.new_set(), client_ts=stale)

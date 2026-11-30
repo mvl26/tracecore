@@ -480,7 +480,7 @@ class TestWashResult(WashResultCase):
 		)
 
 	def test_result_accepts_client_clock_far_from_server(self):
-		# A-160: kết luận theo giờ máy khách; lệch giờ server chỉ ghi Audit Log
+		# A-168: kết luận theo giờ máy khách; lệch giờ server chỉ ghi Audit Log
 		batch, _sets = self.load()
 		self.save_data(batch)
 		skewed = add_to_date(client_time.utc_now(), hours=-2)

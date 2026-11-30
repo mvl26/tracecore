@@ -15,6 +15,8 @@
 > **Amendment A-160 (2026-11-13):** khoa gửi yêu cầu lấy đồ bẩn từ cổng khoa của Page `tc-flow` (DocType `Dirty Return Request`, RPC `tracecore.v1.flow.return_overview` / `request_return`) → **FEAT-100** (module Reprocessing + UI, ngoài sprint), FR-M2-26, SCR-69. Người dùng yêu cầu ngày 13/11/2026; chủ đầu tư chưa xác nhận.
 > **Amendment A-161 (2026-11-13):** ba mục còn lại của cổng khoa trên Page `tc-flow`: Xác nhận thu hồi, Đề nghị cấp bộ dụng cụ (DocType `Set Issue Request`), Đồ vải đã nhận → **FEAT-101** (module Reprocessing + Linen + UI, ngoài sprint), FR-M2-27, FR-M9-32, SCR-70..72. Người dùng yêu cầu ngày 13/11/2026; chủ đầu tư chưa xác nhận.
 > **Amendment A-162 (2026-11-13):** khu Trưởng khoa KSNK trên Page `tc-flow` (7 mục của prototype #17, RPC chỉ đọc `tracecore.v1.lead.*`, duyệt ghi đè qua RPC hiện có) → **FEAT-102** (module Admin Reports + UI, ngoài sprint), FR-M9-33, SCR-73. Thẻ Trưởng khoa KSNK không còn chuyển sang `/app/tracecore`. Người dùng yêu cầu ngày 13/11/2026; chủ đầu tư chưa xác nhận.
+
+> **Amendment A-167 (2026-11-30):** đáp ứng hồ sơ thầu "Phần số 2" (SRS v1.13) → **FEAT-103..113** chia 3 đợt (xem mục "Đợt A-167" ở §3). Amendment giờ máy khách 13/11/2026 đánh lại số A-168.
 > Thuật ngữ kỹ thuật giữ tiếng Anh (DocType, RPC, hook, Page, PWA…); nội dung tiếng Việt.
 
 ## 1. Overview
@@ -384,6 +386,47 @@ Quy ước: **FEAT-NNN** bất biến (không đánh số lại, bỏ = tombston
 - AC-102-7: Khi người dùng mở Nhân sự và chứng chỉ, hệ thống phải hiện nhân viên đang làm có chứng chỉ hoặc năng lực trạm với chứng chỉ, hạn gần nhất, trạm được làm và tình trạng Đạt / Sắp hết N ngày / Hết hạn / Chưa có chứng chỉ.
 - AC-102-8: Khi người dùng mở Sổ tiệt khuẩn điện tử, hệ thống phải hiện các mẻ của máy và ngày đã chọn (giờ, chương trình, tham số, chỉ thị, số gói, người vận hành, giải phóng) và mở báo cáo Sterilization Log cùng bộ lọc để xuất PDF / Excel.
 - AC-102-9: Chỉ R01, R02, System Manager mở được các RPC `lead.*`; mỗi mục có đủ loading / empty / error / offline.
+
+### Đợt A-167 — Đáp ứng hồ sơ thầu "Phần số 2" (SRS v1.13) [A-167]
+
+Đợt 1 (FEAT-103..107) làm trước, cần cho demo thẩm định; đợt 2 (FEAT-108..110), đợt 3 (FEAT-111..113) theo sau. Mỗi FEAT một nhánh `feat/FEAT-NNN-<slug>`, TDD, merge `--no-ff` vào develop.
+
+| FEAT | Đợt | Mô tả | FR | SCR | Cỡ |
+| --- | --- | --- | --- | --- | --- |
+| FEAT-103 | 1 | Buồng/Phòng là cấp con của cây Khoa (`Department.tc_unit_type`, `tc_unit_code`, nhãn QR), loại hình phẫu thuật kèm bộ tiêu chuẩn (`Surgical Procedure Standard Set`), chuyên khoa của loại bộ, T8 chọn phòng | FR-M9-34, FR-M9-34.1, FR-M9-35, FR-M1-03.11 | SCR-74 | M |
+| FEAT-104 | 1 | Bác sĩ/PTV (Custom Field Employee), danh mục `Patient` (tạo/sửa/xóa, mã mã hóa, họ tên theo cấu hình mặc định Tắt), T8 chọn/quét bác sĩ và liên kết bệnh nhân | FR-M9-36, FR-M9-37, FR-M9-37.1 | SCR-75 | M |
+| FEAT-105 | 1 | Cơ số theo nhóm dụng cụ, menu "Khấu hao"; tồn tối đa vật tư; cơ số min/max kho vô khuẩn; cảnh báo trên PDA | FR-M8-01.5, FR-M6-10, FR-M8-05, FR-M8-05.1, FR-M9-10.2 | — | S |
+| FEAT-106 | 1 | Phiếu yêu cầu tiệt trùng: mở rộng yêu cầu lấy đồ bẩn (Gấp, cần trả, dụng cụ không mã, in phiếu QR), T1 quét phiếu đối chiếu, tiến độ, hủy có lý do | FR-M2-26.4..26.8 | SCR-69 (mở rộng) | M |
+| FEAT-107 | 1 | Phiếu nhập kho vô khuẩn (`Sterile Receipt`), "Phiếu xuất kho vô khuẩn", nhập lại kho có checklist (cấu hình mặc định Tắt), T6 trên PDA | FR-M2-28, FR-M2-28.1, FR-M2-29..29.3 | SCR-76 | M |
+| FEAT-108 | 2 | 4 báo cáo: tồn kho thời gian thực, tần suất sử dụng, khấu hao và tuổi thọ, an toàn lưu kho | FR-M9-38..41 | SCR-77 | M |
+| FEAT-109 | 2 | Quét và đếm chu trình theo dụng cụ lẻ, tra cứu dụng cụ | FR-M1-02.5, FR-M1-02.6 | — | L |
+| FEAT-110 | 2 | Trình thiết kế tem nhãn kéo-thả, xuất PDF | FR-M9-42 | SCR-78 | L |
+| FEAT-111 | 3 | License theo thiết bị ký số, đăng ký PC/PDA | FR-M9-43, NFR-LIC-01 | SCR-79 | L |
+| FEAT-112 | 3 | Cập nhật và vá lỗi ký số, sao lưu, khôi phục | FR-M9-44 | SCR-79 | M |
+| FEAT-113 | 3 | Cổng tích hợp HIS/EMR/OR (REST + FHIR R4), nhật ký giao dịch | FR-M9-45, FR-M9-37.2 | SCR-80 | L |
+
+#### Acceptance criteria đợt 1 [A-167] (EARS)
+
+- AC-103-1: Khi R10 tạo một Buồng hoặc Phòng dưới một Khoa, hệ thống phải cấp mã `KP-` duy nhất, lưu loại, cho in nhãn QR và hiện trong cây Khoa.
+- AC-103-2: Nếu R10 vô hiệu một Khoa/Buồng còn phòng hoạt động hoặc còn bộ Tại khoa, thì hệ thống phải chặn và liệt kê đối tượng còn liên kết.
+- AC-103-3: Khi R08 quét sử dụng tại T8, hệ thống phải cho chọn phòng thuộc khoa của mình thay ô gõ tay; dữ liệu cũ ở ô `room` vẫn hiện.
+- AC-103-4: Khi R02 khai bộ tiêu chuẩn cho một loại hình phẫu thuật, hệ thống phải gợi ý danh sách đó khi khoa lập đề nghị cấp và tại T8.
+- AC-103-5: Khi người dùng lọc danh mục loại bộ theo chuyên khoa, hệ thống phải chỉ hiện loại bộ của chuyên khoa đó.
+- AC-104-1: Khi R02 đánh dấu một nhân viên là PTV, hệ thống phải cho chọn hoặc quét thẻ người đó tại T8 và lưu Link Employee vào phiếu sử dụng.
+- AC-104-2: Khi R08 nhập tại T8 một mã bệnh nhân chưa có, hệ thống phải tạo Bệnh nhân với mã mã hóa và liên kết phiếu sử dụng; nhập lại cùng mã thì dùng lại bản ghi cũ.
+- AC-104-3: Khi R01/R02/R10 sửa Bệnh nhân, hệ thống phải ghi Audit Log; khi R10 xóa Bệnh nhân đã có phiếu sử dụng, hệ thống phải chặn và chỉ cho vô hiệu.
+- AC-104-4: Khi cấu hình Lưu họ tên người bệnh đang Tắt, form Bệnh nhân không có ô họ tên; khi Bật, họ tên lưu mã hóa, mọi danh sách/báo cáo/xuất file che tên, xem đầy đủ chỉ R01/R11 có lý do và Audit Log.
+- AC-105-1: Khi R02 đặt cơ số cho một nhóm dụng cụ, dụng cụ trong nhóm chưa có cơ số riêng phải dùng giá trị đó; menu hiện "Khấu hao (cơ số tái xử lý)".
+- AC-105-2: Khi tồn vật tư vượt tối đa hoặc tồn kho vô khuẩn một loại bộ ngoài khoảng min/max, hệ thống phải cảnh báo trên dashboard, PDA và email.
+- AC-105-3: Khi quét một bộ trên PDA, hệ thống phải hiện số chu trình còn lại; cảnh báo thiếu/thừa/khấu hao hiện ở chuông PDA của vai trò nhận.
+- AC-106-1: Khi khoa lập phiếu yêu cầu tiệt trùng có dụng cụ không mã, mức Gấp và thời điểm cần trả, hệ thống phải lưu và in được phiếu kèm QR mã phiếu.
+- AC-106-2: Khi KTV quét QR phiếu tại T1, hệ thống phải mở phiếu tiếp nhận điền sẵn, báo thiếu/thừa và chuyển phiếu sang Đã tiếp nhận.
+- AC-106-3: Khi khoa mở phiếu, hệ thống phải hiện tiến độ x/y bộ; phiếu Gấp quá hạn báo R02; hủy phiếu chỉ được khi chưa tiếp nhận và có lý do.
+- AC-107-1: Khi R06 quét nhiều gói vào kho trong một lần, hệ thống phải lập một Phiếu nhập kho vô khuẩn ghi sổ được và in được.
+- AC-107-2: Phiếu cấp phát T7 hiện tên "Phiếu xuất kho vô khuẩn" trên giao diện và bản in.
+- AC-107-3: Khi Nhập lại kho đang Tắt (mặc định), quét gói khoa trả về thì xử lý như hiện nay (hủy Cycle ID, bộ về Chờ tiếp nhận).
+- AC-107-4: Khi Nhập lại kho đang Bật và checklist đạt, gói về kho vô khuẩn, giữ Cycle ID, trừ tồn khoa, lập Phiếu nhập lại kho; gói đang thu hồi hoặc đã quét sử dụng bị chặn.
+- AC-107-5: T6 (nhập kho, nhập lại kho) chạy trên PDA với đủ 4 trạng thái loading / empty / error / offline.
 
 ### E-17 M16 An toàn nghề nghiệp [A-113]
 

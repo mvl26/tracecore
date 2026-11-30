@@ -25,7 +25,7 @@ STATION = "TR-SSI-PDA"
 
 
 def now_ts():
-	"""Giờ máy khách = bây giờ: A-160 lấy ngày nghiệp vụ theo `client_ts`, ca mổ trong test tạo theo today()."""
+	"""Giờ máy khách = bây giờ: A-168 lấy ngày nghiệp vụ theo `client_ts`, ca mổ trong test tạo theo today()."""
 	return datetime.now(ZoneInfo("Asia/Ho_Chi_Minh")).isoformat(timespec="seconds")
 
 
