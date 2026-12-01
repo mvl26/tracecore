@@ -25,6 +25,12 @@ def _par_level(department, set_type):
 	)
 
 
+def par_limit(max_qty, over_percent=0, is_emergency=0) -> int:
+	"""Ngưỡng tồn khoa được phép: ``max`` (khoa thường) hoặc ``floor(max * (100 + %) / 100)`` (khoa cấp cứu, FR-M2-16.3)."""
+	high, over_percent = cint(max_qty), flt(over_percent)
+	return int(high * (100 + over_percent) // 100) if cint(is_emergency) and over_percent > 0 else high
+
+
 def issue_par(ctx):
 	"""Hook ``tracecore_issue_par_check``: so tồn khoa + số gói cấp với cơ số khoa của một loại bộ.
 
@@ -52,7 +58,7 @@ def issue_par(ctx):
 		return {**result, "state": "unconfigured"}
 	low, high, over_percent = cint(par.min_qty), cint(par.max_qty), flt(par.over_percent)
 	emergency = cint(par.is_emergency_dept) and over_percent > 0
-	limit = int(high * (100 + over_percent) // 100) if emergency else high
+	limit = par_limit(high, over_percent, par.is_emergency_dept)
 	if after <= high:
 		state = "ok"
 	elif after <= limit:
