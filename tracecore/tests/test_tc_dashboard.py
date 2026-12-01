@@ -101,3 +101,14 @@ class TestDashboardSidebar(FrappeTestCase):
 		self.assertIn("tc-dash-nav", source)
 		self.assertIn("DASH_SECTION_KEY", source)
 		self.assertNotIn("if (blocks.sets) renderSets(blocks.sets);", source)
+
+
+class TestDashboardAlertChannel(FrappeTestCase):
+	"""FEAT-105 T6 (FR-M9-10.2, FR-M8-05, FR-M6-10): thẻ cảnh báo tồn kho, trạng thái có chữ."""
+
+	def test_alert_cards_read_the_new_blocks(self):
+		script = _read("tc_dashboard.js")
+		for text in ("blocks.stock.above_maximum", "blocks.sterile.alerts", "sterile.alerts"):
+			self.assertIn(text, script)
+		self.assertIn('"Shortage"', script)  # trạng thái bằng chữ + ký hiệu, không chỉ màu
+		self.assertIn('"sterile",\n\t\t];', script)

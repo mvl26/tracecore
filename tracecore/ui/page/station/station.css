@@ -343,6 +343,12 @@ html:has(.tc-work) {
 	gap: var(--tc-touch-gap);
 }
 
+.tc-notify-message {
+	display: block;
+	white-space: pre-line;
+	font-size: var(--tc-fs-base);
+}
+
 .tc-notify-urgent {
 	color: var(--tc-fail-text);
 }
