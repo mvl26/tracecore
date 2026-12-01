@@ -68,6 +68,7 @@ _INTERNAL_CODES = (
 	("wash_batch", re.compile(r"LR-\d{6}-\d{2}")),
 	("load", re.compile(r"ME-\d{6}-\d{2}")),
 	("unit", re.compile(r"KP-\d{4}")),  # khoa / buồng / phòng (A-167)
+	("return_request", re.compile(r"YC-\d{4}-\d{5}")),  # phiếu yêu cầu tiệt trùng (FEAT-106, A-167 P8)
 )
 
 

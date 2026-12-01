@@ -22,7 +22,9 @@ function tcCyclesRemainingHtml(info) {
 	}
 	const source =
 		info.source === "instrument" && info.instrument
-			? ` <span class="tc-cycles-source">${esc(__("limit of instrument {0}", [info.instrument]))}</span>`
+			? ` <span class="tc-cycles-source">${esc(
+					__("limit of instrument {0}", [info.instrument])
+			  )}</span>`
 			: "";
 	return `<p class="tc-cycles-left" data-state="${esc(state)}"><span class="tc-badge tc-badge-${
 		look.badge

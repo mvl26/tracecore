@@ -282,16 +282,64 @@ def attach_photo(receipt, set_id, file_name, content, station, client_ts=None, t
 @frappe.whitelist(allow_guest=True, methods=["POST"])
 @station_session(*RECEIVE_ROLES)
 @idempotent
-def submit(receipt, station, client_ts=None, token=None):
-	"""Ghi sổ phiếu: mở chu trình, ghim BOM và ghi cổng T1 Đạt cho từng bộ (FR-M2-01.4); xem `receiving.submit`."""
+def submit(receipt, station, untracked=None, ack_mismatch=None, client_ts=None, token=None):
+	"""Ghi sổ phiếu: mở chu trình, ghim BOM và ghi cổng T1 Đạt cho từng bộ (FR-M2-01.4); xem `receiving.submit`.
+
+	Phiếu gắn phiếu yêu cầu tiệt trùng (FEAT-106): `untracked` = object (hoặc JSON) ``{dòng không mã: số thực nhận}``,
+	`ack_mismatch` xác nhận ghi sổ dù thiếu/thừa so với yêu cầu.
+	"""
 	require_any_role(*RECEIVE_ROLES)
 	receipt = _text(receipt, "receipt", required=True)
+	counts = _untracked(untracked)
 	timestamp = parse_client_ts(client_ts)
 	return run_at_step(
 		FUNCTION,
 		station,
 		timestamp,
-		lambda: {"ok": True, **receiving.submit(receipt, station, _receiver(), timestamp)},
+		lambda: {
+			"ok": True,
+			**receiving.submit(
+				receipt, station, _receiver(), timestamp, untracked=counts, ack_mismatch=_flag(ack_mismatch)
+			),
+		},
+		*_receipt_ref(receipt),
+	)
+
+
+def _untracked(value):
+	"""``{tên dòng không mã: số nguyên ≥ 0}`` (object hoặc chuỗi JSON); không có → None; sai dạng → 400."""
+	if value in (None, ""):
+		return None
+	message = _("untracked must be an object of line name to a whole number.")
+	if isinstance(value, str):
+		try:
+			value = json.loads(value)
+		except ValueError:
+			raise BadRequestError(message) from None
+	if not isinstance(value, dict):
+		raise BadRequestError(message)
+	counts = {}
+	for line, qty in value.items():
+		if not isinstance(line, str) or isinstance(qty, bool) or not isinstance(qty, int) or qty < 0:
+			raise BadRequestError(message)
+		counts[line] = qty
+	return counts
+
+
+@frappe.whitelist(allow_guest=True, methods=["POST"])
+@station_session(*RECEIVE_ROLES)
+@idempotent
+def link_request(receipt, raw, station, client_ts=None, token=None):
+	"""Gắn phiếu yêu cầu tiệt trùng (quét QR ``YC-``) vào phiếu nháp đang mở (FEAT-106, FR-M2-26.5); trả phiếu."""
+	require_any_role(*RECEIVE_ROLES)
+	receipt = _text(receipt, "receipt", required=True)
+	raw = _text(raw, "raw", required=True)
+	timestamp = parse_client_ts(client_ts)
+	return run_at_step(
+		FUNCTION,
+		station,
+		timestamp,
+		lambda: {"ok": True, **receiving.link_request(receipt, raw, station, _receiver())},
 		*_receipt_ref(receipt),
 	)
 

@@ -235,7 +235,8 @@ const TcFlow = {
 
 	// trạng thái yêu cầu lấy đồ bẩn → tông badge và có kèm số bộ đã nhận hay không
 	returnTone(status) {
-		if (status === "Received" || status === "Issued") return "pass";
+		if (status === "Received" || status === "Issued" || status === "Completed") return "pass";
+		if (status === "Cancelled") return "neutral";
 		return status === "Waiting" ? "warn" : "info";
 	},
 

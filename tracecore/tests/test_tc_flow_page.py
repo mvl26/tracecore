@@ -218,9 +218,12 @@ class TestTcFlowShell(FrappeTestCase):
 		self.assertIn("client_ts: TcFlow.clientTs()", source)
 		# gửi lại sau lỗi mạng dùng lại đúng khóa và nội dung cũ, không tạo yêu cầu thứ hai
 		self.assertIn("this.returnAttempt", source)
-		# bảng Yêu cầu đã gửi hôm nay liệt kê từng bộ theo Set ID, không theo mã yêu cầu
-		self.assertIn("data.sent_sets", source)
-		self.assertNotIn("row.request)", source)
+		# FEAT-106 (A-167 P8): bảng Phiếu yêu cầu tiệt trùng đang mở theo mã phiếu, tiến độ, In phiếu QR, Hủy có lý do
+		self.assertIn("data.open_requests", source)
+		self.assertIn('"tracecore.v1.flow.cancel_return"', source)
+		self.assertIn('"tracecore.v1.flow.return_request_pdf"', source)
+		self.assertIn("tcf-return-cancel-reason", source)
+		self.assertIn("tcf-untracked", source)
 		# thứ tự mục cổng khoa như prototype: bộ tại khoa, quét sử dụng, gửi trả đồ bẩn, tra cứu gói
 		self.assertIn('["stock", "work", "return", "issue", "recall", "linen", "trace"]', source)
 		# ô chọn và ô tình trạng có nhãn cho trình đọc màn hình
