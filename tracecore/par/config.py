@@ -276,13 +276,10 @@ def effective_set_type_cap(set_type: str) -> dict:
 	codes = frappe.get_all(
 		"Set BOM Item", filters={"set_type": set_type, "bom_version": cint(version)}, pluck="instrument"
 	)
-	rows = (
-		frappe.get_all("Instrument", filters={"name": ["in", codes]}, fields=["name", "max_cycles"])
-		if codes
-		else []
-	)
-	caps = [cint(row.max_cycles) for row in rows if cint(row.max_cycles) > 0]
-	undefined = sorted(row.name for row in rows if cint(row.max_cycles) <= 0)
+	# cơ số dụng cụ: riêng, chưa có thì của nhóm dụng cụ (FEAT-105, FR-M8-01.5)
+	limits = {code: info["value"] for code, info in instrument_limits(codes).items()}
+	caps = [value for value in limits.values() if value > 0]
+	undefined = sorted(code for code, value in limits.items() if value <= 0)
 	if caps:
 		return {"value": min(caps), "source": "Derived", "undefined": undefined}
 	return {"value": None, "source": "Undefined", "undefined": undefined}

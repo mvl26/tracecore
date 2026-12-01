@@ -273,6 +273,8 @@ class TestGroupParLevel(FrappeTestCase):
 		par.max_cycles = 450
 		with self.assertRaises(frappe.ValidationError):
 			par.save()
+		par.reload()  # lần save bị chặn đã đổi modified trong bộ nhớ
+		par.max_cycles = 450
 		par.reason = "Cập nhật theo IFU"
 		par.save()
 		self.assertIn(("max_cycles", "500", "450"), _history(par))
