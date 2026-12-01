@@ -12293,3 +12293,9 @@ Year of Birth,Năm sinh,Patient
 Patient Code (hidden),Mã bệnh nhân (che)
 Patient Name (hidden),Họ tên bệnh nhân (che)
 Treating Department,Khoa điều trị
+Store patient names,Lưu họ tên người bệnh,
+Patient name storage,Cấu hình lưu họ tên,
+"Off by default. When on, names are stored encrypted and shown masked.","Mặc định Tắt. Khi bật, họ tên được lưu mã hóa và luôn hiện dạng che.",
+Patient names will be stored.,Từ giờ sẽ lưu họ tên người bệnh.,
+Patient names will not be stored.,Từ giờ không lưu họ tên người bệnh.,
+Only R01 or R10 may change whether patient names are stored.,Chỉ trưởng khoa KSNK (R01) hoặc quản trị (R10) được đổi cấu hình lưu họ tên người bệnh.,

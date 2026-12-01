@@ -22,6 +22,19 @@ def store_names() -> bool:
 	return bool(cint(frappe.db.get_single_value("TraceCore Settings", "store_patient_name")))
 
 
+# FR-M9-37.1: chỉ R01/R10 đổi cấu hình Lưu họ tên người bệnh (R10 còn sửa được trên form TraceCore Settings)
+STORE_NAME_ROLES = ("TC R01", "TC R10")
+
+
+def set_store_names(enabled) -> bool:
+	if frappe.session.user != "Administrator" and not set(STORE_NAME_ROLES) & set(frappe.get_roles()):
+		raise frappe.PermissionError(_("Only R01 or R10 may change whether patient names are stored."))
+	settings = frappe.get_single("TraceCore Settings")
+	settings.store_patient_name = 1 if cint(enabled) else 0
+	settings.save(ignore_permissions=True)  # hook on_update của Settings ghi Audit Log
+	return bool(settings.store_patient_name)
+
+
 def mask_name(name) -> str:
 	"""Mỗi từ giữ chữ đầu, phần còn lại thay bằng tối đa 3 dấu sao: ``Nguyễn Văn An`` → ``N*** V** A*``."""
 	words = str(name or "").split()

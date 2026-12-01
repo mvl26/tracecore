@@ -180,6 +180,13 @@ MASTER_DOCTYPES = frozenset(
 	}
 )
 MASTER_DELETE_ROLE = "TC R10"
+# Danh mục mà vai trò khác R10 cũng được xóa (vẫn chặn khi đã có giao dịch liên kết).
+# A-167 FR-M9-37: R01, R02 tạo, sửa, xóa Bệnh nhân như R10.
+MASTER_DELETE_EXTRA_ROLES: dict[str, frozenset[str]] = {"Patient": frozenset({"TC R01", "TC R02"})}
+
+
+def master_delete_roles(doctype) -> frozenset[str]:
+	return frozenset({MASTER_DELETE_ROLE}) | MASTER_DELETE_EXTRA_ROLES.get(doctype, frozenset())
 
 
 def _may_delete_master(doc):
@@ -188,7 +195,8 @@ def _may_delete_master(doc):
 	if doc.doctype not in MASTER_DOCTYPES or doc.get("is_system"):
 		return False
 	if user != "Administrator" and not frappe.db.exists(
-		"Has Role", {"parent": user, "parenttype": "User", "role": MASTER_DELETE_ROLE}
+		"Has Role",
+		{"parent": user, "parenttype": "User", "role": ("in", list(master_delete_roles(doc.doctype)))},
 	):
 		return False
 	if doc.doctype == "Employee" and doc.get("user_id"):
