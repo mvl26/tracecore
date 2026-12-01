@@ -12328,3 +12328,10 @@ Maximum must be at least 1 for a sterile stock par level.,Cơ số tối đa c�
 "waiting to be processed","đang chờ xử lý",
 "over the department par","khoa đang vượt cơ số",
 Above maximum,Dư thừa,Stock Alert
+Set close to its cycle limit,Bộ sắp hết cơ số chu trình,
+Stock Alert State,Trạng thái cảnh báo tồn,Item Reorder
+Stock Alert Since,Cảnh báo tồn từ lúc,Item Reorder
+Open stock alert of this warehouse (set by the daily job).,Cảnh báo tồn đang mở của kho này (do tác vụ hằng ngày đặt).,
+Warning threshold: {0} cycles left.,Ngưỡng cảnh báo: còn {0} chu trình.,
+Instrument {0}: {1} cycles left,Dụng cụ {0}: còn {1} chu trình,
+Set {0} ({1}) has {2} cycles left,Bộ {0} ({1}) còn {2} chu trình,

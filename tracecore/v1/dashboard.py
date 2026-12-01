@@ -14,13 +14,14 @@ from tracecore.admin_reports import dashboard as board
 from tracecore.core import gs1
 from tracecore.inventory import alerts as inventory_alerts
 from tracecore.linen import analysis as linen_analysis
+from tracecore.par import sterile as sterile_stock
 from tracecore.reprocessing import storage
 from tracecore.v1 import par
 from tracecore.v1._common import BadRequestError, require_any_role, server_time
 from tracecore.waste import analysis as waste_analysis
 
 ALL_ROLES = ("TC R01", "TC R02", "System Manager")
-DASHBOARD_ROLES = (*ALL_ROLES, "TC R07", "TC R09", "TC R10")
+DASHBOARD_ROLES = (*ALL_ROLES, "TC R06", "TC R07", "TC R09", "TC R10")
 CACHE_PREFIX = "tc_dashboard"
 CACHE_SECONDS = 30
 PAR_LIMIT = 50
@@ -40,6 +41,7 @@ BLOCK_SOURCES = {
 	"linen": "Laundry Batch",  # DASH-02
 }
 ROLE_BLOCKS = {
+	"TC R06": ("sterile",),  # FR-M8-05: R06 nhận cảnh báo kho vô khuẩn trên dashboard
 	"TC R09": ("sterile", "stock", "par"),
 	"TC R10": ("equipment", "certificates"),
 	"TC R07": ("waste", "linen"),
@@ -102,6 +104,7 @@ def _sterile():
 		"total": sum(row["count"] for row in overview["by_set_type"]),
 		"by_set_type": overview["by_set_type"],
 		"expiring": overview["expiring"],
+		"alerts": sterile_stock.open_alerts(),  # FEAT-105 T6: Thiếu/Dư theo loại bộ
 	}
 
 
@@ -112,7 +115,11 @@ def _par():
 
 def _stock():
 	overview = inventory_alerts.overview()
-	return {"below_minimum": overview["below_minimum"], "expiring": overview["expiring"]}
+	return {
+		"below_minimum": overview["below_minimum"],
+		"above_maximum": overview["above_maximum"],  # FEAT-105 T6, FR-M6-10
+		"expiring": overview["expiring"],
+	}
 
 
 def _build(block, start, end, filters):

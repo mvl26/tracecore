@@ -79,3 +79,5 @@ tracecore.patches.v0_1.a167_care_units
 tracecore.patches.v0_1.a167_care_units_scope
 # FEAT-104 (A-167 b1): hồ sơ Bệnh nhân cho mã đã có trong phiếu T8 cũ
 tracecore.patches.v0_1.a167_patients
+# FEAT-105 T6: Rule STOCK_BELOW_MIN bật chuông PDA
+tracecore.patches.v0_1.feat105_stock_below_min_pda

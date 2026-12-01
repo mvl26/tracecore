@@ -214,3 +214,16 @@ class TestValidate(SterileCase):
 		self.assertTrue(frappe.has_permission("Par Level", "write", doc=par))
 		frappe.set_user(make_user("sterile.r08@example.com", ["TC R08"]))
 		self.assertFalse(frappe.has_permission("Par Level", "write", doc=par))
+
+
+class TestOpenAlerts(SterileCase):  # T6: dashboard
+	def test_lists_only_open_alerts_with_the_stock_figures(self):
+		self.par()
+		self.stock(1)
+		self.state()
+		(row,) = [r for r in sterile.open_alerts() if r["set_type"] == self.set_type]
+		self.assertEqual((row["state"], row["qty"], row["min_qty"], row["max_qty"]), ("Shortage", 1, 2, 4))
+		self.assertTrue(row["since"])
+		self.stock(2)  # đủ cơ số
+		self.state()
+		self.assertFalse([r for r in sterile.open_alerts() if r["set_type"] == self.set_type])
