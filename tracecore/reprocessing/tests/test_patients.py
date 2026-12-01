@@ -130,7 +130,9 @@ class TestUsageLinksPatient(PatientCase):
 		a167_patients.execute()
 		linked = frappe.db.get_value("Usage Record", out["usage"], "patient")
 		self.assertTrue(linked)
-		self.assertEqual(frappe.db.get_value("Patient", linked, "patient_code_hash"), crypto.patient_hash(CODE))
+		self.assertEqual(
+			frappe.db.get_value("Patient", linked, "patient_code_hash"), crypto.patient_hash(CODE)
+		)
 
 
 class TestSurgeonAtT8(PatientCase):
