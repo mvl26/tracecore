@@ -107,6 +107,15 @@ class TestScan(UsageCase):
 		self.assertEqual((card["pack_department"], card["scanner_department"]), (self.dept, self.dept))
 		self.assertFalse(card["department_mismatch"])
 
+	def test_scan_card_shows_cycles_remaining(self):
+		frappe.db.set_value("Set Unit", self.pack.set_unit, {"max_cycles": 300, "cycles_used": 40})
+		card = usage.scan(self.pack.name, STATION, self.nurse)
+		self.assertEqual(card["cycles_remaining"]["remaining"], 260)
+
+	def test_scan_card_has_no_number_when_limit_undefined(self):
+		frappe.db.set_value("Set Unit", self.pack.set_unit, {"max_cycles": 0})
+		self.assertIsNone(usage.scan(self.pack.name, STATION, self.nurse)["cycles_remaining"])
+
 	def test_scan_wrong_station_and_bad_codes(self):
 		self.assertEqual(blocked(self, usage.scan, self.pack.name, T7, self.nurse).code, "STATION_WRONG_STEP")
 		self.assertEqual(blocked(self, usage.scan, "xyz", STATION, self.nurse).code, "SCAN_INVALID")

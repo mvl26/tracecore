@@ -15,7 +15,7 @@ from frappe.utils.password import get_decrypted_password
 
 from tracecore.core import audit, care_units, gs1, step_gate, zones
 from tracecore.core.errors import Block, BlockedError
-from tracecore.reprocessing import pack_display, patients, storage
+from tracecore.reprocessing import cycles_remaining, pack_display, patients, storage
 
 FUNCTION = "USE"
 ISSUED = "Issued"
@@ -330,6 +330,7 @@ def _card(pack, employee):
 		"department_name": pack_display.department_name(pack_department),
 		"method": pack.method,
 		"expiry": getdate(pack.expiry),
+		"cycles_remaining": cycles_remaining.of(pack.set_unit),  # FEAT-105
 		"pack_department": pack_department,
 		"scanner_department": scanner_department,
 		"department_mismatch": bool(

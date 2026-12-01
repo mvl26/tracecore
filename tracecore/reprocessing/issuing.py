@@ -13,7 +13,7 @@ from frappe.utils import cint, cstr, getdate, now_datetime, today
 
 from tracecore.core import audit, error_codes, extension, gs1, station_auth, step_gate, zones
 from tracecore.core.errors import Block, BlockedError
-from tracecore.reprocessing import pack_display, storage
+from tracecore.reprocessing import cycles_remaining, pack_display, storage
 
 FUNCTION = "ISSUE"
 ISSUED = "Issued"
@@ -373,7 +373,7 @@ def add_pack(issue_note, raw, station, note=None, move=False, client_ts=None, de
 	doc = _note(issue_note, for_update=True)
 	name = _pack_name(raw)
 	if any(row.pack == name for row in doc.packs):
-		return view(doc)
+		return _scanned_view(doc, name)
 	pack = storage._lock_pack(name)
 	_check_issuable(pack)
 	other = _other_draft(name, doc.name)
@@ -413,7 +413,16 @@ def add_pack(issue_note, raw, station, note=None, move=False, client_ts=None, de
 	)
 	_clear_signature(doc)
 	_save(doc)
-	return view(doc)
+	return _scanned_view(doc, name)
+
+
+def _scanned_view(doc, pack):
+	"""Phiếu kèm ``scanned`` của gói vừa quét: số chu trình còn lại (FEAT-105), không tính cho mọi dòng của phiếu."""
+	set_unit = frappe.db.get_value("Pack", pack, "set_unit")
+	return {
+		**view(doc),
+		"scanned": {"cycle_id": pack, "set_id": set_unit, "cycles_remaining": cycles_remaining.of(set_unit)},
+	}
 
 
 def _department_name(department):

@@ -18,6 +18,7 @@ from frappe.utils import add_days, cint, get_datetime, today
 
 from tracecore.core import client_time, extension, gs1, photo, station_auth, step_gate
 from tracecore.core.errors import Block, BlockedError
+from tracecore.reprocessing import cycles_remaining
 
 STEP = "T1"  # mã cổng trong step_gate
 FUNCTION = "RECEIVE"
@@ -327,6 +328,7 @@ def item_detail(doc, item):
 		"note": item.abnormal_note,
 		"photo": item.abnormal_photo,
 		"force_reason": item.force_reason,
+		"cycles_remaining": cycles_remaining.of(item.set_unit),  # FEAT-105
 	}
 
 

@@ -35,7 +35,7 @@ from tracecore.core import (
 from tracecore.core import label_pdf as core_label_pdf
 from tracecore.core import print as core_print
 from tracecore.core.errors import Block, BlockedError
-from tracecore.reprocessing import cycle_defaults, cycle_time, pack_display
+from tracecore.reprocessing import cycle_defaults, cycle_time, cycles_remaining, pack_display
 
 STEP = "T5"  # mã cổng trong step_gate
 FUNCTION = "STERI_LOAD"
@@ -450,6 +450,7 @@ def _admitted(pack, duplicate, count, capacity, fit):
 		"gates": step_gate.gates(pack.set_unit),
 		"count": count,
 		"capacity": capacity,
+		"cycles_remaining": cycles_remaining.of(pack.set_unit),  # FEAT-105
 	}
 
 

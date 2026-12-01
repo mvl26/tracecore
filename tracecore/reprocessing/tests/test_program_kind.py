@@ -97,6 +97,15 @@ class TestAdmission(ProgramKindCase):
 		self.assertEqual(block.code, "PACK_INCOMPATIBLE")
 		self.assertIn(self.regular.name, block.reason)
 
+	def test_admitted_pack_shows_cycles_remaining(self):
+		pack = make_load_ready_pack()
+		frappe.db.set_value("Set Unit", pack.set_unit, {"max_cycles": 300, "cycles_used": 40})
+		admitted = sterilizing.admit_pack(pack.name, self.machine.name, self.regular.name)
+		self.assertEqual(admitted["cycles_remaining"]["remaining"], 260)
+		frappe.db.set_value("Set Unit", pack.set_unit, "max_cycles", 0)
+		admitted = sterilizing.admit_pack(pack.name, self.machine.name, self.regular.name)
+		self.assertIsNone(admitted["cycles_remaining"])
+
 	def test_listed_pack_type_is_accepted(self):
 		admitted = sterilizing.admit_pack(make_load_ready_pack().name, self.machine.name, self.regular.name)
 		self.assertFalse(admitted["duplicate"])

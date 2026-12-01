@@ -135,6 +135,45 @@ def evaluate(set_unit):
 	}
 
 
+def remaining(set_unit):
+	"""Số chu trình còn lại của bộ để hiện khi quét ở T1/T5/T7/T8 (FEAT-105, FR-M9-10.2); chỉ đọc.
+
+	Còn lại = số nhỏ nhất của cơ số bộ (``Set Unit.max_cycles``) và cơ số hiệu lực từng dụng cụ trong BOM (riêng,
+	chưa có thì của nhóm, ``config.instrument_limits``) trừ ``cycles_used``. Trả ``{remaining, max_cycles,
+	cycles_used, state, source, instrument}`` (``source`` là ``set`` hoặc ``instrument``; ``state`` ok/warn/blocked);
+	chưa xác định cơ số nào (UC-31 E3) → None để màn không hiện số.
+	"""
+	unit = _unit(set_unit)
+	if not unit:
+		return None
+	used = cint(unit.get("cycles_used"))
+	candidates = []
+	limit = cint(unit.get("max_cycles"))
+	if limit > 0:
+		percent, count = _thresholds("Instrument Set Type", unit["set_type"])
+		candidates.append((limit - used, limit, warn_at(limit, percent, count), "set", None))
+	for row in _bom_instruments(unit):
+		percent, count = _thresholds("Instrument", row.instrument)
+		cap = cint(row.max_cycles)
+		candidates.append((cap - used, cap, warn_at(cap, percent, count), "instrument", row.instrument))
+	if not candidates:
+		return None
+	left, cap, warn, source, instrument = min(candidates, key=lambda row: row[0])
+	return {
+		"remaining": max(left, 0),
+		"max_cycles": cap,
+		"cycles_used": used,
+		"state": _state(left, warn),
+		"source": source,
+		"instrument": instrument,
+	}
+
+
+def remaining_hook(ctx):
+	"""Hook ``tracecore_cycles_remaining``: ``ctx = {set_unit}`` → ``remaining(...)`` (None khi chưa xác định)."""
+	return remaining(ctx["set_unit"])
+
+
 def pack_context(ctx):
 	"""Hook ``tracecore_pack_context``: mức dùng cơ số cho thanh tiến độ trên T4. Chỉ đọc.
 
