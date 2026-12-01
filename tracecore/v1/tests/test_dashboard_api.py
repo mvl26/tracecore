@@ -1,5 +1,7 @@
 """RPC tracecore.v1.dashboard.* (FEAT-006, FR-M9-01, FR-M9-13, UC-32, SCR-32; A-54 D2, D11, D13)."""
 
+from unittest.mock import patch
+
 import frappe
 
 from tracecore.core import gs1
@@ -64,9 +66,12 @@ class TestSummaryByRole(DashboardCase):
 		with self.assertRaises(frappe.PermissionError):
 			self.summary_as(["TC R08"])
 
-	def test_stock_block_lists_items_above_maximum(self):  # FR-M6-10
-		blocks = self.summary_as(["TC R09"])["blocks"]
-		self.assertIn("above_maximum", blocks["stock"])
+	def test_stock_block_passes_through_items_above_maximum(self):  # FR-M6-10
+		rows = [{"item": "VT-X", "warehouse": "W", "qty": 15, "maximum": 10, "excess": 5, "uom": "Cái"}]
+		overview = {"below_minimum": [], "above_maximum": rows, "expiring": [], "unconfigured": []}
+		with patch("tracecore.v1.dashboard.inventory_alerts.overview", return_value=overview):
+			blocks = self.summary_as(["TC R09"])["blocks"]
+		self.assertEqual(blocks["stock"]["above_maximum"], rows)
 
 	def test_r10_gets_equipment_and_certificates_only(self):
 		self.assertEqual(set(self.summary_as(["TC R10"])["blocks"]), {"equipment", "certificates"})

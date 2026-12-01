@@ -342,18 +342,44 @@ class TestNoRepeatedStockAlert(AlertCase):  # FEAT-105 T6, AC-105-2: không gử
 		patch_module.execute()  # đã bật thì giữ nguyên
 		self.assertEqual(frappe.db.get_value("Notification Rule", "STOCK_BELOW_MIN", "ch_pda"), 1)
 
-	def test_email_subject_is_vietnamese(self):  # AC-105-2
+	def email_subjects(self, event):
+		return frappe.get_all(
+			"Notification Delivery", filters={"event_code": event, "channel": "Email"}, pluck="subject"
+		)
+
+	def test_stock_emails_have_vietnamese_subjects(self):  # AC-105-2
 		frappe.local.lang = "vi"
 		self.addCleanup(setattr, frappe.local, "lang", "en")
 		self.set_minimum(20)
 		alerts.run_daily()
-		rows = frappe.get_all(
-			"Notification Delivery",
-			filters={"event_code": "STOCK_BELOW_MIN", "channel": "Email"},
-			pluck="subject",
-		)
-		self.assertTrue(rows)
-		self.assertTrue(all("dưới tồn tối thiểu" in subject for subject in rows))
+		below = self.email_subjects("STOCK_BELOW_MIN")
+		self.assertTrue(below)
+		self.assertTrue(all("dưới tồn tối thiểu" in subject for subject in below))
+		self.set_maximum(10)
+		alerts.run_daily()
+		above = self.email_subjects("STOCK_ABOVE_MAX")
+		self.assertTrue(above)
+		self.assertTrue(all("vượt tồn tối đa" in subject for subject in above))
+
+	def test_sterile_shortage_email_is_vietnamese(self):  # AC-105-2
+		from tracecore.par import sterile
+		from tracecore.tests.factories import make_par_level, make_set_type
+
+		frappe.local.lang = "vi"
+		self.addCleanup(setattr, frappe.local, "lang", "en")
+		set_type = make_set_type("EML001").name
+		make_par_level("Instrument Set Type", set_type, par_kind="Sterile Stock", min_qty=2, max_qty=4)
+		sterile.run_hourly()  # 0 gói < 2
+		subjects = self.email_subjects("STERILE_STOCK_SHORTAGE")
+		self.assertTrue(subjects)
+		self.assertTrue(all("Kho vô khuẩn" in s or "kho vô khuẩn" in s.lower() for s in subjects))
+
+	def test_overview_lists_the_item_above_maximum_with_excess(
+		self,
+	):  # nguồn của dashboard stock.above_maximum
+		self.set_maximum(10)
+		row = next(r for r in alerts.overview()["above_maximum"] if r["item"] == ITEM)
+		self.assertEqual((row["warehouse"], row["maximum"], row["excess"]), (self.warehouse, 10, 5))
 
 
 class TestPurchaseRequest(AlertCase):
