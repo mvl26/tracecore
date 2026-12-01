@@ -20,7 +20,6 @@ import frappe
 from frappe import _
 from frappe.utils import cint, flt, formatdate, getdate, nowdate
 
-from tracecore.inventory import alerts
 from tracecore.inventory.items import CSSD_GROUPS, requires_expiry
 
 MATERIAL_RECEIPT = "Material Receipt"
@@ -454,6 +453,9 @@ def _warn_over_maximum(rows: list) -> None:
 		# before_validate: ERPNext chưa tính lại transfer_qty, nên ưu tiên qty nhân hệ số quy đổi
 		qty = flt(row.get("qty")) * (flt(row.get("conversion_factor")) or 1) or flt(row.get("transfer_qty"))
 		additions[(row.item_code, warehouse)] = additions.get((row.item_code, warehouse), 0) + qty
+	# import trong hàm: alerts → consume → receipt.today_vn, import ở đầu file tạo vòng làm hook Stock Entry lỗi
+	from tracecore.inventory import alerts
+
 	over = alerts.projected_over_max(additions)
 	if not over:
 		return
