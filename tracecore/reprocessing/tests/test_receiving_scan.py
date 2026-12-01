@@ -80,6 +80,16 @@ class TestReceivingScan(ReceivingCase):
 			self.code_of(self.scan, self.receipt, self.new_set("End of Life")), "SET_END_OF_LIFE"
 		)
 
+	def test_scan_shows_cycles_remaining(self):
+		unit = self.new_set()
+		frappe.db.set_value("Set Unit", unit, {"max_cycles": 300, "cycles_used": 40})
+		self.assertEqual(self.scan(self.receipt, unit)["item"]["cycles_remaining"]["remaining"], 260)
+
+	def test_scan_without_limit_has_no_number(self):
+		unit = self.new_set()
+		frappe.db.set_value("Set Unit", unit, "max_cycles", 0)
+		self.assertIsNone(self.scan(self.receipt, unit)["item"]["cycles_remaining"])
+
 	@bru("BRU-FLOW-002")
 	def test_duplicate_scan_adds_no_second_row(self):
 		unit = self.new_set()

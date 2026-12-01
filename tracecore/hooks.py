@@ -704,6 +704,8 @@ tracecore_pack_context = [
 	"tracecore.par.check.pack_context",
 ]
 tracecore_pack_prechecks = ["tracecore.par.check.check_pack"]
+# FEAT-105, FR-M9-10.2: số chu trình còn lại khi quét bộ ở T1/T5/T7/T8; ctx {set_unit} -> dict | None
+tracecore_cycles_remaining = ["tracecore.par.check.remaining_hook"]
 # FEAT-037, FR-M4-03.1: chứng chỉ bắt buộc của năng lực trạm còn thiếu/hết hạn khi đăng nhập trạm (core không import hr)
 tracecore_competency_missing_certificates = ["tracecore.hr.competency.missing_certificate_types"]
 tracecore_pack_checks = ["tracecore.instrument.maintenance.check_pack"]

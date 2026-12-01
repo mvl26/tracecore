@@ -164,6 +164,49 @@ class TestEvaluate(FrappeTestCase):
 		self.assertIs(type(par["percent"]), int)
 
 
+class TestRemaining(FrappeTestCase):
+	"""Số chu trình còn lại hiện khi quét bộ ở T1/T5/T7/T8 (FEAT-105, FR-M9-10.2, AC-105-3)."""
+
+	def test_own_set_limit(self):
+		unit, _codes = make_par_scene(used=40, max_cycles=300, caps={"A": None})
+		info = check.remaining(unit)
+		self.assertEqual(
+			(info["remaining"], info["max_cycles"], info["cycles_used"], info["state"], info["source"]),
+			(260, 300, 40, "ok", "set"),
+		)
+
+	def test_group_limit_is_used_when_instrument_has_none(self):
+		unit, codes = make_par_scene(used=95, max_cycles=0, caps={"A": None})
+		group = make_instrument_group(_code("GP"))
+		frappe.db.set_value("Instrument", codes["A"], "instrument_group", group)
+		make_par_level("Instrument Group", group, max_cycles=100)
+		info = check.remaining(unit)
+		self.assertEqual((info["remaining"], info["source"], info["state"]), (5, "instrument", "warn"))
+		self.assertEqual(info["instrument"], codes["A"])
+
+	def test_tighter_instrument_limit_wins_over_set_limit(self):
+		unit, codes = make_par_scene(used=50, max_cycles=300, caps={"A": 80, "B": 500})
+		info = check.remaining(unit)
+		self.assertEqual(
+			(info["remaining"], info["source"], info["instrument"]), (30, "instrument", codes["A"])
+		)
+
+	def test_exhausted_is_zero_and_blocked(self):
+		unit, _codes = make_par_scene(used=310, max_cycles=300, caps={"A": None})
+		info = check.remaining(unit)
+		self.assertEqual((info["remaining"], info["state"]), (0, "blocked"))
+
+	def test_undefined_limit_returns_none(self):
+		unit, _codes = make_par_scene(used=10, max_cycles=0, caps={"A": None})
+		self.assertIsNone(check.remaining(unit))
+
+	def test_hook_wraps_result_for_extension_run(self):
+		unit, _codes = make_par_scene(used=40, max_cycles=300, caps={"A": None})
+		self.assertEqual(check.remaining_hook({"set_unit": unit})["remaining"], 260)
+		unit2, _codes = make_par_scene(used=10, max_cycles=0, caps={"A": None})
+		self.assertIsNone(check.remaining_hook({"set_unit": unit2}))
+
+
 class TestCheckPack(FrappeTestCase):
 	def test_under_limit_passes_without_writes(self):
 		unit, _codes = make_par_scene(used=299)
