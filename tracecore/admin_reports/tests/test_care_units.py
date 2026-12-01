@@ -35,7 +35,9 @@ class TestCareUnits(IsolatedTestCase):
 		doc = frappe.get_doc("Department", self.dept)
 		doc.save(ignore_permissions=True)
 		doc.reload()
-		self.assertEqual(doc.tc_unit_type, "Department")
+		self.assertEqual(
+			doc.tc_unit_type, "Hospital Department"
+		)  # giá trị riêng, không trùng nhãn "Department"
 		self.assertRegex(doc.tc_unit_code, r"^KP-\d{4}$")
 		self.assertEqual(gs1.parse_scan(doc.tc_unit_code)["type"], "unit")
 		self.assertEqual(
@@ -47,7 +49,9 @@ class TestCareUnits(IsolatedTestCase):
 		ward = make_unit("Buồng hậu phẫu KP", self.dept, "Ward")
 		room = make_unit("Phòng mổ 1 KP", ward.name, "Operating Room")
 		direct = make_unit("Phòng thủ thuật KP", self.dept, "Procedure Room")
-		codes = {frappe.db.get_value("Department", n, "tc_unit_code") for n in (ward.name, room.name, direct.name)}
+		codes = {
+			frappe.db.get_value("Department", n, "tc_unit_code") for n in (ward.name, room.name, direct.name)
+		}
 		self.assertEqual(len(codes), 3)
 		self.assertTrue(all(code and code.startswith("KP-") for code in codes))
 		rooms = {row["name"] for row in care_units.rooms_of(self.dept)}
@@ -102,8 +106,44 @@ class TestCareUnits(IsolatedTestCase):
 
 		a167_care_units.execute()
 		row = frappe.db.get_value("Department", self.dept, ["tc_unit_type", "tc_unit_code"], as_dict=True)
-		self.assertEqual(row.tc_unit_type, "Department")
+		self.assertEqual(row.tc_unit_type, "Hospital Department")
 		self.assertRegex(row.tc_unit_code, r"^KP-\d{4}$")
 		root = frappe.db.get_value("Department", {"parent_department": ["is", "not set"]}, "name")
 		if root:
 			self.assertFalse(frappe.db.get_value("Department", root, "tc_unit_type"))
+
+
+class TestCareUnitScope(IsolatedTestCase):
+	"""Chỉ khoa dùng TraceCore (tc_is_ward) là đơn vị; bộ phận hành chính của ERPNext không có loại, không có mã KP."""
+
+	def make_plain(self, name):
+		company = frappe.db.get_value("Department", {"parent_department": ["is", "set"]}, "company")
+		doc = frappe.get_doc({"doctype": "Department", "department_name": name, "company": company})
+		doc.flags.ignore_mandatory = True
+		return doc.insert(ignore_permissions=True)
+
+	def test_department_not_used_by_tracecore_gets_no_type_and_no_code(self):
+		doc = self.make_plain("Phòng kế toán KP")
+		self.assertFalse(doc.tc_unit_type)
+		self.assertFalse(frappe.db.get_value("Department", doc.name, "tc_unit_code"))
+
+	def test_unit_type_option_is_not_the_bare_word_department(self):
+		options = frappe.get_meta("Department").get_field("tc_unit_type").options.split("\n")
+		self.assertIn("Hospital Department", options)
+		self.assertNotIn("Department", options)
+
+	def test_scope_patch_untypes_admin_departments_and_disables_their_codes(self):
+		from tracecore.core import code_registry
+		from tracecore.patches.v0_1 import a167_care_units_scope
+
+		plain = self.make_plain("Phòng hành chính KP")
+		ward_dept = make_department("Khoa dùng TC KP")
+		code = code_registry.next_code("KP", "Department", plain.name)
+		frappe.db.set_value("Department", plain.name, {"tc_unit_type": "Department", "tc_unit_code": code})
+		frappe.db.set_value("Department", ward_dept, "tc_unit_type", "Department")
+		a167_care_units_scope.execute()
+		self.assertEqual(
+			frappe.db.get_value("Department", plain.name, ["tc_unit_type", "tc_unit_code"]), (None, None)
+		)
+		self.assertEqual(frappe.db.get_value("Code Registry", code, "status"), "Disabled")
+		self.assertEqual(frappe.db.get_value("Department", ward_dept, "tc_unit_type"), "Hospital Department")

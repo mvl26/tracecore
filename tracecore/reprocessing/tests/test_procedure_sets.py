@@ -51,7 +51,8 @@ class TestStandardSets(ProcedureCase):
 	def test_issue_request_offers_procedures_with_their_standard_sets(self):
 		rows = {row["procedure"]: row for row in issue_request.procedures()}
 		self.assertEqual(
-			rows["PT103"]["sets"], [{"set_type": self.set_type, "set_name": rows["PT103"]["sets"][0]["set_name"], "qty": 2}]
+			rows["PT103"]["sets"],
+			[{"set_type": self.set_type, "set_name": rows["PT103"]["sets"][0]["set_name"], "qty": 2}],
 		)
 
 	def test_create_for_procedure_sends_one_request_per_standard_set(self):

@@ -1281,7 +1281,7 @@ frappe.ui.form.on("Instrument Set Type", {
 		frm.set_query("department", () => ({ query: TC_ST_DEPARTMENT_QUERY }));
 		// FEAT-103 (A-167, FR-M1-03.11): chuyên khoa = khoa (đơn vị loại Khoa) đang dùng
 		frm.set_query("specialty", () => ({
-			filters: { tc_unit_type: "Department", disabled: 0 },
+			filters: { tc_unit_type: "Hospital Department", disabled: 0 },
 		}));
 		// A-122/A-154: chỉ thị mặc định đúng phương pháp và đúng loại chỉ thị của bộ (trống = 5/6; server lọc, kiểm lại)
 		frm.set_query("default_ci_item", () => ({

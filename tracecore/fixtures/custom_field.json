@@ -608,11 +608,11 @@
   "fieldname": "tc_unit_type",
   "fieldtype": "Select",
   "label": "Unit Type",
-  "options": "\nDepartment\nWard\nOperating Room\nProcedure Room\nPatient Room\nOther",
+  "options": "\nHospital Department\nWard\nOperating Room\nProcedure Room\nPatient Room\nOther",
   "in_standard_filter": 1,
   "in_list_view": 1,
   "insert_after": "parent_department",
-  "description": "Department, ward or room in the department tree (A-167). A department under the root gets Department automatically."
+  "description": "Department, ward or room in the department tree (A-167). A department used by TraceCore gets Hospital Department automatically."
  },
  {
   "doctype": "Custom Field",

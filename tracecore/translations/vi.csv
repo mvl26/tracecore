@@ -12226,7 +12226,7 @@ Patient Room,Phòng bệnh,Department
 Procedure Room,Phòng thủ thuật,Department
 Ward,Buồng,Department
 Other,Khác,Department
-Department,Khoa,Care Unit
+Hospital Department,Khoa,Care Unit
 Ward,Buồng,Care Unit
 Operating Room,Phòng mổ,Care Unit
 Procedure Room,Phòng thủ thuật,Care Unit
@@ -12246,7 +12246,7 @@ Still missing for {0}: {1}.,Còn thiếu theo {0}: {1}.
 Surgical Procedure Standard Set,Bộ tiêu chuẩn của loại hình phẫu thuật
 Unit Code,Mã đơn vị,Department
 Unit Type,Loại đơn vị,Department
-"Department, ward or room in the department tree (A-167). A department under the root gets Department automatically.","Khoa, buồng hoặc phòng trong cây khoa. Khoa ngay dưới gốc tự nhận loại Khoa.",Department
+"Department, ward or room in the department tree (A-167). A department used by TraceCore gets Hospital Department automatically.","Khoa, buồng hoặc phòng trong cây khoa. Khoa dùng TraceCore tự nhận loại Khoa.",Department
 QR code KP-#### issued by TraceCore; it is never reused.,Mã QR KP-#### do TraceCore cấp; không cấp lại.,Department
 Unit type {0} is not valid.,Loại đơn vị {0} không hợp lệ.
 a department without a unit type,khoa chưa có loại đơn vị
@@ -12256,3 +12256,4 @@ packs at the department: {0},gói đang ở khoa: {0}
 {0} cannot be placed under {1} ({2}).,{0} không thể đặt dưới {1} ({2}).
 {0} is not an active room of {1}.,{0} không phải phòng đang dùng của {1}.
 {0} requests were sent for the standard sets.,Đã gửi {0} đề nghị cho các bộ tiêu chuẩn.
+Hospital Department,Khoa,Department

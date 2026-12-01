@@ -6,7 +6,7 @@
 
 import frappe
 
-DEPARTMENT = "Department"
+DEPARTMENT = "Hospital Department"  # không dùng "Department": trùng nhãn ERPNext dịch "Tên khoa"
 WARD = "Ward"
 ROOM_TYPES = ("Operating Room", "Procedure Room", "Patient Room", "Other")
 UNIT_TYPES = (DEPARTMENT, WARD, *ROOM_TYPES)
