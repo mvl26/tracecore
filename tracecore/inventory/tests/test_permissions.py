@@ -25,6 +25,24 @@ def user_for(role):
 	return factories.make_user(f"perm-{role.replace(chr(32), chr(45)).lower()}@example.com", [role])
 
 
+class TestMaximumStockPermission(IsolatedTestCase):
+	"""FR-M6-10: Tồn tối đa là dòng con của Item, quyền theo ma trận Item (R09 sửa; R01 chỉ đọc)."""
+
+	@classmethod
+	def setUpClass(cls):
+		super().setUpClass()
+		permissions.ensure_permissions()
+
+	def test_r09_may_edit_and_r01_may_only_read_the_item_holding_the_maximum(self):
+		self.assertTrue(frappe.has_permission("Item", "write", user=user_for("TC R09")))
+		self.assertTrue(frappe.has_permission("Item", "read", user=user_for("TC R01")))
+		self.assertFalse(frappe.has_permission("Item", "write", user=user_for("TC R01")))
+
+	def test_the_maximum_field_exists_on_item_reorder(self):
+		field = frappe.get_meta("Item Reorder").get_field("tc_max_qty")
+		self.assertEqual((field.fieldtype, field.non_negative), ("Float", 1))
+
+
 class TestInventoryPermissions(IsolatedTestCase):
 	@classmethod
 	def setUpClass(cls):

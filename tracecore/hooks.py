@@ -22,6 +22,7 @@ fixtures = [
 		"dt": "Custom Field",
 		"or_filters": [
 			["name", "like", "Item-tc_%"],
+			["name", "like", "Item Reorder-tc_%"],  # FEAT-105 (A-167 P10): tồn tối đa theo kho
 			["name", "like", "Stock Entry-tc_%"],
 			["name", "like", "Stock Entry Detail-tc_%"],
 			["name", "like", "Employee-tc_%"],

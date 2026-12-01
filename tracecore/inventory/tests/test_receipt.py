@@ -148,6 +148,65 @@ class TestReceiptPosting(ReceiptCase):
 		self.assertTrue(any(m.get("indicator") == "orange" for m in messages), msg=messages)
 
 
+class TestReceiptOverMaximum(ReceiptCase):
+	"""FR-M6-10, điểm chốt c1: nhập làm tồn vượt tối đa chỉ cảnh báo, vẫn ghi sổ."""
+
+	def set_maximum(self, code, maximum, warehouse=None):
+		item = frappe.get_doc("Item", code)
+		item.set("reorder_levels", [])
+		item.append(
+			"reorder_levels",
+			{
+				"warehouse": warehouse or self.warehouse,
+				"warehouse_reorder_level": 0,
+				"warehouse_reorder_qty": 0,
+				"material_request_type": "Purchase",
+				"tc_max_qty": maximum,
+			},
+		)
+		item.save(ignore_permissions=True)
+
+	def warned(self):
+		return [m for m in frappe.local.message_log if "exceed the maximum" in str(m)]
+
+	@bru("BRU-INV-001")
+	def test_receipt_over_the_maximum_warns_and_still_posts(self):
+		cssd_item("F105-RM-1")
+		self.set_maximum("F105-RM-1", 10)
+		entry = self.receipt([line("F105-RM-1", "LOT-RM1", FAR, qty=12)])
+		self.assertEqual(entry.docstatus, 1)
+		self.assertEqual(bin_values("F105-RM-1", self.warehouse).actual_qty, 12)
+		self.assertTrue(self.warned())
+
+	def test_receipt_reaching_exactly_the_maximum_does_not_warn(self):
+		cssd_item("F105-RM-2")
+		self.set_maximum("F105-RM-2", 10)
+		self.receipt([line("F105-RM-2", "LOT-RM2", FAR, qty=10)])
+		self.assertFalse(self.warned())
+
+	def test_two_rows_of_the_same_item_and_warehouse_are_added_up(self):
+		cssd_item("F105-RM-3")
+		self.set_maximum("F105-RM-3", 10)
+		self.receipt([line("F105-RM-3", "LOT-RM3A", FAR, qty=6), line("F105-RM-3", "LOT-RM3B", FAR, qty=6)])
+		self.assertTrue(self.warned())
+
+	def test_stock_already_there_counts_toward_the_maximum(self):
+		cssd_item("F105-RM-4")
+		self.set_maximum("F105-RM-4", 10)
+		self.receipt([line("F105-RM-4", "LOT-RM4A", FAR, qty=8)], document_no="PGH-A")
+		self.assertFalse(self.warned())
+		self.receipt([line("F105-RM-4", "LOT-RM4B", FAR, qty=3)], document_no="PGH-B")
+		self.assertTrue(self.warned())
+		self.assertEqual(bin_values("F105-RM-4", self.warehouse).actual_qty, 11)
+
+	def test_a_maximum_of_another_warehouse_does_not_apply(self):
+		cssd_item("F105-RM-5")
+		other = factories.make_warehouse("F105 Kho khac")
+		self.set_maximum("F105-RM-5", 1, warehouse=other)
+		self.receipt([line("F105-RM-5", "LOT-RM5", FAR, qty=50)])
+		self.assertFalse(self.warned())
+
+
 class TestReceiptRules(ReceiptCase):
 	@bru("BRU-INV-001")
 	def test_expired_lot_blocked(self):

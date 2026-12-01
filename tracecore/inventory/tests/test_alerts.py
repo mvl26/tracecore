@@ -49,6 +49,27 @@ class AlertCase(ConsumeCase):
 			frappe.db.set_value("Item Reorder", {"parent": item}, "warehouse_reorder_qty", 0)
 		return doc
 
+	def set_maximum(self, maximum, warehouse=None, item=ITEM, minimum=0):
+		"""Đặt tồn tối đa của kho (xóa hàng cũ); ``maximum=None`` bỏ dòng. ERPNext cần số lượng đặt lại > 0 khi có tối thiểu."""
+		doc = frappe.get_doc("Item", item)
+		doc.set("reorder_levels", [])
+		if maximum is not None:
+			doc.append(
+				"reorder_levels",
+				{
+					"warehouse": warehouse or self.warehouse,
+					"warehouse_reorder_level": minimum,
+					"warehouse_reorder_qty": 1 if minimum else 0,
+					"material_request_type": "Purchase",
+					"tc_max_qty": maximum,
+				},
+			)
+		doc.save()
+		return doc
+
+	def above(self):
+		return {(row["item"], row["warehouse"]): row for row in alerts.above_maximum()}
+
 	def below(self):
 		return {(row["item"], row["warehouse"]): row for row in alerts.below_minimum()}
 
@@ -132,6 +153,65 @@ class TestUnconfigured(AlertCase):
 		self.assertNotIn(ITEM, {row["item"] for row in alerts.unconfigured_items()})
 
 
+class TestAboveMaximum(AlertCase):
+	"""FR-M6-10: tồn thực tế > tồn tối đa của kho → Dư thừa. ITEM có 15 đơn vị ở kho test."""
+
+	def test_stock_over_the_maximum_is_listed_with_the_excess(self):
+		self.set_maximum(10)
+		row = self.above()[(ITEM, self.warehouse)]
+		self.assertEqual((row["qty"], row["maximum"], row["excess"]), (15, 10, 5))
+
+	def test_stock_equal_to_or_under_the_maximum_is_not_listed(self):
+		self.set_maximum(15)
+		self.assertNotIn((ITEM, self.warehouse), self.above())
+		self.set_maximum(16)
+		self.assertNotIn((ITEM, self.warehouse), self.above())
+
+	def test_no_maximum_never_alerts(self):
+		self.set_maximum(0)
+		self.assertNotIn((ITEM, self.warehouse), self.above())
+		self.set_maximum(None)
+		self.assertNotIn((ITEM, self.warehouse), self.above())
+
+	def test_only_the_warehouse_over_its_own_maximum_is_listed(self):
+		doc = self.set_maximum(10)
+		doc.append(
+			"reorder_levels",
+			{
+				"warehouse": self.other_warehouse,
+				"warehouse_reorder_level": 0,
+				"warehouse_reorder_qty": 0,
+				"material_request_type": "Purchase",
+				"tc_max_qty": 10,
+			},
+		)
+		doc.save()  # kho khác không có tồn → không vượt
+		self.assertEqual(sorted(self.above()), [(ITEM, self.warehouse)])
+
+	def test_overview_carries_above_maximum_and_minimum_logic_is_unchanged(self):
+		self.set_maximum(10, minimum=5)  # tối thiểu 5 ≤ tồn 15: không thiếu; tồn 15 > tối đa 10: dư
+		overview = alerts.overview()
+		self.assertIn(
+			(ITEM, self.warehouse), {(r["item"], r["warehouse"]) for r in overview["above_maximum"]}
+		)
+		self.assertNotIn((ITEM, self.warehouse), self.below())  # FR-M6-06 không đổi nghĩa
+
+
+class TestProjectedOverMaximum(AlertCase):
+	def test_adding_to_stock_crosses_the_maximum_only_when_strictly_above(self):
+		self.set_maximum(20)
+		pair = (ITEM, self.warehouse)
+		self.assertEqual(alerts.projected_over_max({pair: 5}), [])  # 15 + 5 = 20: bằng tối đa
+		(row,) = alerts.projected_over_max({pair: 6})
+		self.assertEqual((row["qty_now"], row["qty_after"], row["maximum"], row["excess"]), (15, 21, 20, 1))
+
+	def test_other_warehouse_and_empty_additions(self):
+		self.set_maximum(20)
+		self.assertEqual(alerts.projected_over_max({(ITEM, self.other_warehouse): 99}), [])
+		self.assertEqual(alerts.projected_over_max({}), [])
+		self.assertEqual(alerts.projected_over_max({(ITEM, self.warehouse): 0}), [])
+
+
 class TestRunDaily(AlertCase):
 	def run_with_spy(self):
 		with patch("tracecore.inventory.alerts.notification.emit") as emit:
@@ -150,6 +230,15 @@ class TestRunDaily(AlertCase):
 		self.assertEqual(summary["below_minimum"], len([s for s in sent if s[0] == "STOCK_BELOW_MIN"]))
 		self.assertEqual(summary["expiring"], len([s for s in sent if s[0] == "BATCH_EXPIRING"]))
 
+	def test_a_notification_is_sent_for_each_stock_above_maximum(self):  # FR-M6-10
+		self.set_maximum(10)
+		summary, sent = self.run_with_spy()
+		self.assertIn(("STOCK_ABOVE_MAX", "Item", ITEM), sent)
+		self.assertEqual(summary["above_maximum"], len([s for s in sent if s[0] == "STOCK_ABOVE_MAX"]))
+		self.set_maximum(15)
+		_summary, sent = self.run_with_spy()
+		self.assertNotIn(("STOCK_ABOVE_MAX", "Item", ITEM), sent)
+
 	def test_an_item_without_a_minimum_sends_no_stock_alert(self):
 		self.set_minimum(None)
 		_summary, sent = self.run_with_spy()
@@ -159,7 +248,9 @@ class TestRunDaily(AlertCase):
 		self.set_minimum(20)
 		with patch("tracecore.inventory.alerts.notification.emit", side_effect=RuntimeError("boom")):
 			summary = alerts.run_daily()
-		self.assertEqual(summary["failed"], summary["below_minimum"] + summary["expiring"])
+		self.assertEqual(
+			summary["failed"], summary["below_minimum"] + summary["above_maximum"] + summary["expiring"]
+		)
 
 	def test_the_job_is_scheduled_every_morning_and_events_exist(self):
 		self.assertIn(
@@ -167,7 +258,7 @@ class TestRunDaily(AlertCase):
 		)
 		from tracecore.core import notification
 
-		for event in ("STOCK_BELOW_MIN", "BATCH_EXPIRING"):
+		for event in ("STOCK_BELOW_MIN", "STOCK_ABOVE_MAX", "BATCH_EXPIRING"):
 			self.assertIn(event, notification.EVENTS)
 			self.assertIn("TC R09", notification.EVENTS[event][4])
 
