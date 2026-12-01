@@ -32,7 +32,9 @@ class AlertCase(IsolatedTestCase):
 		filters = {"event_code": EVENT, "channel": "In App"}
 		if user:
 			filters["recipient"] = user
-		return frappe.get_all("Notification Delivery", filters=filters, fields=["name", "recipient", "ref_name"])
+		return frappe.get_all(
+			"Notification Delivery", filters=filters, fields=["name", "recipient", "ref_name"]
+		)
 
 
 class TestParNearLimit(AlertCase):

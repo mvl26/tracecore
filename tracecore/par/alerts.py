@@ -47,7 +47,9 @@ def _message(result) -> str:
 	lines = [_("Warning threshold: {0} cycles left.").format(result["warn_at"])]
 	for row in result["instruments"]:
 		lines.append(
-			_("Instrument {0}: {1} cycles left").format(row["instrument_name"] or row["instrument"], row["remaining"])
+			_("Instrument {0}: {1} cycles left").format(
+				row["instrument_name"] or row["instrument"], row["remaining"]
+			)
 		)
 	return "\n".join(lines)
 
@@ -66,6 +68,8 @@ def on_set_released(ctx: dict) -> None:
 		subject = _("Set {0} ({1}) has {2} cycles left").format(
 			set_id, ctx.get("set_type") or "-", "-" if remaining is None else remaining
 		)
-		notification.emit(EVENT, frappe._dict(doctype="Set Unit", name=set_unit), subject, message=_message(result))
+		notification.emit(
+			EVENT, frappe._dict(doctype="Set Unit", name=set_unit), subject, message=_message(result)
+		)
 	except Exception:
 		frappe.log_error(title=f"FEAT-105 T6 par alert {set_unit}")

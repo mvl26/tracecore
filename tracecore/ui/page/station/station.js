@@ -959,7 +959,11 @@ class TraceCoreStation {
 												__("Urgent", null, "Notification Center")
 										  )}</b> `
 										: ""
-								}${esc(row.subject)}</span>
+								}${esc(row.subject)}${
+								row.message
+									? `<span class="tc-notify-message">${esc(row.message)}</span>`
+									: ""
+							}</span>
 								<button type="button" class="tc-btn tc-btn-secondary" data-action="read-notification" data-name="${esc(
 									row.name
 								)}">${esc(__("Mark as read"))}</button>

@@ -16,7 +16,7 @@ const DASH_SECTIONS = [
 		key: "actions",
 		label: "Needs action",
 		icon: "notification",
-		blocks: ["overrides", "recalls", "par", "equipment", "certificates", "stock"],
+		blocks: ["overrides", "recalls", "par", "equipment", "certificates", "stock", "sterile"],
 	},
 	{ key: "sets", label: "Instrument sets", icon: "tool", blocks: ["sets"] },
 	{ key: "failures", label: "Failed batches", icon: "solid-warning", blocks: ["failures"] },
@@ -252,6 +252,10 @@ frappe.pages["tc-dashboard"].on_page_load = function (wrapper) {
 	}
 
 	function date(value) {
+		return value ? frappe.datetime.str_to_user(value) : "";
+	}
+
+	function datetime(value) {
 		return value ? frappe.datetime.str_to_user(value) : "";
 	}
 
@@ -571,6 +575,38 @@ frappe.pages["tc-dashboard"].on_page_load = function (wrapper) {
 			sterile.by_set_type,
 			__("no packs in the sterile store", null, DASH_CTX)
 		);
+		if (sterile.alerts) {
+			$("<h4></h4>").text(__("Sterile stock alerts", null, DASH_CTX)).appendTo(box);
+			table(
+				box,
+				sterileAlertColumns(),
+				sterile.alerts,
+				__("no sterile stock alert", null, DASH_CTX)
+			);
+		}
+	}
+
+	function sterileAlertColumns() {
+		return [
+			{ label: __("Set type", null, DASH_CTX), value: (r) => r.set_type },
+			{ label: __("In stock", null, DASH_CTX), num: true, value: (r) => r.qty },
+			{
+				label: __("Minimum – maximum", null, DASH_CTX),
+				num: true,
+				value: (r) =>
+					(r.min_qty === null || r.min_qty === undefined ? "–" : r.min_qty) +
+					" – " +
+					(r.max_qty === null || r.max_qty === undefined ? "–" : r.max_qty),
+			},
+			{
+				label: __("State", null, DASH_CTX),
+				value: (r) =>
+					r.state === "Shortage"
+						? "▼ " + __("Shortage", null, DASH_CTX)
+						: "▲ " + __("Excess", null, DASH_CTX),
+			},
+			{ label: __("Since", null, DASH_CTX), value: (r) => datetime(r.since) },
+		];
 	}
 
 	function renderOutput(output) {
@@ -610,7 +646,15 @@ frappe.pages["tc-dashboard"].on_page_load = function (wrapper) {
 	}
 
 	function renderActions(blocks) {
-		const names = ["overrides", "recalls", "par", "equipment", "certificates", "stock"];
+		const names = [
+			"overrides",
+			"recalls",
+			"par",
+			"equipment",
+			"certificates",
+			"stock",
+			"sterile",
+		];
 		if (!names.some((name) => blocks[name])) return;
 		const box = section(__("Needs action", null, DASH_CTX));
 		const grid = $("<div class='tc-dash-cards'></div>").appendTo(box);
@@ -689,6 +733,17 @@ frappe.pages["tc-dashboard"].on_page_load = function (wrapper) {
 				blocks.par.rows,
 				__("no set near its par", null, DASH_CTX)
 			);
+		if (blocks.sterile)
+			actionCard(
+				grid,
+				__("Sterile store shortage or excess", null, DASH_CTX),
+				blocks.sterile.alerts.length,
+				null,
+				null,
+				sterileAlertColumns(),
+				blocks.sterile.alerts.slice(0, 5),
+				__("no sterile stock alert", null, DASH_CTX)
+			);
 		if (blocks.equipment)
 			actionCard(
 				grid,
@@ -760,6 +815,25 @@ frappe.pages["tc-dashboard"].on_page_load = function (wrapper) {
 			);
 			actionCard(
 				grid,
+				__("Items above maximum stock", null, DASH_CTX),
+				blocks.stock.above_maximum.length,
+				"Item",
+				null,
+				[
+					{ label: __("Item", null, DASH_CTX), value: (r) => r.item_name || r.item },
+					{ label: __("Warehouse", null, DASH_CTX), value: (r) => r.warehouse },
+					{
+						label: __("In stock / maximum", null, DASH_CTX),
+						num: true,
+						value: (r) => r.qty + "/" + r.maximum,
+					},
+					{ label: __("Excess", null, DASH_CTX), num: true, value: (r) => r.excess },
+				],
+				blocks.stock.above_maximum.slice(0, 5),
+				__("no item above maximum", null, DASH_CTX)
+			);
+			actionCard(
+				grid,
 				__("Batches expiring within 30 days", null, DASH_CTX),
 				blocks.stock.expiring.length,
 				"Batch",
@@ -778,7 +852,9 @@ frappe.pages["tc-dashboard"].on_page_load = function (wrapper) {
 	function actionCount(blocks) {
 		const count = (block) => (block ? block.count : 0);
 		const stock = blocks.stock
-			? blocks.stock.below_minimum.length + blocks.stock.expiring.length
+			? blocks.stock.below_minimum.length +
+			  blocks.stock.above_maximum.length +
+			  blocks.stock.expiring.length
 			: 0;
 		return (
 			count(blocks.overrides) +
@@ -786,6 +862,7 @@ frappe.pages["tc-dashboard"].on_page_load = function (wrapper) {
 			count(blocks.par) +
 			count(blocks.equipment) +
 			count(blocks.certificates) +
+			(blocks.sterile ? blocks.sterile.alerts.length : 0) +
 			stock
 		);
 	}

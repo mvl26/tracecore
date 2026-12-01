@@ -12335,3 +12335,14 @@ Open stock alert of this warehouse (set by the daily job).,Cảnh báo tồn đa
 Warning threshold: {0} cycles left.,Ngưỡng cảnh báo: còn {0} chu trình.,
 Instrument {0}: {1} cycles left,Dụng cụ {0}: còn {1} chu trình,
 Set {0} ({1}) has {2} cycles left,Bộ {0} ({1}) còn {2} chu trình,
+Sterile stock alerts,Cảnh báo tồn kho vô khuẩn,Operations Dashboard
+no sterile stock alert,không có cảnh báo tồn kho vô khuẩn,Operations Dashboard
+In stock,Tồn,Operations Dashboard
+Minimum – maximum,Tối thiểu – tối đa,Operations Dashboard
+Since,Từ lúc,Operations Dashboard
+Shortage,Thiếu,Operations Dashboard
+Excess,Dư,Operations Dashboard
+Sterile store shortage or excess,Kho vô khuẩn thiếu hoặc dư,Operations Dashboard
+Items above maximum stock,Vật tư vượt tồn tối đa,Operations Dashboard
+In stock / maximum,Tồn / tối đa,Operations Dashboard
+no item above maximum,không có vật tư vượt tồn tối đa,Operations Dashboard
