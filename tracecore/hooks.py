@@ -99,6 +99,8 @@ page_js = {
 		"public/js/tc_scan_burst.js",
 		# FEAT-052 A-71: tiêu đề mã lỗi và Hướng dẫn xử lý dùng chung, nạp trước các màn
 		"public/js/station_error.js",
+		# FEAT-105 T5: số chu trình còn lại khi quét bộ, dùng chung T1/T5/T7/T8
+		"public/js/station_cycles.js",
 		"public/js/station_t4.js",
 		"public/js/station_t6.js",
 		# A-110: chương trình theo máy của loại bộ, dùng chung cho T2 và T5

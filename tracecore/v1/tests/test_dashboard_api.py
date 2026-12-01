@@ -114,8 +114,8 @@ class TestSummaryContent(DashboardCase):
 		self.assertEqual([row["status"] for row in blocks["sets"]], list(api.board.SET_STATUSES))
 		self.assertEqual(set(blocks["output"]), {"station", "user", "equipment"})
 		self.assertEqual(set(blocks["failures"]), {"load", "wash"})
-		self.assertEqual(set(blocks["sterile"]), {"total", "by_set_type", "expiring"})
-		self.assertEqual(set(blocks["stock"]), {"below_minimum", "expiring"})
+		self.assertEqual(set(blocks["sterile"]), {"total", "by_set_type", "expiring", "alerts"})
+		self.assertEqual(set(blocks["stock"]), {"below_minimum", "above_maximum", "expiring"})
 		for name in ("par", "overrides", "recalls", "certificates", "equipment"):
 			self.assertEqual(set(blocks[name]), {"count", "rows"}, name)
 		self.assertIn("ZONE-CLEAN", [row["value"] for row in result["options"]["zones"]])

@@ -231,7 +231,10 @@ def _sync_stock_alerts():
 	"""Đưa trạng thái cảnh báo tồn (``Item Reorder.tc_stock_alert``) về đúng thực tế và báo **một lần** khi đổi trạng thái
 	(FEAT-105 T6, AC-105-2: không gửi trùng; cùng luật điểm chốt (a) của kho vô khuẩn). Hết lệch hoặc đổi loại thì đóng
 	thông báo cũ của vật tư, nhưng chỉ khi không còn kho nào của vật tư đó ở trạng thái cũ. Gửi lỗi thì không ghi trạng thái
-	để lần chạy sau thử lại. Trả ``(đã báo Below, đã báo Above, số lỗi gửi)``."""
+	để lần chạy sau thử lại. Trả ``(đã báo Below, đã báo Above, số lỗi gửi)``.
+
+	Đóng/mở dựa trên **thông báo đang mở** của vật tư chứ không chỉ dòng mức tồn: người dùng xóa rồi thêm lại dòng mức tồn
+	(tên dòng đổi, mất trạng thái cũ) thì vẫn không báo trùng khi còn lệch, và vẫn đóng thông báo khi hết lệch."""
 	wanted = {}
 	for row in below_minimum():
 		wanted.setdefault(row["level"], (BELOW, row))
@@ -242,7 +245,6 @@ def _sync_stock_alerts():
 		filters={"parenttype": "Item", "tc_stock_alert": ["in", [BELOW, ABOVE]]},
 		fields=["name", "parent", "tc_stock_alert"],
 	)
-	reopened = []  # (vật tư, trạng thái cũ) đã rời trạng thái cũ
 	for level in current:
 		new = wanted.get(level.name, (None,))[0]
 		if new != level.tc_stock_alert:
@@ -252,29 +254,49 @@ def _sync_stock_alerts():
 				{"tc_stock_alert": "", "tc_stock_alert_since": None},
 				update_modified=False,
 			)
-			reopened.append((level.parent, level.tc_stock_alert))
+	open_items = {state: _open_alert_items(event) for state, event in STATE_EVENTS.items()}
 	sent = {BELOW: 0, ABOVE: 0}
 	failed = 0
 	state_now = {level.name: level.tc_stock_alert for level in current}
 	for name, (state, row) in wanted.items():
 		if state_now.get(name) == state:
 			continue
-		if _send(STATE_EVENTS[state], "Item", row["item"], _stock_subject(state, row)):
-			failed += 1
-			continue
+		if row["item"] not in open_items[state]:  # vật tư đã có thông báo đang mở cùng loại thì không gửi lại
+			if _send(STATE_EVENTS[state], "Item", row["item"], _stock_subject(state, row)):
+				failed += 1
+				continue
+			open_items[state].add(row["item"])
+			sent[state] += 1
 		frappe.db.set_value(
 			"Item Reorder",
 			name,
 			{"tc_stock_alert": state, "tc_stock_alert_since": now_datetime()},
 			update_modified=False,
 		)
-		sent[state] += 1
-	for item, old in dict.fromkeys(reopened):
-		if not frappe.db.exists(
-			"Item Reorder", {"parent": item, "parenttype": "Item", "tc_stock_alert": old}
-		):
-			notification.resolve(STATE_EVENTS[old], "Item", item)
+	for state, items in open_items.items():
+		for item in items:
+			if not frappe.db.exists(
+				"Item Reorder", {"parent": item, "parenttype": "Item", "tc_stock_alert": state}
+			):
+				notification.resolve(STATE_EVENTS[state], "Item", item)
 	return sent[BELOW], sent[ABOVE], failed
+
+
+def _open_alert_items(event):
+	"""Vật tư đang có thông báo ``event`` chưa đọc trên chuông (của bất kỳ người nhận nào)."""
+	return set(
+		frappe.get_all(
+			"Notification Delivery",
+			filters={
+				"event_code": event,
+				"ref_doctype": "Item",
+				"channel": notification.IN_APP,
+				"status": "Sent",
+			},
+			pluck="ref_name",
+			distinct=True,
+		)
+	)
 
 
 def run_daily():

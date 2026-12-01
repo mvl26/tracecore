@@ -1,5 +1,5 @@
 /* global tcPackLabelHtml, tcErrorTitle, tcGuideButton */
-/* global uuid4, clientTs, esc */
+/* global uuid4, clientTs, esc, tcCyclesRemainingHtml */
 // Màn T7 cấp phát (SCR-12 kiosk, SCR-36 PDA, FEAT-026) trên Page station.
 // Frappe nối file này sau station.js (hook page_js) nên dùng chung uuid4/clientTs/esc.
 // TraceCoreStation giao cho T7Issue khi trạm là bước T7; một ô quét duy nhất: chọn khoa -> quét từng gói (Cycle ID)
@@ -103,6 +103,7 @@ class T7Issue {
 			(res) => {
 				this.notice = null;
 				this.issue = res.issue;
+				this.scanned = res.issue.scanned || null; // FEAT-105 T5: số chu trình còn lại của gói vừa quét
 				this.show();
 				this.loadContext();
 			}
@@ -514,6 +515,7 @@ class T7Issue {
 			state,
 			`<div class="tc-t7">
 				<div data-region="notice">${this.noticeHtml()}</div>
+				${this.scannedHtml()}
 				${this.bodyHtml()}
 			</div>`
 		);
@@ -521,6 +523,19 @@ class T7Issue {
 		this.fieldError = null;
 		this.focusDialog();
 		this.initPad();
+	}
+
+	scannedHtml() {
+		const scanned = this.issue && !this.done ? this.scanned : null;
+		if (!scanned || !scanned.cycles_remaining) return "";
+		return `<div class="tc-t7-scanned" data-region="scanned">
+			<span class="tc-code">${esc(scanned.cycle_id)}</span>
+			${
+				typeof tcCyclesRemainingHtml === "function"
+					? tcCyclesRemainingHtml(scanned.cycles_remaining)
+					: ""
+			}
+		</div>`;
 	}
 
 	focusDialog() {

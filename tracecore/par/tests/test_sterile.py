@@ -36,9 +36,9 @@ class SterileCase(IsolatedTestCase):
 			**values,
 		)
 
-	def stock(self, count, expiry_days=30, status="In Sterile Stock"):
+	def stock(self, count, expiry_days=30, status="In Sterile Stock", **fields):
 		return [
-			make_released_pack(set_type=self.set_type, status=status, expiry_days=expiry_days)
+			make_released_pack(set_type=self.set_type, status=status, expiry_days=expiry_days, **fields)
 			for _i in range(count)
 		]
 
@@ -63,7 +63,7 @@ class TestCount(SterileCase):
 		self.stock(1, expiry_days=-1)  # quá hạn hôm qua
 		self.stock(1, status="Issued")
 		self.stock(1, status="Quarantine")
-		self.stock(1, status="Void")
+		self.stock(1, status="Void", void_reason="Torn")
 		self.assertEqual(sterile.count_in_stock([self.set_type]), {self.set_type: 2})
 
 	def test_pack_expiring_today_is_still_counted(self):
@@ -209,10 +209,11 @@ class TestValidate(SterileCase):
 
 	def test_r02_can_write_and_r08_cannot(self):
 		par = self.par()
+		r08 = make_user("sterile.r08@example.com", ["TC R08"])  # tạo user khi còn là Administrator
 		self.addCleanup(frappe.set_user, "Administrator")
 		frappe.set_user(self.r02)
 		self.assertTrue(frappe.has_permission("Par Level", "write", doc=par))
-		frappe.set_user(make_user("sterile.r08@example.com", ["TC R08"]))
+		frappe.set_user(r08)
 		self.assertFalse(frappe.has_permission("Par Level", "write", doc=par))
 
 
