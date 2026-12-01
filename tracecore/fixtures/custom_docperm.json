@@ -8016,6 +8016,7 @@
  },
  {
   "create": 1,
+  "delete": 1,
   "doctype": "Custom DocPerm",
   "export": 1,
   "name": "aa9f037c5a",
@@ -8031,6 +8032,7 @@
  },
  {
   "create": 1,
+  "delete": 1,
   "doctype": "Custom DocPerm",
   "export": 1,
   "name": "f473ec24e0",

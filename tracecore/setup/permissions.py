@@ -10,7 +10,7 @@ from pathlib import Path
 
 import frappe
 
-from tracecore.core.audit import MASTER_DOCTYPES
+from tracecore.core.audit import MASTER_DOCTYPES, master_delete_roles
 
 # R01-R10 (SEC #13) + R11-R13 KSNK toàn viện (A-113 a, FEAT-056)
 ROLE_CODES = tuple(f"R{i:02d}" for i in range(1, 14))
@@ -31,8 +31,8 @@ AMENDED_ELSEWHERE = frozenset({"Item", "Stock Entry"})
 NO_CREATE_DOCTYPES = frozenset({"Set Unit", "Recall Order"})
 
 # FEAT-004 A-37 d (FR-M9-16): R10 (ký hiệu W) được cờ delete trên danh mục; on_trash (`audit.block_delete`) vẫn chặn
-# khi danh mục đã có giao dịch liên kết. Mọi vai trò/DocType khác không bao giờ có delete.
-MASTER_DELETE_ROLE = "R10"
+# khi danh mục đã có giao dịch liên kết. Ngoại lệ theo `audit.MASTER_DELETE_EXTRA_ROLES` (A-167: R01, R02 xóa
+# Bệnh nhân); mọi vai trò/DocType khác không bao giờ có delete.
 
 # Quyền thêm theo amendment cho vai trò ngoài R01-R10 (ký hiệu SEC như ma trận, không bao giờ có delete):
 # Instrument: System Manager đọc/ghi (FEAT-014, A-06 I15).
@@ -138,7 +138,7 @@ def build_custom_docperms(existing_doctypes: set[str] | None = None) -> list[dic
 			continue
 		for code in ROLE_CODES:
 			flags = flags_for(row.doctype, row.permissions[code])
-			if code == MASTER_DELETE_ROLE and row.doctype in MASTER_DOCTYPES:
+			if row.doctype in MASTER_DOCTYPES and ROLE_NAMES[code] in master_delete_roles(row.doctype):
 				# FR-M9-16 (A-37 d, A-165): R10 xóa được mọi danh mục; on_trash còn chặn bản ghi đã có giao dịch
 				flags = {**(flags or {"read": 1}), "delete": 1}
 			if not flags:

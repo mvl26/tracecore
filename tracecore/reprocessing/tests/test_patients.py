@@ -96,13 +96,66 @@ class TestPatientRecord(PatientCase):
 		with self.assertRaises(frappe.LinkExistsError):
 			frappe.delete_doc("Patient", used)
 
+	def test_r01_r02_delete_an_unused_patient_but_not_one_with_usage(self):
+		# FR-M9-37: R01, R02, R10 tạo, sửa hoặc xóa Bệnh nhân; đã có lần sử dụng thì chỉ vô hiệu
+		self.confirm()
+		used = frappe.db.get_value("Patient", {"patient_code_hash": crypto.patient_hash(CODE)}, "name")
+		users = {
+			"TC R01": make_user("r01-del-104@example.com", roles=["TC R01"]),
+			"TC R02": make_user("r02-del-104@example.com", roles=["TC R02"]),
+		}
+		self.addCleanup(frappe.set_user, "Administrator")
+		for index, (role, user) in enumerate(users.items()):
+			frappe.set_user("Administrator")
+			unused = patients.ensure(f"BN10400002{index}", self.dept)
+			frappe.set_user(user)
+			frappe.delete_doc("Patient", unused)
+			self.assertFalse(frappe.db.exists("Patient", unused), role)
+			with self.assertRaises(frappe.LinkExistsError):
+				frappe.delete_doc("Patient", used)
+
 	def test_permissions_follow_the_matrix(self):
 		perms = {p.role: p for p in frappe.get_meta("Patient").permissions if not p.permlevel}
 		for role in ("TC R01", "TC R02", "TC R10"):
 			self.assertTrue(perms[role].write, role)
+			self.assertTrue(perms[role].delete, role)
+		self.assertFalse(perms["TC R11"].delete)
 		self.assertTrue(perms["TC R11"].read)
 		self.assertFalse(perms["TC R11"].write)
 		self.assertNotIn("TC R08", perms)
+
+
+class TestStoreNameSetting(PatientCase):
+	"""FR-M9-37.1: chỉ R01/R10 đổi cấu hình Lưu họ tên người bệnh, có Audit Log."""
+
+	def test_r01_and_r10_switch_the_setting_with_audit(self):
+		from tracecore.v1 import patient as rpc
+
+		self.addCleanup(frappe.set_user, "Administrator")
+		for role in ("TC R01", "TC R10"):
+			frappe.set_user("Administrator")
+			user = make_user(f"{role[-3:].lower()}-store-104@example.com", roles=[role])
+			frappe.set_user(user)
+			rpc.set_store_name(1)
+			self.assertTrue(patients.store_names(), role)
+			rpc.set_store_name(0)
+			self.assertFalse(patients.store_names(), role)
+		frappe.set_user("Administrator")
+		self.assertTrue(
+			frappe.get_all(
+				"Audit Log", filters={"ref_doctype": "TraceCore Settings", "action": "Update"}, limit=1
+			)
+		)
+
+	def test_other_roles_cannot_switch_the_setting(self):
+		from tracecore.v1 import patient as rpc
+
+		user = make_user("r02-store-104@example.com", roles=["TC R02"])
+		frappe.set_user(user)
+		self.addCleanup(frappe.set_user, "Administrator")
+		with self.assertRaises(frappe.PermissionError):
+			rpc.set_store_name(1)
+		self.assertFalse(patients.store_names())
 
 
 class TestUsageLinksPatient(PatientCase):
