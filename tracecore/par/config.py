@@ -14,7 +14,7 @@ from tracecore.core import audit
 
 KIND_REPROCESSING = "Reprocessing"
 KIND_STOCK = "Department Stock"
-REPROCESSING_TARGETS = ("Instrument", "Instrument Set Type")
+REPROCESSING_TARGETS = ("Instrument", "Instrument Group", "Instrument Set Type")
 STOCK_TARGETS = ("Instrument Set Type",)
 MAX_OVER_PERCENT = 20  # khoa cấp cứu được vượt tối đa 20 % không cần duyệt (BRU-PAR-005)
 TRACKED_FIELDS = (
@@ -201,6 +201,55 @@ def sync_instrument(doc) -> None:
 		new=new,
 		reason=_("Par Level {0}").format(doc.name),
 	)
+
+
+def instrument_limits(codes) -> dict:
+	"""Cơ số tái xử lý hiệu lực của dụng cụ (FR-M8-01.5, A-167 P10): ``{mã: {value, source}}``.
+
+	Thứ tự: ``Instrument.max_cycles`` > 0 (source ``Instrument``) → Par Level Reprocessing đang hiệu lực của
+	``Instrument Group`` của dụng cụ (``Group``) → chưa xác định (``value`` 0, ``source`` None). Chỉ đọc; Par Level
+	của nhóm không ghi vào ``Instrument.max_cycles``. Nơi tính duy nhất; M1 gọi qua hook ``tracecore_instrument_limits``.
+	"""
+	codes = sorted(set(codes or ()))
+	if not codes:
+		return {}
+	rows = frappe.get_all(
+		"Instrument", filters={"name": ["in", codes]}, fields=["name", "max_cycles", "instrument_group"]
+	)
+	groups = sorted(
+		{row.instrument_group for row in rows if row.instrument_group and cint(row.max_cycles) <= 0}
+	)
+	pars = (
+		{
+			par.target: cint(par.max_cycles)
+			for par in frappe.get_all(
+				"Par Level",
+				filters={
+					"par_kind": KIND_REPROCESSING,
+					"target_doctype": "Instrument Group",
+					"target": ["in", groups],
+					"is_active": 1,
+				},
+				fields=["target", "max_cycles"],
+			)
+		}
+		if groups
+		else {}
+	)
+	result = {}
+	for row in rows:
+		if cint(row.max_cycles) > 0:
+			result[row.name] = {"value": cint(row.max_cycles), "source": "Instrument"}
+		elif pars.get(row.instrument_group, 0) > 0:
+			result[row.name] = {"value": pars[row.instrument_group], "source": "Group"}
+		else:
+			result[row.name] = {"value": 0, "source": None}
+	return result
+
+
+def instrument_limits_hook(ctx: dict) -> dict:
+	"""Hook ``tracecore_instrument_limits`` cho M1: ``ctx = {codes}`` → ``{mã: {value, source}}``."""
+	return instrument_limits(ctx.get("codes"))
 
 
 def effective_set_type_cap(set_type: str) -> dict:

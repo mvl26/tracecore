@@ -8,6 +8,7 @@ from tracecore.par import check
 from tracecore.tests.factories import (
 	make_cycle,
 	make_instrument,
+	make_instrument_group,
 	make_par_level,
 	make_set_type,
 	make_set_unit,
@@ -193,6 +194,19 @@ class TestCheckPack(FrappeTestCase):
 		self.assertEqual(len(audit), 1)
 		# đã Hết vòng đời: mọi trạm chặn trước khi tới kiểm cơ số (UC-31 E2)
 		self.assertEqual(step_gate.check(unit, "T4").code, "SET_END_OF_LIFE")
+
+	def test_instrument_inherits_group_par_for_warn_and_block(self):
+		unit, codes = make_par_scene(used=95, caps={"A": None})
+		group = make_instrument_group(_code("GP"))
+		frappe.db.set_value("Instrument", codes["A"], "instrument_group", group)
+		make_par_level("Instrument Group", group, max_cycles=100)
+		par = check.evaluate(unit)
+		self.assertEqual(par["state"], "warn")
+		self.assertEqual(
+			[(r["instrument"], r["max_cycles"]) for r in par["instruments"]], [(codes["A"], 100)]
+		)
+		frappe.db.set_value("Set Unit", unit, "cycles_used", 100)
+		self.assertEqual(check.evaluate(unit)["state"], "blocked")
 
 	@bru("BRU-PAR-002")
 	def test_instrument_limit_lists_exceeded_instruments(self):

@@ -22,7 +22,7 @@ from frappe.utils import cint
 
 from tracecore.core import step_gate
 from tracecore.core.errors import Block
-from tracecore.par import override
+from tracecore.par import config, override
 
 DEFAULT_WARN_PERCENT = 10  # SRS FR-M8-03.1: "10 % hoặc 5 lần"
 DEFAULT_WARN_COUNT = 5
@@ -69,12 +69,16 @@ def _bom_instruments(unit):
 	)
 	if not codes:
 		return []
-	return frappe.get_all(
+	limits = config.instrument_limits(codes)  # cơ số riêng, chưa có thì của nhóm dụng cụ (FEAT-105)
+	rows = frappe.get_all(
 		"Instrument",
-		filters={"name": ["in", sorted(set(codes))], "max_cycles": [">", 0]},
-		fields=["name as instrument", "instrument_name", "max_cycles"],
+		filters={"name": ["in", sorted(limits)]},
+		fields=["name as instrument", "instrument_name"],
 		order_by="name asc",
 	)
+	for row in rows:
+		row["max_cycles"] = limits[row.instrument]["value"]
+	return [row for row in rows if row.max_cycles > 0]
 
 
 def _state(remaining, warn):
