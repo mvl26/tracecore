@@ -12324,4 +12324,7 @@ Sterile stock above maximum,Kho vô khuẩn vượt cơ số tối đa,
 Maximum must be at least 1 for a sterile stock par level.,Cơ số tối đa của kho vô khuẩn phải từ 1 trở lên.,
 "Sterile stock of {0}: {1} packs, minimum {2}","Kho vô khuẩn {0}: còn {1} gói, tối thiểu {2}",
 "Sterile stock of {0}: {1} packs, maximum {2}","Kho vô khuẩn {0}: còn {1} gói, tối đa {2}",
+"Sets of the same type to bring back or process first:","Bộ cùng loại nên ưu tiên thu về hoặc xử lý:",
+"waiting to be processed","đang chờ xử lý",
+"over the department par","khoa đang vượt cơ số",
 Above maximum,Dư thừa,Stock Alert
