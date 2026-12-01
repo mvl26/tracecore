@@ -743,6 +743,9 @@ tracecore_after_waste_handover_cancel = ["tracecore.costing.from_waste.on_handov
 # M1 cấp Set ID (FEAT-016, A-13 G5): (ctx {set_type}) -> {value, source} | None, cơ số tối đa nguồn của loại bộ;
 # M8 trả Par Level riêng của loại bộ, nếu không thì cơ số thấp nhất của dụng cụ trong BOM (không import chéo M1 ↔ M8).
 tracecore_set_type_cap = ["tracecore.par.config.set_type_cap"]
+# M1 đọc cơ số tái xử lý hiệu lực của dụng cụ (FEAT-105, FR-M8-01.5): (ctx {codes}) -> {mã: {value, source}};
+# M8 trả cơ số riêng, nếu chưa có thì Par Level của nhóm dụng cụ (không import chéo M1 ↔ M8).
+tracecore_instrument_limits = ["tracecore.par.config.instrument_limits_hook"]
 # M2 (FEAT-021) gọi khi lô rửa đóng: (ctx {batch, equipment, program, sets, chemicals, result}) -> None.
 #  - wash_complete: sau khi kết luận Đạt (FEAT-042 trừ hóa chất theo định mức, FEAT-046 chi phí lô)
 #  - wash_failed:   sau khi kết luận Không đạt (FEAT-030 tự tạo NC)

@@ -1,11 +1,13 @@
 import frappe
 from frappe.tests.utils import FrappeTestCase
 
+from tracecore.instrument import set_type as set_type_service
 from tracecore.par import config
 from tracecore.tests.factories import (
 	make_bom_set_type,
 	make_department,
 	make_instrument,
+	make_instrument_group,
 	make_par_level,
 	make_set_type,
 	make_set_unit,
@@ -246,3 +248,84 @@ class TestParConfig(FrappeTestCase):
 		make_instrument("PC-INS4")
 		par = make_par_level("Instrument", "PC-INS4", max_cycles=1)
 		self.assertIsNone(config.used_cycles(par))
+
+
+class TestGroupParLevel(FrappeTestCase):
+	"""FEAT-105 Task 1 (A-167 P10, FR-M8-01.5, AC-105-1): cơ số tái xử lý theo nhóm dụng cụ."""
+
+	def test_group_reprocessing_par_created(self):
+		group = make_instrument_group("GP-GRP1")
+		par = make_par_level("Instrument Group", group, max_cycles=500)
+		self.assertEqual(
+			(par.target_doctype, par.par_kind, par.max_cycles), ("Instrument Group", "Reprocessing", 500)
+		)
+
+	def test_group_par_not_allowed_for_department_stock(self):
+		group = make_instrument_group("GP-GRP2")
+		with self.assertRaises(frappe.ValidationError):
+			make_par_level(
+				"Instrument Group", group, par_kind="Department Stock", department=make_department()
+			)
+
+	def test_group_par_change_needs_reason_and_is_logged(self):
+		group = make_instrument_group("GP-GRP3")
+		par = make_par_level("Instrument Group", group, max_cycles=500)
+		par.max_cycles = 450
+		with self.assertRaises(frappe.ValidationError):
+			par.save()
+		par.reason = "Cập nhật theo IFU"
+		par.save()
+		self.assertIn(("max_cycles", "500", "450"), _history(par))
+
+	def test_group_par_does_not_touch_instrument_max_cycles(self):
+		group = make_instrument_group("GP-GRP4")
+		make_instrument("GP-INS1", group=group, max_cycles=0)
+		make_par_level("Instrument Group", group, max_cycles=500)
+		self.assertEqual(frappe.db.get_value("Instrument", "GP-INS1", "max_cycles"), 0)
+
+	def test_instrument_limits_order(self):
+		group = make_instrument_group("GP-GRP5")
+		make_par_level("Instrument Group", group, max_cycles=500)
+		make_instrument("GP-OWN", group=group, max_cycles=300)
+		make_instrument("GP-INH", group=group)
+		make_instrument("GP-NONE")
+		got = config.instrument_limits(["GP-OWN", "GP-INH", "GP-NONE"])
+		self.assertEqual(got["GP-OWN"], {"value": 300, "source": "Instrument"})
+		self.assertEqual(got["GP-INH"], {"value": 500, "source": "Group"})
+		self.assertEqual(got["GP-NONE"], {"value": 0, "source": None})
+
+	def test_inactive_group_par_is_ignored(self):
+		group = make_instrument_group("GP-GRP6")
+		make_par_level("Instrument Group", group, max_cycles=500, is_active=0)
+		make_instrument("GP-INH2", group=group)
+		self.assertEqual(config.instrument_limits(["GP-INH2"])["GP-INH2"]["value"], 0)
+
+	def test_set_type_derived_uses_group_par(self):
+		group = make_instrument_group("GP-GRP7")
+		make_par_level("Instrument Group", group, max_cycles=400)
+		make_instrument("GP-D1", group=group)
+		make_instrument("GP-D2", max_cycles=600)
+		st = make_set_type("GPD", bom=[("GP-D1", 1), ("GP-D2", 1)])
+		derived = set_type_service.derived_max_cycles(st.name)
+		self.assertEqual((derived["value"], derived["limiting"], derived["undefined"]), (400, ["GP-D1"], []))
+		self.assertEqual(config.effective_set_type_cap(st.name)["value"], 400)
+
+	def test_r01_r02_create_group_par_r08_cannot(self):
+		group = make_instrument_group("GP-GRP8")
+		for role, email, allowed in (
+			("TC R01", "gp.r01@example.com", True),
+			("TC R02", "gp.r02@example.com", True),
+			("TC R08", "gp.r08@example.com", False),
+		):
+			frappe.set_user(make_user(email, [role]))
+			self.addCleanup(frappe.set_user, "Administrator")
+			doc = frappe.get_doc(
+				{
+					"doctype": "Par Level",
+					"par_kind": "Reprocessing",
+					"target_doctype": "Instrument Group",
+					"target": group,
+				}
+			)
+			self.assertEqual(bool(frappe.has_permission("Par Level", "create", doc=doc)), allowed, role)
+			frappe.set_user("Administrator")

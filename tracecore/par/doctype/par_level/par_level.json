@@ -48,7 +48,7 @@
    "fieldtype": "Select",
    "in_list_view": 1,
    "label": "Target Type",
-   "options": "Instrument\nInstrument Set Type",
+   "options": "Instrument\nInstrument Group\nInstrument Set Type",
    "reqd": 1,
    "set_only_once": 1
   },

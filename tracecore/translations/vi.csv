@@ -2221,7 +2221,7 @@ This account cannot store packs at this station.,Tài khoản này không đư�
 Use-by date {0},Hạn dùng {0},
 Void Reason,Lý do hết hiệu lực,
 What is wrong with the pack?,Gói bị lỗi gì?,
-Par Level,Cơ số,
+Par Level,Khấu hao (cơ số tái xử lý),
 Par Level History,Lịch sử cơ số,
 Kind,Loại cơ số,
 Department Stock,Tồn khoa,
@@ -3965,7 +3965,7 @@ CSSD Group,Nhóm vật tư CSSD,
 Item Group,Nhóm hàng,
 ERPNext item group; empty uses All Item Groups.,Nhóm hàng ERPNext; để trống thì dùng All Item Groups.,
 Indicator Class,Loại chỉ thị,
-Par levels,Cơ số,
+Par levels,Khấu hao (cơ số tái xử lý),
 Par Kind,Loại cơ số,
 Instrument code or set type code.,Mã dụng cụ hoặc mã loại bộ.,
 Required for a department stock par level.,Bắt buộc với cơ số tồn khoa.,
@@ -7137,7 +7137,7 @@ Reprocessing and traceability,"Tái xử lý, truy xuất",TraceCore Launcher
 Linen,Đồ vải,TraceCore Launcher
 Human resources,Nhân sự,TraceCore Launcher
 Supplies stock,Kho vật tư,TraceCore Launcher
-Par levels,Cơ số,TraceCore Launcher
+Par levels,Khấu hao (cơ số tái xử lý),TraceCore Launcher
 Medical waste,Chất thải y tế,TraceCore Launcher
 Reports and administration,"Báo cáo, quản trị",TraceCore Launcher
 Notifications,Thông báo,TraceCore Launcher
