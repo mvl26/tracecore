@@ -451,7 +451,8 @@ def _warn_over_maximum(rows: list) -> None:
 		warehouse = row.get("t_warehouse")
 		if not warehouse:
 			continue
-		qty = flt(row.get("transfer_qty")) or flt(row.get("qty")) * (flt(row.get("conversion_factor")) or 1)
+		# before_validate: ERPNext chưa tính lại transfer_qty, nên ưu tiên qty nhân hệ số quy đổi
+		qty = flt(row.get("qty")) * (flt(row.get("conversion_factor")) or 1) or flt(row.get("transfer_qty"))
 		additions[(row.item_code, warehouse)] = additions.get((row.item_code, warehouse), 0) + qty
 	over = alerts.projected_over_max(additions)
 	if not over:

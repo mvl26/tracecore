@@ -166,10 +166,13 @@ class TestReceiptOverMaximum(ReceiptCase):
 		)
 		item.save(ignore_permissions=True)
 
+	def setUp(self):
+		super().setUp()
+		frappe.clear_messages()  # message_log chỉ được Frappe xóa sau cả class, không sau từng test
+
 	def warned(self):
 		return [m for m in frappe.local.message_log if "exceed the maximum" in str(m)]
 
-	@bru("BRU-INV-001")
 	def test_receipt_over_the_maximum_warns_and_still_posts(self):
 		cssd_item("F105-RM-1")
 		self.set_maximum("F105-RM-1", 10)
@@ -195,6 +198,7 @@ class TestReceiptOverMaximum(ReceiptCase):
 		self.set_maximum("F105-RM-4", 10)
 		self.receipt([line("F105-RM-4", "LOT-RM4A", FAR, qty=8)], document_no="PGH-A")
 		self.assertFalse(self.warned())
+		frappe.clear_messages()
 		self.receipt([line("F105-RM-4", "LOT-RM4B", FAR, qty=3)], document_no="PGH-B")
 		self.assertTrue(self.warned())
 		self.assertEqual(bin_values("F105-RM-4", self.warehouse).actual_qty, 11)
