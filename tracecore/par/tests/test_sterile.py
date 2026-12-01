@@ -25,6 +25,7 @@ class SterileCase(IsolatedTestCase):
 		self.set_type = make_set_type("STK001").name
 		self.r02 = make_user("sterile.r02@example.com", ["TC R02"])
 		self.r06 = make_user("sterile.r06@example.com", ["TC R06"])
+		self.r08 = make_user("sterile.r08@example.com", ["TC R08"])
 
 	def par(self, min_qty=2, max_qty=4, **values):
 		return make_par_level(
