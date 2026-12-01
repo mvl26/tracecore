@@ -372,7 +372,7 @@ Bảng dưới là **tham chiếu từ bộ BA v1.10** (#15 RTM, #05 SRS, #06 UC
 | FR-M1-03.11 | UC-02 | SCR-74 | — (A-167) | FEAT-103 | — | — |
 | FR-M9-34, FR-M9-34.1, FR-M9-35 | UC-13, UC-33 | SCR-74 | — (A-167) | FEAT-103 | — | — |
 | FR-M9-36, FR-M9-37, FR-M9-37.1 | UC-13 | SCR-75 | — (A-167) | FEAT-104 | — | — |
-| FR-M8-01.5, FR-M6-10, FR-M8-05, FR-M8-05.1, FR-M9-10.2 | UC-26, UC-30, UC-11 | — | — (A-167) | FEAT-105 | — | — |
+| FR-M8-01.5, FR-M6-10, FR-M8-05, FR-M8-05.1, FR-M9-10.2 | UC-26, UC-30, UC-11 | — | — (A-167) | FEAT-105 | — | `tracecore/par/tests/test_config.py`, `tracecore/par/tests/test_check.py`, `tracecore/par/tests/test_sterile.py`, `tracecore/par/tests/test_sterile_suggest.py`, `tracecore/par/tests/test_alerts.py`, `tracecore/inventory/tests/test_alerts.py`, `tracecore/inventory/tests/test_receipt.py`, `tracecore/inventory/tests/test_items.py`, `tracecore/reprocessing/tests/test_receiving_scan.py`, `tracecore/reprocessing/tests/test_usage.py`, `tracecore/v1/tests/test_dashboard_api.py` |
 | FR-M2-26.4..26.8 | UC-05 | SCR-69 | — (A-167) | FEAT-106 | — | — |
 | FR-M2-28, FR-M2-28.1, FR-M2-29..29.3 | UC-11, UC-12 | SCR-76 | — (A-167) | FEAT-107 | — | — |
 | FR-M9-38..41 | UC-32 | SCR-77 | — (A-167) | FEAT-108 | — | — |
