@@ -11,7 +11,7 @@ frappe.query_reports["Stock Alerts"] = {
 			options: [
 				"",
 				{ value: "Below minimum", label: __("Below minimum") },
-				{ value: "Above maximum", label: __("Above maximum") },
+				{ value: "Above maximum", label: __("Above maximum", null, "Stock Alert") },
 				{ value: "Expiring", label: __("Expiring") },
 				{ value: "Not configured", label: __("Not configured") },
 			],
@@ -19,7 +19,9 @@ frappe.query_reports["Stock Alerts"] = {
 		{ fieldname: "days", label: __("Days to expiry"), fieldtype: "Int", default: 30 },
 	],
 	formatter: function (value, row, column, data, default_formatter) {
-		if (column.fieldname === "alert_type") return __(value);
+		if (column.fieldname === "alert_type") {
+			return value === "Above maximum" ? __(value, null, "Stock Alert") : __(value);
+		}
 		if (column.fieldname === "action") {
 			// chỉ R09, R02 lập được đề nghị mua (RPC kiểm lại ở máy chủ)
 			const can_request = frappe.user.has_role(["TC R09", "TC R02", "System Manager"]);
