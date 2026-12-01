@@ -324,7 +324,7 @@ def _check_compatible(pack, equipment_type, program):
 	return None
 
 
-def admit_pack(raw, equipment, program, queued=None, for_update=False):
+def admit_pack(raw, equipment, program, queued=None, for_update=False, with_cycles=False):
 	"""Kiểm một Cycle ID quét vào mẻ trên máy `equipment`, chương trình `program`; không ghi.
 
 	Trả ``{"cycle_id", "set_id", "set_name", "method", "pack_type", "pack_type_name", "expiry", "duplicate", "gates",
@@ -333,6 +333,7 @@ def admit_pack(raw, equipment, program, queued=None, for_update=False):
 	→ gói còn là Cycle ID hiện hành của bộ → còn hạn → cổng T4 Đạt (`step_gate.check`) → tương thích → chương trình
 	thuộc danh sách của loại bộ khi mức kiểm soát là Chặn (PROGRAM_NOT_FOR_SET, A-110) → dung tích. Kết quả có thêm
 	``program_fit``, ``program_default``. `for_update`: đọc Pack và Set Unit có khóa (dùng khi ghi ngay sau đó).
+	`with_cycles`: thêm ``cycles_remaining`` (FEAT-105); chỉ đường quét T5 bật, kiểm lại/hoàn thành mẻ không tính.
 	"""
 	block = check_equipment_ready(equipment)
 	if block:
@@ -361,7 +362,7 @@ def admit_pack(raw, equipment, program, queued=None, for_update=False):
 	set_type = frappe.db.get_value("Set Unit", pack.set_unit, "set_type")
 	if pack.name in queue:
 		fit = program_match.label(set_type, equipment, program_row.name)
-		return _admitted(pack, duplicate=True, count=len(queue), capacity=capacity, fit=fit)
+		return _admitted(pack, True, len(queue), capacity, fit, with_cycles)
 	if pack.status == IN_LOAD:
 		raise _blocked(
 			"PACK_IN_OTHER_LOAD",
@@ -409,7 +410,7 @@ def admit_pack(raw, equipment, program, queued=None, for_update=False):
 			_("Sterilizer {0} takes at most {1} pack(s) per load.").format(equipment, capacity),
 			_("Complete loading, then load the remaining packs in the next load."),
 		)
-	return _admitted(pack, duplicate=False, count=len(queue) + 1, capacity=capacity, fit=fit)
+	return _admitted(pack, False, len(queue) + 1, capacity, fit, with_cycles)
 
 
 def recheck_packs(equipment, program, packs):
@@ -432,9 +433,9 @@ def recheck_packs(equipment, program, packs):
 	return rows
 
 
-def _admitted(pack, duplicate, count, capacity, fit):
+def _admitted(pack, duplicate, count, capacity, fit, with_cycles=False):
 	set_type = frappe.db.get_value("Set Unit", pack.set_unit, "set_type")
-	return {
+	admitted = {
 		"program_fit": fit["fit"],
 		"program_default": fit["default"],
 		"set_type": set_type,
@@ -450,8 +451,10 @@ def _admitted(pack, duplicate, count, capacity, fit):
 		"gates": step_gate.gates(pack.set_unit),
 		"count": count,
 		"capacity": capacity,
-		"cycles_remaining": cycles_remaining.of(pack.set_unit),  # FEAT-105
 	}
+	if with_cycles:
+		admitted["cycles_remaining"] = cycles_remaining.of(pack.set_unit)  # FEAT-105
+	return admitted
 
 
 def running_loads():

@@ -413,12 +413,12 @@ def add_pack(issue_note, raw, station, note=None, move=False, client_ts=None, de
 	)
 	_clear_signature(doc)
 	_save(doc)
-	return _scanned_view(doc, name)
+	return _scanned_view(doc, name, pack.set_unit)
 
 
-def _scanned_view(doc, pack):
+def _scanned_view(doc, pack, set_unit=None):
 	"""Phiếu kèm ``scanned`` của gói vừa quét: số chu trình còn lại (FEAT-105), không tính cho mọi dòng của phiếu."""
-	set_unit = frappe.db.get_value("Pack", pack, "set_unit")
+	set_unit = set_unit or frappe.db.get_value("Pack", pack, "set_unit")
 	return {
 		**view(doc),
 		"scanned": {"cycle_id": pack, "set_id": set_unit, "cycles_remaining": cycles_remaining.of(set_unit)},

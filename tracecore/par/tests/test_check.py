@@ -200,6 +200,20 @@ class TestRemaining(FrappeTestCase):
 		unit, _codes = make_par_scene(used=10, max_cycles=0, caps={"A": None})
 		self.assertIsNone(check.remaining(unit))
 
+	def test_blocked_without_override_has_no_override(self):
+		unit, _codes = make_par_scene(used=300, max_cycles=300, caps={"A": None})
+		info = check.remaining(unit)
+		self.assertEqual((info["state"], info["remaining"]), ("blocked", 0))
+		self.assertIsNone(info["override"])
+
+	def test_group_limit_uses_group_par_level_thresholds(self):
+		unit, codes = make_par_scene(used=60, max_cycles=0, caps={"A": None})
+		group = make_instrument_group(_code("GP"))
+		frappe.db.set_value("Instrument", codes["A"], "instrument_group", group)
+		make_par_level("Instrument Group", group, max_cycles=100, warn_percent=50, warn_count=1)
+		self.assertEqual(check.remaining(unit)["state"], "warn")  # còn 40 ≤ 50 % của cơ số nhóm
+		self.assertEqual(check.evaluate(unit)["state"], "warn")
+
 	def test_hook_wraps_result_for_extension_run(self):
 		unit, _codes = make_par_scene(used=40, max_cycles=300, caps={"A": None})
 		self.assertEqual(check.remaining_hook({"set_unit": unit})["remaining"], 260)

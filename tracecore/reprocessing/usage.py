@@ -319,10 +319,10 @@ def t8_options(employee):
 	}
 
 
-def _card(pack, employee):
+def _card(pack, employee, with_cycles=False):
 	pack_department = _pack_department(pack)
 	scanner_department = _scanner_department(employee)
-	return {
+	card = {
 		"cycle_id": pack.name,
 		"set_id": pack.set_unit,
 		"set_type": pack.set_type,
@@ -330,13 +330,15 @@ def _card(pack, employee):
 		"department_name": pack_display.department_name(pack_department),
 		"method": pack.method,
 		"expiry": getdate(pack.expiry),
-		"cycles_remaining": cycles_remaining.of(pack.set_unit),  # FEAT-105
 		"pack_department": pack_department,
 		"scanner_department": scanner_department,
 		"department_mismatch": bool(
 			pack_department and scanner_department and pack_department != scanner_department
 		),
 	}
+	if with_cycles:  # FEAT-105: chỉ lúc quét, bước xác nhận sử dụng không cần số
+		card["cycles_remaining"] = cycles_remaining.of(pack.set_unit)
+	return card
 
 
 def scan(raw, station, employee=None):
@@ -348,7 +350,7 @@ def scan(raw, station, employee=None):
 	_require_station(station)
 	pack = _pack_for_scan(raw)
 	_check_usable(pack)
-	return _card(pack, employee)
+	return _card(pack, employee, with_cycles=True)
 
 
 def _text(value, limit, code, title, reason, action):
