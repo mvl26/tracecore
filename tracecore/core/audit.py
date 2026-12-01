@@ -131,7 +131,7 @@ def on_document_event(doc, method):
 		if new:
 			log("Update", doc.doctype, doc.name, old=old, new=new, reason=reason)
 	else:
-		log(action, doc.doctype, doc.name, new={"docstatus": doc.docstatus})
+		log(action, doc.doctype, doc.name, new={"docstatus": doc.docstatus}, reason=reason)
 
 
 # Danh mục R10 và Administrator được xóa hẳn khi chưa có giao dịch nào liên kết (FEAT-004, A-37 d, FR-M9-16, A-64,

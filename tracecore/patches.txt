@@ -81,3 +81,5 @@ tracecore.patches.v0_1.a167_care_units_scope
 tracecore.patches.v0_1.a167_patients
 # FEAT-105 T6: Rule STOCK_BELOW_MIN bật chuông PDA
 tracecore.patches.v0_1.feat105_stock_below_min_pda
+# FEAT-106 (A-167 P8): trạng thái phiếu yêu cầu tiệt trùng cũ, Notification Rule STERILIZE_REQUEST_OVERDUE
+tracecore.patches.v0_1.a167_sterilize_request

@@ -729,6 +729,8 @@ class TcFlowPage {
 		}
 	}
 
+	// FEAT-106 (A-167 P8): Phiếu yêu cầu tiệt trùng = yêu cầu lấy đồ bẩn mở rộng: mức Gấp, cần trả, dòng không mã,
+	// in phiếu QR, phiếu đang mở kèm tiến độ x/y, hủy có lý do
 	returnHtml(data, notice) {
 		const conditions = data.conditions || [];
 		const options = conditions
@@ -761,32 +763,36 @@ class TcFlowPage {
 				</tr>`;
 			})
 			.join("");
-		const time = (value) => (value ? frappe.datetime.str_to_user(value) : "");
-		// mỗi bộ đã gửi một dòng (theo Set ID), mới gửi trước; trạng thái theo từng bộ
-		const sent = (data.sent_sets || [])
-			.map((row) => {
-				const status = row.received ? "Received" : "Waiting";
-				return `<tr>
-					<td class="tcf-code">${tcfEsc(row.set_id)}</td>
-					<td>${tcfEsc(row.set_name || row.set_type)}</td>
-					<td>${tcfEsc(__(row.condition, null, "Dirty Return"))}</td>
-					<td>${tcfEsc(time(row.requested_at))}</td>
-					<td>${tcfEsc(row.requested_by_name)}</td>
-					<td><span class="tcf-badge" data-tone="${TcFlow.returnTone(status)}">${tcfEsc(
-					row.received ? __("Received at T1") : __("Waiting for CSSD pickup")
-				)}</span></td>
-				</tr>`;
-			})
-			.join("");
 		const head = (columns) =>
 			`<thead><tr>${columns
 				.map((column) => `<th scope="col">${tcfEsc(column)}</th>`)
 				.join("")}</tr></thead>`;
-		const done = notice ? `<p class="tcf-done" role="status">${tcfEsc(notice)}</p>` : "";
+		const printed =
+			notice && notice.request
+				? `<button type="button" class="tcf-btn tcf-btn-secondary" data-action="tcf-return-print"
+					data-request="${tcfEsc(notice.request)}">${tcfEsc(__("Print request"))}</button>`
+				: "";
+		const done = notice
+			? `<div class="tcf-done" role="status"><p>${tcfEsc(notice.text)}</p>${printed}</div>`
+			: "";
+		const priorities = (data.priorities || ["Normal", "Urgent"])
+			.map(
+				(value) =>
+					`<option value="${tcfEsc(value)}">${tcfEsc(
+						__(value, null, "Dirty Return Request")
+					)}</option>`
+			)
+			.join("");
 		return `<section class="tcf-card">
-				<h3>${tcfEsc(__("Sets that can be returned"))}</h3>
+				<h3>${tcfEsc(__("Sterilization request"))}</h3>
 				${done}
 				<div class="tcf-return-alert"></div>
+				<div class="tcf-form">
+					<label class="tcf-field"><span>${tcfEsc(__("Priority"))}</span>
+						<select class="tcf-select tcf-return-priority">${priorities}</select></label>
+					<label class="tcf-field"><span>${tcfEsc(__("Needed back by (required when urgent)"))}</span>
+						<input class="tcf-input tcf-return-needed" type="datetime-local" /></label>
+				</div>
 				${
 					rows
 						? `<table class="tcf-table">${head([
@@ -795,40 +801,153 @@ class TcFlowPage {
 								__("Set type"),
 								__("Status"),
 								__("Condition on return"),
-						  ])}<tbody>${rows}</tbody></table>
-						<button type="button" class="tcf-btn tcf-return-send" data-action="tcf-return-send">${tcfEsc(
-							__("Send pickup request")
-						)}</button>`
+						  ])}<tbody>${rows}</tbody></table>`
 						: `<p class="tcf-empty">${tcfEsc(
 								__("No set of the department is waiting to be returned.")
 						  )}</p>`
 				}
+				<h4>${tcfEsc(__("Untracked instruments and supplies"))}</h4>
+				<div class="tcf-untracked">${this.untrackedRowHtml()}</div>
+				<button type="button" class="tcf-btn tcf-btn-secondary" data-action="tcf-return-add-untracked">${tcfEsc(
+					__("Add untracked item")
+				)}</button>
+				<button type="button" class="tcf-btn tcf-return-send" data-action="tcf-return-send">${tcfEsc(
+					__("Send sterilization request")
+				)}</button>
 				<p class="tcf-note">${tcfEsc(
 					__(
 						"The request is only a notice; the set status changes only when the technician scans it at receiving T1."
 					)
 				)}</p>
 			</section>
-			<section class="tcf-card">
-				<h3>${tcfEsc(__("Requests sent today"))}</h3>
-				${
-					sent
-						? `<table class="tcf-table">${head([
-								__("Set ID"),
-								__("Set type"),
-								__("Condition on return"),
-								__("Sent at"),
-								__("Sent by"),
-								__("Status"),
-						  ])}<tbody>${sent}</tbody></table>`
-						: `<p class="tcf-empty">${tcfEsc(__("No request was sent today."))}</p>`
-				}
-			</section>`;
+			${this.openRequestsHtml(data.open_requests || [])}`;
+	}
+
+	untrackedRowHtml() {
+		return `<div class="tcf-form tcf-untracked-row">
+			<label class="tcf-field"><span>${tcfEsc(__("Description"))}</span>
+				<input class="tcf-input tcf-untracked-desc" type="text" maxlength="140" /></label>
+			<label class="tcf-field"><span>${tcfEsc(__("Quantity"))}</span>
+				<input class="tcf-input tcf-untracked-qty" type="number" inputmode="numeric" min="1" max="9999"
+					step="1" value="1" /></label>
+			<button type="button" class="tcf-btn tcf-btn-secondary" data-action="tcf-return-remove-untracked">${tcfEsc(
+				__("Remove")
+			)}</button>
+		</div>`;
+	}
+
+	static requestStatusText(status) {
+		return (
+			{
+				Waiting: __("Waiting for CSSD pickup"),
+				Received: __("Received at T1"),
+				Completed: __("Completed", null, "Dirty Return Request"),
+				Cancelled: __("Cancelled", null, "Dirty Return Request"),
+			}[status] || status
+		);
+	}
+
+	static stageText(stage) {
+		return (
+			{
+				Waiting: __("Waiting for pickup"),
+				Missing: __("Missing at T1"),
+				Processing: __("Being reprocessed"),
+				Ready: __("Ready in sterile store"),
+				Returned: __("Returned to the department"),
+				Closed: __("Closed (disposed or end of life)"),
+			}[stage] || stage
+		);
+	}
+
+	openRequestsHtml(requests) {
+		const time = (value) => (value ? frappe.datetime.str_to_user(value) : "");
+		const rows = requests
+			.map((row) => {
+				const overdue = row.overdue
+					? ` <span class="tcf-badge" data-tone="fail">${tcfEsc(__("Overdue"))}</span>`
+					: "";
+				const priority =
+					row.priority === "Urgent"
+						? `<span class="tcf-badge" data-tone="warn">${tcfEsc(
+								__("Urgent", null, "Dirty Return Request")
+						  )}</span>${overdue}`
+						: tcfEsc(__("Normal", null, "Dirty Return Request"));
+				const sets = (row.sets || [])
+					.map(
+						(set) =>
+							`<li><span class="tcf-code">${tcfEsc(set.set_id)}</span> ${tcfEsc(
+								set.set_name || ""
+							)}: ${tcfEsc(TcFlowPage.stageText(set.stage))}</li>`
+					)
+					.join("");
+				const progress = row.total
+					? __("{0}/{1} sets returned", [row.done, row.total])
+					: __("No set with a code");
+				const extra = row.untracked_count
+					? `<br>${tcfEsc(__("{0} untracked line(s)", [row.untracked_count]))}`
+					: "";
+				const cancel = row.can_cancel
+					? `<button type="button" class="tcf-btn tcf-btn-secondary" data-action="tcf-return-cancel"
+							data-request="${tcfEsc(row.request)}">${tcfEsc(__("Cancel request"))}</button>`
+					: "";
+				const reason =
+					row.status === "Cancelled" && row.cancel_reason
+						? `<br>${tcfEsc(__("Reason: {0}", [row.cancel_reason]))}`
+						: "";
+				const details = sets
+					? `<details><summary>${tcfEsc(__("Sets"))}</summary><ul>${sets}</ul></details>`
+					: "";
+				return `<tr data-request="${tcfEsc(row.request)}">
+					<td class="tcf-code">${tcfEsc(row.request)}</td>
+					<td>${tcfEsc(time(row.requested_at))}<br>${tcfEsc(row.requested_by_name || "")}</td>
+					<td>${priority}</td>
+					<td>${tcfEsc(time(row.needed_by))}</td>
+					<td><span class="tcf-badge" data-tone="${TcFlow.returnTone(row.status)}">${tcfEsc(
+					TcFlowPage.requestStatusText(row.status)
+				)}</span>${reason}<br>${tcfEsc(progress)}${extra}${details}</td>
+					<td><button type="button" class="tcf-btn tcf-btn-secondary" data-action="tcf-return-print"
+							data-request="${tcfEsc(row.request)}">${tcfEsc(__("Print"))}</button>${cancel}</td>
+				</tr>`;
+			})
+			.join("");
+		const head = [
+			__("Request"),
+			__("Sent at"),
+			__("Priority"),
+			__("Needed by"),
+			__("Progress"),
+			__("Actions"),
+		]
+			.map((column) => `<th scope="col">${tcfEsc(column)}</th>`)
+			.join("");
+		return `<section class="tcf-card">
+			<h3>${tcfEsc(__("Open sterilization requests"))}</h3>
+			<div class="tcf-return-cancel-slot"></div>
+			${
+				rows
+					? `<table class="tcf-table"><thead><tr>${head}</tr></thead><tbody>${rows}</tbody></table>`
+					: `<p class="tcf-empty">${tcfEsc(__("No open sterilization request."))}</p>`
+			}
+		</section>`;
 	}
 
 	returnAlert(title, reason, action) {
 		const slot = this.el(".tcf-return-alert");
 		if (slot) slot.innerHTML = title ? this.alertHtml(title, reason, action) : "";
+	}
+
+	addUntracked() {
+		const list = this.el(".tcf-untracked");
+		if (!list) return;
+		list.insertAdjacentHTML("beforeend", this.untrackedRowHtml());
+		const rows = list.querySelectorAll(".tcf-untracked-desc");
+		rows[rows.length - 1].focus();
+	}
+
+	removeUntracked(button) {
+		const row = button.closest(".tcf-untracked-row");
+		if (row) row.remove();
 	}
 
 	async sendReturn() {
@@ -842,11 +961,30 @@ class TcFlowPage {
 				set_id: row.dataset.set,
 				condition: row.querySelector(".tcf-return-condition").value,
 			}));
-		if (!items.length) {
+		// dòng không mã: bỏ dòng trống hoàn toàn; dòng có mô tả mà sai số lượng để máy chủ từ chối kèm lý do
+		const untracked = Array.from(box.querySelectorAll(".tcf-untracked-row"))
+			.map((row) => ({
+				description: row.querySelector(".tcf-untracked-desc").value.trim(),
+				qty: parseInt(row.querySelector(".tcf-untracked-qty").value, 10) || 0,
+			}))
+			.filter((line) => line.description);
+		const priorityBox = box.querySelector(".tcf-return-priority");
+		const priority = priorityBox ? priorityBox.value : "Normal";
+		const needed = (box.querySelector(".tcf-return-needed") || {}).value || "";
+		const neededBy = needed ? `${needed.replace("T", " ")}:00` : "";
+		if (!items.length && !untracked.length) {
 			this.returnAlert(
 				failed,
-				__("No set was chosen."),
-				__("Tick at least one set, then send the request again.")
+				__("No set or untracked item was chosen."),
+				__("Tick at least one set or add an untracked item, then send the request again.")
+			);
+			return;
+		}
+		if (priority === "Urgent" && !neededBy) {
+			this.returnAlert(
+				failed,
+				__("An urgent request needs the time the sets are needed back."),
+				__("Enter the needed-by time, then send the request again.")
 			);
 			return;
 		}
@@ -861,7 +999,7 @@ class TcFlowPage {
 			return;
 		}
 		// gửi lại cùng lựa chọn sau lỗi mạng: dùng lại khóa và nội dung cũ để máy chủ không tạo yêu cầu thứ hai
-		const fingerprint = JSON.stringify([dept.name, items]);
+		const fingerprint = JSON.stringify([dept.name, items, untracked, priority, neededBy]);
 		if (!this.returnAttempt || this.returnAttempt.fingerprint !== fingerprint)
 			this.returnAttempt = {
 				fingerprint,
@@ -869,6 +1007,9 @@ class TcFlowPage {
 				body: {
 					department: dept.name,
 					items: JSON.stringify(items),
+					untracked: JSON.stringify(untracked),
+					priority,
+					needed_by: neededBy,
 					client_ts: TcFlow.clientTs(),
 				},
 			};
@@ -894,10 +1035,10 @@ class TcFlowPage {
 				);
 				return;
 			}
-			box.innerHTML = this.returnHtml(
-				result,
-				__("Request {0} was sent for {1} sets.", [result.request, result.set_count])
-			);
+			box.innerHTML = this.returnHtml(result, {
+				request: result.request,
+				text: __("Request {0} was sent for {1} sets.", [result.request, result.set_count]),
+			});
 		} catch (error) {
 			this.returnAlert(
 				failed,
@@ -908,6 +1049,83 @@ class TcFlowPage {
 			this.returnSending = false;
 			const again = box.querySelector(".tcf-return-send");
 			if (again) again.disabled = false;
+		}
+	}
+
+	async printReturn(request) {
+		if (!request) return;
+		try {
+			const result = await this.get("tracecore.v1.flow.return_request_pdf", { request });
+			if (!result || !result.pdf_b64) throw new Error("pdf");
+			await window.tcPrintPdf(result.pdf_b64, result.filename);
+		} catch (error) {
+			this.returnAlert(
+				__("The request could not be printed"),
+				this.connectionReason(error),
+				__("Check the connection and print again.")
+			);
+		}
+	}
+
+	// hủy phiếu: form lý do inline (không modal); lỗi chặn hiện alert inline của khối
+	askCancelReturn(request) {
+		const slot = this.el(".tcf-return-cancel-slot");
+		if (!slot) return;
+		this.returnCancel = { request, key: TcFlow.uuid() };
+		slot.innerHTML = `<div class="tcf-cancel-form">
+			<div class="tcf-return-cancel-alert"></div>
+			<label class="tcf-field"><span>${tcfEsc(__("Reason for cancelling request {0}", [request]))}</span>
+				<textarea class="tcf-input tcf-return-cancel-reason" rows="2" maxlength="500"></textarea></label>
+			<button type="button" class="tcf-btn" data-action="tcf-return-cancel-confirm">${tcfEsc(
+				__("Cancel request")
+			)}</button>
+			<button type="button" class="tcf-btn tcf-btn-secondary" data-action="tcf-return-cancel-back">${tcfEsc(
+				__("Keep request")
+			)}</button>
+		</div>`;
+		slot.querySelector(".tcf-return-cancel-reason").focus();
+	}
+
+	closeCancelReturn() {
+		this.returnCancel = null;
+		const slot = this.el(".tcf-return-cancel-slot");
+		if (slot) slot.innerHTML = "";
+	}
+
+	async confirmCancelReturn() {
+		const box = this.el(".tcf-return-body");
+		const pending = this.returnCancel;
+		if (!pending || this.returnSending) return;
+		const failed = __("The request was not cancelled");
+		const alert = (title, reason, action) => {
+			const slot = this.el(".tcf-return-cancel-alert");
+			if (slot) slot.innerHTML = this.alertHtml(title, reason, action);
+		};
+		const reason = this.el(".tcf-return-cancel-reason").value.trim();
+		if (!reason) {
+			alert(failed, __("The reason for cancelling is required."), __("Type the reason."));
+			return;
+		}
+		this.returnSending = true;
+		try {
+			const result = await this.post(
+				"tracecore.v1.flow.cancel_return",
+				{ request: pending.request, reason, client_ts: TcFlow.clientTs() },
+				pending.key
+			);
+			if (!result || !result.ok) {
+				const error = (result && result.error) || {};
+				alert(error.title || failed, error.reason || "", error.action || "");
+				return;
+			}
+			this.returnCancel = null;
+			box.innerHTML = this.returnHtml(result, {
+				text: __("Request {0} was cancelled.", [pending.request]),
+			});
+		} catch (error) {
+			alert(failed, this.connectionReason(error), __("Check the connection and try again."));
+		} finally {
+			this.returnSending = false;
 		}
 	}
 
@@ -1879,6 +2097,12 @@ class TcFlowPage {
 		else if (action === "tcf-stock-refresh") this.loadStock();
 		else if (action === "tcf-return-refresh") this.loadReturn();
 		else if (action === "tcf-return-send") this.sendReturn();
+		else if (action === "tcf-return-add-untracked") this.addUntracked();
+		else if (action === "tcf-return-remove-untracked") this.removeUntracked(button);
+		else if (action === "tcf-return-print") this.printReturn(button.dataset.request);
+		else if (action === "tcf-return-cancel") this.askCancelReturn(button.dataset.request);
+		else if (action === "tcf-return-cancel-confirm") this.confirmCancelReturn();
+		else if (action === "tcf-return-cancel-back") this.closeCancelReturn();
 		else if (action === "tcf-issue-refresh") this.loadIssue();
 		else if (action === "tcf-issue-send") this.sendIssue();
 		else if (action === "tcf-recall-refresh") this.loadRecall();

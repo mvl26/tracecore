@@ -12006,9 +12006,7 @@ Set {0} is in the request twice.,Bộ {0} bị lặp trong yêu cầu.
 "Refresh the list, then send the request again.",Làm mới danh sách rồi gửi lại yêu cầu.
 Set {0} is not at this department or is already in a request waiting for pickup.,Bộ {0} không ở khoa này hoặc đã nằm trong một yêu cầu đang chờ lấy.
 A pickup request can only be created from the department portal.,Yêu cầu lấy đồ bẩn chỉ được tạo từ cổng khoa.
-A pickup request cannot be cancelled; it closes when the sets are received at T1.,Yêu cầu lấy đồ bẩn không hủy được; yêu cầu tự đóng khi bộ được tiếp nhận tại T1.
 A pickup request cannot be deleted.,Yêu cầu lấy đồ bẩn không xóa được.
-Dirty Return Request,Yêu cầu lấy đồ bẩn
 Dirty Return Request Item,Dòng yêu cầu lấy đồ bẩn
 Requested At,Gửi lúc,Dirty Return Request
 Requested By,Người gửi,Dirty Return Request
@@ -12354,3 +12352,110 @@ Par override,Đang ghi đè cơ số,
 {0} of {1} cycles left,Còn {0}/{1} chu trình,
 {0} extra cycles left on override {1},Còn {0} chu trình ghi đè ({1}),
 limit of instrument {0},theo cơ số dụng cụ {0},
+Dirty Return Request,Phiếu yêu cầu tiệt trùng,
+Dirty Return Request Untracked Item,Dòng dụng cụ/vật tư không mã,
+Status,Trạng thái,Dirty Return Request
+Priority,Mức ưu tiên,Dirty Return Request
+Needed By,Cần trả trước,Dirty Return Request
+Untracked Items,Dụng cụ/vật tư không mã,Dirty Return Request
+Receiving,Tiếp nhận,Dirty Return Request
+Dirty Receipt,Phiếu tiếp nhận,Dirty Return Request
+Received At,Tiếp nhận lúc,Dirty Return Request
+Extra Sets,Bộ thừa,Dirty Return Request
+Completed At,Hoàn thành lúc,Dirty Return Request
+Overdue Notified At,Đã báo quá hạn lúc,Dirty Return Request
+Cancellation,Hủy phiếu,Dirty Return Request
+Cancel Reason,Lý do hủy,Dirty Return Request
+Cancelled By,Người hủy,Dirty Return Request
+Cancelled At,Hủy lúc,Dirty Return Request
+Waiting,Chờ lấy,Dirty Return Request
+Received,Đã tiếp nhận,Dirty Return Request
+Completed,Hoàn thành,Dirty Return Request
+Cancelled,Đã hủy,Dirty Return Request
+Normal,Thường,Dirty Return Request
+Urgent,Gấp,Dirty Return Request
+T1 Result,Kết quả T1,Dirty Return Request Item
+Received,Đã nhận,Dirty Return Request Item
+Missing,Thiếu,Dirty Return Request Item
+Description,Mô tả,Dirty Return Request Untracked Item
+Qty,Số lượng,Dirty Return Request Untracked Item
+Note,Ghi chú,Dirty Return Request Untracked Item
+Received Qty,Số thực nhận,Dirty Return Request Untracked Item
+Sterilization Request,Phiếu yêu cầu tiệt trùng,Dirty Receipt
+Urgent sterilization request overdue,Phiếu yêu cầu tiệt trùng Gấp quá hạn,
+No set or untracked item was chosen.,Chưa chọn bộ hay dụng cụ không mã nào.,
+"Tick at least one set or add an untracked item, then send the request again.","Đánh dấu ít nhất một bộ hoặc thêm một dụng cụ không mã, rồi gửi lại phiếu.",
+Each untracked item needs a description and a quantity from 1 to {0}.,Mỗi dụng cụ không mã cần có mô tả và số lượng từ 1 đến {0}.,
+"Fix the untracked item lines, then send the request again.","Sửa các dòng không mã, rồi gửi lại phiếu.",
+Priority {0} is not valid.,Mức ưu tiên {0} không hợp lệ.,
+"Choose Normal or Urgent, then send the request again.","Chọn Thường hoặc Gấp, rồi gửi lại phiếu.",
+An urgent request needs the time the sets are needed back.,Phiếu Gấp cần có thời điểm cần trả.,
+"Enter the needed-by time, then send the request again.","Nhập thời điểm cần trả, rồi gửi lại phiếu.",
+The needed-by time {0} is already past.,Thời điểm cần trả {0} đã qua.,
+"Enter a later time, then send the request again.","Nhập thời điểm muộn hơn, rồi gửi lại phiếu.",
+The request was not cancelled,Chưa hủy được phiếu,
+Request {0} does not exist.,Phiếu {0} không tồn tại.,
+Refresh the list.,Tải lại danh sách.,
+Request {0} is {1}; only a request waiting for pickup can be cancelled.,Phiếu {0} đang ở trạng thái {1}; chỉ hủy được phiếu đang chờ lấy.,
+Only the person who made request {0} or R02 can cancel it.,Chỉ người lập phiếu {0} hoặc R02 được hủy phiếu.,
+Ask {0} or R02 to cancel the request.,Nhờ {0} hoặc R02 hủy phiếu.,
+The reason for cancelling is required.,Bắt buộc nhập lý do hủy.,
+Type the reason.,Nhập lý do.,
+Sterilization request cannot be received,Không tiếp nhận được theo phiếu yêu cầu tiệt trùng,
+Request {0} does not exist in TraceCore.,Phiếu {0} không có trong TraceCore.,
+"Check the request slip, or receive the sets without it.","Kiểm tra lại phiếu, hoặc tiếp nhận bộ không theo phiếu.",
+"Request {0} is {1}, not waiting for pickup.","Phiếu {0} đang ở trạng thái {1}, không còn chờ lấy.",
+"Receive the sets without the request slip, or ask the department for the right slip.","Tiếp nhận bộ không theo phiếu, hoặc hỏi khoa đúng phiếu.",
+"Request {0} belongs to {1}, not to the department of this receipt.","Phiếu {0} của {1}, không phải khoa của phiếu tiếp nhận này.",
+"Open a new receipt for that department, then scan the request slip.","Mở phiếu tiếp nhận mới cho khoa đó, rồi quét phiếu yêu cầu.",
+Urgent sterilization request {0} of {1} is past its needed-by time {2},Phiếu yêu cầu tiệt trùng Gấp {0} của {1} đã quá thời điểm cần trả {2},
+"A sterilization request can only be cancelled from the department portal, with a reason.","Phiếu yêu cầu tiệt trùng chỉ hủy được từ cổng khoa, kèm lý do.",
+Code {0} is not a sterilization request.,Mã {0} không phải phiếu yêu cầu tiệt trùng.,
+Scan the QR code printed on the sterilization request slip.,Quét mã QR in trên phiếu yêu cầu tiệt trùng.,
+Received sets differ from the request,Bộ thực nhận khác phiếu yêu cầu,
+{0} set(s) of request {1} were not scanned; {2} scanned set(s) are not on the request.,{0} bộ của phiếu {1} chưa quét; {2} bộ đã quét không có trong phiếu.,
+"Scan the missing sets, or confirm to submit the receipt with the differences.","Quét các bộ còn thiếu, hoặc xác nhận ghi sổ phiếu với phần chênh lệch.",
+untracked must be an object of line name to a whole number.,untracked phải là object tên dòng → số nguyên.,
+Submit with the differences,Ghi sổ với phần chênh lệch,
+Urgent: needed by {0},Gấp: cần trả trước {0},
+"Urgent, overdue","Gấp, đã quá hạn",
+Request {0},Phiếu {0},
+Scan the QR code of the sterilization request slip to compare the sets.,Quét mã QR của phiếu yêu cầu tiệt trùng để đối chiếu bộ.,
+Not scanned yet,Chưa quét,
+Scanned sets not on the request: {0},Bộ đã quét không có trong phiếu: {0},
+{0} (requested {1}),{0} (yêu cầu {1}),
+Sterilization request {0}: {1}/{2} sets scanned,Phiếu yêu cầu tiệt trùng {0}: đã quét {1}/{2} bộ,
+Untracked items: quantity received,Dụng cụ không mã: số thực nhận,
+Sterilization request,Phiếu yêu cầu tiệt trùng,
+Print request,In phiếu,
+Needed back by (required when urgent),Cần trả trước (bắt buộc khi Gấp),
+Untracked instruments and supplies,"Dụng cụ, vật tư không mã",
+Add untracked item,Thêm dụng cụ không mã,
+Send sterilization request,Gửi phiếu yêu cầu tiệt trùng,
+Quantity,Số lượng,
+Waiting for pickup,Chờ lấy,
+Missing at T1,Thiếu khi tiếp nhận,
+Being reprocessed,Đang xử lý,
+Ready in sterile store,Sẵn sàng trong kho vô khuẩn,
+Returned to the department,Đã trả về khoa,
+Closed (disposed or end of life),Đã đóng (thanh lý hoặc hết vòng đời),
+{0}/{1} sets returned,Đã trả {0}/{1} bộ,
+No set with a code,Không có bộ có mã,
+{0} untracked line(s),{0} dòng không mã,
+Cancel request,Hủy phiếu,
+Needed by,Cần trả trước,
+Open sterilization requests,Phiếu yêu cầu tiệt trùng đang mở,
+No open sterilization request.,Không có phiếu yêu cầu tiệt trùng đang mở.,
+The request could not be printed,Không in được phiếu,
+Check the connection and print again.,Kiểm tra kết nối rồi in lại.,
+Reason for cancelling request {0},Lý do hủy phiếu {0},
+Keep request,Giữ phiếu,
+Request {0} was cancelled.,Đã hủy phiếu {0}.,
+Scan at receiving T1,Quét tại trạm tiếp nhận T1,
+URGENT: needed back by {0},GẤP: cần trả trước {0},
+Cancelled: {0},Đã hủy: {0},
+Sets ({0}),Bộ dụng cụ ({0}),
+No set with a code.,Không có bộ có mã.,
+Department hands over,Khoa bàn giao,
+CSSD receives,KSNK nhận,
+"Signature, full name","Ký, ghi rõ họ tên",

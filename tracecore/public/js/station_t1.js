@@ -7,6 +7,8 @@
 // cùng Ghi sổ phiếu. Mã quét đến khi đang chờ máy chủ được xếp hàng và chạy lần lượt (không bỏ mất). Lỗi chặn =
 // alert-error inline (kết quả → lý do → hành động). RPC do shell gắn token phiên trong body.
 
+// FEAT-106 (A-167 P8): mã phiếu yêu cầu tiệt trùng YC-YYYY-#####, có thể kèm tiền tố AIM / ký tự thừa của máy quét
+const T1_REQUEST_RE = /YC-\d{4}-\d{5}/;
 const T1_API = "tracecore.v1.receive.";
 const T1_VERIFY_PIN = "tracecore.v1.station.verify_pin";
 const T1_PHOTO_MAX_EDGE = 1600;
@@ -83,7 +85,17 @@ class T1Receiving {
 		this.discarding = false;
 		this.done = null;
 		if (!this.receipt) return this.openWithCard(raw);
+		// FEAT-106: mã phiếu yêu cầu tiệt trùng gắn vào phiếu đang mở (chưa mở phiếu: máy chủ mở phiếu từ mã này)
+		if (T1_REQUEST_RE.test(raw)) return this.linkRequest(raw);
 		return this.addSet(raw);
+	}
+
+	linkRequest(raw) {
+		return this.request(
+			"link_request",
+			{ receipt: this.receipt.receipt, raw, station: this.station.station },
+			(res) => this.applyOpen(res)
+		);
 	}
 
 	openWithCard(raw) {
@@ -487,6 +499,7 @@ class T1Receiving {
 			"today-toggle": () => this.toggleToday(button.dataset.receipt),
 			"today-retry": () => this.loadToday(),
 			submit: () => this.submit(),
+			"submit-ack": () => this.submit(true),
 			discard: () => this.discard(),
 			force: () => this.openForce(),
 			"force-cancel": () => this.closeForce(),
@@ -639,23 +652,34 @@ class T1Receiving {
 		};
 	}
 
-	submit() {
+	// FEAT-106: số thực nhận của dòng không mã (ô nhập trên màn, mặc định số yêu cầu)
+	untrackedValues() {
+		const values = {};
+		this.result.querySelectorAll("input[data-untracked]").forEach((input) => {
+			const qty = parseInt(input.value, 10);
+			values[input.dataset.untracked] = Number.isFinite(qty) && qty >= 0 ? qty : 0;
+		});
+		return values;
+	}
+
+	submit(ackMismatch = false) {
 		if (!this.receipt || this.waiting.length || !this.receipt.items.length) return;
-		return this.request(
-			"submit",
-			{ receipt: this.receipt.receipt, station: this.station.station },
-			(res) => {
-				this.done = res;
-				this.receipt = null;
-				this.waiting = [];
-				this.currentId = null;
-				this.notice = null;
-				this.show();
-				this.loadToday(); // phiếu vừa ghi sổ vào danh sách hôm nay
-				// A-117: xong lượt nhận thì hiện mã vạch sang trạm rửa (không hiện khi phiếu còn nằm trên máy)
-				if (!res.offline) this.station.offerNextStation("RECEIVE");
-			}
-		);
+		const args = { receipt: this.receipt.receipt, station: this.station.station };
+		if (this.receipt.request) {
+			args.untracked = JSON.stringify({ ...this.untrackedKept, ...this.untrackedValues() });
+			if (ackMismatch) args.ack_mismatch = 1;
+		}
+		return this.request("submit", args, (res) => {
+			this.done = res;
+			this.receipt = null;
+			this.waiting = [];
+			this.currentId = null;
+			this.notice = null;
+			this.show();
+			this.loadToday(); // phiếu vừa ghi sổ vào danh sách hôm nay
+			// A-117: xong lượt nhận thì hiện mã vạch sang trạm rửa (không hiện khi phiếu còn nằm trên máy)
+			if (!res.offline) this.station.offerNextStation("RECEIVE");
+		});
 	}
 
 	discard() {
@@ -979,6 +1003,7 @@ class T1Receiving {
 			lines: () => this.linesHtml(this.current()),
 			foot: () => this.footHtml(this.current()),
 			list: () => this.listHtml(),
+			request: () => this.requestHtml(),
 			bar: () => this.barHtml(),
 			photo: () => this.photoNoteHtml(this.current()),
 			today: () => this.todayHtml(),
@@ -1101,6 +1126,12 @@ class T1Receiving {
 						__("Confirm the set anyway")
 					)}</button>
 				</div>`;
+			else if (this.notice.code === "REQUEST_MISMATCH" && this.receipt)
+				buttons = `<div class="tc-actions">
+					<button type="button" class="tc-btn tc-btn-warn" data-action="submit-ack">${esc(
+						__("Submit with the differences")
+					)}</button>
+				</div>`;
 			else if (this.notice.code === "STATUS_INVALID_FOR_STATION" && this.lastRefused)
 				buttons = this.forceButton();
 			else if (this.notice.code) buttons = this.station.businessButtons(this.notice);
@@ -1183,6 +1214,7 @@ class T1Receiving {
 					<b class="tc-code">${esc(receipt.receipt)}</b>
 					<span class="tc-badge">${esc(receipt.department_name || receipt.department)}</span>
 					${receipt.needs_card ? `<span class="tc-badge tc-badge-o">${esc(__("Needs card"))}</span>` : ""}
+					${this.requestBadgeHtml(receipt.request)}
 				</div>
 				<dl class="tc-res-grid">
 					<dt>${esc(__("Deliverer"))}</dt><dd>${esc(receipt.deliverer_name)}</dd>
@@ -1190,6 +1222,7 @@ class T1Receiving {
 			</section>
 			${this.force ? this.forceFormHtml() : ""}
 			${item ? this.itemHtml(item) : ""}
+			<section class="tc-t4-block"><div data-region="request">${this.requestHtml()}</div></section>
 			<section class="tc-t4-block"><div data-region="list">${this.listHtml()}</div></section>
 			<div class="tc-actionsbar" data-region="bar">${this.barHtml()}</div>`;
 	}
@@ -1339,6 +1372,92 @@ class T1Receiving {
 					</tr></thead><tbody>${rows}</tbody></table>`
 					: `<p class="tc-hint">${esc(__("No set has been scanned yet."))}</p>`
 			}`;
+	}
+
+	// ---- FEAT-106 (A-167 P8, FR-M2-26.5): phiếu yêu cầu tiệt trùng gắn với phiếu tiếp nhận ----
+	requestBadgeHtml(request) {
+		if (!request) return "";
+		const urgent =
+			request.priority === "Urgent"
+				? ` <span class="tc-badge tc-badge-o">${esc(
+						__("Urgent: needed by {0}", [
+							request.needed_by
+								? frappe.datetime.str_to_user(request.needed_by)
+								: "-",
+						])
+				  )}</span>`
+				: "";
+		return `<span class="tc-badge">${esc(
+			__("Request {0}", [request.request])
+		)}</span>${urgent}`;
+	}
+
+	requestHtml() {
+		const request = this.receipt && this.receipt.request;
+		if (!request) {
+			return this.receipt
+				? `<p class="tc-hint">${esc(
+						__(
+							"Scan the QR code of the sterilization request slip to compare the sets."
+						)
+				  )}</p>`
+				: "";
+		}
+		// giữ số đã gõ khi vùng này vẽ lại sau mỗi lần quét
+		this.untrackedKept = { ...(this.untrackedKept || {}), ...this.untrackedValues() };
+		const kept = this.untrackedKept;
+		const sets = (request.sets || [])
+			.map(
+				(row) => `<tr>
+					<td class="tc-code">${esc(row.set_id)}</td>
+					<td>${esc(row.set_name || "")}</td>
+					<td>${esc(__(row.condition, null, "Dirty Return"))}</td>
+					<td><span class="tc-badge${row.scanned ? " tc-badge-g" : " tc-badge-o"}">${esc(
+					row.scanned ? __("Scanned") : __("Not scanned yet")
+				)}</span></td>
+				</tr>`
+			)
+			.join("");
+		const extra = (request.extra || []).length
+			? `<p class="tc-hint">${esc(
+					__("Scanned sets not on the request: {0}", [request.extra.join(", ")])
+			  )}</p>`
+			: "";
+		const untracked = (request.untracked || [])
+			.map((row) => {
+				const value = row.line in kept ? kept[row.line] : row.qty;
+				return `<div class="tc-field">
+					<label for="tc-t1-ut-${esc(row.line)}">${esc(
+					__("{0} (requested {1})", [row.description, row.qty])
+				)}</label>
+					<input id="tc-t1-ut-${esc(row.line)}" data-untracked="${esc(
+					row.line
+				)}" type="number" inputmode="numeric" min="0" max="9999" step="1" value="${esc(
+					value
+				)}">
+				</div>`;
+			})
+			.join("");
+		const scanned = (request.sets || []).filter((row) => row.scanned).length;
+		return `<h3>${esc(
+			__("Sterilization request {0}: {1}/{2} sets scanned", [
+				request.request,
+				scanned,
+				(request.sets || []).length,
+			])
+		)}</h3>
+			${
+				sets
+					? `<table class="tc-t2-table"><thead><tr>
+						<th scope="col">${esc(__("Set ID"))}</th>
+						<th scope="col">${esc(__("Set Name"))}</th>
+						<th scope="col">${esc(__("Condition on return"))}</th>
+						<th scope="col">${esc(__("Status"))}</th>
+					</tr></thead><tbody>${sets}</tbody></table>`
+					: ""
+			}
+			${extra}
+			${untracked ? `<h4>${esc(__("Untracked items: quantity received"))}</h4>${untracked}` : ""}`;
 	}
 
 	barHtml() {

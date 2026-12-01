@@ -514,6 +514,42 @@ body.tcf-body .layout-main-section {
 	font-weight: var(--tc-fw-bold);
 }
 
+/* FEAT-106 (A-167 P8): phiếu yêu cầu tiệt trùng: dòng không mã, hủy có lý do, badge Đã hủy */
+.tcf-badge[data-tone="neutral"] {
+	background: var(--tc-neutral-fill);
+}
+
+.tcf-done p {
+	margin: 0 0 var(--tc-sp-2);
+}
+
+.tcf-untracked-row {
+	grid-template-columns: minmax(0, 3fr) minmax(0, 1fr) auto;
+	align-items: end;
+	margin-bottom: var(--tc-touch-gap);
+}
+
+.tcf-return-body h4 {
+	margin: var(--tc-sp-4) 0 var(--tc-sp-2);
+	font-size: var(--tc-fs-md);
+	color: var(--tc-text-heading);
+}
+
+.tcf-return-body .tcf-btn + .tcf-btn {
+	margin-left: var(--tc-touch-gap);
+}
+
+.tcf-cancel-form {
+	margin: 0 0 var(--tc-sp-3);
+	padding: var(--tc-sp-3);
+	border: var(--tc-bw-hair) solid var(--tc-border-input);
+	border-radius: var(--tc-r-sm);
+}
+
+.tcf-cancel-form .tcf-field {
+	margin-bottom: var(--tc-touch-gap);
+}
+
 .tcf-return-body .tcf-card {
 	animation: tcf-rise var(--tc-dur-base) var(--tc-ease) backwards;
 }

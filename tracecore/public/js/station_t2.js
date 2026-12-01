@@ -1771,9 +1771,23 @@ class T2Wash {
 						const detail = [row.set_name, row.department_name]
 							.filter(Boolean)
 							.join(" · ");
+						// FEAT-106 (FR-M2-26.7): bộ của phiếu yêu cầu tiệt trùng Gấp lên đầu, có chữ Gấp / Quá hạn
+						const urgent = row.urgent
+							? ` <span class="tc-badge ${
+									row.overdue ? "tc-badge-r" : "tc-badge-o"
+							  }">${esc(
+									row.overdue
+										? __("Urgent, overdue")
+										: __("Urgent: needed by {0}", [
+												row.needed_by
+													? frappe.datetime.str_to_user(row.needed_by)
+													: "-",
+										  ])
+							  )}</span>`
+							: "";
 						return `<p data-set="${esc(row.set_id)}"><b class="tc-code">${esc(
 							row.set_id
-						)}</b> ${esc(detail)}</p>`;
+						)}</b> ${esc(detail)}${urgent}</p>`;
 					})
 					.join("")
 			: `<p class="tc-empty">${esc(__("No set is waiting to wash."))}</p>`;

@@ -232,6 +232,8 @@ jinja = {
 		"tracecore.ui.waste_print.tc_waste_receipt_context",
 		# Print Format "TC Waste Handover" (FEAT-049, FR-M10-04.5): phiếu bàn giao chất thải
 		"tracecore.ui.waste_print.tc_waste_handover_context",
+		# Print Format "TC Dirty Return Request" (FEAT-106, FR-M2-26.4): phiếu yêu cầu tiệt trùng kèm QR
+		"tracecore.ui.return_request_print.tc_return_request_context",
 		# Print Format "TC Stock Count Sheet" (FEAT-043, FR-M6-05): phiếu kiểm kê kho
 		"tracecore.ui.stock_count_print.tc_stock_count_context",
 		# Print Format "TC IC Annual Plan" / "TC IC Annual Summary" (FEAT-058, FR-M11-04, FR-M11-06)
@@ -995,6 +997,8 @@ scheduler_events = {
 			"tracecore.hai_surveillance.ssi.remind",
 			# FEAT-069 (FR-M14-10, A-150 Q6): nhắc khai báo bệnh truyền nhiễm nửa hạn, quá hạn, rồi mỗi ngày
 			"tracecore.microbiology.notifiable.remind",
+			# FEAT-106 (A-167 P8, FR-M2-26.6/.7): phiếu yêu cầu tiệt trùng Gấp quá hạn → R02 (một lần mỗi phiếu)
+			"tracecore.reprocessing.dirty_return.run_overdue",
 		],
 		# FEAT-043, FR-M6-06: 06:00 cảnh báo tồn dưới tối thiểu và lô sắp hết hạn (email R09)
 		"0 6 * * *": ["tracecore.inventory.alerts.run_daily"],
