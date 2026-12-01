@@ -12,12 +12,16 @@ from frappe import _
 from frappe.utils import cint, now_datetime, today
 
 from tracecore.core import notification
-from tracecore.par.config import KIND_STERILE
+from tracecore.par.config import KIND_STERILE, KIND_STOCK
 
 SHORTAGE = "Shortage"
 EXCESS = "Excess"
 EVENTS = {SHORTAGE: "STERILE_STOCK_SHORTAGE", EXCESS: "STERILE_STOCK_EXCESS"}
 IN_STOCK = "In Sterile Stock"
+AT_DEPARTMENT = "At Department"
+WAITING_STATUSES = ("Reprocess", "Awaiting Receipt")  # bộ đang chờ xử lý / chờ tiếp nhận về CSSD
+REASON_WAITING = "Waiting"
+REASON_OVER_PAR = "Over Par"
 
 
 def count_in_stock(set_types=None) -> dict:
@@ -66,6 +70,75 @@ def status(set_type: str | None = None) -> dict:
 	return result.get(set_type) or {} if set_type else result
 
 
+def suggest(set_type: str, limit: int = 5) -> list:
+	"""Gợi ý bộ **cùng loại** nên ưu tiên thu về / xử lý khi kho vô khuẩn thiếu (FR-M8-05.1, A-167 P10). Chỉ đọc.
+
+	Thứ tự ưu tiên: (1) bộ đang chờ xử lý (``Reprocess``, ``Awaiting Receipt``), cũ nhất trước, vì đã sẵn sàng đi tiếp;
+	(2) bộ ``At Department`` của khoa có tồn vượt tối đa của ``Par Level`` ``Department Stock`` đang hiệu lực, chỉ phần
+	vượt, khoa vượt nhiều nhất trước. Trả ``[{set_unit, department, status, reason}]`` tối đa ``limit`` phần tử; không
+	đổi trạng thái Set Unit (chỉ ``core.step_gate`` được đổi).
+	"""
+	limit = cint(limit)
+	if not set_type or limit <= 0:
+		return []
+	fields = ["name", "department", "status"]
+	waiting = frappe.get_all(
+		"Set Unit",
+		filters={"set_type": set_type, "status": ["in", WAITING_STATUSES]},
+		fields=fields,
+		order_by="modified asc, name asc",
+		limit=limit,
+	)
+	rows = [_candidate(unit, REASON_WAITING) for unit in waiting]
+	if len(rows) < limit:
+		rows += _over_par(set_type, limit - len(rows), fields)
+	return rows
+
+
+def _candidate(unit, reason) -> dict:
+	return {"set_unit": unit.name, "department": unit.department, "status": unit.status, "reason": reason}
+
+
+def _over_par(set_type, limit, fields) -> list:
+	pars = frappe.get_all(
+		"Par Level",
+		filters={
+			"par_kind": KIND_STOCK,
+			"target_doctype": "Instrument Set Type",
+			"target": set_type,
+			"is_active": 1,
+		},
+		fields=["department", "max_qty"],
+	)
+	max_of = {par.department: cint(par.max_qty) for par in pars if par.department}
+	if not max_of:
+		return []
+	units = frappe.get_all(
+		"Set Unit",
+		filters={"set_type": set_type, "status": AT_DEPARTMENT, "department": ["in", list(max_of)]},
+		fields=fields,
+		order_by="modified asc, name asc",
+	)
+	by_dept = {}
+	for unit in units:
+		by_dept.setdefault(unit.department, []).append(unit)
+	over = {dept: len(rows) - max_of[dept] for dept, rows in by_dept.items() if len(rows) > max_of[dept]}
+	result = []
+	for dept in sorted(over, key=lambda d: (-over[d], d)):
+		result += [_candidate(unit, REASON_OVER_PAR) for unit in by_dept[dept][: over[dept]]]
+	return result[:limit]
+
+
+def _suggestion_message(set_type, shortfall) -> str | None:
+	"""Nội dung gợi ý đính kèm cảnh báo Thiếu hụt; ``None`` khi không có bộ nào để gợi ý."""
+	rows = suggest(set_type, limit=max(cint(shortfall), 1))
+	if not rows:
+		return None
+	label = {REASON_WAITING: _("waiting to be processed"), REASON_OVER_PAR: _("over the department par")}
+	lines = [f"{row['set_unit']} · {row['department'] or '-'} · {label[row['reason']]}" for row in rows]
+	return _("Sets of the same type to bring back or process first:") + "\n" + "\n".join(lines)
+
+
 def _subject(state, set_type, qty, par) -> str:
 	if state == SHORTAGE:
 		return _("Sterile stock of {0}: {1} packs, minimum {2}").format(set_type, qty, par.min_qty)
@@ -86,7 +159,8 @@ def _apply(par, qty) -> str | None:
 		values["stock_alert_since"] = now_datetime() if new else None
 	frappe.db.set_value("Par Level", par.name, values, update_modified=False)
 	if new and new != old:
-		notification.emit(EVENTS[new], ref, _subject(new, par.target, qty, par))
+		message = _suggestion_message(par.target, cint(par.min_qty) - qty) if new == SHORTAGE else None
+		notification.emit(EVENTS[new], ref, _subject(new, par.target, qty, par), message=message)
 	return new
 
 
