@@ -310,6 +310,22 @@ class TestNoRepeatedStockAlert(AlertCase):  # FEAT-105 T6, AC-105-2: không gử
 		alerts.run_daily()
 		self.assertEqual(len(self.sent("STOCK_ABOVE_MAX")), 2 * first)
 
+	def test_reorder_row_recreated_while_still_over_is_not_sent_again(self):
+		# người dùng xóa rồi thêm lại dòng mức tồn: tên dòng đổi, mất trạng thái, nhưng thông báo cũ còn mở
+		self.set_maximum(10)
+		alerts.run_daily()
+		first = len(self.sent("STOCK_ABOVE_MAX"))
+		self.assertGreaterEqual(first, 1)
+		self.set_maximum(12)
+		alerts.run_daily()
+		self.assertEqual(len(self.sent("STOCK_ABOVE_MAX")), first)
+		self.assertEqual(
+			frappe.db.get_value(
+				"Item Reorder", {"parent": ITEM, "warehouse": self.warehouse}, "tc_stock_alert"
+			),
+			"Above",
+		)
+
 	def test_another_warehouse_still_over_keeps_the_notification_open(self):
 		doc = self.set_maximum(10)
 		doc.append(

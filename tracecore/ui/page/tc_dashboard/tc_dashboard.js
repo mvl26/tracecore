@@ -16,7 +16,8 @@ const DASH_SECTIONS = [
 		key: "actions",
 		label: "Needs action",
 		icon: "notification",
-		blocks: ["overrides", "recalls", "par", "equipment", "certificates", "stock", "sterile"],
+		// cảnh báo kho vô khuẩn (FEAT-105) vẫn hiện thẻ ở đây qua renderActions; khối "sterile" thuộc mục Kho vô khuẩn
+		blocks: ["overrides", "recalls", "par", "equipment", "certificates", "stock"],
 	},
 	{ key: "sets", label: "Instrument sets", icon: "tool", blocks: ["sets"] },
 	{ key: "failures", label: "Failed batches", icon: "solid-warning", blocks: ["failures"] },

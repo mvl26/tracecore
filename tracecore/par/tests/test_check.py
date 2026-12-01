@@ -37,6 +37,7 @@ def make_par_scene(used=0, max_cycles=300, caps=None, set_par=None):
 	"""Bộ (chu trình 1, T1..T3 Đạt) của loại bộ mới có BOM ``caps`` ``{hậu tố: cơ số}``; đặt ``cycles_used``.
 
 	``set_par``: ``{warn_percent, warn_count}`` → Par Level riêng của loại bộ. Trả ``(set_unit, {hậu tố: mã})``.
+	``max_cycles=0``: bộ chưa có cơ số bộ (như bộ mượn, ``loaner``): Set Unit bắt buộc > 0 khi tạo nên ghi 0 vào DB sau.
 	"""
 	caps = caps if caps is not None else {"A": None}
 	codes = {key: _code(f"PC{key}") for key in caps}
@@ -45,9 +46,11 @@ def make_par_scene(used=0, max_cycles=300, caps=None, set_par=None):
 	set_type = make_set_type(_code("PC"), bom=[(codes[key], 1) for key in caps])
 	if set_par:
 		make_par_level("Instrument Set Type", set_type.name, max_cycles=max_cycles, **set_par)
-	unit = make_set_unit(set_type.name, max_cycles=max_cycles).name
+	unit = make_set_unit(set_type.name, max_cycles=max_cycles or 300).name
 	make_cycle(unit)
 	frappe.db.set_value("Set Unit", unit, "cycles_used", used)  # bộ đếm thật là FEAT-023
+	if not max_cycles:
+		frappe.db.set_value("Set Unit", unit, "max_cycles", 0)
 	return unit, codes
 
 

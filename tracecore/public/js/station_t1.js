@@ -1,5 +1,5 @@
 /* global tcErrorTitle, tcGuideButton */
-/* global uuid4, clientTs, esc, tcScanId */
+/* global uuid4, clientTs, esc, tcScanId, tcCyclesRemainingHtml */
 // Màn T1 tiếp nhận đồ bẩn (SCR-05 STN, SCR-34 PDA, FEAT-019) trên Page station.
 // Frappe nối file này sau station.js (hook page_js) nên dùng chung uuid4/clientTs/esc.
 // Một ô quét duy nhất luôn ở đầu và có focus: quét thẻ người giao mở phiếu, rồi quét liên tiếp từng Set ID. Mỗi bộ hiện
@@ -1213,6 +1213,7 @@ class T1Receiving {
 				${item.forced ? `<span class="tc-badge tc-badge-o">${esc(__("Forced receipt"))}</span>` : ""}
 			</div>
 			<p class="tc-t4-setname">${esc(item.set_name)}</p>
+			${typeof tcCyclesRemainingHtml === "function" ? tcCyclesRemainingHtml(item.cycles_remaining) : ""}
 			<h3>${esc(__("Set components (BOM v{0})", [item.bom_version]))}</h3>
 			<div class="tc-bom${
 				figure ? " has-tray" : ""

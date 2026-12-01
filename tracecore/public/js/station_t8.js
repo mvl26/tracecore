@@ -1,5 +1,5 @@
 /* global tcPackLabel, tcPackLabelHtml, tcErrorTitle, tcGuideButton */
-/* global uuid4, clientTs, esc, tcScanId, tcLocalDay */
+/* global uuid4, clientTs, esc, tcScanId, tcLocalDay, tcCyclesRemainingHtml */
 // Màn T8 quét sử dụng (SCR-37, FEAT-027, UC-13) trên Page station.
 // Frappe nối file này sau station.js (hook page_js) nên dùng chung uuid4/clientTs/esc.
 // TraceCoreStation giao cho T8Usage khi trạm là bước T8: ô quét luôn trên cùng; quét Cycle ID mở thẻ gói kèm form (mã bệnh
@@ -670,6 +670,7 @@ class T8Usage {
 				<dt>${esc(__("Pack"))}</dt><dd>${tcPackLabelHtml(card)}</dd>
 				<dt>${esc(__("Use-by date"))}</dt><dd><b>${esc(t8Date(card.expiry))}</b></dd>
 			</dl>
+			${typeof tcCyclesRemainingHtml === "function" ? tcCyclesRemainingHtml(card.cycles_remaining) : ""}
 			${
 				card.department_mismatch
 					? this.alertHtml({

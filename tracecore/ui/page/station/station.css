@@ -343,6 +343,16 @@ html:has(.tc-work) {
 	gap: var(--tc-touch-gap);
 }
 
+/* FEAT-105 T5 (FR-M9-10.2): số chu trình còn lại của bộ vừa quét ở T1/T5/T7/T8 */
+.tc-cycles-left {
+	margin: var(--tc-sp-2) 0;
+	font-size: var(--tc-fs-base);
+}
+
+.tc-cycles-source {
+	color: var(--tc-text-muted);
+}
+
 .tc-notify-message {
 	display: block;
 	white-space: pre-line;
