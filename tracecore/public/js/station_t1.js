@@ -23,9 +23,9 @@ class T1Receiving {
 		this.input = station.input;
 		this.reset();
 		// tick dòng, ghi chú, chọn ảnh: sự kiện nổi lên từ vùng kết quả, chỉ xử lý khi màn của trạm đang hiển thị
+		// chỉ ô chọn ảnh cần "change"; ô số lượng không mã (FEAT-106) đọc lúc vẽ lại / ghi sổ
 		station.listen(this.result, "change", (event) => {
 			if (event.target.id === "tc-t1-photo") this.onPhoto(event);
-			else this.onChange(event);
 		});
 		station.listen(this.result, "input", (event) => this.onInput(event));
 	}
