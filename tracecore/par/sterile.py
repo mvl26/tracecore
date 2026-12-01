@@ -70,6 +70,36 @@ def status(set_type: str | None = None) -> dict:
 	return result.get(set_type) or {} if set_type else result
 
 
+def open_alerts() -> list:
+	"""Cảnh báo Thiếu/Dư đang mở (``stock_alert`` khác trống) của Par Level ``Sterile Stock`` cho dashboard (T6, FR-M8-05).
+
+	Trả ``[{par_level, set_type, state, qty, min_qty, max_qty, since}]``, cũ nhất trước. Chỉ đọc.
+	"""
+	rows = frappe.get_all(
+		"Par Level",
+		filters={
+			"par_kind": KIND_STERILE,
+			"target_doctype": "Instrument Set Type",
+			"is_active": 1,
+			"stock_alert": ["in", [SHORTAGE, EXCESS]],
+		},
+		fields=["name", "target", "stock_alert", "sterile_qty", "min_qty", "max_qty", "stock_alert_since"],
+		order_by="stock_alert_since asc, name asc",
+	)
+	return [
+		{
+			"par_level": row.name,
+			"set_type": row.target,
+			"state": row.stock_alert,
+			"qty": cint(row.sterile_qty),
+			"min_qty": cint(row.min_qty),
+			"max_qty": cint(row.max_qty),
+			"since": row.stock_alert_since,
+		}
+		for row in rows
+	]
+
+
 def suggest(set_type: str, limit: int = 5) -> list:
 	"""Gợi ý bộ **cùng loại** nên ưu tiên thu về / xử lý khi kho vô khuẩn thiếu (FR-M8-05.1, A-167 P10). Chỉ đọc.
 

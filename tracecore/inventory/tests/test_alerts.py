@@ -5,10 +5,12 @@ from unittest.mock import patch
 
 import frappe
 
+from tracecore.core import notification
 from tracecore.core.errors import BlockedError
 from tracecore.inventory import alerts
 from tracecore.inventory.tests.test_consume import ITEM, ConsumeCase
 from tracecore.tests import factories
+from tracecore.tests.factories import make_user
 
 test_ignore = [
 	"Item",
@@ -248,19 +250,110 @@ class TestRunDaily(AlertCase):
 		self.set_minimum(20)
 		with patch("tracecore.inventory.alerts.notification.emit", side_effect=RuntimeError("boom")):
 			summary = alerts.run_daily()
-		self.assertEqual(
-			summary["failed"], summary["below_minimum"] + summary["above_maximum"] + summary["expiring"]
+		self.assertGreaterEqual(summary["failed"], 1)
+		self.assertEqual(summary["below_minimum"], 0)  # gửi lỗi thì không đánh dấu đã báo, mai thử lại
+		self.assertFalse(
+			frappe.db.get_value("Item Reorder", {"parent": ITEM, "parenttype": "Item"}, "tc_stock_alert")
 		)
 
 	def test_the_job_is_scheduled_every_morning_and_events_exist(self):
 		self.assertIn(
 			"tracecore.inventory.alerts.run_daily", frappe.get_hooks("scheduler_events")["cron"]["0 6 * * *"]
 		)
-		from tracecore.core import notification
-
 		for event in ("STOCK_BELOW_MIN", "STOCK_ABOVE_MAX", "BATCH_EXPIRING"):
 			self.assertIn(event, notification.EVENTS)
 			self.assertIn("TC R09", notification.EVENTS[event][4])
+
+
+class TestNoRepeatedStockAlert(AlertCase):  # FEAT-105 T6, AC-105-2: không gửi trùng
+	def sent(self, event):
+		return frappe.get_all(
+			"Notification Delivery",
+			filters={"event_code": event, "ref_doctype": "Item", "ref_name": ITEM, "channel": "In App"},
+			fields=["name", "status", "recipient"],
+		)
+
+	def setUp(self):
+		super().setUp()
+		notification.ensure_default_rules()
+		self.r09 = make_user("alert.r09@example.com", ["TC R09"])
+		self.r02 = make_user("alert.r02@example.com", ["TC R02"])
+
+	def test_running_twice_gives_one_delivery_per_recipient(self):
+		self.set_minimum(20)
+		alerts.run_daily()
+		first = len(self.sent("STOCK_BELOW_MIN"))
+		self.assertGreaterEqual(first, 1)
+		alerts.run_daily()
+		self.assertEqual(len(self.sent("STOCK_BELOW_MIN")), first)
+		self.assertTrue([r for r in self.sent("STOCK_BELOW_MIN") if r.recipient == self.r09])
+		self.assertFalse(
+			[r for r in self.sent("STOCK_BELOW_MIN") if r.recipient == self.r02]
+		)  # đúng vai trò nhận
+
+	def test_above_maximum_is_sent_once_too(self):
+		self.set_maximum(10)
+		alerts.run_daily()
+		first = len(self.sent("STOCK_ABOVE_MAX"))
+		alerts.run_daily()
+		self.assertGreaterEqual(first, 1)
+		self.assertEqual(len(self.sent("STOCK_ABOVE_MAX")), first)
+
+	def test_back_in_range_resolves_and_relapse_alerts_again(self):
+		self.set_maximum(10)
+		alerts.run_daily()
+		first = len(self.sent("STOCK_ABOVE_MAX"))
+		self.set_maximum(50)  # 15 ≤ 50: hết lệch
+		alerts.run_daily()
+		self.assertFalse([r for r in self.sent("STOCK_ABOVE_MAX") if r.status == "Sent"])
+		self.set_maximum(10)
+		alerts.run_daily()
+		self.assertEqual(len(self.sent("STOCK_ABOVE_MAX")), 2 * first)
+
+	def test_another_warehouse_still_over_keeps_the_notification_open(self):
+		doc = self.set_maximum(10)
+		doc.append(
+			"reorder_levels",
+			{
+				"warehouse": self.other_warehouse,
+				"warehouse_reorder_level": 0,
+				"warehouse_reorder_qty": 0,
+				"material_request_type": "Purchase",
+				"tc_max_qty": 1,
+			},
+		)
+		doc.save()
+		both_over = {(ITEM, self.warehouse): 15.0, (ITEM, self.other_warehouse): 15.0}
+		with patch("tracecore.inventory.alerts._bin_qty", return_value=both_over):
+			alerts.run_daily()
+			frappe.db.set_value(
+				"Item Reorder", {"parent": ITEM, "warehouse": self.other_warehouse}, "tc_max_qty", 100
+			)
+			alerts.run_daily()  # kho phụ hết lệch, kho chính còn lệch
+		self.assertTrue([r for r in self.sent("STOCK_ABOVE_MAX") if r.status == "Sent"])
+
+	def test_below_minimum_rule_reaches_the_pda_after_the_patch(self):
+		from tracecore.patches.v0_1 import feat105_stock_below_min_pda as patch_module
+
+		frappe.db.set_value("Notification Rule", "STOCK_BELOW_MIN", "ch_pda", 0)
+		patch_module.execute()
+		self.assertEqual(frappe.db.get_value("Notification Rule", "STOCK_BELOW_MIN", "ch_pda"), 1)
+		frappe.db.set_value("Notification Rule", "STOCK_BELOW_MIN", "ch_pda", 1)
+		patch_module.execute()  # đã bật thì giữ nguyên
+		self.assertEqual(frappe.db.get_value("Notification Rule", "STOCK_BELOW_MIN", "ch_pda"), 1)
+
+	def test_email_subject_is_vietnamese(self):  # AC-105-2
+		frappe.local.lang = "vi"
+		self.addCleanup(setattr, frappe.local, "lang", "en")
+		self.set_minimum(20)
+		alerts.run_daily()
+		rows = frappe.get_all(
+			"Notification Delivery",
+			filters={"event_code": "STOCK_BELOW_MIN", "channel": "Email"},
+			pluck="subject",
+		)
+		self.assertTrue(rows)
+		self.assertTrue(all("dưới tồn tối thiểu" in subject for subject in rows))
 
 
 class TestPurchaseRequest(AlertCase):

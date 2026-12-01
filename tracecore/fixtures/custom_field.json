@@ -682,5 +682,29 @@
   "non_negative": 1,
   "in_list_view": 1,
   "description": "Stock above this level raises an excess alert. 0 or empty means no maximum."
+ },
+ {
+  "doctype": "Custom Field",
+  "dt": "Item Reorder",
+  "name": "Item Reorder-tc_stock_alert",
+  "fieldname": "tc_stock_alert",
+  "fieldtype": "Select",
+  "label": "Stock Alert State",
+  "options": "\nBelow\nAbove",
+  "insert_after": "tc_max_qty",
+  "read_only": 1,
+  "no_copy": 1,
+  "description": "Open stock alert of this warehouse (set by the daily job)."
+ },
+ {
+  "doctype": "Custom Field",
+  "dt": "Item Reorder",
+  "name": "Item Reorder-tc_stock_alert_since",
+  "fieldname": "tc_stock_alert_since",
+  "fieldtype": "Datetime",
+  "label": "Stock Alert Since",
+  "insert_after": "tc_stock_alert",
+  "read_only": 1,
+  "no_copy": 1
  }
 ]

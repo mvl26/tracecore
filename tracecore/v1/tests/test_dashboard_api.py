@@ -3,7 +3,8 @@
 import frappe
 
 from tracecore.core import gs1
-from tracecore.tests.factories import make_set_unit, make_user
+from tracecore.par import sterile
+from tracecore.tests.factories import make_par_level, make_set_type, make_set_unit, make_user
 from tracecore.tests.utils import IsolatedTestCase
 from tracecore.v1 import dashboard as api
 
@@ -49,6 +50,23 @@ class TestSummaryByRole(DashboardCase):
 
 	def test_r09_gets_sterile_stock_and_par_only(self):
 		self.assertEqual(set(self.summary_as(["TC R09"])["blocks"]), {"sterile", "stock", "par"})
+
+	def test_r06_gets_the_sterile_block_with_open_alerts_only(self):  # FR-M8-05, AC-105-2
+		set_type = make_set_type("DBA001").name
+		make_par_level("Instrument Set Type", set_type, par_kind="Sterile Stock", min_qty=2, max_qty=4)
+		sterile.run_hourly()  # 0 gói < tối thiểu 2 → Thiếu
+		blocks = self.summary_as(["TC R06"])["blocks"]
+		self.assertEqual(set(blocks), {"sterile"})
+		(row,) = [r for r in blocks["sterile"]["alerts"] if r["set_type"] == set_type]
+		self.assertEqual((row["state"], row["qty"], row["min_qty"], row["max_qty"]), ("Shortage", 0, 2, 4))
+
+	def test_r08_cannot_read_the_dashboard(self):  # không lộ cảnh báo cho vai trò khác
+		with self.assertRaises(frappe.PermissionError):
+			self.summary_as(["TC R08"])
+
+	def test_stock_block_lists_items_above_maximum(self):  # FR-M6-10
+		blocks = self.summary_as(["TC R09"])["blocks"]
+		self.assertIn("above_maximum", blocks["stock"])
 
 	def test_r10_gets_equipment_and_certificates_only(self):
 		self.assertEqual(set(self.summary_as(["TC R10"])["blocks"]), {"equipment", "certificates"})

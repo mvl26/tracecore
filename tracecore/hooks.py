@@ -718,7 +718,10 @@ tracecore_after_cycle_id = [
 # M2 (FEAT-023) gọi ĐÚNG MỘT LẦN cho mỗi lần giải phóng Đạt: (ctx {set_unit, set_type, bom_version, cycle_id}) -> None,
 # +1 bộ đếm bảo dưỡng. cycle_id bắt buộc theo hợp đồng: cùng cycle_id gọi lại không đếm thêm (last_release_cycle);
 # thiếu cycle_id thì không chống trùng.
-tracecore_after_release = ["tracecore.instrument.maintenance.on_set_released"]
+tracecore_after_release = [
+	"tracecore.instrument.maintenance.on_set_released",
+	"tracecore.par.alerts.on_set_released",  # FEAT-105 T6: bộ sắp hết cơ số → chuông PDA R02 (chạy sau step_gate.count_cycle)
+]
 # core.step_gate.start_cycle (FEAT-015 S3): (ctx {set_unit, set_type, cycle_no, on}) -> int | None, phiên bản BOM ghim
 # cho chu trình mới (số nguyên đầu tiên được ghi vào Set Unit.cycle_bom_version; không có → 0)
 tracecore_cycle_bom_version = ["tracecore.instrument.bom_versions.pin_cycle_version"]
