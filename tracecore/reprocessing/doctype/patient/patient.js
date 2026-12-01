@@ -12,7 +12,11 @@ function tc_patient_reveal(frm, field, title) {
 				args: { name: frm.doc.name, field, reason: values.reason },
 				callback: (r) => {
 					const value = (r.message && r.message.value) || __("Not entered");
-					frappe.msgprint({ title, message: frappe.utils.escape_html(value), indicator: "blue" });
+					frappe.msgprint({
+						title,
+						message: frappe.utils.escape_html(value),
+						indicator: "blue",
+					});
 				},
 			});
 		},

@@ -12290,3 +12290,6 @@ Year of Birth,Năm sinh,Patient
 {0} is not an active surgeon or practitioner.,{0} không phải bác sĩ / phẫu thuật viên đang làm việc.
 "Tick for doctors and surgeons chosen or scanned at T8 (A-167, FR-M9-36).","Đánh dấu bác sĩ, phẫu thuật viên để chọn hoặc quét thẻ tại T8.",Employee
 "Patient of the usage scans at T8 (A-167, FR-M9-37). The code is stored encrypted and always shown hidden.","Bệnh nhân của các lần quét sử dụng tại T8. Mã lưu mã hóa, luôn hiển thị dạng che.",Patient
+Patient Code (hidden),Mã bệnh nhân (che)
+Patient Name (hidden),Họ tên bệnh nhân (che)
+Treating Department,Khoa điều trị
