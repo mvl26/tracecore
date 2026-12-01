@@ -964,6 +964,8 @@ tracecore_after_assembly = []
 
 scheduler_events = {
 	"cron": {
+		# FEAT-105 T3, FR-M8-05: so tồn kho vô khuẩn với cơ số min/max từng loại bộ; không báo lặp khi cảnh báo đang mở
+		"0 * * * *": ["tracecore.par.sterile.run_hourly"],
 		# A-114: bỏ cron gửi ZPL `print_server.dispatch_pending`; nhãn in ra PDF qua hộp thoại In của trình duyệt
 		# FEAT-010, FR-M9-10.1, UC-38 E1/E3: gửi lại email/SMS lỗi (tối đa 3 lần), leo thang thông báo khẩn chưa đọc
 		"*/5 * * * *": [

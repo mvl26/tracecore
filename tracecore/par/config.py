@@ -14,8 +14,10 @@ from tracecore.core import audit
 
 KIND_REPROCESSING = "Reprocessing"
 KIND_STOCK = "Department Stock"
+KIND_STERILE = "Sterile Stock"  # FEAT-105 T3, FR-M8-05: cơ số min/max kho vô khuẩn theo loại bộ (A-167 P10)
 REPROCESSING_TARGETS = ("Instrument", "Instrument Group", "Instrument Set Type")
 STOCK_TARGETS = ("Instrument Set Type",)
+STERILE_TARGETS = ("Instrument Set Type",)
 MAX_OVER_PERCENT = 20  # khoa cấp cứu được vượt tối đa 20 % không cần duyệt (BRU-PAR-005)
 TRACKED_FIELDS = (
 	"max_cycles",
@@ -51,18 +53,37 @@ def _normalize(doc) -> None:
 	doc.over_percent = flt(doc.over_percent)
 	doc.is_emergency_dept = cint(doc.is_emergency_dept)
 	doc.is_active = cint(doc.is_active)
+	_keep_alert_state(doc)
 	if doc.par_kind == KIND_REPROCESSING:
 		doc.department = None
 		doc.min_qty = doc.max_qty = 0
 		doc.over_percent = 0
 		doc.is_emergency_dept = 0
+	elif doc.par_kind == KIND_STERILE:
+		doc.department = None
+		doc.over_percent = 0
+		doc.is_emergency_dept = 0
+		doc.max_cycles = 0
+		doc.confirm_below_used = 0
 	else:
 		doc.max_cycles = 0
 		doc.confirm_below_used = 0
 
 
+ALERT_FIELDS = ("stock_alert", "stock_alert_since", "sterile_qty", "stock_checked_at")
+
+
+def _keep_alert_state(doc) -> None:
+	"""Trạng thái cảnh báo kho vô khuẩn chỉ job ``par.sterile`` ghi; người dùng không sửa tay (A-167 P10)."""
+	before = doc.get_doc_before_save()
+	for field in ALERT_FIELDS:
+		doc.set(field, before.get(field) if before is not None else None)
+
+
 def _check_target(doc) -> None:
-	allowed = REPROCESSING_TARGETS if doc.par_kind == KIND_REPROCESSING else STOCK_TARGETS
+	allowed = {KIND_REPROCESSING: REPROCESSING_TARGETS, KIND_STERILE: STERILE_TARGETS}.get(
+		doc.par_kind, STOCK_TARGETS
+	)
 	if doc.target_doctype not in allowed:
 		frappe.throw(
 			_("{0} cannot be used as the target of a {1} par level.").format(
@@ -94,6 +115,14 @@ def _check_values(doc) -> None:
 		frappe.throw(_("Par level values cannot be negative."))
 	if not 0 <= doc.warn_percent <= 100:
 		frappe.throw(_("Early warning percent must be between 0 and 100."))
+	if doc.par_kind == KIND_STERILE:
+		if doc.max_qty < 1:
+			frappe.throw(_("Maximum must be at least 1 for a sterile stock par level."))
+		if doc.min_qty > doc.max_qty:
+			frappe.throw(
+				_("Minimum ({0}) cannot be greater than maximum ({1}).").format(doc.min_qty, doc.max_qty)
+			)
+		return
 	if doc.par_kind != KIND_STOCK:
 		return
 	if doc.min_qty > doc.max_qty:  # FR-M8-02.3

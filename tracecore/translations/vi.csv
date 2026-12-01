@@ -12313,3 +12313,14 @@ Stock will exceed the maximum,Tồn sẽ vượt tối đa,
 The stock of these items will exceed the maximum; the receipt can still be posted:,Tồn của các vật tư sau sẽ vượt tối đa; phiếu nhập vẫn ghi sổ được:,
 "{0} in warehouse {1}: {2} after receiving, maximum {3}","{0} tại kho {1}: sau nhập là {2}, tối đa {3}",
 "Stock of {0} in warehouse {1} will be {2}, above the maximum {3}; the stock is still received.","Tồn {0} tại kho {1} sẽ là {2}, vượt tối đa {3}; hàng vẫn được nhập.",
+Sterile Stock,Kho vô khuẩn,
+Stock Alert,Cảnh báo tồn,Par Level
+Alert Since,Cảnh báo từ,Par Level
+Packs In Sterile Stock,Số gói trong kho vô khuẩn,Par Level
+Last Checked,Kiểm gần nhất,Par Level
+Excess,Dư thừa,Par Level
+Sterile stock below minimum,Kho vô khuẩn dưới cơ số tối thiểu,
+Sterile stock above maximum,Kho vô khuẩn vượt cơ số tối đa,
+Maximum must be at least 1 for a sterile stock par level.,Cơ số tối đa của kho vô khuẩn phải từ 1 trở lên.,
+"Sterile stock of {0}: {1} packs, minimum {2}","Kho vô khuẩn {0}: còn {1} gói, tối thiểu {2}",
+"Sterile stock of {0}: {1} packs, maximum {2}","Kho vô khuẩn {0}: còn {1} gói, tối đa {2}",

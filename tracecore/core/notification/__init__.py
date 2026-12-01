@@ -57,6 +57,9 @@ EVENTS = {
 	"STOCK_BELOW_MIN": ("Stock below minimum", "Normal", 1, 0, ("TC R09",)),
 	# FEAT-105 (FR-M6-10): tồn vượt tồn tối đa của kho; email + cờ PDA cho R09
 	"STOCK_ABOVE_MAX": ("Stock above maximum", "Normal", 1, 1, ("TC R09",)),
+	# FEAT-105 T3 (FR-M8-05): kho vô khuẩn thiếu/dư so với cơ số min/max của loại bộ; R02, R06, email + PDA
+	"STERILE_STOCK_SHORTAGE": ("Sterile stock below minimum", "Normal", 1, 1, (FALLBACK_ROLE, "TC R06")),
+	"STERILE_STOCK_EXCESS": ("Sterile stock above maximum", "Normal", 1, 1, (FALLBACK_ROLE, "TC R06")),
 	"BATCH_EXPIRING": ("Batch expiring soon", "Normal", 1, 0, ("TC R09",)),
 	# FEAT-046: Cost Sheet thiếu đơn giá (FR-M7-05.2), kế toán vật tư (R09) bổ sung bảng giá
 	"COST_SHEET_UNPRICED": ("Cost sheet unpriced", "Normal", 0, 0, ("TC R09",)),
