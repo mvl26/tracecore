@@ -1310,7 +1310,7 @@ class TcFlowPage {
 				result,
 				procedure
 					? __("{0} requests were sent for the standard sets.", [
-							(result.requests || []).length,
+							(result.request_names || []).length,
 					  ])
 					: __("Request {0} was sent.", [result.request])
 			);

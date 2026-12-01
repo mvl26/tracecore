@@ -58,8 +58,9 @@ class TestStandardSets(ProcedureCase):
 	def test_create_for_procedure_sends_one_request_per_standard_set(self):
 		needed = str(add_to_date(now_datetime(), hours=3).replace(microsecond=0))
 		out = issue_request.create_for_procedure(self.dept, "PT103", needed)
-		self.assertEqual(len(out["requests"]), 1)
-		doc = frappe.get_doc("Set Issue Request", out["requests"][0])
+		self.assertNotIn("requests", out)  # khóa "requests" là danh sách đề nghị hôm nay của issue_overview
+		self.assertEqual(len(out["request_names"]), 1)
+		doc = frappe.get_doc("Set Issue Request", out["request_names"][0])
 		self.assertEqual((doc.set_type, doc.qty, doc.docstatus), (self.set_type, 2, 1))
 
 	def test_create_for_procedure_without_standard_sets_is_rejected(self):

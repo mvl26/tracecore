@@ -12257,3 +12257,4 @@ packs at the department: {0},gói đang ở khoa: {0}
 {0} is not an active room of {1}.,{0} không phải phòng đang dùng của {1}.
 {0} requests were sent for the standard sets.,Đã gửi {0} đề nghị cho các bộ tiêu chuẩn.
 Hospital Department,Khoa,Department
+"Instrument set types and quantities usually needed for this procedure type (A-167, FR-M9-35). Suggested on issue requests and at T8.",Các loại bộ và số lượng thường cần cho loại hình phẫu thuật này; được gợi ý khi lập đề nghị cấp và tại T8.

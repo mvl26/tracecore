@@ -117,7 +117,8 @@ def create_for_procedure(department, procedure, needed_by, client_ts=None):
 	except Exception:
 		frappe.db.rollback(save_point="tc_issue_procedure")
 		raise
-	return {"requests": requests, "procedure": procedure}
+	# không dùng khóa "requests": v1.flow ghép kết quả với issue_overview, nơi "requests" là danh sách đề nghị hôm nay
+	return {"request_names": requests, "procedure": procedure}
 
 
 def _quantity(value):
