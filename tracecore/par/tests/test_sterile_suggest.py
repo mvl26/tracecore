@@ -117,17 +117,17 @@ class TestSuggest(SuggestCase):
 		self.assertEqual(sterile.suggest(self.set_type, limit=5), [])
 
 	def test_emergency_department_within_allowed_overshoot_is_not_suggested(self):
-		self.issue(self.dept, 3)
-		self.stock_par(self.dept, max_qty=2, over_percent=50, is_emergency_dept=1)  # limit = 3
+		self.issue(self.dept, 4)  # cấp trước khi có cơ số: submit chặn khi vượt limit và không có proof R02
+		par = self.stock_par(self.dept, max_qty=2, over_percent=50, is_emergency_dept=1)  # limit = 3
+		self.assertEqual(len(sterile.suggest(self.set_type, limit=10)), 1)  # 4 > limit
+		frappe.db.set_value("Par Level", par.name, "over_percent", 100)  # limit = 4
 		self.assertEqual(sterile.suggest(self.set_type, limit=10), [])
-		self.issue(self.dept, 1)  # 4 > limit
-		self.assertEqual(len(sterile.suggest(self.set_type, limit=10)), 1)
 
 	def test_waiting_units_come_before_over_par_ones(self):
 		self.issue(self.dept, 2)
-		self.stock_par(self.dept, max_qty=1)
 		reprocess = self.waiting("Reprocess")
 		awaiting = self.waiting("Awaiting Receipt")
+		self.stock_par(self.dept, max_qty=1)  # đặt cơ số sau khi đã cấp hết gói
 		rows = sterile.suggest(self.set_type, limit=10)
 		self.assertEqual(self.names(rows)[:2], [reprocess, awaiting])
 		self.assertEqual([row["reason"] for row in rows][:2], ["Waiting", "Waiting"])
@@ -140,15 +140,15 @@ class TestSuggest(SuggestCase):
 
 	def test_limit_cuts_the_list_keeping_priority(self):
 		self.issue(self.dept, 3)
-		self.stock_par(self.dept, max_qty=1)
 		waiting = self.waiting("Reprocess")
+		self.stock_par(self.dept, max_qty=1)
 		self.assertEqual(self.names(sterile.suggest(self.set_type, limit=1)), [waiting])
 
 	def test_other_set_type_is_never_suggested(self):
 		self.issue(self.dept, 3, set_type=self.other_type)
+		self.waiting("Reprocess", set_type=self.other_type)
 		self.stock_par(self.dept, max_qty=1)
 		self.stock_par(self.dept, max_qty=1, set_type=self.other_type)
-		self.waiting("Reprocess", set_type=self.other_type)
 		self.assertEqual(sterile.suggest(self.set_type, limit=10), [])
 
 	def test_units_that_cannot_be_pulled_back_are_ignored(self):
