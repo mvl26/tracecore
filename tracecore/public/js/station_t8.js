@@ -16,10 +16,33 @@ const T8_FIELDS = [
 	"room",
 	"room_unit",
 	"procedure_group",
+	"surgeon_employee",
 	"department_reason",
 ];
 // giữ ca mổ và phòng cho gói kế tiếp của cùng ca (FR-M2-17.3); mã bệnh nhân không giữ lại
-const T8_KEEP = ["surgery_code", "surgeon", "room", "room_unit", "procedure_group"];
+const T8_KEEP = [
+	"surgery_code",
+	"surgeon",
+	"surgeon_employee",
+	"room",
+	"room_unit",
+	"procedure_group",
+];
+
+// FEAT-104 (A-167 a1): mã quét khớp thẻ (hoặc mã nhân viên) của một PTV → PTV đó; không khớp → null
+function t8SurgeonFor(surgeons, raw) {
+	const code = String(typeof tcScanId === "function" ? tcScanId(raw) : raw || "")
+		.trim()
+		.toUpperCase();
+	if (!code) return null;
+	return (
+		(surgeons || []).find(
+			(row) =>
+				String(row.card || "").toUpperCase() === code ||
+				String(row.name).toUpperCase() === code
+		) || null
+	);
+}
 
 // FEAT-103 (A-167 c1): câu báo bộ tiêu chuẩn còn thiếu của ca mổ sau khi xác nhận; null khi không chọn loại hình
 function t8StandardCheckText(check) {
@@ -111,6 +134,20 @@ class T8Usage {
 		}
 		this.captureDraft();
 		this.codeFor = null;
+		// đang mở gói mà quét thẻ bác sĩ: điền PTV, không gọi máy chủ (A-167 a1)
+		const surgeon = this.card
+			? t8SurgeonFor(this.options && this.options.surgeons, raw)
+			: null;
+		if (surgeon) {
+			this.draft.surgeon_employee = surgeon.name;
+			this.notice = {
+				variant: "ok",
+				title: __("Surgeon {0} selected", [surgeon.employee_name]),
+				reason: __("The surgeon card was scanned."),
+				action: __("Confirm the use of this pack."),
+			};
+			return this.show();
+		}
 		await this.request(T8_SCAN, { raw, station: this.station.station }, (res) =>
 			this.onScan(res)
 		);
@@ -334,6 +371,7 @@ class T8Usage {
 			surgeon: this.draft.surgeon || "",
 			room: this.draft.room || "",
 			room_unit: this.draft.room_unit || "",
+			surgeon_employee: this.draft.surgeon_employee || "",
 			procedure_group: this.draft.procedure_group || "",
 			emergency: this.emergency ? 1 : 0,
 			department_reason: this.card.department_mismatch
@@ -586,6 +624,19 @@ class T8Usage {
 		</div>`;
 	}
 
+	surgeonHtml() {
+		const surgeons = (this.options && this.options.surgeons) || [];
+		if (!surgeons.length) return this.fieldHtml("surgeon", __("Surgeon"));
+		return this.selectHtml(
+			"surgeon_employee",
+			__("Surgeon (scan the card or choose)"),
+			surgeons.map((row) => ({
+				value: row.name,
+				label: [row.title, row.employee_name].filter(Boolean).join(" "),
+			}))
+		);
+	}
+
 	roomHtml() {
 		const rooms = (this.options && this.options.rooms) || [];
 		if (!rooms.length) return this.fieldHtml("room", __("Room"));
@@ -667,7 +718,7 @@ class T8Usage {
 				required: true,
 				error: missing("DATA_INCOMPLETE"),
 			})}
-			${this.fieldHtml("surgeon", __("Surgeon"))}
+			${this.surgeonHtml()}
 			${this.roomHtml()}
 			${this.procedureHtml()}
 			<div class="tc-actions">
@@ -697,7 +748,11 @@ class T8Usage {
 			if (res && res.ok !== false) {
 				this.overview = res;
 				// phòng và loại hình giữ qua các lần xác nhận (overview bị xóa sau mỗi gói)
-				this.options = { rooms: res.rooms || [], procedures: res.procedures || [] };
+				this.options = {
+					rooms: res.rooms || [],
+					procedures: res.procedures || [],
+					surgeons: res.surgeons || [],
+				};
 			} else this.overviewFailed = station.failureCause(null, res);
 		} catch (error) {
 			if (error.sessionEnded) return;

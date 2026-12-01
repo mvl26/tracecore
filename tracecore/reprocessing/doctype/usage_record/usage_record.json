@@ -23,11 +23,13 @@
   "patient_code",
   "patient_code_masked",
   "patient_code_hash",
+  "patient",
   "emergency",
   "patient_code_due",
   "column_break_patient",
   "surgery_code",
   "surgeon",
+  "surgeon_employee",
   "room",
   "room_unit",
   "procedure_group"
@@ -161,6 +163,14 @@
    "search_index": 1
   },
   {
+   "fieldname": "patient",
+   "fieldtype": "Link",
+   "label": "Patient",
+   "options": "Patient",
+   "read_only": 1,
+   "allow_on_submit": 1
+  },
+  {
    "default": "0",
    "description": "Emergency case: the patient code may be entered up to 24 hours after the scan.",
    "fieldname": "emergency",
@@ -192,6 +202,13 @@
    "read_only": 1
   },
   {
+   "fieldname": "surgeon_employee",
+   "fieldtype": "Link",
+   "label": "Surgeon (from list)",
+   "options": "Employee",
+   "read_only": 1
+  },
+  {
    "fieldname": "room",
    "fieldtype": "Data",
    "label": "Room",
@@ -215,7 +232,7 @@
  "index_web_pages_for_search": 0,
  "is_submittable": 1,
  "links": [],
- "modified": "2026-11-30 12:00:00.000000",
+ "modified": "2026-12-01 12:00:00.000000",
  "modified_by": "Administrator",
  "module": "Reprocessing",
  "name": "Usage Record",

@@ -627,5 +627,48 @@
   "in_list_view": 1,
   "insert_after": "tc_unit_type",
   "description": "QR code KP-#### issued by TraceCore; it is never reused."
+ },
+ {
+  "doctype": "Custom Field",
+  "dt": "Employee",
+  "name": "Employee-tc_is_practitioner",
+  "fieldname": "tc_is_practitioner",
+  "fieldtype": "Check",
+  "label": "Surgeon / Practitioner",
+  "insert_after": "tc_health_field",
+  "default": "0",
+  "in_standard_filter": 1,
+  "description": "Tick for doctors and surgeons chosen or scanned at T8 (A-167, FR-M9-36)."
+ },
+ {
+  "doctype": "Custom Field",
+  "dt": "Employee",
+  "name": "Employee-tc_academic_title",
+  "fieldname": "tc_academic_title",
+  "fieldtype": "Data",
+  "label": "Academic Title",
+  "insert_after": "tc_is_practitioner",
+  "depends_on": "eval:doc.tc_is_practitioner"
+ },
+ {
+  "doctype": "Custom Field",
+  "dt": "Employee",
+  "name": "Employee-tc_specialty",
+  "fieldname": "tc_specialty",
+  "fieldtype": "Link",
+  "label": "Specialty",
+  "insert_after": "tc_academic_title",
+  "options": "Department",
+  "depends_on": "eval:doc.tc_is_practitioner"
+ },
+ {
+  "doctype": "Custom Field",
+  "dt": "Employee",
+  "name": "Employee-tc_practice_license_no",
+  "fieldname": "tc_practice_license_no",
+  "fieldtype": "Data",
+  "label": "Practice License No.",
+  "insert_after": "tc_specialty",
+  "depends_on": "eval:doc.tc_is_practitioner"
  }
 ]

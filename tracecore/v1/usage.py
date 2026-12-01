@@ -128,6 +128,7 @@ def confirm(
 	token=None,
 	room_unit=None,
 	procedure_group=None,
+	surgeon_employee=None,
 ):
 	"""Xác nhận sử dụng (SCR-37 bước 2): Usage Record, Pack → Used, Set Unit → Chờ tiếp nhận; không trả mã rõ.
 
@@ -157,6 +158,7 @@ def confirm(
 			used_at=to_system_time(ts) if replay else None,
 			room_unit=room_unit,
 			procedure_group=procedure_group,
+			surgeon_employee=surgeon_employee,
 		)
 
 	return _run(station, client_ts, call, "Pack", cycle_id)
