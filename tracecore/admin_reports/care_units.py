@@ -38,7 +38,10 @@ def validate(doc, method=None):
 	if not doc.tc_unit_type and doc.parent_department:
 		if parent_type:
 			frappe.throw(_("Choose the unit type (ward or room) of {0}.").format(doc.department_name))
-		doc.tc_unit_type = DEPARTMENT
+		if cint(
+			doc.get("tc_is_ward")
+		):  # chỉ khoa dùng TraceCore; bộ phận hành chính ERPNext không có loại, không mã
+			doc.tc_unit_type = DEPARTMENT
 	if doc.tc_unit_type:
 		if doc.tc_unit_type not in UNIT_TYPES:
 			frappe.throw(_("Unit type {0} is not valid.").format(doc.tc_unit_type))
@@ -89,9 +92,9 @@ def _check_disable(doc):
 	if packs:
 		parts.append(_("packs at the department: {0}").format(", ".join(packs[:MAX_LISTED])))
 	frappe.throw(
-		_("{0} cannot be disabled while it still has {1}. Disable the units or return the packs first.").format(
-			doc.department_name, "; ".join(parts)
-		)
+		_(
+			"{0} cannot be disabled while it still has {1}. Disable the units or return the packs first."
+		).format(doc.department_name, "; ".join(parts))
 	)
 
 

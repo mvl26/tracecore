@@ -1,6 +1,6 @@
 """FEAT-103 (A-167 P4): khoa đã có trên site nhận loại Khoa và mã KP-####; thêm mẫu nhãn QR `Care Unit`.
 
-Khoa có cha (dưới gốc cây) mà chưa có loại → Khoa; gốc cây (không có cha) bỏ qua. Không đổi `is_group`.
+Khoa dùng TraceCore (`tc_is_ward`) có cha mà chưa có loại → Khoa; gốc cây (không có cha) bỏ qua. Không đổi `is_group`.
 Patch chạy trước khi `bench migrate` nạp fixtures, nên tự tạo hai Custom Field của Department từ file fixtures.
 """
 
@@ -28,7 +28,7 @@ def execute():
 	_ensure_fields()
 	for row in frappe.get_all(
 		"Department",
-		filters={"parent_department": ["is", "set"]},
+		filters={"parent_department": ["is", "set"], "tc_is_ward": 1},  # chỉ khoa dùng TraceCore
 		fields=["name", "tc_unit_type", "tc_unit_code"],
 		order_by="lft asc",
 	):

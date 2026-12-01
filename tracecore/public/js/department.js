@@ -3,7 +3,7 @@
 // Ô khoa cha cho chọn thêm Khoa/Buồng (ERPNext chỉ cho nhóm); nút thêm đơn vị con; in nhãn QR mã KP-####.
 // Server (`admin_reports.care_units`) kiểm vị trí trong cây, chặn vô hiệu và cấp mã; JS chỉ trình bày.
 
-const TC_UNIT_PARENTS = ["Department", "Ward"];
+const TC_UNIT_PARENTS = ["Hospital Department", "Ward"];
 
 frappe.ui.form.on("Department", {
 	onload(frm) {
