@@ -48,7 +48,8 @@
   "section_reports",
   "report_locked_until",
   "section_error_codes",
-  "error_rules"
+  "error_rules",
+  "store_patient_name"
  ],
  "fields": [
   {
@@ -288,6 +289,13 @@
    "options": "TraceCore Error Rule"
   },
   {
+   "default": "0",
+   "fieldname": "store_patient_name",
+   "fieldtype": "Check",
+   "label": "Store patient names",
+   "description": "Off by default (A-167 Q1). When on, the Patient list can keep the patient name, stored encrypted and always shown hidden; only R01/R11 can view it with a reason. Decided by the hospital and its legal team."
+  },
+  {
    "fieldname": "section_laundry",
    "fieldtype": "Section Break",
    "label": "Laundry"
@@ -332,7 +340,7 @@
  "index_web_pages_for_search": 0,
  "issingle": 1,
  "links": [],
- "modified": "2026-11-05 12:00:00.000000",
+ "modified": "2026-12-01 12:00:00.000000",
  "modified_by": "Administrator",
  "module": "TraceCore",
  "name": "TraceCore Settings",

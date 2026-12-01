@@ -139,6 +139,7 @@ def on_document_event(doc, method):
 MASTER_DOCTYPES = frozenset(
 	{
 		"Instrument",
+		"Patient",  # A-167 FEAT-104: đã có phiếu sử dụng → Frappe chặn xóa (liên kết)
 		"Instrument Group",
 		"Instrument Set Type",
 		"Par Level",

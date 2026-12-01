@@ -12258,3 +12258,35 @@ packs at the department: {0},gói đang ở khoa: {0}
 {0} requests were sent for the standard sets.,Đã gửi {0} đề nghị cho các bộ tiêu chuẩn.
 Hospital Department,Khoa,Department
 "Instrument set types and quantities usually needed for this procedure type (A-167, FR-M9-35). Suggested on issue requests and at T8.",Các loại bộ và số lượng thường cần cho loại hình phẫu thuật này; được gợi ý khi lập đề nghị cấp và tại T8.
+Academic Title,"Học hàm, học vị",Employee
+Admitted On,Ngày vào viện,Patient
+"Choose a surgeon from the list, or scan the surgeon's staff card.","Chọn bác sĩ trong danh sách, hoặc quét thẻ nhân viên của bác sĩ."
+Confirm the use of this pack.,Xác nhận sử dụng gói này.
+Full patient code,Mã bệnh nhân đầy đủ
+Full patient name,Họ tên bệnh nhân đầy đủ
+Kept only when the hospital turns on Store patient names in TraceCore Settings (off by default). Stored encrypted and always shown hidden.,"Chỉ lưu khi bệnh viện bật Lưu họ tên người bệnh trong Cài đặt TraceCore (mặc định tắt). Lưu mã hóa, luôn hiển thị dạng che.",Patient
+Not a surgeon,Không phải bác sĩ phẫu thuật
+"Off by default (A-167 Q1). When on, the Patient list can keep the patient name, stored encrypted and always shown hidden; only R01/R11 can view it with a reason. Decided by the hospital and its legal team.","Mặc định tắt. Khi bật, danh mục Bệnh nhân được lưu họ tên (mã hóa, luôn che); chỉ R01/R11 xem đầy đủ khi có lý do. Bệnh viện và bộ phận pháp chế quyết định.",TraceCore Settings
+Only infection control staff can view the full patient name.,Chỉ nhân viên kiểm soát nhiễm khuẩn được xem đầy đủ họ tên bệnh nhân.
+Patient Code (hidden),Mã bệnh nhân (che),Patient
+Patient Name (hidden),Họ tên bệnh nhân (che),Patient
+Patient code already belongs to {0}.,Mã bệnh nhân đã thuộc hồ sơ {0}.
+Patient code is required.,Cần nhập mã bệnh nhân.
+Patient {0} does not exist.,Không có bệnh nhân {0}.
+Practice License No.,Số chứng chỉ hành nghề,Employee
+Specialty,Chuyên khoa,Employee
+Store patient names,Lưu họ tên người bệnh,TraceCore Settings
+"Stored encrypted; lists and reports show it hidden. Only R01/R11 can view the full code, with a reason.",Lưu mã hóa; danh sách và báo cáo luôn che. Chỉ R01/R11 xem đầy đủ khi có lý do.,Patient
+Surgeon (from list),Phẫu thuật viên (chọn trong danh sách),Usage Record
+Surgeon (scan the card or choose),Phẫu thuật viên (quét thẻ hoặc chọn)
+Surgeon / Practitioner,Bác sĩ / Phẫu thuật viên,Employee
+Surgeon {0} selected,Đã chọn phẫu thuật viên {0}
+The surgeon card was scanned.,Đã quét thẻ của bác sĩ.
+Treating Department,Khoa điều trị,Patient
+Unknown field.,Trường không hợp lệ.
+View Patient Name,Xem họ tên bệnh nhân,Audit Log
+View full patient name,Xem họ tên đầy đủ
+Year of Birth,Năm sinh,Patient
+{0} is not an active surgeon or practitioner.,{0} không phải bác sĩ / phẫu thuật viên đang làm việc.
+"Tick for doctors and surgeons chosen or scanned at T8 (A-167, FR-M9-36).","Đánh dấu bác sĩ, phẫu thuật viên để chọn hoặc quét thẻ tại T8.",Employee
+"Patient of the usage scans at T8 (A-167, FR-M9-37). The code is stored encrypted and always shown hidden.","Bệnh nhân của các lần quét sử dụng tại T8. Mã lưu mã hóa, luôn hiển thị dạng che.",Patient

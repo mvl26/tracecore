@@ -423,6 +423,7 @@ doc_events = {
 		"on_trash": "tracecore.core.audit.block_delete",
 	},
 	"Set Unit": dict(_AUDIT_EVENTS),
+	"Patient": dict(_AUDIT_EVENTS),  # FEAT-104 (A-167): tạo/sửa ghi Audit, mã/họ tên Password không vào log
 	"Instrument": dict(_AUDIT_EVENTS),
 	"Instrument Group": dict(_AUDIT_EVENTS),
 	# loại bộ: Create/Update có old/new (ảnh, hạn lưu, phương pháp, GTIN), không xóa (FEAT-015 S14)

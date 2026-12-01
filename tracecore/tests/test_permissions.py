@@ -35,8 +35,9 @@ class TestPermissionMatrix(FrappeTestCase):
 		# + Food Handler Health Check, Foodborne Event, IC Education Session (FEAT-073, A-151)
 		# + Wastewater Point, Wastewater Permit, Wastewater Monitoring (FEAT-095, A-153)
 		# + Dirty Return Request (FEAT-100, A-160), Set Issue Request (FEAT-101, A-161)
-		self.assertEqual(len(rows), 108)
-		self.assertEqual(len({row.code for row in rows}), 108)
+		# + Patient (FEAT-104, A-167)
+		self.assertEqual(len(rows), 109)
+		self.assertEqual(len({row.code for row in rows}), 109)
 		for row in rows:
 			self.assertTrue(row.doctype)
 			for role in ROLE_CODES:
