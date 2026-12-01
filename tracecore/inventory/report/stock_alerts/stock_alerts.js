@@ -11,6 +11,7 @@ frappe.query_reports["Stock Alerts"] = {
 			options: [
 				"",
 				{ value: "Below minimum", label: __("Below minimum") },
+				{ value: "Above maximum", label: __("Above maximum") },
 				{ value: "Expiring", label: __("Expiring") },
 				{ value: "Not configured", label: __("Not configured") },
 			],

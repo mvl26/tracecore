@@ -16,6 +16,7 @@ from tracecore.inventory import consume
 
 EXPIRY_DAYS = 30  # FR-M6-06.1
 BELOW_EVENT = "STOCK_BELOW_MIN"
+ABOVE_EVENT = "STOCK_ABOVE_MAX"  # FEAT-105 (FR-M6-10)
 EXPIRING_EVENT = "BATCH_EXPIRING"
 REQUEST = "Material Request"
 
@@ -71,6 +72,87 @@ def below_minimum():
 	return rows
 
 
+def _max_levels():
+	"""Tồn tối đa đã đặt theo kho (``Item Reorder.tc_max_qty`` > 0); 0 hoặc trống = chưa đặt (FEAT-105, A-167 P10)."""
+	return frappe.get_all(
+		"Item Reorder",
+		filters={"parenttype": "Item", "tc_max_qty": [">", 0]},
+		fields=["parent", "warehouse", "tc_max_qty"],
+		order_by="parent asc, idx asc",
+	)
+
+
+def _bin_qty(pairs):
+	"""Tồn thực tế ``{(vật tư, kho): số lượng}`` của các cặp, một truy vấn Bin cho mọi vật tư."""
+	if not pairs:
+		return {}
+	rows = frappe.get_all(
+		"Bin",
+		filters={"item_code": ["in", sorted({item for item, _wh in pairs})]},
+		fields=["item_code", "warehouse", "actual_qty"],
+	)
+	return {(row.item_code, row.warehouse): flt(row.actual_qty) for row in rows}
+
+
+def above_maximum():
+	"""Cặp (vật tư, kho) có tồn thực tế lớn hơn tồn tối đa của kho (bằng tối đa thì không cảnh báo): item, kho, tồn, tối đa, phần dư (FR-M6-10)."""
+	items = _items()
+	levels = [level for level in _max_levels() if level.parent in items]
+	stock = _bin_qty([(level.parent, level.warehouse) for level in levels])
+	rows = []
+	for level in levels:
+		qty = stock.get((level.parent, level.warehouse), 0.0)
+		maximum = flt(level.tc_max_qty)
+		if qty <= maximum:
+			continue
+		rows.append(
+			{
+				"item": level.parent,
+				"item_name": items[level.parent].item_name,
+				"warehouse": level.warehouse,
+				"qty": qty,
+				"maximum": maximum,
+				"excess": flt(qty - maximum),
+				"uom": items[level.parent].stock_uom,
+			}
+		)
+	return rows
+
+
+def projected_over_max(additions):
+	"""Cặp (vật tư, kho) sẽ vượt tồn tối đa sau khi nhập thêm.
+
+	``additions``: ``{(vật tư, kho): số lượng theo đơn vị tồn}``. Trả danh sách ``{item, warehouse, qty_now, qty_after, maximum,
+	excess}`` cho cặp có ``tồn hiện tại + nhập > tối đa`` (đúng bằng tối đa thì không). Chỉ đọc, dùng chung cho phiếu nhập
+	Desk và nhập Excel; chỉ cảnh báo, không chặn (FR-M6-10, điểm chốt c1).
+	"""
+	pairs = [pair for pair, qty in (additions or {}).items() if flt(qty) > 0]
+	if not pairs:
+		return []
+	wanted = set(pairs)
+	levels = [level for level in _max_levels() if (level.parent, level.warehouse) in wanted]
+	stock = _bin_qty([(level.parent, level.warehouse) for level in levels])
+	rows = []
+	for level in levels:
+		pair = (level.parent, level.warehouse)
+		now = stock.get(pair, 0.0)
+		after = flt(now + flt(additions[pair]))
+		maximum = flt(level.tc_max_qty)
+		if after <= maximum:
+			continue
+		rows.append(
+			{
+				"item": level.parent,
+				"warehouse": level.warehouse,
+				"qty_now": now,
+				"qty_after": after,
+				"maximum": maximum,
+				"excess": flt(after - maximum),
+			}
+		)
+	return rows
+
+
 def expiring_batches(days=EXPIRY_DAYS):
 	"""Lô còn tồn có hạn trong `days` ngày tới hoặc đã quá hạn (``days_left`` âm), theo hạn tăng dần."""
 	limit = getdate(add_days(today(), days))
@@ -110,6 +192,7 @@ def unconfigured_items():
 def overview():
 	return {
 		"below_minimum": below_minimum(),
+		"above_maximum": above_maximum(),
 		"expiring": expiring_batches(),
 		"unconfigured": unconfigured_items(),
 	}
@@ -129,8 +212,14 @@ def _send(event, doctype, name, subject):
 
 
 def run_daily():
-	"""Cron 06:00: gửi thông báo cho từng vật tư dưới tồn tối thiểu và từng lô sắp hết hạn còn tồn (FR-M6-06, .1)."""
-	summary = {"below_minimum": 0, "expiring": 0, "unconfigured": len(unconfigured_items()), "failed": 0}
+	"""Cron 06:00: gửi thông báo cho từng vật tư dưới tồn tối thiểu, vượt tồn tối đa (FR-M6-10) và từng lô sắp hết hạn còn tồn (FR-M6-06, .1)."""
+	summary = {
+		"below_minimum": 0,
+		"above_maximum": 0,
+		"expiring": 0,
+		"unconfigured": len(unconfigured_items()),
+		"failed": 0,
+	}
 	for row in below_minimum():
 		summary["below_minimum"] += 1
 		summary["failed"] += _send(
@@ -139,6 +228,16 @@ def run_daily():
 			row["item"],
 			_("{0} is below the minimum stock of warehouse {1}: {2} of {3}").format(
 				row["item"], row["warehouse"], row["qty"], row["minimum"]
+			),
+		)
+	for row in above_maximum():
+		summary["above_maximum"] += 1
+		summary["failed"] += _send(
+			ABOVE_EVENT,
+			"Item",
+			row["item"],
+			_("{0} is above the maximum stock of warehouse {1}: {2} of {3}").format(
+				row["item"], row["warehouse"], row["qty"], row["maximum"]
 			),
 		)
 	for row in expiring_batches():
