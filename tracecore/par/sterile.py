@@ -4,21 +4,23 @@
 so tồn với ngưỡng và báo Thiếu hụt / Dư thừa tới R02, R06 qua ``core.notification``. Chốt (a) ngày 01/12/2026: cảnh báo
 cùng loại bộ đang mở thì không báo lặp; chỉ báo lại khi đã hết rồi tái phát. Trạng thái "đang mở" nằm ngay trên Par
 Level (``stock_alert``) chứ không suy từ thông báo, vì người nhận đọc thông báo không được làm mở lại cảnh báo.
-Module không import M2: đọc ``Pack`` theo tên DocType.
+Module không import M2: đọc ``Pack`` theo tên DocType; tồn khoa và khoa nhận phiếu hỏi M2 qua hook.
 """
 
 import frappe
 from frappe import _
 from frappe.utils import cint, now_datetime, today
 
-from tracecore.core import notification
+from tracecore.core import extension, notification
 from tracecore.par.config import KIND_STERILE, KIND_STOCK
+from tracecore.par.stock import par_limit
 
 SHORTAGE = "Shortage"
 EXCESS = "Excess"
 EVENTS = {SHORTAGE: "STERILE_STOCK_SHORTAGE", EXCESS: "STERILE_STOCK_EXCESS"}
 IN_STOCK = "In Sterile Stock"
-AT_DEPARTMENT = "At Department"
+HOOK_ISSUED_PACKS = "tracecore_department_issued_packs"
+HOOK_LAST_DEPARTMENT = "tracecore_last_issue_department"
 WAITING_STATUSES = ("Reprocess", "Awaiting Receipt")  # bộ đang chờ xử lý / chờ tiếp nhận về CSSD
 REASON_WAITING = "Waiting"
 REASON_OVER_PAR = "Over Par"
@@ -103,33 +105,45 @@ def open_alerts() -> list:
 def suggest(set_type: str, limit: int = 5) -> list:
 	"""Gợi ý bộ **cùng loại** nên ưu tiên thu về / xử lý khi kho vô khuẩn thiếu (FR-M8-05.1, A-167 P10). Chỉ đọc.
 
-	Thứ tự ưu tiên: (1) bộ đang chờ xử lý (``Reprocess``, ``Awaiting Receipt``), cũ nhất trước, vì đã sẵn sàng đi tiếp;
-	(2) bộ ``At Department`` của khoa có tồn vượt tối đa của ``Par Level`` ``Department Stock`` đang hiệu lực, chỉ phần
-	vượt, khoa vượt nhiều nhất trước. Trả ``[{set_unit, department, status, reason}]`` tối đa ``limit`` phần tử; không
-	đổi trạng thái Set Unit (chỉ ``core.step_gate`` được đổi).
+	Thứ tự: (1) bộ đang chờ xử lý (``Reprocess``, ``Awaiting Receipt``), cũ nhất trước; (2) bộ của khoa có tồn khoa vượt
+	ngưỡng cơ số (``Par Level`` Department Stock đang hiệu lực; khoa cấp cứu theo ``par_limit`` như T7), chỉ phần vượt,
+	khoa vượt nhiều nhất trước. Tồn khoa theo C4 (gói ``Issued`` trong phiếu cấp phát đã ghi sổ) và khoa của bộ là
+	khoa nhận phiếu gần nhất, lấy từ M2 qua hook (không import M2). Trả ``[{set_unit, department, status, reason}]``
+	tối đa ``limit`` phần tử; không đổi trạng thái Set Unit (chỉ ``core.step_gate`` được đổi).
 	"""
 	limit = cint(limit)
 	if not set_type or limit <= 0:
 		return []
-	fields = ["name", "department", "status"]
 	waiting = frappe.get_all(
 		"Set Unit",
 		filters={"set_type": set_type, "status": ["in", WAITING_STATUSES]},
-		fields=fields,
+		fields=["name", "status"],
 		order_by="modified asc, name asc",
 		limit=limit,
 	)
-	rows = [_candidate(unit, REASON_WAITING) for unit in waiting]
+	last = _first_dict(HOOK_LAST_DEPARTMENT, [unit.name for unit in waiting])
+	rows = [
+		{
+			"set_unit": unit.name,
+			"department": last.get(unit.name),
+			"status": unit.status,
+			"reason": REASON_WAITING,
+		}
+		for unit in waiting
+	]
 	if len(rows) < limit:
-		rows += _over_par(set_type, limit - len(rows), fields)
+		rows += _over_par(set_type, limit - len(rows))
 	return rows
 
 
-def _candidate(unit, reason) -> dict:
-	return {"set_unit": unit.name, "department": unit.department, "status": unit.status, "reason": reason}
+def _first_dict(hook, *args):
+	for result in extension.run(hook, *args):
+		if isinstance(result, dict):
+			return result
+	return {}
 
 
-def _over_par(set_type, limit, fields) -> list:
+def _over_par(set_type, limit) -> list:
 	pars = frappe.get_all(
 		"Par Level",
 		filters={
@@ -138,24 +152,41 @@ def _over_par(set_type, limit, fields) -> list:
 			"target": set_type,
 			"is_active": 1,
 		},
-		fields=["department", "max_qty"],
+		fields=["department", "max_qty", "over_percent", "is_emergency_dept"],
 	)
-	max_of = {par.department: cint(par.max_qty) for par in pars if par.department}
-	if not max_of:
+	allowed = {
+		par.department: par_limit(par.max_qty, par.over_percent, par.is_emergency_dept)
+		for par in pars
+		if par.department
+	}
+	if not allowed:
 		return []
-	units = frappe.get_all(
-		"Set Unit",
-		filters={"set_type": set_type, "status": AT_DEPARTMENT, "department": ["in", list(max_of)]},
-		fields=fields,
-		order_by="modified asc, name asc",
-	)
 	by_dept = {}
-	for unit in units:
-		by_dept.setdefault(unit.department, []).append(unit)
-	over = {dept: len(rows) - max_of[dept] for dept, rows in by_dept.items() if len(rows) > max_of[dept]}
+	for result in extension.run(HOOK_ISSUED_PACKS, set_type):
+		for row in result if isinstance(result, list) else []:
+			if row["department"] in allowed:
+				by_dept.setdefault(row["department"], []).append(row)
+	over = {dept: len(rows) - allowed[dept] for dept, rows in by_dept.items() if len(rows) > allowed[dept]}
+	status = {
+		row.name: row.status
+		for row in frappe.get_all(
+			"Set Unit",
+			filters={"name": ["in", [r["set_unit"] for d in over for r in by_dept[d] if r["set_unit"]]]},
+			fields=["name", "status"],
+		)
+	}
 	result = []
 	for dept in sorted(over, key=lambda d: (-over[d], d)):
-		result += [_candidate(unit, REASON_OVER_PAR) for unit in by_dept[dept][: over[dept]]]
+		picked = [row for row in by_dept[dept] if row["set_unit"] in status][: over[dept]]
+		result += [
+			{
+				"set_unit": row["set_unit"],
+				"department": dept,
+				"status": status[row["set_unit"]],
+				"reason": REASON_OVER_PAR,
+			}
+			for row in picked
+		]
 	return result[:limit]
 
 

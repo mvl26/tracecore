@@ -769,6 +769,11 @@ tracecore_after_laundry_complete = [
 # M2 (FEAT-026, A-17 C5) gọi khi cấp phát T7: (ctx {department, set_type, stock, adding}) -> dict, so tồn khoa + số
 # gói cấp với cơ số khoa (Par Level Department Stock); không hàm nào trả dict → coi như khoa chưa cấu hình cơ số
 tracecore_issue_par_check = ["tracecore.par.stock.issue_par"]
+# M8 (FEAT-105 T4, FR-M8-05.1) hỏi M2, không import: gói đang cấp cho khoa (tồn khoa C4) và khoa nhận phiếu gần nhất
+#  - department_issued_packs: (set_type) -> [{department, set_type, pack, set_unit}]
+#  - last_issue_department:   (set_units) -> {set_unit: department}
+tracecore_department_issued_packs = ["tracecore.reprocessing.issuing.issued_packs"]
+tracecore_last_issue_department = ["tracecore.reprocessing.issuing.last_issue_departments"]
 # M2 T5 nạp mẻ (FEAT-022, UC-09):
 #  - load_equipment_checks: (equipment) -> Block | None, điều kiện chọn máy tiệt khuẩn (FEAT-040: test ngày, kiểm định)
 #  - after_load_complete:   (ctx) sau khi Hoàn thành nạp (ctx: load, equipment, program, packs, sets)
