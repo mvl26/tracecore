@@ -258,6 +258,12 @@ HTTP_STATUS: dict[str, int] = {
 			"ISSUE_EMPTY",
 			"ISSUE_NOT_SIGNED",
 			"PAR_APPROVAL_REQUIRED",
+			# FEAT-107: phiếu nhập kho vô khuẩn, nhập lại kho có checklist
+			"RECEIPT_NOT_DRAFT",
+			"RESTOCK_DISABLED",
+			"RESTOCK_PACK_USED",
+			"RESTOCK_PACK_RECALLED",
+			"RESTOCK_CHECKLIST_FAILED",
 			# FEAT-022 A-16
 			"PACK_IN_OTHER_LOAD",
 			"PACK_NOT_LOADABLE",

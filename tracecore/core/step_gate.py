@@ -612,6 +612,35 @@ def use_pack(set_unit):
 	_save_lifecycle(unit, status="Awaiting Receipt", active_cycle_id=None)
 
 
+def _require_at_department(set_unit, message):
+	unit = _set_unit(set_unit, for_update=True)
+	if unit.status != "At Department":
+		frappe.throw(message.format(unit.name, _(unit.status, context="Set Unit")))
+	return unit
+
+
+def restock(set_unit):
+	"""Nhập lại kho (FEAT-107, FR-M2-29): gói khoa trả chưa mở đạt checklist, bộ Tại khoa về Vô khuẩn, giữ Cycle ID.
+
+	Chỉ bộ đang Tại khoa; trạng thái khác → lỗi, không ghi gì.
+	"""
+	unit = _require_at_department(
+		set_unit, _("Set {0} is {1}; only a set at a department can return to sterile stock.")
+	)
+	_save_lifecycle(unit, status="Sterile")
+
+
+def return_unused(set_unit):
+	"""Từ chối nhập lại kho (FEAT-107, FR-M2-29.2): bộ Tại khoa sang Chờ tiếp nhận, bỏ Cycle ID hiện hành.
+
+	Như T1 với gói trả không sử dụng (FR-M2-01.3); chỉ bộ đang Tại khoa, trạng thái khác → lỗi, không ghi gì.
+	"""
+	unit = _require_at_department(
+		set_unit, _("Set {0} is {1}; only a set at a department can be sent back for receipt.")
+	)
+	_save_lifecycle(unit, status="Awaiting Receipt", active_cycle_id=None)
+
+
 def issue_to_department(set_unit, station):
 	"""Cấp phát T7 (FEAT-026 C3): bộ Vô khuẩn sang Tại khoa, ghi trạm cấp; giữ Cycle ID vì gói còn dùng ở T8.
 

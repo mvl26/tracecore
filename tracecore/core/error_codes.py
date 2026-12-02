@@ -21,6 +21,12 @@ _BLOCK_MAP_KEY = "tracecore_error_block_map"
 # Thêm mã `Block` mới phải chọn: gán vào `setup.error_codes` hoặc ghi vào đây (test_every_block_code_mapped_or_excluded).
 UNMAPPED_BLOCK_CODES = frozenset(
 	{
+		# FEAT-107: phiếu nhập kho là lỗi chứng từ; nhập lại kho bị tắt/không đạt checklist có thao tác Từ chối ngay trên T6
+		"RECEIPT_NOT_DRAFT",
+		"RESTOCK_DISABLED",
+		"RESTOCK_PACK_USED",
+		"RESTOCK_PACK_RECALLED",
+		"RESTOCK_CHECKLIST_FAILED",
 		# A-111: xác nhận vật tư ở trạm là lỗi nhập liệu; A-112: R02 hủy lô/mẻ trên Desk là lỗi chứng từ
 		"CONSUMABLES_NOT_CONFIRMED",
 		"CONSUMABLE_INVALID",

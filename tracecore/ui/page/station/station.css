@@ -2416,3 +2416,58 @@ html:has(.tc-work) {
 .tc-exp-send {
 	flex: 1;
 }
+/* T6 nhập lại kho và phiếu nhập kho (SCR-76, FEAT-107): mục checklist là nút bật/tắt ≥ 48 px, có ký hiệu ☐/☑ */
+.tc-t6-checks {
+	display: flex;
+	flex-direction: column;
+	gap: var(--tc-touch-gap);
+	margin: var(--tc-sp-3) 0;
+}
+
+.tc-t6-check {
+	min-height: var(--tc-touch-min);
+	padding: var(--tc-sp-3);
+	text-align: left;
+	font-size: var(--tc-fs-lg);
+	color: var(--tc-text);
+	background: var(--tc-card);
+	border: var(--tc-bw-hair) solid var(--tc-border-input);
+	border-radius: var(--tc-r-lg);
+	cursor: pointer;
+}
+
+.tc-t6-check.is-on {
+	border-color: var(--tc-border-strong);
+	background: var(--tc-primary-soft);
+	font-weight: 600;
+}
+
+.tc-t6-receipt {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: space-between;
+	gap: var(--tc-touch-gap);
+	padding: var(--tc-sp-3) 0;
+	border-bottom: var(--tc-bw-hair) solid var(--tc-border-input);
+}
+
+.tc-t6-receipt p {
+	margin: 0;
+	font-size: var(--tc-fs-base);
+}
+
+/* PDA (màn ≤ 480 px): một cột, bảng cuộn ngang trong khối, nút full-width, nút chính 56 px */
+[data-surface="PDA"] .tc-t6-block {
+	overflow-x: auto;
+}
+
+[data-surface="PDA"] .tc-t6 .tc-btn {
+	width: 100%;
+	min-height: var(--tc-touch-station);
+}
+
+[data-surface="PDA"] .tc-t6-receipt {
+	flex-direction: column;
+	align-items: stretch;
+}

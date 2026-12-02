@@ -1,0 +1,150 @@
+{
+ "actions": [],
+ "creation": "2026-12-02 09:00:00.000000",
+ "description": "One pack on a sterile stock receipt: shelf, use-by date and source load; for a return also the department and the checklist.",
+ "doctype": "DocType",
+ "editable_grid": 0,
+ "engine": "InnoDB",
+ "field_order": [
+  "pack",
+  "set_unit",
+  "set_type",
+  "set_name",
+  "column_break_where",
+  "location",
+  "location_name",
+  "expiry",
+  "load",
+  "putaway",
+  "section_return",
+  "from_department",
+  "from_department_name",
+  "column_break_return",
+  "hours_at_department",
+  "checklist"
+ ],
+ "fields": [
+  {
+   "columns": 2,
+   "fieldname": "pack",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "label": "Pack",
+   "options": "Pack",
+   "read_only": 1,
+   "reqd": 1
+  },
+  {
+   "fieldname": "set_unit",
+   "fieldtype": "Link",
+   "label": "Set Unit",
+   "options": "Set Unit",
+   "read_only": 1
+  },
+  {
+   "fieldname": "set_type",
+   "fieldtype": "Link",
+   "label": "Set Type",
+   "options": "Instrument Set Type",
+   "read_only": 1
+  },
+  {
+   "columns": 2,
+   "fieldname": "set_name",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Set Name",
+   "read_only": 1
+  },
+  {
+   "fieldname": "column_break_where",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "location",
+   "fieldtype": "Link",
+   "label": "Location",
+   "options": "Sterile Location",
+   "read_only": 1
+  },
+  {
+   "columns": 2,
+   "fieldname": "location_name",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Location Name",
+   "read_only": 1
+  },
+  {
+   "columns": 1,
+   "fieldname": "expiry",
+   "fieldtype": "Date",
+   "in_list_view": 1,
+   "label": "Use-by Date",
+   "read_only": 1
+  },
+  {
+   "columns": 2,
+   "fieldname": "load",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "label": "Sterilization Load",
+   "options": "Sterilization Load",
+   "read_only": 1
+  },
+  {
+   "fieldname": "putaway",
+   "fieldtype": "Link",
+   "label": "Sterile Putaway",
+   "options": "Sterile Putaway",
+   "read_only": 1
+  },
+  {
+   "fieldname": "section_return",
+   "fieldtype": "Section Break",
+   "label": "Return from Department"
+  },
+  {
+   "fieldname": "from_department",
+   "fieldtype": "Link",
+   "label": "Returned by Department",
+   "options": "Department",
+   "read_only": 1
+  },
+  {
+   "fieldname": "from_department_name",
+   "fieldtype": "Data",
+   "label": "Returned by Department Name",
+   "read_only": 1
+  },
+  {
+   "fieldname": "column_break_return",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "hours_at_department",
+   "fieldtype": "Float",
+   "label": "Hours at Department",
+   "precision": "1",
+   "read_only": 1
+  },
+  {
+   "fieldname": "checklist",
+   "fieldtype": "Small Text",
+   "label": "Checklist",
+   "read_only": 1
+  }
+ ],
+ "index_web_pages_for_search": 0,
+ "istable": 1,
+ "links": [],
+ "modified": "2026-12-02 09:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Reprocessing",
+ "name": "Sterile Receipt Item",
+ "owner": "Administrator",
+ "permissions": [],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": []
+}

@@ -1,0 +1,104 @@
+{#- Sterile stock receipt / return note of the T6 storage station (FEAT-107).
+    Data: tracecore.ui.sterile_receipt_print.tc_sterile_receipt_context (hook jinja.methods). Every dynamic value goes
+    through |e; colours and sizes come from the generated tokens.css (tc.*). Layout uses tables (wkhtmltopdf). -#}
+{%- set cs = tc_sterile_receipt_context(doc.name) -%}
+{%- set tc = cs.tc -%}
+{%- set T = "TC Sterile Receipt" -%}
+<style>
+.print-format { margin-bottom: 26mm; }
+.tc-sr { font-family: {{ tc.font_sans }}; color: {{ tc.text }}; font-size: {{ tc.fs_sm }}; line-height: {{ tc.lh_snug }}; }
+.tc-sr table { width: 100%; border-collapse: collapse; }
+.tc-sr td, .tc-sr th { vertical-align: top; }
+.tc-sr .tc-code, .tc-sr-footer .tc-code { font-family: {{ tc.font_mono }}; letter-spacing: {{ tc.ls_code }}; }
+.tc-sr h1 { font-size: {{ tc.fs_2xl }}; color: {{ tc.heading }}; font-weight: {{ tc.fw_bold }}; margin: 0 0 {{ tc.sp_1 }} 0; }
+.tc-sr .tc-draft { margin: {{ tc.sp_2 }} 0; padding: {{ tc.sp_2 }}; border: {{ tc.bw_thick }} solid {{ tc.border }}; font-weight: {{ tc.fw_bold }}; }
+.tc-sr .tc-facts td { padding: {{ tc.sp_1 }} {{ tc.sp_2 }} {{ tc.sp_1 }} 0; border-bottom: {{ tc.bw_hair }} solid {{ tc.line }}; }
+.tc-sr .tc-facts td.tc-label { color: {{ tc.muted }}; width: 40mm; white-space: nowrap; }
+.tc-sr table.tc-lines { margin-top: {{ tc.sp_3 }}; }
+.tc-sr table.tc-lines thead { display: table-header-group; }
+.tc-sr table.tc-lines tr { page-break-inside: avoid; }
+.tc-sr table.tc-lines th { background: {{ tc.zebra }}; font-weight: {{ tc.fw_bold }}; text-align: left; white-space: nowrap; }
+.tc-sr table.tc-lines th, .tc-sr table.tc-lines td { border: {{ tc.bw_hair }} solid {{ tc.border }}; padding: {{ tc.sp_1 }} {{ tc.sp_2 }}; }
+.tc-sr table.tc-lines .tc-num { text-align: right; width: 12mm; }
+.tc-sr .tc-total { margin-top: {{ tc.sp_2 }}; font-size: {{ tc.fs_md }}; font-weight: {{ tc.fw_bold }}; }
+.tc-sr .tc-sign { margin-top: {{ tc.sp_4 }}; page-break-inside: avoid; }
+.tc-sr .tc-sign td { width: 50%; text-align: center; padding-bottom: {{ tc.sp_3 }}; font-weight: {{ tc.fw_bold }}; }
+.tc-sr .tc-sign span { display: block; font-weight: normal; color: {{ tc.muted }}; font-size: {{ tc.fs_xs }}; }
+.tc-sr .tc-head td.tc-qr { width: 34mm; text-align: center; }
+.tc-sr .tc-head td.tc-qr img { width: 30mm; height: 30mm; display: block; margin: 0 auto; }
+.tc-sr-footer, .tc-sr-footer span { font-family: {{ tc.font_sans }}; color: {{ tc.muted }}; font-size: {{ tc.fs_xs }}; }
+</style>
+<div class="tc-sr">
+	<table class="tc-head">
+		<tr>
+			<td>
+				<h1>{{ cs.title | e }}</h1>
+				<div class="tc-code">{{ cs.name | e }}</div>
+			</td>
+			<td class="tc-qr">
+				<img src="{{ cs.trace_qr | e }}" alt="{{ cs.name | e }}">
+				<span class="tc-code">{{ cs.name | e }}</span>
+			</td>
+		</tr>
+	</table>
+	{%- if cs.draft %}
+	<div class="tc-draft">{{ _("Not booked yet", context=T) | e }}</div>
+	{%- elif cs.cancelled %}
+	<div class="tc-draft">{{ _("Cancelled: {0}", context=T).format(cs.cancel_reason or "") | e }}</div>
+	{%- endif %}
+	<table class="tc-facts">
+		<tr><td class="tc-label">{{ _("Station", context=T) | e }}</td><td class="tc-code">{{ (cs.station or "") | e }}</td></tr>
+		<tr><td class="tc-label">{{ _("Stored by", context=T) | e }}</td><td>{{ (cs.received_by or "") | e }}</td></tr>
+		<tr><td class="tc-label">{{ _("Started at", context=T) | e }}</td><td>{{ cs.started_at | e }}</td></tr>
+		<tr><td class="tc-label">{{ _("Booked at", context=T) | e }}</td><td>{{ (cs.submitted_at or "—") | e }}</td></tr>
+		<tr><td class="tc-label">{{ _("Source loads", context=T) | e }}</td><td class="tc-code">{{ (cs.source_loads or "—") | e }}</td></tr>
+	</table>
+
+	<table class="tc-lines">
+		<thead>
+			<tr>
+				<th class="tc-num">{{ _("No.", context=T) | e }}</th>
+				<th>{{ _("Cycle ID", context=T) | e }}</th>
+				<th>{{ _("Set name", context=T) | e }}</th>
+				<th>{{ _("Location", context=T) | e }}</th>
+				<th>{{ _("Use-by date", context=T) | e }}</th>
+				<th>{{ _("Load", context=T) | e }}</th>
+				{%- if cs.is_return %}
+				<th>{{ _("Returned by", context=T) | e }}</th>
+				<th>{{ _("Hours at department", context=T) | e }}</th>
+				{%- endif %}
+			</tr>
+		</thead>
+		<tbody>
+		{%- for row in cs.rows %}
+			<tr>
+				<td class="tc-num">{{ row.index | e }}</td>
+				<td class="tc-code">{{ row.cycle_id | e }}</td>
+				<td>{{ (row.set_name or "") | e }} <span class="tc-code">{{ (row.set_id or "") | e }}</span></td>
+				<td><span class="tc-code">{{ (row.location or "") | e }}</span> {{ (row.location_name or "") | e }}</td>
+				<td>{{ row.expiry | e }}</td>
+				<td class="tc-code">{{ (row.load or "") | e }}</td>
+				{%- if cs.is_return %}
+				<td>{{ (row.department or "") | e }}</td>
+				<td>{{ (row.hours if row.hours is not none else "") | e }}</td>
+				{%- endif %}
+			</tr>
+		{%- endfor %}
+		</tbody>
+	</table>
+	<div class="tc-total">{{ _("Total: {0} packs", context=T).format(cs.pack_count) | e }}</div>
+
+	<table class="tc-sign">
+		<tr>
+			<td>{{ _("Stored by", context=T) | e }}<span>{{ (cs.received_by or "") | e }}</span></td>
+			<td>{{ _("Checked by", context=T) | e }}<span>&nbsp;</span></td>
+		</tr>
+	</table>
+</div>
+<div id="footer-html" class="visible-pdf">
+	<div class="tc-sr-footer">
+		{{ _("Page {0}/{1}", context=T).format('<span class="page"></span>', '<span class="topage"></span>') }}
+		· <span class="tc-code">{{ cs.name | e }}</span>
+		{%- if cs.printed_at %} · {{ _("Printed {0} by {1}", context=T).format(cs.printed_at, cs.printed_by or "") | e }}{% endif %}
+	</div>
+</div>

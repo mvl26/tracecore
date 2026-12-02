@@ -234,6 +234,8 @@ jinja = {
 		"tracecore.ui.waste_print.tc_waste_handover_context",
 		# Print Format "TC Dirty Return Request" (FEAT-106, FR-M2-26.4): phiếu yêu cầu tiệt trùng kèm QR
 		"tracecore.ui.return_request_print.tc_return_request_context",
+		# Print Format "TC Sterile Receipt" (FEAT-107): phiếu nhập kho vô khuẩn / phiếu nhập lại kho
+		"tracecore.ui.sterile_receipt_print.tc_sterile_receipt_context",
 		# Print Format "TC Stock Count Sheet" (FEAT-043, FR-M6-05): phiếu kiểm kê kho
 		"tracecore.ui.stock_count_print.tc_stock_count_context",
 		# Print Format "TC IC Annual Plan" / "TC IC Annual Summary" (FEAT-058, FR-M11-04, FR-M11-06)
@@ -462,6 +464,8 @@ doc_events = {
 	# kho vô khuẩn (FEAT-025): kệ KE- và chứng từ nhập kho / chuyển vị trí
 	"Sterile Location": dict(_AUDIT_EVENTS),
 	"Sterile Putaway": dict(_AUDIT_EVENTS),
+	# FEAT-107: phiếu nhập kho vô khuẩn / nhập lại kho; lý do hủy sửa sau ghi sổ cũng ghi Audit Log
+	"Sterile Receipt": {**_AUDIT_EVENTS, "on_update_after_submit": "tracecore.core.audit.on_document_event"},
 	# phiếu cấp phát T7 (FEAT-026): nháp đổi danh sách gói/người nhận, ghi sổ khi xác nhận; không xóa
 	"Issue Note": dict(_AUDIT_EVENTS),
 	# quét sử dụng T8 (FEAT-027): mã bệnh nhân (Password) bị bỏ khỏi Audit; bổ sung mã sau ghi sổ (ca cấp cứu)
