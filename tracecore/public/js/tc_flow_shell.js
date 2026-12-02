@@ -17,6 +17,7 @@ const TC_FLOW_KTV_FUNCTIONS = [
 	"ISSUE",
 ];
 const TC_FLOW_DEPT_FUNCTION = "USE";
+const TC_FLOW_LINEN_FUNCTION = "LINEN"; // trạm đồ vải (khu Giặt là – Đồ vải, FEAT-114)
 
 const TcFlow = {
 	// cổng khoa mang thêm ?department=<khoa>; trạm (nếu đang mở) ở ?station=<mã>
@@ -24,6 +25,58 @@ const TcFlow = {
 	// Page tc-flow vẫn là nơi chứa giao diện, /app/tc-flow cũ chuyển về đây
 	BASE: "/app/tracecore/home",
 	OLD_ROUTE: "tc-flow",
+
+	// khu Giặt là – Đồ vải (FEAT-114, A-171): ba bước theo UC-16/17/18, mỗi bước là một màn của LinenStation
+	// (mode = chế độ "linen-mode" của trạm); bên giao, bên nhận, chứng từ là chữ tiếng Anh, dịch lúc hiển thị
+	LINEN_STEPS: [
+		{
+			key: "collect",
+			label: "Collect dirty linen",
+			giver: ["Ward aide or nurse", "brings dirty linen to the laundry"],
+			taker: ["Linen staff (R07)", "counts, weighs, separates contaminated linen"],
+			doc: "Linen collection and printed receipt",
+		},
+		{
+			key: "laundry",
+			label: "Laundry batch",
+			giver: ["Laundry room", "dirty linen, contaminated and clean kept apart"],
+			taker: [
+				"Washer and dryer, or outsourced laundry",
+				"washes, dries, checks clean and dry",
+			],
+			doc: "Laundry batch (Running, then Passed or Failed)",
+		},
+		{
+			key: "issue",
+			label: "Issue linen",
+			giver: ["Linen staff (R07)", "hands clean linen to the department"],
+			taker: ["Department receiver", "scans the card or signs on screen"],
+			doc: "Linen issue and printed receipt",
+		},
+	],
+	// mục Theo dõi, ngoài stepper: chỉ đọc
+	LINEN_SIDE: {
+		key: "reconcile",
+		label: "Collected – returned – disposed",
+		giver: ["Linen collections", "by department and month"],
+		taker: ["Linen issues and disposals", "variance above 5 % is flagged"],
+		doc: "Variance table (Excel from the report)",
+	},
+
+	linenStep(key) {
+		if (key === TcFlow.LINEN_SIDE.key) return TcFlow.LINEN_SIDE;
+		return TcFlow.LINEN_STEPS.find((step) => step.key === key) || TcFlow.LINEN_STEPS[0];
+	},
+
+	// stepper ba bước: bước trước bước đang mở là done; đang ở Đối chiếu thì không bước nào current
+	linenSteps(current) {
+		const at = TcFlow.LINEN_STEPS.findIndex((step) => step.key === current);
+		return TcFlow.LINEN_STEPS.map((step, index) => ({
+			key: step.key,
+			label: step.label,
+			state: at < 0 ? "todo" : index < at ? "done" : index === at ? "current" : "todo",
+		}));
+	},
 
 	// khu Trưởng khoa KSNK (FEAT-102, A-162): 7 mục theo prototype #17, địa chỉ ?lead=<mục>
 	LEAD_PANES: ["overview", "overrides", "recalls", "costs", "equipment", "staff", "log"],
@@ -114,7 +167,8 @@ const TcFlow = {
 
 	mode(station) {
 		const functions = (station && station.functions) || [];
-		return functions.includes(TC_FLOW_DEPT_FUNCTION) ? "dept" : "ktv";
+		if (functions.includes(TC_FLOW_DEPT_FUNCTION)) return "dept";
+		return functions.includes(TC_FLOW_LINEN_FUNCTION) ? "linen" : "ktv";
 	},
 
 	sorted(stations) {
@@ -132,6 +186,15 @@ const TcFlow = {
 					station.implemented !== false &&
 					TcFlow.mode(station) === "ktv" &&
 					(station.functions || []).some((name) => TC_FLOW_KTV_FUNCTIONS.includes(name))
+			)
+		);
+	},
+
+	// trạm đồ vải của tài khoản: thẻ Giặt là – Đồ vải chỉ hiện khi có ít nhất một trạm (FR-M9-46.1)
+	linenStations(stations) {
+		return TcFlow.sorted(
+			(stations || []).filter(
+				(station) => station.implemented !== false && TcFlow.mode(station) === "linen"
 			)
 		);
 	},
