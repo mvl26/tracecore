@@ -259,7 +259,9 @@ class TestAccount(IsolatedTestCase):
 		user.save(ignore_permissions=True)
 		self.assertEqual(frappe.db.get_value("User", created, "enabled"), 0)
 
-	def test_user_and_employee_cannot_be_deleted(self):
+	def test_used_user_and_employee_cannot_be_deleted(self):
+		# A-170: User chỉ bị chặn khi đã đăng nhập hoặc có dữ liệu (tài khoản chưa dùng: test_user_delete)
+		frappe.db.set_value("User", self.user, "last_login", now_datetime(), update_modified=False)
 		for doctype, name in (("User", self.user), ("Employee", self.employee.name)):
 			with self.assertRaises(frappe.ValidationError):
 				frappe.delete_doc(doctype, name, ignore_permissions=True, force=True)

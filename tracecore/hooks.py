@@ -413,7 +413,8 @@ doc_events = {
 		"before_validate": "tracecore.core.account.validate_user",
 		"after_insert": "tracecore.core.account.user_updated",
 		"on_update": "tracecore.core.account.user_updated",
-		"on_trash": "tracecore.core.audit.block_delete",
+		# A-170: chỉ chặn xóa khi tài khoản đã đăng nhập hoặc đã có dữ liệu; còn lại Frappe xử lý như thường
+		"on_trash": "tracecore.core.account.on_user_trash",
 	},
 	# FEAT-103 (A-167 P4): loại đơn vị, vị trí trong cây, chặn vô hiệu khi còn đơn vị con / gói tại khoa, mã KP-
 	"Department": {
