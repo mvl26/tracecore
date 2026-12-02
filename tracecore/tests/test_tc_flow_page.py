@@ -210,7 +210,7 @@ class TestTcFlowShell(FrappeTestCase):
 			self.assertIn(text, html)
 		for text in (
 			'"tracecore.v1.waste_board.today"',
-			'"waste-mode"',
+			"new TcWasteWork(",
 			"TcFlow.wasteStations(this.catalog)",
 			'"tcf-waste-step"',
 			"/app/waste-container?status=Held",
