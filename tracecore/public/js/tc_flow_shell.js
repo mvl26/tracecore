@@ -110,7 +110,7 @@ const TcFlow = {
 		{
 			key: "documents",
 			label: "Waiting for hazardous waste documents",
-			giver: ["Treatment vendor", "sends the hazardous waste document later"],
+			giver: ["Waste treatment vendor", "sends the hazardous waste document later"],
 			taker: [
 				"Waste staff or accountant on the Desk",
 				"enters the number and attaches the scan",

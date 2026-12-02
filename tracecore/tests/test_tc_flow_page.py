@@ -220,6 +220,24 @@ class TestTcFlowShell(FrappeTestCase):
 		self.assertIn(".tcf-zonebar-waste", css)
 		self.assertIn(".tcf-role-waste", css)
 
+	def test_waste_and_linen_frames_show_plain_numbers_and_refresh_after_station_work(self):
+		"""FEAT-115 (A-172, AC-115-4): kg là số thuần, không lẫn HTML của frappe.format; khung Đang chờ và số việc
+		ở rail tự làm mới sau thao tác trong màn trạm; chữ trong khung đều có bản dịch không ngữ cảnh."""
+		source = (PAGE_DIR / "tc_flow.js").read_text(encoding="utf-8")
+		shell = (Path(frappe.get_app_path("tracecore")) / SHELL).read_text(encoding="utf-8")
+		css = (PAGE_DIR / "tc_flow.css").read_text(encoding="utf-8")
+		# frappe.format(..., Float) trả <div style='text-align: right'>…</div>, tcfEsc in nguyên khối HTML ra màn
+		self.assertNotIn('fieldtype: "Float"', source)
+		self.assertIn("format_number(", source)
+		# thao tác trong màn trạm (bấm, quét) hẹn nạp lại việc đang chờ của khu
+		self.assertIn("queueBoardReload()", source)
+		self.assertIn('event.target.closest(".tcf-host")', source)
+		# "Treatment vendor" và "Bags" chỉ có bản dịch theo ngữ cảnh DocType: khung dùng chuỗi có bản dịch chung
+		self.assertNotIn('"Treatment vendor"', shell)
+		self.assertNotIn('__("Bags")', source)
+		# mã phiếu trong bảng Theo dõi không ngắt dòng
+		self.assertIn(".tcf-waste-side .tcf-code", css)
+
 	def test_stepper_marks_done_and_current_steps(self):
 		out = run(self, """emit(TcFlow.stepper(stations, "TR-005"));""")
 		self.assertEqual([step["no"] for step in out], [1, 2, 5, 8])
