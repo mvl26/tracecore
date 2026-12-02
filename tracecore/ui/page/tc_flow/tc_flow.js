@@ -2107,6 +2107,10 @@ class TcFlowPage {
 		}, 1500);
 	}
 
+	wasteOnSide(key = this.wasteStep) {
+		return TcFlow.WASTE_SIDE.some((step) => step.key === key);
+	}
+
 	setWasteStep(key) {
 		const step = TcFlow.wasteStep(key).key;
 		if (step === this.wasteStep || this.wasteWork.busy) return;

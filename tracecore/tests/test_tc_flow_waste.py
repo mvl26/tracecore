@@ -273,3 +273,12 @@ class TestWasteFormWiring(FrappeTestCase):
 		page_js = frappe.get_hooks("page_js")["tc-flow"]
 		self.assertIn(WASTE, page_js)
 		self.assertLess(page_js.index(LINEN), page_js.index(WASTE))
+
+	def test_every_page_method_called_is_defined(self):
+		"""Lần làm lại này từng cắt lẹm `wasteOnSide`: mọi `this.<tên>(` của TcFlowPage phải có hàm cùng tên."""
+		page = Path(frappe.get_app_path("tracecore", "ui", "page", "tc_flow", "tc_flow.js")).read_text(
+			encoding="utf-8"
+		)
+		defined = set(re.findall(r"^\t(?:async )?(\w+)\(", page, re.MULTILINE))
+		called = set(re.findall(r"\bthis\.([a-z]\w*)\(", page))
+		self.assertEqual(sorted(called - defined), [])
