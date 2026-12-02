@@ -12459,3 +12459,57 @@ No set with a code.,Không có bộ có mã.,
 Department hands over,Khoa bàn giao,
 CSSD receives,KSNK nhận,
 "Signature, full name","Ký, ghi rõ họ tên",
+CSSD Real-time Stock,Tồn kho thời gian thực CSSD
+Instrument Usage Frequency,Tần suất sử dụng dụng cụ
+Instrument Life and Depreciation,Khấu hao và tuổi thọ dụng cụ
+Sterile Storage Safety,An toàn lưu kho vô khuẩn
+CSSD management reports,Báo cáo quản trị CSSD
+"Live stock, usage frequency, instrument life and storage safety.","Tồn kho thời gian thực, tần suất sử dụng, tuổi thọ dụng cụ và an toàn lưu kho."
+Awaiting putaway,Chờ nhập kệ
+Whole sterile store,Toàn kho vô khuẩn
+Awaiting receipt at T1,Chờ tiếp nhận tại T1
+No station,Chưa có trạm
+No department,Chưa có khoa
+Stored too long,Lưu kho quá lâu
+Take the pack to the dirty area for reprocessing,Đưa gói về khu bẩn để tái xử lý
+Return the pack to CSSD for reprocessing,Trả gói về CSSD để tái xử lý
+Issue this pack first (FEFO),Ưu tiên cấp phát gói này (FEFO)
+Use this pack first or return it to CSSD,Ưu tiên sử dụng gói này hoặc trả về CSSD
+Check the wrapping before issuing,Kiểm tra bao gói trước khi cấp phát
+Check the wrapping before use,Kiểm tra bao gói trước khi sử dụng
+Location Type,Loại vị trí
+Packs / Sets,Số gói / bộ
+Earliest Expiry,Hạn sớm nhất
+Par Minimum,Cơ số tối thiểu
+Par Maximum,Cơ số tối đa
+Against Par,So với cơ số
+Rank,Hạng
+Sterilization Cycles,Số chu trình tiệt khuẩn
+Patient Uses,Số lần dùng cho người bệnh
+Turnover (Cycles per Set),Vòng quay (chu trình/bộ)
+Average Days per Cycle,Số ngày trung bình một vòng
+In Use Since,Đưa vào sử dụng từ
+Age (Days),Tuổi (ngày)
+Remaining (%),Còn lại (%)
+Expected End of Life,Dự kiến hết vòng đời
+Repairs,Số lần sửa chữa
+Instruments Replaced,Số dụng cụ thay thế
+Shelf,Kệ
+Holding Department,Khoa đang giữ
+Days Stored,Số ngày đã lưu
+Action Needed,Hành động cần làm
+Processing station,Trạm đang xử lý
+Awaiting receipt,Chờ tiếp nhận
+Set type: {0},Loại bộ: {0}
+No data for the chosen filters.,Không có dữ liệu cho bộ lọc đã chọn.
+Most used,Dùng nhiều nhất
+Least used,Dùng ít nhất
+Ranking,Xếp hạng
+Top N (0 = all),Top N (0 = tất cả)
+Remaining at Most (%),Còn lại tối đa (%)
+Expiring Within (Days),Sắp hết hạn trong (ngày)
+Maximum Storage Days,Số ngày lưu kho tối đa
+Empty: use the value in TraceCore Settings.,Để trống: dùng giá trị trong Cài đặt TraceCore.
+Expiring Soon Within (Days),Sắp hết hạn trong vòng (ngày)
+Sterile packs expiring within this many days are listed on the sterile store dashboard and in the Sterile Storage Safety report.,Gói vô khuẩn hết hạn trong số ngày này được liệt kê trên dashboard kho vô khuẩn và trong Báo cáo an toàn lưu kho.
+Packs kept longer than this many days in the sterile store or at a department are listed in the Sterile Storage Safety report. Leave empty to skip the check.,Gói lưu ở kho vô khuẩn hoặc tại khoa quá số ngày này được liệt kê trong Báo cáo an toàn lưu kho. Để trống thì không kiểm.

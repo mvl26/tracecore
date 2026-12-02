@@ -47,6 +47,8 @@
   "program_control",
   "section_reports",
   "report_locked_until",
+  "storage_expiring_days",
+  "storage_max_days",
   "section_error_codes",
   "error_rules",
   "store_patient_name"
@@ -278,6 +280,21 @@
    "read_only": 1
   },
   {
+   "default": "7",
+   "description": "Sterile packs expiring within this many days are listed on the sterile store dashboard and in the Sterile Storage Safety report.",
+   "fieldname": "storage_expiring_days",
+   "fieldtype": "Int",
+   "label": "Expiring Soon Within (Days)",
+   "non_negative": 1
+  },
+  {
+   "description": "Packs kept longer than this many days in the sterile store or at a department are listed in the Sterile Storage Safety report. Leave empty to skip the check.",
+   "fieldname": "storage_max_days",
+   "fieldtype": "Int",
+   "label": "Maximum Storage Days",
+   "non_negative": 1
+  },
+  {
    "fieldname": "section_error_codes",
    "fieldtype": "Section Break",
    "label": "Error codes"
@@ -340,7 +357,7 @@
  "index_web_pages_for_search": 0,
  "issingle": 1,
  "links": [],
- "modified": "2026-12-01 12:00:00.000000",
+ "modified": "2026-12-02 12:00:00.000000",
  "modified_by": "Administrator",
  "module": "TraceCore",
  "name": "TraceCore Settings",
