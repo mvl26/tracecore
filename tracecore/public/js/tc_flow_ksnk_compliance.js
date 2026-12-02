@@ -1,9 +1,8 @@
 /* global TcFlow, TcFlowKsnk */
-// Khu Giám sát tuân thủ trên trang home (FEAT-116, A-173; AC-116-5..9; demo v2 docs/design-refs/A-173/demo-ksnk-v2.html).
-// Mỗi màn một việc, làm theo bước: Ghi phiếu (thẻ → khoa → mẫu → chấm từng câu → kết quả), Vệ sinh tay (nghề → thời điểm
-// → hành động, 2 chạm), Báo cáo (số lớn, thanh theo khoa, quyết định NC), Thiết lập (mẫu phiếu & lịch, hóa chất & thuê
-// ngoài). Giữ đủ chức năng của SCR-52, SCR-51, SCR-50, SCR-53, SCR-54: ghi phiếu qua RPC trạm AUDIT bằng phiên thẻ trong
-// khu; màn văn phòng gọi RPC Desk hiện có (tracecore.v1.audit.*, tracecore.v1.ic_chemical.*, tracecore.v1.imports.*).
+// Khu Giám sát tuân thủ trên trang home (FEAT-116, A-173; AC-116-5..9). Năm màn của khu, giữ đủ chức năng của màn trạm
+// SCR-52 (phiếu giám sát), SCR-51 (vệ sinh tay theo cơ hội) và màn tc-ksnk SCR-50 (mẫu phiếu & lịch), SCR-53 (báo cáo
+// tuân thủ & NC), SCR-54 (hóa chất & thuê ngoài). Ghi phiếu qua RPC trạm AUDIT bằng phiên thẻ trong khu; màn văn phòng
+// gọi RPC Desk hiện có (tracecore.v1.audit.*, tracecore.v1.ic_chemical.*, tracecore.v1.imports.*).
 
 const TCK_AUDIT = {
 	context: "tracecore.v1.audit.context",
@@ -68,25 +67,6 @@ const TcKsnkCompliance = {
 		return __(source, null, "IC Chemical Consumption");
 	},
 
-	statusLabel(status) {
-		const [tone, label] = TCK_TEMPLATE_STATUS[status] || ["neutral", status];
-		return [tone, __(label, null, "Audit Template")];
-	},
-
-	// thanh bước của Ghi phiếu: ✓ cho bước đã qua, chữ đậm cho bước đang làm
-	stepsHtml(area, current) {
-		const names = [__("Department"), __("Template"), __("Answer questions"), __("Done")];
-		return `<ol class="tck-steps">${names
-			.map((name, index) => {
-				const number = index + 1;
-				const cls = number < current ? "tck-done" : number === current ? "tck-cur" : "";
-				return `<li class="${cls}"><i>${number < current ? "✓" : number}</i>${area.esc(
-					name
-				)}</li>`;
-			})
-			.join("")}</ol>`;
-	},
-
 	// ---- ngữ cảnh phiếu (mẫu đã duyệt, khoa, đợt thiết bị, vùng, đơn vị suất ăn) dùng chung hai màn ghi phiếu ----
 	async loadContext(area, force) {
 		const shared = area.store.__audit || (area.store.__audit = {});
@@ -116,35 +96,14 @@ const TcKsnkCompliance = {
 		area.refresh();
 	},
 
-	// độ phủ kỳ này theo khoa (lịch giám sát) cho thanh dưới ô khoa; không đọc được thì không vẽ thanh
-	async loadCoverage(area) {
-		const shared = area.store.__coverage || (area.store.__coverage = {});
-		if (shared.state) return;
-		shared.state = "loading";
-		const outcome = await area.get(TCK_AUDIT.schedules, {});
-		const cells = {};
-		if (outcome.ok)
-			(outcome.data.schedules || []).forEach((row) =>
-				(row.coverage || []).forEach((cell) => {
-					const sum =
-						cells[cell.department] ||
-						(cells[cell.department] = { done: 0, target: 0 });
-					sum.done += Math.min(Number(cell.done) || 0, Number(cell.target) || 0);
-					sum.target += Number(cell.target) || 0;
-				})
-			);
-		shared.state = "ready";
-		shared.cells = cells;
-		area.refresh();
-	},
-
 	context(area) {
 		return (area.store.__audit || {}).context || null;
 	},
 
-	// khối đầu của hai màn ghi phiếu: thẻ → ngữ cảnh; trả HTML khi còn thiếu bước, null khi đã đủ
-	gateHtml(area, st) {
-		if (!area.card.session) return area.cardHtml(st);
+	// khối đầu của hai màn ghi phiếu: thẻ → ngữ cảnh → khoa; trả HTML khi còn thiếu bước, null khi đã đủ
+	gateHtml(area, st, intro) {
+		if (!area.card.session)
+			return `<p class="tlw-hint">${area.esc(intro)}</p>${area.cardHtml(st)}`;
 		const shared = area.store.__audit || {};
 		const who = area.whoHtml();
 		if (shared.state === "error")
@@ -159,30 +118,15 @@ const TcKsnkCompliance = {
 			return area.emptyHtml(
 				__("No department you can audit. Ask R10 to set your departments.")
 			);
-		const cells = (area.store.__coverage || {}).cells || {};
-		return `<div class="tck-tiles">${rows
-			.map((row) => {
-				const cell = cells[row.name];
-				const meter =
-					cell && cell.target
-						? `<small>${area.esc(
-								cell.done < cell.target
-									? __("{0}/{1} audits this period · still missing", [
-											cell.done,
-											cell.target,
-									  ])
-									: __("{0}/{1} audits this period · complete", [
-											cell.done,
-											cell.target,
-									  ])
-						  )}</small><span class="tck-meter"><span style="width:${Math.round(
-								(cell.done * 100) / cell.target
-						  )}%"></span></span>`
-						: "";
-				return `<button type="button" class="tck-tile" data-k="dept" data-dept="${area.esc(
-					row.name
-				)}"><b>${area.esc(row.department_name || row.name)}</b>${meter}</button>`;
-			})
+		return `<div class="tlw-tiles">${rows
+			.map(
+				(row) =>
+					`<button type="button" class="tlw-tile" data-k="dept" data-dept="${area.esc(
+						row.name
+					)}" aria-pressed="${String(st.department === row.name)}"><b>${area.esc(
+						row.department_name || row.name
+					)}</b></button>`
+			)
 			.join("")}</div>`;
 	},
 
@@ -201,19 +145,12 @@ const TcKsnkCompliance = {
 		};
 		area.refresh();
 	},
-
-	ownerLeft(area) {
-		area.card.logout();
-		area.store.__audit = {};
-		area.refresh();
-	},
 };
 
-// ================= 1. Ghi phiếu giám sát (SCR-52; AC-116-5): thẻ → khoa → mẫu → từng câu → kết quả =================
+// ================= 1. Ghi phiếu giám sát (SCR-52; AC-116-5) =================
 window.TcKsnkPanels["ghi-phieu"] = {
 	load(area) {
 		TcKsnkCompliance.loadContext(area);
-		TcKsnkCompliance.loadCoverage(area);
 	},
 
 	template(area, st) {
@@ -222,59 +159,51 @@ window.TcKsnkPanels["ghi-phieu"] = {
 	},
 
 	html(area, st) {
-		const gate = TcKsnkCompliance.gateHtml(area, st);
+		const gate = TcKsnkCompliance.gateHtml(
+			area,
+			st,
+			__(
+				"Choose the department, then an approved template. Posted audits count toward the schedule coverage."
+			)
+		);
 		if (gate) return gate + area.msgHtml(st.notice);
 		const context = TcKsnkCompliance.context(area);
-		const head = area.whoHtml();
-		if (st.result)
-			return head + TcKsnkCompliance.stepsHtml(area, 4) + this.resultHtml(area, st);
+		const head = area.whoHtml() + area.msgHtml(st.notice);
 		if (!st.department)
-			return `${head}${TcKsnkCompliance.stepsHtml(area, 1)}${area.msgHtml(
-				st.notice
-			)}<div><h2 class="tck-h2">${area.esc(
-				__("Which department are you auditing?")
-			)}</h2><p class="tck-lead">${area.esc(
-				__(
-					"The bar under each department is the number of audits done this period against the target."
-				)
-			)}</p></div>${TcKsnkCompliance.departmentTiles(area, st, context)}`;
+			return `${head}<h3 class="tck-h">${area.esc(
+				__("Department")
+			)}</h3>${TcKsnkCompliance.departmentTiles(area, st, context)}`;
 		const template = this.template(area, st);
-		if (!template)
-			return head + TcKsnkCompliance.stepsHtml(area, 2) + this.pickHtml(area, st, context);
-		return (
-			head + TcKsnkCompliance.stepsHtml(area, 3) + this.formHtml(area, st, context, template)
-		);
+		if (!template) return head + this.pickHtml(area, st, context);
+		return head + this.formHtml(area, st, context, template);
 	},
 
 	pickHtml(area, st, context) {
 		const tile = (row, by) =>
-			`<button type="button" class="tck-tile" data-k="${
+			`<button type="button" class="tlw-tile" data-k="${
 				by ? "tpl-hh" : "tpl"
-			}" data-tpl="${area.esc(row.name)}"><b>${area.esc(row.title)}</b><small>${area.esc(
+			}" data-tpl="${area.esc(row.name)}"><b>${area.esc(
+				row.title
+			)}</b><small><span class="tcf-mono">${area.esc(
+				row.template_code
+			)}</span> · V${area.esc(row.version_no)} · ${area.esc(
 				by
-					? __("By opportunity — opens Hand hygiene")
-					: __("{0} questions · {1}", [
-							(row.items || []).length,
-							row.scoring_method === "All or None"
-								? __("All or none")
-								: __("Weighted score"),
-					  ])
+					? __("By opportunity")
+					: row.scoring_method === "All or None"
+					? __("All or none")
+					: __("Weighted score")
 			)}</small></button>`;
 		const scored = (context.templates || []).map((row) => tile(row, false));
 		const hygiene = (context.opportunity_templates || []).map((row) => tile(row, true));
-		return `${area.msgHtml(
-			st.notice
-		)}<div class="tck-headrow"><div><h2 class="tck-h2">${area.esc(
-			__("Choose the template")
-		)}</h2><p class="tck-lead">${area.esc(
+		return `<div class="tck-chosen"><span>${area.esc(__("Department"))}: <b>${area.esc(
 			TcKsnkCompliance.departmentName(context, st.department)
-		)}</p></div>
-			<button type="button" class="tck-link" data-k="back-dept">${area.esc(
-				__("Change department")
-			)}</button></div>
+		)}</b></span><button type="button" class="tcf-btn tcf-btn-secondary" data-k="back-dept">${area.esc(
+			__("Change department")
+		)}</button></div>
+			<h3 class="tck-h">${area.esc(__("Approved templates"))}</h3>
 			${
 				scored.length || hygiene.length
-					? `<div class="tck-tiles">${scored.join("")}${hygiene.join("")}</div>`
+					? `<div class="tlw-tiles">${scored.join("")}${hygiene.join("")}</div>`
 					: area.emptyHtml(
 							__(
 								"No approved template is in effect. R01 approves templates in Templates and schedules."
@@ -283,20 +212,21 @@ window.TcKsnkPanels["ghi-phieu"] = {
 			}`;
 	},
 
-	// đợt thiết bị / vùng vệ sinh / đơn vị suất ăn: bắt buộc với một số loại mẫu, hỏi ngay trên câu hỏi
+	choicesHtml(area, rows, name, value) {
+		return `<div class="tck-choices">${rows
+			.map(
+				([key, label]) =>
+					`<button type="button" class="tcf-btn tcf-btn-secondary" data-k="choose" data-name="${area.esc(
+						name
+					)}" data-value="${area.esc(key)}" aria-pressed="${String(key === value)}">${
+						key === value ? "✓ " : ""
+					}${label}</button>`
+			)
+			.join("")}</div>`;
+	},
+
 	extrasHtml(area, st, context, template) {
 		const form = st.form || {};
-		const choices = (rows, name, value) =>
-			`<div class="tck-chips">${rows
-				.map(
-					([key, label]) =>
-						`<button type="button" class="tck-chip" data-k="choose" data-name="${area.esc(
-							name
-						)}" data-value="${area.esc(key)}" aria-pressed="${String(
-							key === value
-						)}">${label}</button>`
-				)
-				.join("")}</div>`;
 		const out = [];
 		const device = TcFlowKsnk.bundleDevice(template);
 		if (device) {
@@ -306,19 +236,21 @@ window.TcKsnkPanels["ghi-phieu"] = {
 					row.name,
 					`<span class="tcf-mono">${area.esc(
 						row.patient_code_masked || ""
-					)}</span> · ${area.esc(__(row.device_type))}`,
+					)}</span> · ${area.esc(
+						__(row.device_type)
+					)} · <span class="tcf-mono">${area.esc(row.name)}</span>`,
 				]);
 			out.push(
-				`<div class="tck-ask"><b>${area.esc(__("Device episode"))}</b>${
+				`<h3 class="tck-h">${area.esc(__("Device episode"))}</h3>${
 					rows.length
-						? choices(rows, "device_episode", form.device_episode)
+						? this.choicesHtml(area, rows, "device_episode", form.device_episode)
 						: area.emptyHtml(
 								__(
 									"No open {0} episode in this department. Open the episode on the census screen first.",
 									[__(device).toLowerCase()]
 								)
 						  )
-				}</div>`
+				}`
 			);
 		}
 		if (TcFlowKsnk.zoneAudit(template)) {
@@ -337,18 +269,18 @@ window.TcKsnkPanels["ghi-phieu"] = {
 					),
 				]);
 			out.push(
-				`<div class="tck-ask"><b>${area.esc(__("Cleaning zone"))}</b>${
+				`<h3 class="tck-h">${area.esc(__("Cleaning zone"))}</h3>${
 					rows.length
-						? choices(rows, "environment_zone", form.environment_zone)
+						? this.choicesHtml(area, rows, "environment_zone", form.environment_zone)
 						: area.emptyHtml(__("This department has no cleaning zone."))
 				}${
 					template.audit_type === "Infrastructure"
-						? area.field(
+						? `<div class="tlw-row">${area.field(
 								__("Next inspection due (empty = template interval)"),
 								area.input("next_due", form.next_due, 'type="date"')
-						  )
+						  )}</div>`
 						: ""
-				}</div>`
+				}`
 			);
 		}
 		if (TcFlowKsnk.foodAudit(template)) {
@@ -358,74 +290,44 @@ window.TcKsnkPanels["ghi-phieu"] = {
 			]);
 			rows.push(["", area.esc(__("Hospital kitchen"))]);
 			out.push(
-				`<div class="tck-ask"><b>${area.esc(
+				`<h3 class="tck-h">${area.esc(
 					__("Catering vendor or kitchen")
-				)}</b>${choices(
+				)}</h3>${this.choicesHtml(
+					area,
 					rows,
 					"supplier",
 					form.supplier_chosen ? form.supplier || "" : null
-				)}</div>`
+				)}`
 			);
 		}
 		return out.join("");
 	},
 
-	// một câu một màn: 3 nút lớn, chọn xong tự sang câu sau; Không đạt thì ghi chú ngay dưới
-	questionHtml(area, st, template, context) {
-		const items = template.items || [];
-		const index = Math.min(st.qi || 0, items.length - 1);
-		const item = items[index];
-		if (!item) return area.emptyHtml(__("This template has no question."));
+	itemHtml(area, st, item) {
 		const answers = st.answers || {};
 		const value = answers[item.item_code];
 		const scored = item.answer_type === "Pass/Fail";
 		const note = (st.form || {})[`note:${item.item_code}`] || "";
-		const button = (answer, cls, mark, label) =>
-			`<button type="button" class="${cls}" data-k="answer" data-item="${area.esc(
+		const button = (answer, label) =>
+			`<button type="button" data-k="answer" data-item="${area.esc(
 				item.item_code
 			)}" data-answer="${answer}" aria-pressed="${String(
 				value === answer
-			)}"><span aria-hidden="true">${mark}</span>${area.esc(label)}</button>`;
-		const dots = items
-			.map((row, at) => {
-				const a = answers[row.item_code];
-				const cls = a === "Pass" ? "p" : a === "Fail" ? "f" : a === "N/A" ? "x" : "";
-				return `<button type="button" class="${cls}${
-					at === index ? " on" : ""
-				}" data-k="go" data-index="${at}" aria-label="${area.esc(
-					__("Question {0}", [at + 1])
-				)}">${at + 1}</button>`;
-			})
-			.join("");
-		return `<div class="tck-q1">
-			<span class="tck-q1-count">${area.esc(
-				__("Question {0} of {1} · {2} · {3}", [
-					index + 1,
-					items.length,
-					template.title,
-					TcKsnkCompliance.departmentName(context, st.department),
-				])
-			)}</span>
-			<div class="tck-q1-text">${area.esc(item.question)}</div>
-			${
-				item.is_critical
-					? `<div><span class="tck-crit">⚠ ${area.esc(__("Critical item"))}</span></div>`
-					: ""
-			}
+			)}">${label}</button>`;
+		return `<div class="tck-q${item.is_critical ? " tck-q-crit" : ""}">
+			<div class="tck-q-text"><span>${area.esc(item.question)}</span>${
+			item.is_critical ? area.dot("warn", __("Critical")) : ""
+		}</div>
 			${item.guidance ? `<p class="tlw-hint">${area.esc(item.guidance)}</p>` : ""}
 			${
 				scored
-					? `<div class="tck-ans">${button(
+					? `<div class="tck-answer">${button(
 							"Pass",
-							"yes",
-							"✓",
-							__("Pass", null, "Audit Session")
-					  )}${button("Fail", "no", "✕", __("Fail", null, "Audit Session"))}${button(
-							"N/A",
-							"na",
-							"—",
-							__("N/A", null, "Audit Answer")
-					  )}</div>`
+							`✓ ${area.esc(__("Pass", null, "Audit Session"))}`
+					  )}${button(
+							"Fail",
+							`✕ ${area.esc(__("Fail", null, "Audit Session"))}`
+					  )}${button("N/A", area.esc(__("N/A", null, "Audit Answer")))}</div>`
 					: ""
 			}
 			${
@@ -434,35 +336,30 @@ window.TcKsnkPanels["ghi-phieu"] = {
 							`note:${item.item_code}`,
 							note,
 							`type="text" placeholder="${area.esc(
-								value === "Fail" ? __("Why it failed (required)") : __("Note")
-							)}"`,
-							value === "Fail" ? "tck-note-fail" : ""
+								value === "Fail" ? __("Note (required)") : __("Note")
+							)}"`
 					  )
 					: ""
-			}
-			<div class="tck-dots">${dots}</div></div>`;
+			}</div>`;
 	},
 
 	formHtml(area, st, context, template) {
 		const form = st.form || {};
-		const items = template.items || [];
-		const answers = st.answers || {};
-		const missing = TcFlowKsnk.missing(template, answers).length;
-		const done = items.length - missing;
-		const index = st.qi || 0;
-		const isLast = index >= items.length - 1;
-		const current = items[index];
-		const freeText = current && current.answer_type !== "Pass/Fail";
-		return `<div class="tck-progress"><span style="width:${
-			items.length ? Math.round((done * 100) / items.length) : 0
-		}%"></span></div>
-		${this.extrasHtml(area, st, context, template)}
-		${this.questionHtml(area, st, template, context)}
-		<details class="tck-more"${st.more ? " open" : ""}><summary data-k="more">${area.esc(
-			__("More details (optional): audit mode, location, observed person")
-		)}</summary>
-			<div class="tlw-row">
-				<div class="tlw-field"><span>${area.esc(__("Audit mode"))}</span>${area.seg(
+		const state = TcFlowKsnk.provisional(template, st.answers || {});
+		const label = TcFlowKsnk.resultLabel(state);
+		const method =
+			template.scoring_method === "All or None" ? __("all-or-none") : __("weighted score");
+		return `<div class="tck-chosen"><span><b>${area.esc(
+			template.title
+		)}</b> · <span class="tcf-mono">${area.esc(template.template_code)}</span> V${area.esc(
+			template.version_no
+		)} · ${area.esc(
+			TcKsnkCompliance.departmentName(context, st.department)
+		)}</span><button type="button" class="tcf-btn tcf-btn-secondary" data-k="back-tpl">${area.esc(
+			__("Change template")
+		)}</button></div>
+		<div class="tlw-row">
+			<div class="tlw-field"><span>${area.esc(__("Audit mode"))}</span>${area.seg(
 			"mode",
 			[
 				["Announced", __("Announced")],
@@ -470,92 +367,47 @@ window.TcKsnkPanels["ghi-phieu"] = {
 			],
 			form.mode || "Announced"
 		)}</div>
-				${area.field(
-					__("Location"),
-					area.input(
-						"location",
-						form.location,
-						`type="text" placeholder="${area.esc(__("For example: room 3"))}"`
-					)
-				)}
-				${area.field(
-					__("Employee ID of the observed person (optional)"),
-					area.input(
-						"subject_employee",
-						form.subject_employee,
-						'type="text" placeholder="HR-EMP-…"',
-						"tcf-mono"
-					)
-				)}
-			</div>
-			<div class="tlw-field"><span>${area.esc(
-				__("Profession of the observed person")
-			)}</span><div class="tck-chips">${(context.professions || TCK_PROFESSIONS)
-			.map(
-				(role) =>
-					`<button type="button" class="tck-chip" data-k="seg" data-name="subject_role" data-value="${area.esc(
-						role
-					)}" aria-pressed="${String(form.subject_role === role)}">${area.esc(
-						TcKsnkCompliance.professionLabel(role)
-					)}</button>`
-			)
-			.join("")}</div></div></details>
-		${area.msgHtml(st.notice)}
-		<div class="tck-bottom">
-			<button type="button" class="tcf-btn tcf-btn-secondary" data-k="prev"${
-				index ? "" : " disabled"
-			}>‹ ${area.esc(__("Previous question"))}</button>
-			<button type="button" class="tck-link" data-k="cancel">${area.esc(__("Change template"))}</button>
-			<span class="tck-sp"></span>
-			${
-				!missing
-					? `<button type="button" class="tcf-btn" data-k="post"${
-							st.busy ? " disabled" : ""
-					  }>${area.esc(st.busy ? __("Posting...") : __("Post the audit"))}</button>`
-					: freeText && !isLast
-					? `<button type="button" class="tcf-btn" data-k="next">${area.esc(
-							__("Next question")
-					  )} ›</button>`
-					: `<span class="tlw-hint">${area.esc(
-							__("{0}/{1} answered — choose an answer to go to the next question", [
-								done,
-								items.length,
-							])
-					  )}</span>`
-			}</div>`;
-	},
-
-	resultHtml(area, st) {
-		const result = st.result;
-		const label = TcFlowKsnk.resultLabel({
-			result: result.result,
-			critical: result.critical_failed,
-		});
-		const tone =
-			result.result === "Fail" ? "fail" : result.result === "Pass" ? "pass" : "neutral";
-		return `<div class="tck-result"><div class="tck-ring" data-tone="${tone}">${area.esc(
-			result.score_pct === null || result.score_pct === undefined
-				? "—"
-				: TcFlowKsnk.percent(result.score_pct)
+			${area.field(
+				__("Location"),
+				area.input(
+					"location",
+					form.location,
+					`type="text" placeholder="${area.esc(__("For example: room 3"))}"`
+				)
+			)}
+		</div>
+		<div class="tlw-field"><span>${area.esc(__("Profession of the observed person"))}</span>${area.seg(
+			"subject_role",
+			(context.professions || TCK_PROFESSIONS || []).map((role) => [
+				role,
+				TcKsnkCompliance.professionLabel(role),
+			]),
+			form.subject_role || ""
 		)}</div>
-			<div class="tck-result-t"><h2 class="tck-h2">${area.esc(label.label)}</h2>
-			<p class="tck-lead">${area.esc(
-				__("Audit {0} posted · {1}", [result.name, result.department_name])
-			)}</p>
-			<p class="tlw-hint">${area.esc(
-				result.critical_failed
-					? __(
-							"Feedback was sent to the department. A critical item failed: the head of infection control decides on a non-conformance."
-					  )
-					: __(
-							"Feedback was sent to the department head and the department network member."
-					  )
-			)}</p>
-			<div class="tlw-actions"><button type="button" class="tcf-btn" data-k="next-same">${area.esc(
-				__("Next audit — same department")
-			)}</button><button type="button" class="tcf-btn tcf-btn-secondary" data-k="next-other">${area.esc(
-			__("Another department")
-		)}</button></div></div></div>`;
+		<div class="tlw-row">${area.field(
+			__("Employee ID of the observed person (optional)"),
+			area.input(
+				"subject_employee",
+				form.subject_employee,
+				'type="text" placeholder="HR-EMP-…"',
+				"tcf-mono"
+			)
+		)}</div>
+		${this.extrasHtml(area, st, context, template)}
+		<h3 class="tck-h">${area.esc(__("Items"))}</h3>
+		<div class="tck-qs">${(template.items || [])
+			.map((item) => this.itemHtml(area, st, item))
+			.join("")}</div>
+		<div class="tck-sticky"><span>${area.esc(__("Result ({0})", [method]))}: ${area.dot(
+			label.tone,
+			label.label
+		)}${
+			state.score === null ? "" : ` · <b>${area.esc(TcFlowKsnk.percent(state.score))}</b>`
+		}</span><div class="tlw-actions"><button type="button" class="tcf-btn tcf-btn-secondary" data-k="cancel">${area.esc(
+			__("Cancel")
+		)}</button><button type="button" class="tcf-btn" data-k="post"${
+			st.busy ? " disabled" : ""
+		}>${area.esc(st.busy ? __("Posting...") : __("Post the audit"))}</button></div></div>`;
 	},
 
 	notes(st) {
@@ -571,22 +423,18 @@ window.TcKsnkPanels["ghi-phieu"] = {
 		st.answers = {};
 		st.form = {};
 		st.pending = null;
-		st.qi = 0;
-		st.more = false;
 	},
 
 	act(area, action, el, st) {
 		if (action === "card-login")
 			return area.cardLogin(el, st, () => TcKsnkCompliance.loadContext(area, true));
-		if (action === "card-logout") return TcKsnkCompliance.ownerLeft(area);
-		if (action === "ctx-reload") return TcKsnkCompliance.loadContext(area, true);
-		if (action === "more") {
-			st.more = !st.more;
-			return;
+		if (action === "card-logout") {
+			area.card.logout();
+			area.store.__audit = {};
+			return area.refresh();
 		}
+		if (action === "ctx-reload") return TcKsnkCompliance.loadContext(area, true);
 		st.notice = null;
-		const template = this.template(area, st);
-		const items = (template && template.items) || [];
 		if (action === "dept") st.department = el.dataset.dept;
 		else if (action === "back-dept") {
 			st.department = null;
@@ -596,24 +444,18 @@ window.TcKsnkPanels["ghi-phieu"] = {
 			st.template = el.dataset.tpl;
 			st.form = { mode: "Announced", started_at: TcFlow.clientTs() };
 		} else if (action === "tpl-hh") {
-			// mẫu "Theo cơ hội" chấm ở tab Vệ sinh tay (SCR-51) với cùng khoa
+			// mẫu "Theo cơ hội" chấm ở màn Vệ sinh tay (SCR-51) với cùng khoa
 			const hh = area.st("ve-sinh-tay");
 			hh.department = st.department;
 			hh.template = el.dataset.tpl;
 			return area.go("ve-sinh-tay");
-		} else if (action === "cancel") this.reset(st);
+		} else if (action === "back-tpl" || action === "cancel") this.reset(st);
 		else if (action === "answer") {
 			st.answers = st.answers || {};
-			st.answers[el.dataset.item] = el.dataset.answer;
-			// Đạt / Không áp dụng: sang câu sau; Không đạt: ở lại để ghi chú
-			if (el.dataset.answer !== "Fail" && (st.qi || 0) < items.length - 1) {
-				st.qi = (st.qi || 0) + 1;
-				area.animate = true;
-			}
-		} else if (action === "go") st.qi = Number(el.dataset.index) || 0;
-		else if (action === "prev") st.qi = Math.max(0, (st.qi || 0) - 1);
-		else if (action === "next") st.qi = Math.min(items.length - 1, (st.qi || 0) + 1);
-		else if (action === "choose") {
+			const code = el.dataset.item;
+			st.answers[code] =
+				st.answers[code] === el.dataset.answer ? undefined : el.dataset.answer;
+		} else if (action === "choose") {
 			st.form = st.form || {};
 			const name = el.dataset.name;
 			const value = el.dataset.value;
@@ -621,13 +463,6 @@ window.TcKsnkPanels["ghi-phieu"] = {
 				st.form.supplier = value;
 				st.form.supplier_chosen = true;
 			} else st.form[name] = st.form[name] === value ? "" : value;
-		} else if (action === "next-same") {
-			st.result = null;
-			this.reset(st);
-		} else if (action === "next-other") {
-			st.result = null;
-			st.department = null;
-			this.reset(st);
 		} else if (action === "post") return this.post(area, st);
 		area.refresh();
 	},
@@ -648,15 +483,6 @@ window.TcKsnkPanels["ghi-phieu"] = {
 			notes
 		);
 		if (problem) {
-			// đưa người dùng tới đúng câu cần sửa
-			const codes = ((template && template.items) || []).map((item) => item.item_code);
-			const target =
-				problem.code === "AUDIT_FAIL_NOTE_REQUIRED"
-					? TcFlowKsnk.failWithoutNote(template, answers, notes)[0]
-					: problem.code === "AUDIT_ANSWER_MISSING"
-					? TcFlowKsnk.missing(template, answers)[0]
-					: null;
-			if (target) st.qi = codes.indexOf(target);
 			st.notice = problem;
 			return area.refresh();
 		}
@@ -709,20 +535,32 @@ window.TcKsnkPanels["ghi-phieu"] = {
 			st.notice = response.error;
 			return area.refresh();
 		}
-		st.result = {
-			...response,
-			department_name: TcKsnkCompliance.departmentName(context, st.department),
+		const label = TcFlowKsnk.resultLabel({
+			result: response.result,
+			critical: response.critical_failed,
+		});
+		st.notice = {
+			tone: response.result === "Fail" ? "warn" : "pass",
+			title: __("Audit {0} posted: {1}", [response.name, label.label]),
+			reason:
+				response.score_pct === null || response.score_pct === undefined
+					? __("Feedback was sent to the department.")
+					: __("Score {0}. Feedback was sent to the department.", [
+							TcFlowKsnk.percent(response.score_pct),
+					  ]),
+			action: response.critical_failed
+				? __(
+						"A critical item failed: the head of infection control decides on a non-conformance in the compliance report."
+				  )
+				: "",
 		};
 		this.reset(st);
-		area.animate = true;
 		area.refresh();
 		area.reloadCounts();
-		area.store.__coverage = null;
-		TcKsnkCompliance.loadCoverage(area);
 	},
 };
 
-// ================= 2. Vệ sinh tay theo cơ hội (SCR-51; AC-116-6): nghề → thời điểm → hành động =================
+// ================= 2. Vệ sinh tay theo cơ hội (SCR-51; AC-116-6) =================
 window.TcKsnkPanels["ve-sinh-tay"] = {
 	load(area) {
 		TcKsnkCompliance.loadContext(area);
@@ -740,31 +578,35 @@ window.TcKsnkPanels["ve-sinh-tay"] = {
 	},
 
 	html(area, st) {
-		const gate = TcKsnkCompliance.gateHtml(area, st);
+		const gate = TcKsnkCompliance.gateHtml(
+			area,
+			st,
+			__(
+				"Each opportunity: tap the profession, the moment, then the action; it is sent at once."
+			)
+		);
 		if (gate) return gate + area.msgHtml(st.notice);
 		const context = TcKsnkCompliance.context(area);
 		const head = area.whoHtml() + area.msgHtml(st.notice);
 		if (!st.department)
-			return `${head}<div><h2 class="tck-h2">${area.esc(
-				__("Hand hygiene in which department?")
-			)}</h2></div>${TcKsnkCompliance.departmentTiles(area, st, context)}`;
+			return `${head}<h3 class="tck-h">${area.esc(
+				__("Department")
+			)}</h3>${TcKsnkCompliance.departmentTiles(area, st, context)}`;
 		const template = this.template(area, st);
 		if (!template) {
 			const rows = this.templates(area);
-			return `${head}<div><h2 class="tck-h2">${area.esc(
-				__("Hand hygiene template")
-			)}</h2></div>${
+			return `${head}<h3 class="tck-h">${area.esc(__("Hand hygiene template"))}</h3>${
 				rows.length
-					? `<div class="tck-tiles">${rows
+					? `<div class="tlw-tiles">${rows
 							.map(
 								(row) =>
-									`<button type="button" class="tck-tile" data-k="tpl" data-tpl="${area.esc(
+									`<button type="button" class="tlw-tile" data-k="tpl" data-tpl="${area.esc(
 										row.name
 									)}"><b>${area.esc(
 										row.title
-									)}</b><small class="tcf-mono">${area.esc(
-										`${row.template_code} · V${row.version_no}`
-									)}</small></button>`
+									)}</b><small><span class="tcf-mono">${area.esc(
+										row.template_code
+									)}</span> · V${area.esc(row.version_no)}</small></button>`
 							)
 							.join("")}</div>`
 					: area.emptyHtml(__("No approved hand hygiene template is in effect."))
@@ -779,97 +621,32 @@ window.TcKsnkPanels["ve-sinh-tay"] = {
 		const stats = TcFlowKsnk.hygiene(rows);
 		const waiting = rows.filter((row) => row.state !== "sent").length;
 		const moments = template.moments || [];
-		const chosen = Boolean(form.moment);
-		const role = form.role || "Nurse";
-		const toggle = (name, label) =>
-			`<button type="button" class="tck-chip" data-k="toggle" data-name="${name}" aria-pressed="${String(
-				form[name] === "1"
-			)}">${area.esc(label)}</button>`;
-		const recorded = rows
-			.slice()
-			.reverse()
-			.map((row) => {
-				const tail =
-					row.state === "retry"
-						? ` · ${__("Not sent")}`
-						: row.state === "pending"
-						? ` · ${__("Sending")}`
-						: "";
-				return `<span class="${row.action === "Missed" ? "m" : ""}${
-					row.state === "sent" ? "" : " w"
-				}">${area.esc(
-					`${row.moment} · ${TcKsnkCompliance.professionLabel(
-						row.role
-					)} · ${TcKsnkCompliance.actionLabel(row.action)}${tail}`
-				)}</span>`;
-			})
-			.join("");
-		return `<div class="tck-headrow"><div><h2 class="tck-h2">${area.esc(
-			__("Hand hygiene")
-		)}</h2><p class="tck-lead">${area.esc(
-			`${TcKsnkCompliance.departmentName(context, st.department)} · ${template.title}`
-		)}${
+		const stateDot = (row) => {
+			if (row.state === "sent")
+				return area.dot(
+					row.action === "Missed" ? "fail" : "pass",
+					TcKsnkCompliance.actionLabel(row.action)
+				);
+			if (row.state === "retry") return area.dot("warn", __("Not sent"));
+			return area.dot("info", __("Sending"));
+		};
+		return `<div class="tck-chosen"><span><b>${area.esc(
+			template.title
+		)}</b> · <span class="tcf-mono">${area.esc(template.template_code)}</span> V${area.esc(
+			template.version_no
+		)} · ${area.esc(TcKsnkCompliance.departmentName(context, st.department))}</span>${
 			rows.length
 				? ""
-				: ` · <button type="button" class="tck-link" data-k="back-dept">${area.esc(
+				: `<button type="button" class="tcf-btn tcf-btn-secondary" data-k="back-dept">${area.esc(
 						__("Change department")
 				  )}</button>`
-		}</p></div>
-			<div class="tck-tally"><span><b>${area.esc(stats.total)}</b> ${area.esc(
+		}</div>
+		<div class="tck-kpis"><span class="tck-kpi"><b>${area.esc(stats.total)}</b> ${area.esc(
 			__("opportunities")
-		)}</span><span><b>${area.esc(TcFlowKsnk.percent(stats.rate))}</b> ${area.esc(
-			__("compliance")
-		)}</span></div></div>
-		<div><h3 class="tck-h">1 · ${area.esc(__("Who is observed?"))}</h3><div class="tck-chips">${(
-			context.professions || TCK_PROFESSIONS
-		)
-			.map(
-				(value) =>
-					`<button type="button" class="tck-chip" data-k="seg" data-name="role" data-value="${area.esc(
-						value
-					)}" aria-pressed="${String(role === value)}">${area.esc(
-						TcKsnkCompliance.professionLabel(value)
-					)}</button>`
-			)
-			.join("")}</div></div>
-		<div><h3 class="tck-h">2 · ${area.esc(__("Which moment?"))}</h3><div class="tck-moments">${moments
-			.map(
-				(row) =>
-					`<button type="button" data-k="moment" data-moment="${area.esc(
-						row.moment
-					)}" aria-pressed="${String(form.moment === row.moment)}"><b>${area.esc(
-						row.moment
-					)}</b><small>${area.esc(row.label || "")}</small></button>`
-			)
-			.join("")}</div></div>
-		<div><h3 class="tck-h">3 · ${area.esc(__("What did they do?"))}</h3>
-			<div class="tck-chips">${toggle("technique", __("Correct technique"))}${toggle(
-			"glove",
-			__("Gloves instead of hand hygiene")
-		)}</div>
-			<div class="tck-hhact">${TCK_HH_ACTIONS.map(
-				(key) =>
-					`<button type="button" class="${
-						key === "Missed" ? "miss" : "ok"
-					}" data-k="hh" data-action-value="${area.esc(key)}"${
-						chosen ? "" : " disabled"
-					}>${area.esc(TcKsnkCompliance.actionLabel(key))}</button>`
-			).join("")}</div>
-			<p class="tlw-hint">${area.esc(
-				chosen
-					? __("Tapping the action records it at once; then choose the next moment.")
-					: __("Choose the moment first.")
-			)}</p></div>
-		${
-			rows.length
-				? `<div><h3 class="tck-h">${area.esc(
-						__("Recorded")
-				  )}</h3><div class="tck-log">${recorded}</div></div>`
-				: ""
-		}
-		<details class="tck-more"${st.more ? " open" : ""}><summary data-k="more">${area.esc(
-			__("More details (optional): audit mode, location, observed person")
-		)}</summary><div class="tlw-row">
+		)}</span><span class="tck-kpi"><b>${area.esc(
+			TcFlowKsnk.percent(stats.rate)
+		)}</b> ${area.esc(__("compliance (hand rub + hand wash) / opportunities"))}</span></div>
+		<div class="tlw-row">
 			<div class="tlw-field"><span>${area.esc(__("Audit mode"))}</span>${area.seg(
 			"mode",
 			[
@@ -886,6 +663,46 @@ window.TcKsnkPanels["ve-sinh-tay"] = {
 					`type="text" placeholder="${area.esc(__("For example: room 3"))}"`
 				)
 			)}
+		</div>
+		<div class="tlw-field"><span>${area.esc(
+			__("Profession (kept for the next opportunity)")
+		)}</span>${area.seg(
+			"role",
+			(context.professions || TCK_PROFESSIONS || []).map((role) => [
+				role,
+				TcKsnkCompliance.professionLabel(role),
+			]),
+			form.role || ""
+		)}</div>
+		<div class="tlw-field"><span>${area.esc(
+			__("Moment — tap a moment, then the action")
+		)}</span><div class="tck-moments">${moments
+			.map(
+				(row) =>
+					`<button type="button" data-k="moment" data-moment="${area.esc(
+						row.moment
+					)}" aria-pressed="${String(form.moment === row.moment)}"><b>${area.esc(
+						row.moment
+					)}</b><small>${area.esc(row.label || "")}</small></button>`
+			)
+			.join("")}</div></div>
+		<div class="tlw-row">
+			<div class="tlw-field"><span>${area.esc(__("Technique"))}</span>${area.seg(
+			"technique",
+			[
+				["1", __("Correct technique")],
+				["0", __("Not correct")],
+			],
+			form.technique || "0"
+		)}</div>
+			<div class="tlw-field"><span>${area.esc(__("Gloves instead of hand hygiene"))}</span>${area.seg(
+			"glove",
+			[
+				["0", __("No", null, "Hand Hygiene Opportunity")],
+				["1", __("Yes", null, "Hand Hygiene Opportunity")],
+			],
+			form.glove || "0"
+		)}</div>
 			${area.field(
 				__("Employee ID of the observed person (optional)"),
 				area.input(
@@ -894,16 +711,48 @@ window.TcKsnkPanels["ve-sinh-tay"] = {
 					'type="text" placeholder="HR-EMP-…"',
 					"tcf-mono"
 				)
-			)}</div></details>
-		<div class="tck-bottom"><span class="tck-sp"></span>${
+			)}
+		</div>
+		<div class="tck-acts">${TCK_HH_ACTIONS.map(
+			(key) =>
+				`<button type="button" class="tcf-btn${
+					key === "Missed" ? " tcf-btn-secondary" : ""
+				}" data-k="hh" data-action-value="${area.esc(key)}">${area.esc(
+					TcKsnkCompliance.actionLabel(key)
+				)}</button>`
+		).join("")}</div>
+		<h3 class="tck-h">${area.esc(__("Just recorded"))}</h3>
+		${
+			rows.length
+				? `<ul class="tck-list">${rows
+						.slice(-6)
+						.reverse()
+						.map(
+							(row) =>
+								`<li><span><b>${area.esc(
+									__("Moment {0}", [row.moment])
+								)}</b><small>${area.esc(
+									TcKsnkCompliance.professionLabel(row.role)
+								)}</small></span>${stateDot(row)}</li>`
+						)
+						.join("")}</ul>`
+				: area.emptyHtml(__("No opportunity yet."))
+		}
+		<div class="tck-sticky"><span>${area.esc(
+			waiting
+				? __("{0} opportunities not sent yet", [waiting])
+				: __("{0} opportunities, each sent at once", [rows.length])
+		)}</span><div class="tlw-actions">${
 			rows.some((row) => row.state === "retry")
 				? `<button type="button" class="tcf-btn tcf-btn-secondary" data-k="resend">${area.esc(
-						__("Send again ({0})", [waiting])
+						__("Send again")
 				  )}</button>`
 				: ""
 		}<button type="button" class="tcf-btn" data-k="hh-post"${
-			st.busy || !rows.length ? " disabled" : ""
-		}>${area.esc(__("Finish and post ({0} opportunities)", [rows.length]))}</button></div>`;
+			st.busy ? " disabled" : ""
+		}>${area.esc(
+			__("Post the audit ({0} opportunities)", [rows.length])
+		)}</button></div></div>`;
 	},
 
 	baseArgs(area, st, template) {
@@ -923,15 +772,14 @@ window.TcKsnkPanels["ve-sinh-tay"] = {
 	act(area, action, el, st) {
 		if (action === "card-login")
 			return area.cardLogin(el, st, () => TcKsnkCompliance.loadContext(area, true));
-		if (action === "card-logout") return TcKsnkCompliance.ownerLeft(area);
-		if (action === "ctx-reload") return TcKsnkCompliance.loadContext(area, true);
-		if (action === "more") {
-			st.more = !st.more;
-			return;
+		if (action === "card-logout") {
+			area.card.logout();
+			area.store.__audit = {};
+			return area.refresh();
 		}
+		if (action === "ctx-reload") return TcKsnkCompliance.loadContext(area, true);
 		st.notice = null;
 		st.form = st.form || {};
-		if (!st.form.role) st.form.role = "Nurse";
 		if (action === "dept") st.department = el.dataset.dept;
 		else if (action === "back-dept") {
 			st.department = null;
@@ -939,8 +787,6 @@ window.TcKsnkPanels["ve-sinh-tay"] = {
 		} else if (action === "tpl") st.template = el.dataset.tpl;
 		else if (action === "moment")
 			st.form.moment = st.form.moment === el.dataset.moment ? "" : el.dataset.moment;
-		else if (action === "toggle")
-			st.form[el.dataset.name] = st.form[el.dataset.name] === "1" ? "0" : "1";
 		else if (action === "hh") return this.record(area, st, el.dataset.actionValue);
 		else if (action === "resend") return this.resend(area, st);
 		else if (action === "hh-post") return this.post(area, st);
@@ -951,7 +797,6 @@ window.TcKsnkPanels["ve-sinh-tay"] = {
 		const context = TcKsnkCompliance.context(area) || {};
 		const template = this.template(area, st);
 		const form = st.form || {};
-		if (!TCK_HH_ACTIONS.includes(action)) return;
 		if (!form.role || !form.moment) {
 			st.notice = {
 				title: __("Profession and moment required"),
@@ -971,6 +816,7 @@ window.TcKsnkPanels["ve-sinh-tay"] = {
 			};
 			return area.refresh();
 		}
+		if (!TCK_HH_ACTIONS.includes(action)) return;
 		const row = {
 			uuid: TcFlow.uuid(),
 			ts: TcFlow.clientTs(),
@@ -981,6 +827,7 @@ window.TcKsnkPanels["ve-sinh-tay"] = {
 			glove_instead: form.glove === "1" ? 1 : 0,
 			subject,
 			state: "pending",
+			args: null,
 		};
 		row.args = {
 			...this.baseArgs(area, st, template),
@@ -996,7 +843,7 @@ window.TcKsnkPanels["ve-sinh-tay"] = {
 		};
 		st.rows = st.rows || [];
 		st.rows.push(row);
-		// thời điểm, kỹ thuật, găng chọn lại cho cơ hội kế; nghề nghiệp giữ nguyên để cơ hội kế chỉ còn 2 chạm
+		// thời điểm chọn lại cho cơ hội kế; nghề nghiệp giữ nguyên để cơ hội kế chỉ còn 2 chạm
 		Object.assign(st.form, { moment: "", technique: "0", glove: "0", subject: "" });
 		area.refresh();
 		st.chain = (st.chain || Promise.resolve()).then(() => this.deliver(area, st, row));
@@ -1123,411 +970,10 @@ window.TcKsnkPanels["ve-sinh-tay"] = {
 	},
 };
 
-// ================= 3. Báo cáo tuân thủ & NC (SCR-53; AC-116-8): số lớn, thanh theo khoa, quyết định NC =================
-const TcKsnkReport = {
-	pad: (value) => String(value).padStart(2, "0"),
-
-	iso(date) {
-		return `${date.getFullYear()}-${TcKsnkReport.pad(date.getMonth() + 1)}-${TcKsnkReport.pad(
-			date.getDate()
-		)}`;
-	},
-
-	// kỳ nhanh: tháng này, tháng trước, quý này (theo ngày của máy người dùng)
-	period(key, now = new Date()) {
-		const y = now.getFullYear();
-		const m = now.getMonth();
-		if (key === "last")
-			return {
-				from_date: TcKsnkReport.iso(new Date(y, m - 1, 1)),
-				to_date: TcKsnkReport.iso(new Date(y, m, 0)),
-			};
-		if (key === "quarter")
-			return {
-				from_date: TcKsnkReport.iso(new Date(y, m - (m % 3), 1)),
-				to_date: TcKsnkReport.iso(now),
-			};
-		return { from_date: TcKsnkReport.iso(new Date(y, m, 1)), to_date: TcKsnkReport.iso(now) };
-	},
-
-	// tỷ lệ đạt theo khoa gộp mọi mẫu: phiếu đạt / phiếu có kết quả; "chưa đủ mẫu" khi một mẫu của khoa thiếu cỡ mẫu
-	byDepartment(rows) {
-		const out = {};
-		(rows || []).forEach((row) => {
-			const cell =
-				out[row.department] ||
-				(out[row.department] = {
-					department: row.department,
-					passed: 0,
-					scored: 0,
-					short: false,
-				});
-			cell.passed += Number(row.passed) || 0;
-			cell.scored += Number(row.scored) || 0;
-			if (row.sample_note && row.scored) cell.short = true;
-		});
-		const rate = (cell) =>
-			cell.scored ? Math.round((cell.passed * 1000) / cell.scored) / 10 : null;
-		return Object.values(out)
-			.map((cell) => ({ ...cell, rate: rate(cell) }))
-			.sort((a, b) => (b.rate === null ? -1 : b.rate) - (a.rate === null ? -1 : a.rate));
-	},
-
-	hygieneRate(moments) {
-		const total = (moments || []).reduce((sum, row) => sum + (Number(row.total) || 0), 0);
-		const done = (moments || []).reduce((sum, row) => sum + (Number(row.actioned) || 0), 0);
-		return { total, rate: total ? Math.round((done * 1000) / total) / 10 : null };
-	},
-};
-
-window.TcKsnkPanels["tuan-thu"] = {
-	async load(area, st) {
-		st.period = st.period || "month";
-		st.filters = st.filters || {};
-		st.state = "loading";
-		area.refresh();
-		const args = { ...TcKsnkReport.period(st.period) };
-		Object.entries(st.filters).forEach(([key, value]) => {
-			if (value) args[key] = value;
-		});
-		const [board, options] = await Promise.all([
-			area.get(TCK_AUDIT.board, args),
-			st.options ? Promise.resolve(null) : area.get(TCK_AUDIT.templates, {}),
-		]);
-		if (options && options.ok) st.options = options.data;
-		if (!board.ok) {
-			st.state = "error";
-			st.error = board.error;
-			return area.refresh();
-		}
-		st.state = "ready";
-		st.board = board.data;
-		area.refresh();
-	},
-
-	periodLabel(key) {
-		if (key === "last") return __("Last month");
-		if (key === "quarter") return __("This quarter");
-		return __("This month");
-	},
-
-	bar(area, label, rate, note) {
-		return `<div class="tck-bar"><span>${area.esc(
-			label
-		)}</span><div class="tck-track"><span style="width:${
-			rate === null || rate === undefined ? 0 : Math.min(100, rate)
-		}%"></span></div><b>${area.esc(TcFlowKsnk.percent(rate))}</b>${note}</div>`;
-	},
-
-	html(area, st) {
-		if (st.state === "error") return area.errorHtml(st.error);
-		if (st.state !== "ready") return area.loadingHtml();
-		const board = st.board;
-		const cards = board.cards || {};
-		const hh = TcKsnkReport.hygieneRate((board.hand_hygiene || {}).moment);
-		const pending = board.can_decide ? board.pending || [] : [];
-		const depts = TcKsnkReport.byDepartment(board.rows);
-		const chips = ["month", "last", "quarter"]
-			.map(
-				(key) =>
-					`<button type="button" class="tck-chip" data-k="period" data-value="${key}" aria-pressed="${String(
-						st.period === key
-					)}">${area.esc(this.periodLabel(key))}</button>`
-			)
-			.join("");
-		return `${area.msgHtml(st.notice)}
-		<div class="tck-headrow"><div><h2 class="tck-h2">${area.esc(
-			__("Results: {0}", [this.periodLabel(st.period)])
-		)}</h2><p class="tck-lead">${area.esc(
-			__("Only posted audits count.")
-		)}</p></div><div class="tck-chips">${chips}<a class="tcf-btn tcf-btn-secondary" href="/app/query-report/${encodeURIComponent(
-			TCK_COMPLIANCE_REPORT
-		)}" target="_blank" rel="noopener">${area.esc(__("Export Excel"))}</a></div></div>
-		<div class="tck-kpi3">
-			<div class="tck-kpi"><b>${area.esc(TcFlowKsnk.percent(cards.pass_rate))}</b><span>${area.esc(
-			__("hospital pass rate ({0}/{1} audits)", [cards.passed || 0, cards.scored || 0])
-		)}</span></div>
-			<div class="tck-kpi"><b>${area.esc(TcFlowKsnk.percent(hh.rate))}</b><span>${area.esc(
-			__("hand hygiene compliance ({0} opportunities)", [hh.total])
-		)}</span></div>
-			<div class="tck-kpi"><b>${area.esc(pending.length)}</b><span>${area.esc(
-			__("audits waiting for a non-conformance decision")
-		)}</span></div>
-		</div>
-		${
-			pending.length
-				? `<h3 class="tck-h">${area.esc(__("Your decision is needed"))}</h3>${pending
-						.slice(0, st.allNc ? pending.length : 3)
-						.map((row) => this.decideHtml(area, st, row))
-						.join("")}${
-						pending.length > 3 && !st.allNc
-							? `<button type="button" class="tck-link" data-k="nc-all">${area.esc(
-									__("Show {0} more", [pending.length - 3])
-							  )}</button>`
-							: ""
-				  }`
-				: ""
-		}
-		<h3 class="tck-h">${area.esc(__("Pass rate by department"))}</h3>
-		${
-			depts.length
-				? `<div class="tck-bars">${depts
-						.map((cell) =>
-							this.bar(
-								area,
-								cell.department,
-								cell.rate,
-								cell.short
-									? area.dot(
-											"warn",
-											__("sample not complete ({0})", [cell.scored])
-									  )
-									: `<span class="tlw-hint">${area.esc(
-											__("{0} audits", [cell.scored])
-									  )}</span>`
-							)
-						)
-						.join("")}</div>`
-				: area.emptyHtml(__("No posted audit in this period."))
-		}
-		${
-			hh.total
-				? `<h3 class="tck-h">${area.esc(
-						__("Hand hygiene by moment")
-				  )}</h3><div class="tck-bars">${(board.hand_hygiene.moment || [])
-						.map((row) =>
-							this.bar(
-								area,
-								__("Moment {0}", [row.key]),
-								row.rate,
-								`<span class="tlw-hint">${area.esc(
-									__("{0} opportunities", [row.total])
-								)}</span>`
-							)
-						)
-						.join("")}</div>`
-				: ""
-		}
-		<details class="tck-more"${st.more ? " open" : ""}><summary data-k="more">${area.esc(
-			__(
-				"Filter and details: audit type, template, profession, table by template, latest audits"
-			)
-		)}</summary>${this.filterHtml(area, st)}${this.rowsHtml(
-			area,
-			board.rows || []
-		)}${this.recentHtml(area, board.recent || [])}</details>`;
-	},
-
-	decideHtml(area, st, row) {
-		const failed = (row.failed_items || [])
-			.map((item) => `${item.question}${item.note ? ` (${item.note})` : ""}`)
-			.join("; ");
-		const asking = st.dismiss === row.name;
-		const buttons = asking
-			? `<button type="button" class="tcf-btn tcf-btn-secondary" data-k="nc-back">${area.esc(
-					__("Back")
-			  )}</button><button type="button" class="tcf-btn" data-k="nc-dismiss" data-name="${area.esc(
-					row.name
-			  )}">${area.esc(__("Confirm"))}</button>`
-			: `<button type="button" class="tcf-btn" data-k="nc-open" data-name="${area.esc(
-					row.name
-			  )}">${area.esc(
-					__("Open NC")
-			  )}</button><button type="button" class="tcf-btn tcf-btn-secondary" data-k="nc-ask" data-name="${area.esc(
-					row.name
-			  )}">${area.esc(__("Do not open…"))}</button>`;
-		return `<div class="tck-decide"><div class="tck-task-t"><span><b>${area.esc(
-			row.department
-		)}</b> · <span class="tcf-mono">${area.esc(row.name)}</span></span><small>${area.esc(
-			__("Critical item failed")
-		)}: ${area.esc(failed)}</small>${
-			asking
-				? `<div class="tlw-row">${area.input(
-						`reason:${row.name}`,
-						(st.form || {})[`reason:${row.name}`],
-						`type="text" data-autofocus placeholder="${area.esc(
-							__("Reason for not opening a non-conformance")
-						)}"`
-				  )}</div>`
-				: ""
-		}</div>${buttons}</div>`;
-	},
-
-	filterHtml(area, st) {
-		const filters = st.filters || {};
-		const options = (st.options && st.options.options) || {};
-		const codes = [
-			...new Map(
-				((st.options && st.options.templates) || []).map((row) => [
-					row.template_code,
-					row.title,
-				])
-			).entries(),
-		];
-		const select = (name, rows) =>
-			`<select class="tcf-select" name="${name}"><option value="">${area.esc(
-				__("All")
-			)}</option>${rows
-				.map(
-					([key, label]) =>
-						`<option value="${area.esc(key)}"${
-							key === filters[name] ? " selected" : ""
-						}>${area.esc(label)}</option>`
-				)
-				.join("")}</select>`;
-		return `<form class="tlw-row tck-filters" data-k="filter">
-			${area.field(
-				__("Audit type"),
-				select(
-					"audit_type",
-					(options.audit_types || []).map((value) => [value, __(value)])
-				)
-			)}
-			${area.field(__("Template"), select("template_code", codes))}
-			${area.field(
-				__("Profession"),
-				select(
-					"profession",
-					TCK_PROFESSIONS.map((value) => [
-						value,
-						TcKsnkCompliance.professionLabel(value),
-					])
-				)
-			)}
-			<div class="tlw-actions"><button type="submit" class="tcf-btn tcf-btn-secondary">${area.esc(
-				__("Apply")
-			)}</button></div></form>`;
-	},
-
-	rowsHtml(area, rows) {
-		if (!rows.length) return "";
-		return `<h3 class="tck-h">${area.esc(
-			__("Compliance by template and department")
-		)}</h3><table class="tlw-table"><thead><tr><th>${area.esc(
-			__("Template")
-		)}</th><th>${area.esc(__("Department"))}</th><th class="tck-num">${area.esc(
-			__("Audits")
-		)}</th><th>${area.esc(__("Pass rate"))}</th><th class="tck-num">${area.esc(
-			__("Average score")
-		)}</th><th class="tck-num">${area.esc(
-			__("Critical failed")
-		)}</th></tr></thead><tbody>${rows
-			.map(
-				(row) =>
-					`<tr><td>${area.esc(
-						row.template_title || row.template_code
-					)}</td><td>${area.esc(row.department)}</td><td class="tck-num">${area.esc(
-						row.sessions
-					)}</td><td>${area.dot(
-						row.pass_rate === null || row.pass_rate === undefined
-							? "neutral"
-							: row.sample_note
-							? "warn"
-							: "pass",
-						row.rate_label || ""
-					)}</td><td class="tck-num">${area.esc(
-						TcFlowKsnk.number(row.avg_score)
-					)}</td><td class="tck-num">${area.esc(row.critical_failed)}</td></tr>`
-			)
-			.join("")}</tbody></table><p class="tlw-hint">${area.esc(
-			__("Pass rate = passed audits / scored audits; only posted audits count.")
-		)}</p>`;
-	},
-
-	recentHtml(area, rows) {
-		if (!rows.length) return "";
-		return `<h3 class="tck-h">${area.esc(
-			__("Latest posted audits")
-		)}</h3><table class="tlw-table"><thead><tr><th>${area.esc(__("Audit"))}</th><th>${area.esc(
-			__("Date")
-		)}</th><th>${area.esc(__("Department"))}</th><th>${area.esc(
-			__("Template")
-		)}</th><th>${area.esc(__("Result"))}</th><th>${area.esc(
-			__("Non-conformance")
-		)}</th></tr></thead><tbody>${rows
-			.map((row) => {
-				const label = TcFlowKsnk.resultLabel({
-					result: row.result,
-					critical: row.critical_failed,
-				});
-				const score =
-					row.score_pct === null || row.score_pct === undefined
-						? ""
-						: ` · ${area.esc(TcFlowKsnk.percent(row.score_pct))}`;
-				const nc = row.nc_name
-					? `<span class="tcf-mono">${area.esc(row.nc_name)}</span>`
-					: area.esc(row.nc_status ? __(row.nc_status, null, "Audit Session") : "");
-				return `<tr><td class="tcf-mono">${area.esc(row.name)}</td><td>${area.esc(
-					area.day(row.audit_date)
-				)}</td><td>${area.esc(row.department)}</td><td>${area.esc(
-					row.template_title || row.template_code
-				)}</td><td>${area.dot(label.tone, label.label)}${score}</td><td>${nc}</td></tr>`;
-			})
-			.join("")}</tbody></table>`;
-	},
-
-	async act(area, action, el, st) {
-		if (action === "more") {
-			st.more = !st.more;
-			return;
-		}
-		if (action === "period") {
-			st.period = el.dataset.value;
-			return this.load(area, st);
-		}
-		if (action === "filter") {
-			st.filters = Object.fromEntries(new FormData(el).entries());
-			st.more = true;
-			return this.load(area, st);
-		}
-		st.notice = null;
-		if (action === "nc-all") st.allNc = true;
-		else if (action === "nc-ask") st.dismiss = el.dataset.name;
-		else if (action === "nc-back") st.dismiss = null;
-		else if (action === "nc-open" || action === "nc-dismiss") {
-			const name = el.dataset.name;
-			const reason = String((st.form || {})[`reason:${name}`] || "").trim();
-			if (action === "nc-dismiss" && !reason) {
-				st.notice = {
-					title: __("Reason required"),
-					reason: __("No reason was given for not opening a non-conformance."),
-					action: __("Enter why no non-conformance is needed."),
-				};
-				return area.refresh();
-			}
-			const outcome =
-				action === "nc-open"
-					? await area.send(st, TCK_AUDIT.openNc, { session: name })
-					: await area.send(st, TCK_AUDIT.dismissNc, { session: name, reason });
-			if (!outcome.ok) {
-				st.notice = outcome.error;
-				return area.refresh();
-			}
-			st.dismiss = null;
-			await this.load(area, st);
-			st.notice = {
-				tone: "pass",
-				title:
-					action === "nc-open"
-						? __("Non-conformance {0} opened for audit {1}", [
-								outcome.data.incident,
-								name,
-						  ])
-						: __("No non-conformance for audit {0}; the reason is in the audit log", [
-								name,
-						  ]),
-			};
-			area.reloadCounts();
-		}
-		area.refresh();
-	},
-};
-
-// ================= 4. Thiết lập — Mẫu phiếu & lịch giám sát (SCR-50; AC-116-7): danh sách → một màn chi tiết =================
+// ================= 3. Mẫu phiếu & lịch giám sát (SCR-50; AC-116-7) =================
 window.TcKsnkPanels["mau-phieu"] = {
 	async load(area, st, keepNotice) {
 		st.state = "loading";
-		st.view = st.view || "templates";
 		if (!keepNotice) st.notice = null;
 		area.refresh();
 		const [templates, schedules] = await Promise.all([
@@ -1542,19 +988,9 @@ window.TcKsnkPanels["mau-phieu"] = {
 		st.state = "ready";
 		st.board = templates.data;
 		st.schedules = schedules.ok ? schedules.data : { schedules: [], can_create: false };
-		if (st.selected) st.edit = this.editOf(st.board.selected);
+		st.edit = this.editOf(st.board.selected);
+		st.selected = st.board.selected ? st.board.selected.name : null;
 		area.refresh();
-	},
-
-	blankItem() {
-		return {
-			item_code: "",
-			section: "",
-			question: "",
-			answer_type: "Pass/Fail",
-			weight: 1,
-			is_critical: 0,
-		};
 	},
 
 	editOf(detail) {
@@ -1570,124 +1006,126 @@ window.TcKsnkPanels["mau-phieu"] = {
 				min_sample: "",
 				pass_threshold: "",
 				legal_ref: "",
-				items: [this.blankItem()],
+				items: [],
 			};
 		return JSON.parse(JSON.stringify({ ...detail, items: detail.items || [] }));
+	},
+
+	statusDot(area, status) {
+		const [tone, label] = TCK_TEMPLATE_STATUS[status] || ["neutral", status];
+		return area.dot(tone, __(label));
 	},
 
 	html(area, st) {
 		if (st.state === "error") return area.errorHtml(st.error);
 		if (st.state !== "ready") return area.loadingHtml();
-		if (st.edit) return area.msgHtml(st.notice) + this.detailHtml(area, st);
-		if (st.sched) return area.msgHtml(st.notice) + this.scheduleFormHtml(area, st, st.sched);
-		const tabs = [
-			["templates", __("Audit templates")],
-			["schedules", __("Audit schedules")],
-		]
-			.map(
-				([key, label]) =>
-					`<button type="button" class="tck-chip" data-k="view" data-value="${key}" aria-pressed="${String(
-						st.view === key
-					)}">${area.esc(label)}</button>`
-			)
-			.join("");
-		return `<div class="tck-headrow"><div><h2 class="tck-h2">${area.esc(
-			__("Templates and schedules")
-		)}</h2></div><div class="tck-chips">${tabs}</div></div>${area.msgHtml(st.notice)}${
-			st.view === "schedules" ? this.scheduleListHtml(area, st) : this.libraryHtml(area, st)
-		}`;
+		return `${area.msgHtml(st.notice)}<div class="tck-two">${this.libraryHtml(
+			area,
+			st
+		)}${this.detailHtml(area, st)}</div>${this.scheduleHtml(area, st)}`;
 	},
 
 	libraryHtml(area, st) {
 		const board = st.board;
-		const rows = (board.templates || [])
-			.map((row) => {
-				const [tone, label] = TcKsnkCompliance.statusLabel(row.status);
-				return `<button type="button" class="tck-rowbtn" data-k="tpl-pick" data-name="${area.esc(
-					row.name
-				)}"><span class="tck-task-t"><b>${area.esc(
-					row.title
-				)}</b><small class="tcf-mono">${area.esc(
-					`${row.template_code} · V${row.version_no}`
-				)}</small></span>${area.dot(
-					tone,
-					label
-				)}<span aria-hidden="true">›</span></button>`;
-			})
-			.join("");
-		return `<div class="tck-rows">${rows || area.emptyHtml(__("No template yet."))}</div>
-		<div class="tck-bottom"><p class="tlw-hint">${area.esc(
+		const rows = board.templates || [];
+		return `<section class="tck-sec"><h3 class="tck-h">${area.esc(
+			__("Template library")
+		)}</h3>${
+			rows.length
+				? `<table class="tlw-table tck-pick"><thead><tr><th>${area.esc(
+						__("Template")
+				  )}</th><th>${area.esc(__("Version"))}</th><th>${area.esc(
+						__("Status")
+				  )}</th></tr></thead><tbody>${rows
+						.map(
+							(row) =>
+								`<tr${
+									row.name === st.selected ? ' class="tlw-sel"' : ""
+								}><td><button type="button" class="tlw-link" data-k="tpl-pick" data-name="${area.esc(
+									row.name
+								)}">${area.esc(
+									row.title
+								)}</button><br><small class="tcf-mono">${area.esc(
+									row.template_code
+								)}</small></td><td>V${area.esc(
+									row.version_no
+								)}</td><td>${this.statusDot(area, row.status)}</td></tr>`
+						)
+						.join("")}</tbody></table>`
+				: area.emptyHtml(__("No template yet."))
+		}
+		<p class="tlw-hint">${area.esc(
 			__(
 				"Starter templates come with the application as drafts; updates never overwrite a template the hospital edited."
 			)
-		)}</p><span class="tck-sp"></span>${
+		)}</p>
+		${
 			board.can_create
-				? `<button type="button" class="tcf-btn" data-k="tpl-new">+ ${area.esc(
+				? `<div class="tlw-actions"><button type="button" class="tcf-btn tcf-btn-secondary" data-k="tpl-new">+ ${area.esc(
 						__("New template")
-				  )}</button>`
+				  )}</button></div>`
 				: ""
-		}</div>`;
+		}</section>`;
 	},
 
 	detailHtml(area, st) {
 		const board = st.board;
-		const detail = st.selected ? board.selected : null;
-		const edit = st.edit;
+		const detail = board.selected;
+		const edit = st.edit || this.editOf(null);
 		const creating = !edit.name;
-		const can = creating ? board.can_create : detail && detail.can_edit;
+		if (!detail && !creating) return "";
+		const can = creating ? board.can_create : detail.can_edit;
 		const off = can ? "" : " disabled";
 		const options = board.options || {};
 		const opt = (list) => (list || []).map((value) => [value, __(value)]);
-		const options_ = (list, value) =>
-			opt(list)
+		const sel = (name, list) =>
+			`<select class="tcf-select" data-f="tf:${name}"${off}><option value=""></option>${opt(
+				list
+			)
 				.map(
 					([key, label]) =>
 						`<option value="${area.esc(key)}"${
-							key === value ? " selected" : ""
+							key === edit[name] ? " selected" : ""
 						}>${area.esc(label)}</option>`
 				)
-				.join("");
-		const sel = (name, list) =>
-			`<select class="tcf-select" data-f="tf:${name}"${off}><option value=""></option>${options_(
-				list,
-				edit[name]
-			)}</select>`;
+				.join("")}</select>`;
 		const inp = (name, type) =>
 			`<input class="tcf-input" data-f="tf:${name}" type="${type}" value="${area.esc(
 				edit[name] || ""
 			)}"${name === "template_code" && !creating ? " disabled" : off}>`;
 		const items = (edit.items || [])
 			.map(
-				(item, index) => `<div class="tck-qedit"><span class="tck-qedit-n">${
-					index + 1
-				}</span><div class="tck-qedit-main">
-					<input class="tcf-input" data-f="it:${index}:question" value="${area.esc(
-					item.question || ""
-				)}" placeholder="${area.esc(__("Question"))}"${off}>
-					<div class="tlw-row">
-						<input class="tcf-input tcf-mono" data-f="it:${index}:item_code" value="${area.esc(
+				(item, index) => `<tr>
+				<td><input class="tcf-input tcf-mono" data-f="it:${index}:item_code" value="${area.esc(
 					item.item_code || ""
-				)}" placeholder="${area.esc(__("Code"))}"${off}>
-						<input class="tcf-input" data-f="it:${index}:section" value="${area.esc(
+				)}"${off}></td>
+				<td><input class="tcf-input" data-f="it:${index}:section" value="${area.esc(
 					item.section || ""
-				)}" placeholder="${area.esc(__("Section"))}"${off}>
-						<select class="tcf-select" data-f="it:${index}:answer_type"${off}>${options_(
-					options.answer_types,
-					item.answer_type
-				)}</select>
-						<input class="tcf-input" type="number" step="any" data-f="it:${index}:weight" value="${area.esc(
+				)}"${off}></td>
+				<td><input class="tcf-input" data-f="it:${index}:question" value="${area.esc(
+					item.question || ""
+				)}"${off}></td>
+				<td><select class="tcf-select" data-f="it:${index}:answer_type"${off}>${opt(options.answer_types)
+					.map(
+						([key, label]) =>
+							`<option value="${area.esc(key)}"${
+								key === item.answer_type ? " selected" : ""
+							}>${area.esc(label)}</option>`
+					)
+					.join("")}</select></td>
+				<td><input class="tcf-input" type="number" step="any" data-f="it:${index}:weight" value="${area.esc(
 					item.weight === null || item.weight === undefined ? "" : item.weight
-				)}" placeholder="${area.esc(__("Weight"))}"${off}>
-						<label class="tlw-check"><input type="checkbox" data-f="it:${index}:is_critical"${
+				)}"${off}></td>
+				<td><label class="tlw-check"><input type="checkbox" data-f="it:${index}:is_critical"${
 					item.is_critical ? " checked" : ""
-				}${off}> ${area.esc(__("Critical"))}</label>
-					</div></div>${
-						can
-							? `<button type="button" class="tck-link" data-k="it-remove" data-index="${index}">${area.esc(
-									__("Remove")
-							  )}</button>`
-							: ""
-					}</div>`
+				}${off}> ${area.esc(__("Critical"))}</label></td>
+				<td>${
+					can
+						? `<button type="button" class="tlw-link" data-k="it-remove" data-index="${index}">${area.esc(
+								__("Remove")
+						  )}</button>`
+						: ""
+				}</td></tr>`
 			)
 			.join("");
 		const actions = [];
@@ -1705,32 +1143,23 @@ window.TcKsnkPanels["mau-phieu"] = {
 			);
 		if (detail && detail.can_revise)
 			actions.push(
-				`<button type="button" class="tcf-btn" data-k="tpl-revise">${area.esc(
+				`<button type="button" class="tcf-btn tcf-btn-secondary" data-k="tpl-revise">${area.esc(
 					__("Create version V{0}", [Number(detail.version_no) + 1])
 				)}</button>`
 			);
-		const status = detail ? TcKsnkCompliance.statusLabel(detail.status) : null;
-		const sub = creating
-			? ""
-			: `<span class="tcf-mono">${area.esc(
-					`${detail.template_code} · V${detail.version_no}`
-			  )}</span> · ${area.dot(status[0], status[1])}`;
-		const locked =
-			!creating && detail.docstatus === 1
-				? `<p class="tlw-hint">${area.esc(
-						__(
-							"Version {0} is approved and locked; create a new version to change it. Audits already filled keep version {0}.",
-							[detail.version_no]
-						)
-				  )}</p>`
-				: "";
-		return `<button type="button" class="tck-link" data-k="tpl-list">‹ ${area.esc(
-			__("Audit templates")
-		)}</button>
-			<div><h2 class="tck-h2">${area.esc(
-				creating ? __("New template") : detail.title
-			)}</h2><p class="tck-lead">${sub}</p></div>${locked}
-			<div class="tck-box"><h3 class="tck-h">${area.esc(__("General"))}</h3>
+		return `<section class="tck-sec"><h3 class="tck-h">${area.esc(
+			creating ? __("New template") : `${detail.title} · V${detail.version_no}`
+		)} ${creating ? "" : this.statusDot(area, detail.status)}</h3>
+			${
+				!creating && detail.docstatus === 1
+					? `<p class="tlw-hint">${area.esc(
+							__(
+								"Version {0} is approved and locked; create a new version to change it. Audits already filled keep version {0}.",
+								[detail.version_no]
+							)
+					  )}</p>`
+					: ""
+			}
 			<div class="tlw-row">${area.field(__("Template code"), inp("template_code", "text"))}${area.field(
 			__("Title"),
 			inp("title", "text")
@@ -1749,72 +1178,89 @@ window.TcKsnkPanels["mau-phieu"] = {
 			)}${area.field(__("Pass threshold (%)"), inp("pass_threshold", "number"))}${area.field(
 			__("Effective from"),
 			inp("effective_from", "date")
-		)}${area.field(__("Legal reference"), inp("legal_ref", "text"))}</div></div>
-			<div class="tck-box"><h3 class="tck-h">${area.esc(
-				__("Questions ({0})", [(edit.items || []).length])
-			)}</h3>${items}
+		)}${area.field(__("Legal reference"), inp("legal_ref", "text"))}</div>
+			<table class="tlw-table tck-items"><thead><tr><th>${area.esc(__("Code"))}</th><th>${area.esc(
+			__("Section")
+		)}</th><th>${area.esc(__("Question"))}</th><th>${area.esc(
+			__("Answer type")
+		)}</th><th>${area.esc(__("Weight"))}</th><th>${area.esc(
+			__("Critical")
+		)}</th><th></th></tr></thead><tbody>${items}</tbody></table>
 			${
 				can
 					? `<div class="tlw-actions"><button type="button" class="tcf-btn tcf-btn-secondary" data-k="it-add">+ ${area.esc(
-							__("Add question")
+							__("Add item")
 					  )}</button></div>`
 					: ""
-			}</div>
-			<div class="tck-bottom"><p class="tlw-hint">${area.esc(
+			}
+			<p class="tlw-hint">${area.esc(
 				__(
 					"Only the head of infection control approves templates; one failed critical item fails the whole audit."
 				)
-			)}</p><span class="tck-sp"></span>${actions.join("")}</div>`;
+			)}</p>
+			${actions.length ? `<div class="tlw-actions tck-end">${actions.join("")}</div>` : ""}</section>`;
 	},
 
-	scheduleListHtml(area, st) {
+	scheduleHtml(area, st) {
 		const data = st.schedules || {};
-		const rows = (data.schedules || [])
-			.map(
-				(row) =>
-					`<button type="button" class="tck-rowbtn" data-k="sched-edit" data-name="${area.esc(
-						row.name
-					)}"${
-						data.can_create ? "" : " disabled"
-					}><span class="tck-task-t"><b>${area.esc(
-						row.template_title || row.template_code
-					)}</b><small>${area.esc(
-						[
-							__(row.frequency),
-							__("target {0} per department", [row.target_count]),
-							row.assignee_name || row.assignee || "",
-						]
-							.filter(Boolean)
-							.join(" · ")
-					)}</small><span class="tck-meter"><span style="width:${Math.min(
-						100,
-						Number(row.coverage_pct) || 0
-					)}%"></span></span></span><b>${area.esc(
-						`${row.coverage_pct} %`
-					)}</b><span aria-hidden="true">›</span></button>`
-			)
-			.join("");
-		return `<div class="tck-rows">${
-			rows || area.emptyHtml(__("No active audit schedule."))
-		}</div>${
-			data.can_create
-				? `<div class="tck-bottom"><span class="tck-sp"></span><button type="button" class="tcf-btn" data-k="sched-new">+ ${area.esc(
+		const rows = data.schedules || [];
+		const form = st.sched;
+		return `<section class="tck-sec"><h3 class="tck-h">${area.esc(
+			__("Audit schedules this period")
+		)}</h3>${
+			rows.length
+				? `<table class="tlw-table"><thead><tr><th>${area.esc(
+						__("Code")
+				  )}</th><th>${area.esc(__("Template"))}</th><th>${area.esc(
+						__("Frequency")
+				  )}</th><th class="tck-num">${area.esc(__("Target"))}</th><th>${area.esc(
+						__("Assignee")
+				  )}</th><th>${area.esc(__("Coverage"))}</th><th></th></tr></thead><tbody>${rows
+						.map(
+							(row) =>
+								`<tr><td class="tcf-mono">${area.esc(row.name)}</td><td>${area.esc(
+									row.template_title || row.template_code
+								)}</td><td>${area.esc(__(row.frequency))}<br><small>${area.esc(
+									row.period || ""
+								)}</small></td><td class="tck-num">${area.esc(
+									row.target_count
+								)}</td><td>${area.esc(
+									row.assignee_name || row.assignee || ""
+								)}</td><td><div class="tck-bar"><span style="width:${Math.min(
+									100,
+									Number(row.coverage_pct) || 0
+								)}%"></span></div><small>${area.esc(
+									`${row.coverage_pct} % · ${(row.coverage || [])
+										.map((cell) => `${cell.department} ${cell.label}`)
+										.join(", ")}`
+								)}</small></td><td>${
+									data.can_create
+										? `<button type="button" class="tlw-link" data-k="sched-edit" data-name="${area.esc(
+												row.name
+										  )}">${area.esc(__("Edit"))}</button>`
+										: ""
+								}</td></tr>`
+						)
+						.join("")}</tbody></table>`
+				: area.emptyHtml(__("No active audit schedule."))
+		}
+		${form ? this.scheduleFormHtml(area, st, form) : ""}
+		${
+			!form && data.can_create
+				? `<div class="tlw-actions"><button type="button" class="tcf-btn tcf-btn-secondary" data-k="sched-new">+ ${area.esc(
 						__("New audit schedule")
 				  )}</button></div>`
 				: ""
-		}`;
+		}</section>`;
 	},
 
 	scheduleFormHtml(area, st, form) {
 		const approved = (st.board.templates || []).filter((row) => row.status === "Approved");
 		const departments = area.page.departments || [];
-		return `<button type="button" class="tck-link" data-k="sched-cancel">‹ ${area.esc(
-			__("Audit schedules")
-		)}</button>
-			<h2 class="tck-h2">${area.esc(
-				form.name ? __("Edit schedule {0}", [form.name]) : __("New audit schedule")
-			)}</h2>
-			<div class="tck-box"><div class="tlw-row">${area.field(
+		return `<div class="tck-box"><h3 class="tck-h">${area.esc(
+			form.name ? __("Edit schedule {0}", [form.name]) : __("New audit schedule")
+		)}</h3>
+			<div class="tlw-row">${area.field(
 				__("Approved template"),
 				`<select class="tcf-select" data-f="sf:audit_template"><option value=""></option>${approved
 					.map(
@@ -1847,21 +1293,21 @@ window.TcKsnkPanels["mau-phieu"] = {
 		)}</div>
 			<div class="tlw-field"><span>${area.esc(
 				__("Departments")
-			)}</span><div class="tck-chips">${departments
+			)}</span><div class="tck-checks">${departments
 			.map(
 				(row) =>
-					`<button type="button" class="tck-chip" data-k="sched-dept" data-dept="${area.esc(
+					`<label class="tlw-check"><input type="checkbox" data-f="sd:${area.esc(
 						row.name
-					)}" aria-pressed="${String(
-						(form.departments || []).includes(row.name)
-					)}">${area.esc(row.label || row.name)}</button>`
+					)}"${
+						(form.departments || []).includes(row.name) ? " checked" : ""
+					}> ${area.esc(row.label || row.name)}</label>`
 			)
-			.join("")}</div></div></div>
-			<div class="tck-bottom"><span class="tck-sp"></span><button type="button" class="tcf-btn tcf-btn-secondary" data-k="sched-cancel">${area.esc(
+			.join("")}</div></div>
+			<div class="tlw-actions tck-end"><button type="button" class="tcf-btn tcf-btn-secondary" data-k="sched-cancel">${area.esc(
 				__("Cancel")
 			)}</button><button type="button" class="tcf-btn" data-k="sched-save">${area.esc(
 			__("Save schedule")
-		)}</button></div>`;
+		)}</button></div></div>`;
 	},
 
 	field(area, name, el, st) {
@@ -1874,30 +1320,46 @@ window.TcKsnkPanels["mau-phieu"] = {
 			st.edit.items[Number(index)][field] =
 				field === "is_critical" ? (value ? 1 : 0) : value;
 		} else if (name.startsWith("sf:")) st.sched[name.slice(3)] = value;
+		else if (name.startsWith("sd:")) {
+			const dept = name.slice(3);
+			const list = new Set(st.sched.departments || []);
+			if (value) list.add(dept);
+			else list.delete(dept);
+			st.sched.departments = [...list];
+		}
 	},
 
 	async act(area, action, el, st) {
 		st.notice = null;
-		if (action === "view") {
-			st.view = el.dataset.value;
-			return area.refresh();
-		}
-		if (action === "tpl-list") {
-			st.selected = null;
-			st.edit = null;
-			return area.refresh();
-		}
 		if (action === "tpl-pick") {
 			st.selected = el.dataset.name;
 			return this.load(area, st);
 		}
 		if (action === "tpl-new") {
 			st.selected = null;
+			st.board.selected = null;
 			st.edit = this.editOf(null);
+			st.edit.items = [
+				{
+					item_code: "",
+					section: "",
+					question: "",
+					answer_type: "Pass/Fail",
+					weight: 1,
+					is_critical: 0,
+				},
+			];
 			return area.refresh();
 		}
 		if (action === "it-add") {
-			st.edit.items.push(this.blankItem());
+			st.edit.items.push({
+				item_code: "",
+				section: "",
+				question: "",
+				answer_type: "Pass/Fail",
+				weight: 1,
+				is_critical: 0,
+			});
 			return area.refresh();
 		}
 		if (action === "it-remove") {
@@ -1918,8 +1380,7 @@ window.TcKsnkPanels["mau-phieu"] = {
 				"pass_threshold",
 				"legal_ref",
 			].forEach((key) => {
-				if (values[key] === "" || values[key] === undefined || values[key] === null)
-					delete values[key];
+				if (values[key] === "" || values[key] === undefined) delete values[key];
 			});
 			values.items = (st.edit.items || []).map((item) => ({ ...item }));
 			return this.write(
@@ -1973,13 +1434,6 @@ window.TcKsnkPanels["mau-phieu"] = {
 			};
 			return area.refresh();
 		}
-		if (action === "sched-dept") {
-			const list = new Set(st.sched.departments || []);
-			if (list.has(el.dataset.dept)) list.delete(el.dataset.dept);
-			else list.add(el.dataset.dept);
-			st.sched.departments = [...list];
-			return area.refresh();
-		}
 		if (action === "sched-cancel") {
 			st.sched = null;
 			return area.refresh();
@@ -1998,10 +1452,7 @@ window.TcKsnkPanels["mau-phieu"] = {
 				{ values: JSON.stringify(values) },
 				__("Schedule saved")
 			);
-			if (ok) {
-				st.sched = null;
-				st.view = "schedules";
-			}
+			if (ok) st.sched = null;
 			return area.refresh();
 		}
 	},
@@ -2013,8 +1464,8 @@ window.TcKsnkPanels["mau-phieu"] = {
 			area.refresh();
 			return false;
 		}
-		if (outcome.data.name && method !== TCK_AUDIT.saveSchedule)
-			st.selected = outcome.data.name;
+		if (outcome.data.name)
+			st.selected = method === TCK_AUDIT.saveSchedule ? st.selected : outcome.data.name;
 		st.notice = {
 			tone: "pass",
 			title: outcome.data.name ? `${done}: ${outcome.data.name}` : done,
@@ -2025,11 +1476,354 @@ window.TcKsnkPanels["mau-phieu"] = {
 	},
 };
 
-// ================= 5. Thiết lập — Hóa chất & thuê ngoài (SCR-54; AC-116-9) =================
+// ================= 4. Báo cáo tuân thủ & NC (SCR-53; AC-116-8) =================
+window.TcKsnkPanels["tuan-thu"] = {
+	async load(area, st) {
+		st.filters = st.filters || {};
+		st.state = "loading";
+		area.refresh();
+		const args = {};
+		Object.entries(st.filters).forEach(([key, value]) => {
+			if (value) args[key] = value;
+		});
+		const [board, options] = await Promise.all([
+			area.get(TCK_AUDIT.board, args),
+			st.options ? Promise.resolve(null) : area.get(TCK_AUDIT.templates, {}),
+		]);
+		if (options && options.ok) st.options = options.data;
+		if (!board.ok) {
+			st.state = "error";
+			st.error = board.error;
+			return area.refresh();
+		}
+		st.state = "ready";
+		st.board = board.data;
+		area.refresh();
+	},
+
+	html(area, st) {
+		if (st.state === "error") return area.errorHtml(st.error);
+		if (st.state !== "ready") return area.loadingHtml();
+		const board = st.board;
+		const filters = board.filters || {};
+		const cards = board.cards || {};
+		const options = (st.options && st.options.options) || {};
+		const codes = [
+			...new Map(
+				((st.options && st.options.templates) || []).map((row) => [
+					row.template_code,
+					row.title,
+				])
+			).entries(),
+		];
+		return `${area.msgHtml(st.notice)}
+		<form class="tlw-row tck-filters" data-k="filter">
+			${area.field(
+				__("From"),
+				`<input class="tcf-input" type="date" name="from_date" value="${area.esc(
+					String(filters.from_date || "").slice(0, 10)
+				)}">`
+			)}
+			${area.field(
+				__("To"),
+				`<input class="tcf-input" type="date" name="to_date" value="${area.esc(
+					String(filters.to_date || "").slice(0, 10)
+				)}">`
+			)}
+			${area.field(
+				__("Audit type"),
+				`<select class="tcf-select" name="audit_type"><option value="">${area.esc(
+					__("All")
+				)}</option>${(options.audit_types || [])
+					.map(
+						(value) =>
+							`<option value="${area.esc(value)}"${
+								value === filters.audit_type ? " selected" : ""
+							}>${area.esc(__(value))}</option>`
+					)
+					.join("")}</select>`
+			)}
+			${area.field(
+				__("Template"),
+				`<select class="tcf-select" name="template_code"><option value="">${area.esc(
+					__("All")
+				)}</option>${codes
+					.map(
+						([code, title]) =>
+							`<option value="${area.esc(code)}"${
+								code === filters.template_code ? " selected" : ""
+							}>${area.esc(title)}</option>`
+					)
+					.join("")}</select>`
+			)}
+			${area.field(
+				__("Profession"),
+				`<select class="tcf-select" name="profession"><option value="">${area.esc(
+					__("All")
+				)}</option>${TCK_PROFESSIONS.map(
+					(value) =>
+						`<option value="${value}"${
+							value === filters.profession ? " selected" : ""
+						}>${area.esc(TcKsnkCompliance.professionLabel(value))}</option>`
+				).join("")}</select>`
+			)}
+			<div class="tlw-actions"><button type="submit" class="tcf-btn tcf-btn-secondary">${area.esc(
+				__("Apply")
+			)}</button></div>
+		</form>
+		<div class="tck-kpis">
+			<span class="tck-kpi"><b>${area.esc(TcFlowKsnk.percent(cards.pass_rate))}</b> ${area.esc(
+			__("pass rate ({0}/{1} audits)", [cards.passed || 0, cards.scored || 0])
+		)}</span>
+			<span class="tck-kpi"><b>${area.esc(cards.posted || 0)}</b> ${area.esc(
+			__("audits posted in {0} departments", [cards.departments || 0])
+		)}</span>
+			<span class="tck-kpi"><b>${area.esc(cards.critical || 0)}</b> ${area.esc(
+			__("audits with a failed critical item")
+		)}</span>
+			${
+				cards.feedback_pct === null || cards.feedback_pct === undefined
+					? ""
+					: `<span class="tck-kpi"><b>${area.esc(
+							TcFlowKsnk.percent(cards.feedback_pct)
+					  )}</b> ${area.esc(__("feedback sent to departments"))}</span>`
+			}
+		</div>
+		${this.pendingHtml(area, st)}
+		<section class="tck-sec"><h3 class="tck-h">${area.esc(
+			__("Compliance by template and department")
+		)}</h3>${this.rowsHtml(area, board.rows || [])}
+		<p class="tlw-hint">${area.esc(
+			__("Pass rate = passed audits / scored audits; only posted audits count.")
+		)}</p></section>
+		${this.hygieneHtml(area, board.hand_hygiene || {})}
+		${this.recentHtml(area, board.recent || [])}
+		<div class="tlw-actions"><a class="tcf-btn tcf-btn-secondary" href="/app/query-report/${encodeURIComponent(
+			TCK_COMPLIANCE_REPORT
+		)}" target="_blank" rel="noopener">${area.esc(
+			__("Open the report to export Excel / PDF")
+		)}</a></div>`;
+	},
+
+	rowsHtml(area, rows) {
+		if (!rows.length) return area.emptyHtml(__("No posted audit in this period."));
+		return `<table class="tlw-table"><thead><tr><th>${area.esc(
+			__("Template")
+		)}</th><th>${area.esc(__("Department"))}</th><th class="tck-num">${area.esc(
+			__("Audits")
+		)}</th><th class="tck-num">${area.esc(__("Passed"))}</th><th>${area.esc(
+			__("Pass rate")
+		)}</th><th class="tck-num">${area.esc(
+			__("Average score")
+		)}</th><th class="tck-num">${area.esc(
+			__("Critical failed")
+		)}</th></tr></thead><tbody>${rows
+			.map(
+				(row) =>
+					`<tr><td>${area.esc(
+						row.template_title || row.template_code
+					)}</td><td>${area.esc(row.department)}</td><td class="tck-num">${area.esc(
+						row.sessions
+					)}</td><td class="tck-num">${area.esc(row.passed)}</td><td>${area.dot(
+						row.pass_rate === null || row.pass_rate === undefined
+							? "neutral"
+							: row.sample_note
+							? "warn"
+							: "pass",
+						row.rate_label || ""
+					)}</td><td class="tck-num">${area.esc(
+						TcFlowKsnk.number(row.avg_score)
+					)}</td><td class="tck-num">${area.esc(row.critical_failed)}</td></tr>`
+			)
+			.join("")}</tbody></table>`;
+	},
+
+	hygieneHtml(area, data) {
+		if (!data.total) return "";
+		const table = (title, rows, head) =>
+			`<section class="tck-sec"><h3 class="tck-h">${area.esc(
+				title
+			)}</h3><table class="tlw-table"><thead><tr><th>${area.esc(
+				head
+			)}</th><th class="tck-num">${area.esc(__("Opportunities"))}</th><th>${area.esc(
+				__("Compliance")
+			)}</th><th class="tck-num">${area.esc(
+				__("Correct technique")
+			)}</th></tr></thead><tbody>${rows
+				.map(
+					(row) =>
+						`<tr><td>${area.esc(
+							head === __("Profession")
+								? TcKsnkCompliance.professionLabel(row.key)
+								: row.key
+						)}</td><td class="tck-num">${area.esc(row.total)}</td><td>${area.dot(
+							row.sample_note ? "warn" : "pass",
+							row.rate_label || ""
+						)}</td><td class="tck-num">${area.esc(
+							TcFlowKsnk.percent(row.technique_rate)
+						)}</td></tr>`
+				)
+				.join("")}</tbody></table></section>`;
+		return `<div class="tck-two">${table(
+			__("Hand hygiene by moment"),
+			data.moment || [],
+			__("Moment")
+		)}${table(
+			__("Hand hygiene by profession"),
+			data.profession || [],
+			__("Profession")
+		)}</div>`;
+	},
+
+	// đề nghị mở NC: bảng gọn, mỗi phiếu một dòng có chấm trạng thái (không khối đỏ — đây không phải lỗi chặn)
+	pendingHtml(area, st) {
+		const board = st.board;
+		const rows = board.pending || [];
+		if (!board.can_decide || !rows.length) return "";
+		const failed = (row) =>
+			(row.failed_items || [])
+				.map((item) => `${item.question}${item.note ? ` (${item.note})` : ""}`)
+				.join("; ");
+		const body = rows
+			.map((row) => {
+				const asking = st.dismiss === row.name;
+				const actions = asking
+					? ""
+					: `<button type="button" class="tcf-btn tcf-btn-secondary" data-k="nc-open" data-name="${area.esc(
+							row.name
+					  )}">${area.esc(__("Open non-conformance"))}</button>
+					<button type="button" class="tlw-link" data-k="nc-ask" data-name="${area.esc(
+						row.name
+					)}">${area.esc(__("Do not open (give reason)"))}</button>`;
+				const reason = asking
+					? `<tr class="tlw-sel"><td colspan="5"><div class="tlw-row">${area.input(
+							`reason:${row.name}`,
+							(st.form || {})[`reason:${row.name}`],
+							`type="text" placeholder="${area.esc(
+								__("Reason for not opening a non-conformance")
+							)}"`
+					  )}<div class="tlw-actions"><button type="button" class="tcf-btn tcf-btn-secondary" data-k="nc-back">${area.esc(
+							__("Back")
+					  )}</button><button type="button" class="tcf-btn" data-k="nc-dismiss" data-name="${area.esc(
+							row.name
+					  )}">${area.esc(__("Confirm"))}</button></div></div></td></tr>`
+					: "";
+				return `<tr><td><span class="tcf-mono">${area.esc(
+					row.name
+				)}</span><br><small>${area.esc(
+					area.day(row.audit_date)
+				)}</small></td><td>${area.esc(row.department)}<br><small>${area.esc(
+					row.template_title || row.template_code
+				)}</small></td><td>${area.dot(
+					"fail",
+					__("Critical item failed")
+				)}<br><small>${area.esc(failed(row))}</small></td><td>${area.dot(
+					"warn",
+					__("Waiting for a decision")
+				)}</td><td class="tck-row-actions">${actions}</td></tr>${reason}`;
+			})
+			.join("");
+		return `<section class="tck-sec"><h3 class="tck-h">${area.esc(
+			__("Suggested non-conformances ({0})", [rows.length])
+		)}</h3><table class="tlw-table tck-nc"><thead><tr><th>${area.esc(
+			__("Audit")
+		)}</th><th>${area.esc(__("Department"))}</th><th>${area.esc(
+			__("Reason")
+		)}</th><th>${area.esc(
+			__("Status")
+		)}</th><th></th></tr></thead><tbody>${body}</tbody></table>
+		<p class="tlw-hint">${area.esc(
+			__(
+				"Only the head of infection control and IC staff decide. Score and failed items are sent to the department automatically when the audit is posted."
+			)
+		)}</p></section>`;
+	},
+
+	recentHtml(area, rows) {
+		if (!rows.length) return "";
+		return `<section class="tck-sec"><h3 class="tck-h">${area.esc(
+			__("Latest posted audits")
+		)}</h3><table class="tlw-table"><thead><tr><th>${area.esc(__("Audit"))}</th><th>${area.esc(
+			__("Date")
+		)}</th><th>${area.esc(__("Department"))}</th><th>${area.esc(
+			__("Template")
+		)}</th><th>${area.esc(__("Result"))}</th><th>${area.esc(
+			__("Non-conformance")
+		)}</th></tr></thead><tbody>${rows
+			.map((row) => {
+				const label = TcFlowKsnk.resultLabel({
+					result: row.result,
+					critical: row.critical_failed,
+				});
+				return `<tr><td class="tcf-mono">${area.esc(row.name)}</td><td>${area.esc(
+					area.day(row.audit_date)
+				)}</td><td>${area.esc(row.department)}</td><td>${area.esc(
+					row.template_title || row.template_code
+				)}</td><td>${area.dot(label.tone, label.label)}${
+					row.score_pct === null || row.score_pct === undefined
+						? ""
+						: ` · ${area.esc(TcFlowKsnk.percent(row.score_pct))}`
+				}</td><td>${
+					row.nc_name
+						? `<span class="tcf-mono">${area.esc(row.nc_name)}</span>`
+						: area.esc(row.nc_status ? __(row.nc_status, null, "Audit Session") : "")
+				}</td></tr>`;
+			})
+			.join("")}</tbody></table></section>`;
+	},
+
+	async act(area, action, el, st) {
+		if (action === "filter") {
+			const data = new FormData(el);
+			st.filters = Object.fromEntries(data.entries());
+			return this.load(area, st);
+		}
+		st.notice = null;
+		if (action === "nc-ask") st.dismiss = el.dataset.name;
+		else if (action === "nc-back") st.dismiss = null;
+		else if (action === "nc-open" || action === "nc-dismiss") {
+			const name = el.dataset.name;
+			const reason = String((st.form || {})[`reason:${name}`] || "").trim();
+			if (action === "nc-dismiss" && !reason) {
+				st.notice = {
+					title: __("Reason required"),
+					reason: __("No reason was given for not opening a non-conformance."),
+					action: __("Enter why no non-conformance is needed."),
+				};
+				return area.refresh();
+			}
+			const outcome =
+				action === "nc-open"
+					? await area.send(st, TCK_AUDIT.openNc, { session: name })
+					: await area.send(st, TCK_AUDIT.dismissNc, { session: name, reason });
+			if (!outcome.ok) {
+				st.notice = outcome.error;
+				return area.refresh();
+			}
+			st.dismiss = null;
+			await this.load(area, st);
+			st.notice = {
+				tone: "pass",
+				title:
+					action === "nc-open"
+						? __("Non-conformance {0} opened for audit {1}", [
+								outcome.data.incident,
+								name,
+						  ])
+						: __("No non-conformance for audit {0}; the reason is in the audit log", [
+								name,
+						  ]),
+			};
+			area.reloadCounts();
+		}
+		area.refresh();
+	},
+};
+
+// ================= 5. Hóa chất & thuê ngoài (SCR-54; AC-116-9) =================
 window.TcKsnkPanels["hoa-chat"] = {
 	async load(area, st, keepNotice) {
 		st.state = "loading";
-		st.view = st.view || "chemicals";
 		if (!keepNotice) st.notice = null;
 		area.refresh();
 		const args = {};
@@ -2048,7 +1842,7 @@ window.TcKsnkPanels["hoa-chat"] = {
 		area.refresh();
 	},
 
-	quarters() {
+	quarters(st) {
 		const now = new Date();
 		let year = now.getFullYear();
 		let quarter = Math.floor(now.getMonth() / 3) + 1;
@@ -2068,35 +1862,10 @@ window.TcKsnkPanels["hoa-chat"] = {
 		if (st.state === "error") return area.errorHtml(st.error);
 		if (st.state !== "ready") return area.loadingHtml();
 		const data = st.data;
-		if (st.panel === "manual") return area.msgHtml(st.notice) + this.manualHtml(area, st);
-		if (st.panel === "import") return area.msgHtml(st.notice) + this.importHtml(area, st);
-		const tabs = [
-			["chemicals", __("IC chemicals")],
-			["vendors", __("Outsourced vendors")],
-		]
-			.map(
-				([key, label]) =>
-					`<button type="button" class="tck-chip" data-k="view" data-value="${key}" aria-pressed="${String(
-						st.view === key
-					)}">${area.esc(label)}</button>`
-			)
-			.join("");
-		const tools = `<div class="tlw-actions">${
-			data.can_import
-				? `<button type="button" class="tcf-btn tcf-btn-secondary" data-k="panel" data-panel="import">${area.esc(
-						__("Import pharmacy file")
-				  )}</button>`
-				: ""
-		}${
-			data.can_write
-				? `<button type="button" class="tcf-btn tcf-btn-secondary" data-k="panel" data-panel="manual">${area.esc(
-						__("Manual entry (with source)")
-				  )}</button>`
-				: ""
-		}</div>`;
-		const period = area.field(
+		return `${area.msgHtml(st.notice)}
+		<div class="tlw-row tck-filters">${area.field(
 			__("Period"),
-			`<select class="tcf-select" data-f="quarter">${this.quarters()
+			`<select class="tcf-select" data-f="quarter">${this.quarters(st)
 				.map(
 					([key, label]) =>
 						`<option value="${key}"${
@@ -2104,22 +1873,29 @@ window.TcKsnkPanels["hoa-chat"] = {
 						}>${area.esc(label)}</option>`
 				)
 				.join("")}</select>`
-		);
-		const body =
-			st.view === "vendors"
-				? this.vendorsHtml(area, data)
-				: `<div class="tck-headrow"><div class="tlw-row">${period}</div>${tools}</div>${this.awaitingHtml(
-						area,
-						st
-				  )}${this.summaryHtml(
-						area,
-						data.summary || {}
-				  )}<div class="tlw-actions"><a class="tcf-btn tcf-btn-secondary" href="${area.esc(
-						data.report
-				  )}" target="_blank" rel="noopener">${area.esc(__("Export Excel"))}</a></div>`;
-		return `<div class="tck-headrow"><div><h2 class="tck-h2">${area.esc(
-			__("Chemicals and outsourcing")
-		)}</h2></div><div class="tck-chips">${tabs}</div></div>${area.msgHtml(st.notice)}${body}`;
+		)}<div class="tlw-actions">${
+			data.can_import
+				? `<button type="button" class="tcf-btn tcf-btn-secondary" data-k="panel" data-panel="import" aria-pressed="${String(
+						st.panel === "import"
+				  )}">${area.esc(__("Import pharmacy file"))}</button>`
+				: ""
+		}${
+			data.can_write
+				? `<button type="button" class="tcf-btn tcf-btn-secondary" data-k="panel" data-panel="manual" aria-pressed="${String(
+						st.panel === "manual"
+				  )}">${area.esc(__("Manual entry (with source)"))}</button>`
+				: ""
+		}</div></div>
+		${st.panel === "manual" ? this.manualHtml(area, st) : ""}
+		${st.panel === "import" ? this.importHtml(area, st) : ""}
+		${this.awaitingHtml(area, st)}
+		${this.summaryHtml(area, data.summary || {})}
+		${this.vendorsHtml(area, data)}
+		<div class="tlw-actions"><a class="tcf-btn tcf-btn-secondary" href="${area.esc(
+			data.report
+		)}" target="_blank" rel="noopener">${area.esc(
+			__("Open the report to export Excel / PDF")
+		)}</a></div>`;
 	},
 
 	summaryHtml(area, summary) {
@@ -2134,31 +1910,87 @@ window.TcKsnkPanels["hoa-chat"] = {
 			).join("");
 		const per = (value) =>
 			value === null || value === undefined ? __("No census") : TcFlowKsnk.number(value);
-		if (!rows.length) return area.emptyHtml(__("No chemical consumption in this quarter."));
-		return `<table class="tlw-table"><thead><tr><th>${area.esc(
-			__("Department")
-		)}</th>${TCK_CHEM_TYPES.map(
-			([, label]) => `<th class="tck-num">${area.esc(__(label))}</th>`
-		).join("")}<th class="tck-num">${area.esc(
-			__("Hand rub per 1,000 patient-days")
-		)}</th><th>${area.esc(__("Source"))}</th></tr></thead><tbody>${rows
-			.map(
-				(row) =>
-					`<tr><td>${area.esc(row.department_name)}</td>${cells(
-						row.litres
-					)}<td class="tck-num">${area.esc(
-						per(row.hand_rub_per_1000)
-					)}</td><td>${area.esc(
-						(row.sources || [])
-							.map((source) => TcKsnkCompliance.sourceLabel(source))
-							.join(", ")
-					)}${row.awaiting ? ` ${area.dot("warn", __("Choose source"))}` : ""}</td></tr>`
-			)
-			.join("")}<tr class="tck-total"><td>${area.esc(__("Whole hospital"))}</td>${cells(
-			total.litres
-		)}<td class="tck-num">${area.esc(
-			per(total.hand_rub_per_1000)
-		)}</td><td></td></tr></tbody></table>`;
+		return `<section class="tck-sec"><h3 class="tck-h">${area.esc(
+			__("IC chemicals by department (litres)")
+		)}</h3>${
+			rows.length
+				? `<table class="tlw-table"><thead><tr><th>${area.esc(
+						__("Department")
+				  )}</th>${TCK_CHEM_TYPES.map(
+						([, label]) => `<th class="tck-num">${area.esc(__(label))}</th>`
+				  ).join("")}<th class="tck-num">${area.esc(
+						__("Hand rub per 1,000 patient-days")
+				  )}</th><th>${area.esc(__("Source"))}</th></tr></thead><tbody>${rows
+						.map(
+							(row) =>
+								`<tr><td>${area.esc(row.department_name)}</td>${cells(
+									row.litres
+								)}<td class="tck-num">${area.esc(
+									per(row.hand_rub_per_1000)
+								)}</td><td>${(row.sources || [])
+									.map((source) =>
+										area.dot("info", TcKsnkCompliance.sourceLabel(source))
+									)
+									.join(" ")}${
+									row.awaiting ? ` ${area.dot("warn", __("Choose source"))}` : ""
+								}</td></tr>`
+						)
+						.join("")}<tr class="tck-total"><td>${area.esc(
+						__("Whole hospital")
+				  )}</td>${cells(total.litres)}<td class="tck-num">${area.esc(
+						per(total.hand_rub_per_1000)
+				  )}</td><td></td></tr></tbody></table>`
+				: area.emptyHtml(__("No chemical consumption in this quarter."))
+		}</section>`;
+	},
+
+	awaitingHtml(area, st) {
+		const rows = [];
+		(((st.data || {}).summary || {}).departments || []).forEach((dept) =>
+			(dept.awaiting_items || []).forEach((item) => rows.push({ dept, item }))
+		);
+		if (!rows.length) return "";
+		const can = st.data.can_write;
+		return `<section class="tck-sec"><h3 class="tck-h">${area.esc(
+			__("Items with two sources are not counted yet")
+		)}</h3>${rows
+			.map(({ dept, item }, index) => {
+				const sources = item.sources || [];
+				return `<div class="tlw-msg" data-tone="warn"><p class="tlw-msg-title">${area.esc(
+					`${dept.department_name} · ${TcFlowKsnk.monthLabel(item.period)} · ${
+						item.item_name || item.item
+					}`
+				)}</p><p>${area.esc(
+					__("Sources: {0}", [
+						sources.map((source) => TcKsnkCompliance.sourceLabel(source)).join(", "),
+					])
+				)}</p>${
+					can
+						? `<div class="tlw-row">${area.field(
+								__("Keep source"),
+								`<select class="tcf-select" data-f="keep:${index}">${sources
+									.map(
+										(source) =>
+											`<option value="${area.esc(source)}">${area.esc(
+												TcKsnkCompliance.sourceLabel(source)
+											)}</option>`
+									)
+									.join("")}</select>`
+						  )}${area.field(
+								__("Reason"),
+								area.input(
+									`why:${index}`,
+									(st.form || {})[`why:${index}`],
+									'type="text"'
+								)
+						  )}</div>
+						<div class="tlw-actions"><button type="button" class="tcf-btn" data-k="choose" data-index="${index}">${area.esc(
+								__("Keep this source")
+						  )}</button></div>`
+						: ""
+				}</div>`;
+			})
+			.join("")}</section>`;
 	},
 
 	awaitingRows(st) {
@@ -2167,53 +1999,6 @@ window.TcKsnkPanels["hoa-chat"] = {
 			(dept.awaiting_items || []).forEach((item) => rows.push({ dept, item }))
 		);
 		return rows;
-	},
-
-	awaitingHtml(area, st) {
-		const rows = this.awaitingRows(st);
-		if (!rows.length) return "";
-		const can = st.data.can_write;
-		return `<h3 class="tck-h">${area.esc(
-			__("Items with two sources are not counted yet")
-		)}</h3>${rows
-			.map(({ dept, item }, index) => {
-				const sources = item.sources || [];
-				const labels = sources
-					.map((source) => TcKsnkCompliance.sourceLabel(source))
-					.join(", ");
-				const choose = can
-					? `<div class="tlw-row">${area.field(
-							__("Keep source"),
-							`<select class="tcf-select" data-f="keep:${index}">${sources
-								.map(
-									(source) =>
-										`<option value="${area.esc(source)}">${area.esc(
-											TcKsnkCompliance.sourceLabel(source)
-										)}</option>`
-								)
-								.join("")}</select>`
-					  )}${area.field(
-							__("Reason"),
-							area.input(
-								`why:${index}`,
-								(st.form || {})[`why:${index}`],
-								'type="text"'
-							)
-					  )}</div>`
-					: "";
-				return `<div class="tck-decide"><div class="tck-task-t"><b>${area.esc(
-					`${dept.department_name} · ${TcFlowKsnk.monthLabel(item.period)}`
-				)}</b><small>${area.esc(
-					`${item.item_name || item.item} · ${__("Sources: {0}", [labels])}`
-				)}</small>${choose}</div>${
-					can
-						? `<button type="button" class="tcf-btn" data-k="choose" data-index="${index}">${area.esc(
-								__("Keep this source")
-						  )}</button>`
-						: ""
-				}</div>`;
-			})
-			.join("")}`;
 	},
 
 	manualHtml(area, st) {
@@ -2232,40 +2017,10 @@ window.TcKsnkPanels["hoa-chat"] = {
 			`${row.item_name} (${row.stock_uom})`,
 		]);
 		const preview = st.preview;
-		const others = preview ? preview.other_sources || [] : [];
-		const litres =
-			preview && (preview.litres === null || preview.litres === undefined)
-				? __("No litre conversion")
-				: preview
-				? `${TcFlowKsnk.number(preview.litres)} L`
-				: "";
-		const previewHtml = preview
-			? `<div class="tlw-msg" data-tone="${
-					others.length ? "warn" : "pass"
-			  }"><p class="tlw-msg-title">${area.esc(__("Check before saving"))}: ${area.esc(
-					`${preview.department_name} · ${TcFlowKsnk.monthLabel(preview.period)} · ${
-						preview.item_name
-					} · ${TcFlowKsnk.number(preview.qty)} ${preview.uom} = ${litres}`
-			  )}</p>${
-					others.length
-						? `<p>${area.esc(
-								__(
-									"This month already has data from {0}; after saving, the item waits for a source to be chosen.",
-									[
-										others
-											.map((source) => TcKsnkCompliance.sourceLabel(source))
-											.join(", "),
-									]
-								)
-						  )}</p>`
-						: ""
-			  }</div>`
-			: "";
-		return `<button type="button" class="tck-link" data-k="panel" data-panel="">‹ ${area.esc(
-			__("IC chemicals")
-		)}</button>
-			<h2 class="tck-h2">${area.esc(__("Manual entry (with source)"))}</h2>
-			<div class="tck-box"><div class="tlw-row">${area.field(
+		return `<div class="tck-box"><h3 class="tck-h">${area.esc(
+			__("Manual entry (with source)")
+		)}</h3>
+			<div class="tlw-row">${area.field(
 				__("Month"),
 				area.select("m_period", months, form.m_period || months[0][0])
 			)}${area.field(
@@ -2274,18 +2029,53 @@ window.TcKsnkPanels["hoa-chat"] = {
 		)}${area.field(__("Chemical"), area.select("m_item", items, form.m_item, ""))}${area.field(
 			__("Quantity"),
 			area.input("m_qty", form.m_qty, 'type="number" min="0" step="any"')
-		)}</div>${area.field(
-			__("Source of the figure"),
-			area.input(
-				"m_note",
-				form.m_note,
-				`type="text" placeholder="${area.esc(
-					__("For example: pharmacy stock book of December")
-				)}"`
-			),
-			true
-		)}</div>${previewHtml}
-			<div class="tck-bottom"><span class="tck-sp"></span>${
+		)}</div>
+			${area.field(
+				__("Source of the figure"),
+				area.input(
+					"m_note",
+					form.m_note,
+					`type="text" placeholder="${area.esc(
+						__("For example: pharmacy stock book of December")
+					)}"`
+				),
+				true
+			)}
+			${
+				preview
+					? `<div class="tlw-msg" data-tone="${
+							(preview.other_sources || []).length ? "warn" : "pass"
+					  }"><p class="tlw-msg-title">${area.esc(
+							__("Check before saving")
+					  )}: ${area.esc(
+							`${preview.department_name} · ${TcFlowKsnk.monthLabel(
+								preview.period
+							)} · ${preview.item_name} · ${TcFlowKsnk.number(preview.qty)} ${
+								preview.uom
+							}`
+					  )} = ${area.esc(
+							preview.litres === null || preview.litres === undefined
+								? __("No litre conversion")
+								: `${TcFlowKsnk.number(preview.litres)} L`
+					  )}</p>${
+							(preview.other_sources || []).length
+								? `<p>${area.esc(
+										__(
+											"This month already has data from {0}; after saving, the item waits for a source to be chosen.",
+											[
+												preview.other_sources
+													.map((source) =>
+														TcKsnkCompliance.sourceLabel(source)
+													)
+													.join(", "),
+											]
+										)
+								  )}</p>`
+								: ""
+					  }</div>`
+					: ""
+			}
+			<div class="tlw-actions tck-end">${
 				preview
 					? `<button type="button" class="tcf-btn tcf-btn-secondary" data-k="m-edit">${area.esc(
 							__("Edit")
@@ -2295,7 +2085,7 @@ window.TcKsnkPanels["hoa-chat"] = {
 					: `<button type="button" class="tcf-btn" data-k="m-check">${area.esc(
 							__("Check the entry")
 					  )}</button>`
-			}</div>`;
+			}</div></div>`;
 	},
 
 	importHtml(area, st) {
@@ -2306,50 +2096,13 @@ window.TcKsnkPanels["hoa-chat"] = {
 			`${row.name} (${row.file_format || ""})`,
 		]);
 		const check = imp.check;
-		const issues = (check && check.issues) || [];
-		const steps = `<ol class="tck-steps"><li class="${
-			imp.file_url ? "tck-done" : "tck-cur"
-		}"><i>${imp.file_url ? "✓" : "1"}</i>${area.esc(__("Choose file"))}</li><li class="${
-			check ? "tck-done" : imp.file_url ? "tck-cur" : ""
-		}"><i>${check ? "✓" : "2"}</i>${area.esc(__("Check each row"))}</li><li class="${
-			check ? "tck-cur" : ""
-		}"><i>3</i>${area.esc(__("Save"))}</li></ol>`;
-		const result = check
-			? `<div class="tck-kpi3"><div class="tck-kpi"><b>${area.esc(
-					check.valid
-			  )}</b><span>${area.esc(
-					__("valid rows of {0}", [check.total])
-			  )}</span></div><div class="tck-kpi"><b>${area.esc(
-					check.existing
-			  )}</b><span>${area.esc(
-					__("already imported, skipped")
-			  )}</span></div><div class="tck-kpi"><b>${area.esc(
-					issues.length
-			  )}</b><span>${area.esc(__("errors"))}</span></div></div>${
-					issues.length
-						? `<table class="tlw-table"><thead><tr><th class="tck-num">${area.esc(
-								__("Row")
-						  )}</th><th>${area.esc(__("Column"))}</th><th>${area.esc(
-								__("Reason")
-						  )}</th></tr></thead><tbody>${issues
-								.slice(0, 50)
-								.map(
-									(issue) =>
-										`<tr><td class="tck-num">${area.esc(
-											issue.row
-										)}</td><td class="tcf-mono">${area.esc(
-											issue.field || ""
-										)}</td><td>${area.esc(issue.reason)}</td></tr>`
-								)
-								.join("")}</tbody></table>`
-						: ""
-			  }`
-			: "";
-		return `<button type="button" class="tck-link" data-k="panel" data-panel="">‹ ${area.esc(
-			__("IC chemicals")
-		)}</button>
-			<h2 class="tck-h2">${area.esc(__("Import pharmacy file"))}</h2>${steps}
-			<div class="tck-box"><div class="tlw-row">${area.field(
+		return `<div class="tck-box"><h3 class="tck-h">${area.esc(__("Import pharmacy file"))}</h3>
+			<ol class="tck-steps"><li class="${imp.file_url ? "tck-done" : "tck-cur"}">${area.esc(
+			__("Choose file")
+		)}</li><li class="${check ? "tck-done" : imp.file_url ? "tck-cur" : ""}">${area.esc(
+			__("Check each row")
+		)}</li><li class="${check ? "tck-cur" : ""}">${area.esc(__("Save"))}</li></ol>
+			<div class="tlw-row">${area.field(
 				__("Column mapping profile"),
 				area.select(
 					"i_profile",
@@ -2362,10 +2115,42 @@ window.TcKsnkPanels["hoa-chat"] = {
 			`<input class="tcf-input" type="file" data-k-file="import" accept=".csv,.xlsx">${
 				imp.file_name ? `<small class="tcf-mono">${area.esc(imp.file_name)}</small>` : ""
 			}`
-		)}</div>${
-			imp.uploading ? `<p class="tlw-hint">${area.esc(__("Uploading the file..."))}</p>` : ""
-		}${result}</div>
-			<div class="tck-bottom"><span class="tck-sp"></span>${
+		)}</div>
+			${imp.uploading ? `<p class="tlw-hint">${area.esc(__("Uploading the file..."))}</p>` : ""}
+			${
+				check
+					? `<div class="tck-kpis"><span class="tck-kpi"><b>${area.esc(
+							check.total
+					  )}</b> ${area.esc(__("rows"))}</span><span class="tck-kpi"><b>${area.esc(
+							check.valid
+					  )}</b> ${area.esc(__("valid"))}</span><span class="tck-kpi"><b>${area.esc(
+							check.existing
+					  )}</b> ${area.esc(
+							__("already imported, skipped")
+					  )}</span><span class="tck-kpi"><b>${area.esc(
+							(check.issues || []).length
+					  )}</b> ${area.esc(__("errors"))}</span></div>${
+							(check.issues || []).length
+								? `<table class="tlw-table"><thead><tr><th class="tck-num">${area.esc(
+										__("Row")
+								  )}</th><th>${area.esc(__("Column"))}</th><th>${area.esc(
+										__("Reason")
+								  )}</th></tr></thead><tbody>${check.issues
+										.slice(0, 50)
+										.map(
+											(issue) =>
+												`<tr><td class="tck-num">${area.esc(
+													issue.row
+												)}</td><td class="tcf-mono">${area.esc(
+													issue.field || ""
+												)}</td><td>${area.esc(issue.reason)}</td></tr>`
+										)
+										.join("")}</tbody></table>`
+								: ""
+					  }`
+					: ""
+			}
+			<div class="tlw-actions tck-end">${
 				check
 					? `<button type="button" class="tcf-btn" data-k="i-run"${
 							check.valid ? "" : " disabled"
@@ -2373,12 +2158,11 @@ window.TcKsnkPanels["hoa-chat"] = {
 					: `<button type="button" class="tcf-btn" data-k="i-check"${
 							imp.file_url ? "" : " disabled"
 					  }>${area.esc(__("Check the file"))}</button>`
-			}</div>`;
+			}</div></div>`;
 	},
 
 	vendorsHtml(area, data) {
 		const rows = data.vendors || [];
-		const unaudited = new Set(data.unaudited || []);
 		const state = (row) => {
 			if (row.state === "Expired") return area.dot("fail", __("License expired"));
 			if (row.state === "Expiring")
@@ -2387,43 +2171,55 @@ window.TcKsnkPanels["hoa-chat"] = {
 				return area.dot("pass", __("{0} days left", [row.days_left]));
 			return area.dot("neutral", __("No license date"));
 		};
-		const line = (row) =>
-			[
-				__(row.tc_ic_service_type || ""),
-				row.tc_license_no ? `${__("License")} ${row.tc_license_no}` : "",
-				row.tc_contract_from || row.tc_contract_to
-					? `${__("Contract")} ${area.day(row.tc_contract_from)} – ${area.day(
-							row.tc_contract_to
-					  )}`
-					: "",
-				row.last_session
-					? `${__("Last evaluation")} ${row.last_session.name} · ${TcFlowKsnk.percent(
-							row.last_session.score_pct
-					  )}`
-					: "",
-			]
-				.filter(Boolean)
-				.join(" · ");
-		return `<div class="tck-rows">${
+		const unaudited = new Set(data.unaudited || []);
+		return `<section class="tck-sec"><h3 class="tck-h">${area.esc(
+			__("Outsourced service vendors")
+		)}</h3>${
 			rows.length
-				? rows
+				? `<table class="tlw-table"><thead><tr><th>${area.esc(
+						__("Vendor")
+				  )}</th><th>${area.esc(__("Service"))}</th><th>${area.esc(
+						__("License")
+				  )}</th><th>${area.esc(__("Contract"))}</th><th>${area.esc(
+						__("Last evaluation")
+				  )}</th><th>${area.esc(__("Status"))}</th></tr></thead><tbody>${rows
 						.map(
 							(row) =>
-								`<div class="tck-rowbtn"><span class="tck-task-t"><b>${area.esc(
+								`<tr><td>${area.esc(
 									row.supplier_name || row.name
-								)}</b><small>${area.esc(line(row))}</small></span>${
-									unaudited.has(row.name)
-										? area.dot("warn", __("Not evaluated this quarter"))
+								)}</td><td>${area.esc(
+									__(row.tc_ic_service_type || "")
+								)}</td><td><span class="tcf-mono">${area.esc(
+									row.tc_license_no || "—"
+								)}</span><br><small>${area.esc(
+									area.day(row.tc_license_expiry)
+								)}</small></td><td>${area.esc(
+									row.tc_contract_from || row.tc_contract_to
+										? `${area.day(row.tc_contract_from)} – ${area.day(
+												row.tc_contract_to
+										  )}`
+										: "—"
+								)}</td><td>${
+									row.last_session
+										? `<span class="tcf-mono">${area.esc(
+												row.last_session.name
+										  )}</span> · ${area.esc(
+												TcFlowKsnk.percent(row.last_session.score_pct)
+										  )}`
 										: ""
-								}${state(row)}</div>`
+								}${
+									unaudited.has(row.name)
+										? ` ${area.dot("warn", __("Not evaluated this quarter"))}`
+										: ""
+								}</td><td>${state(row)}</td></tr>`
 						)
-						.join("")
+						.join("")}</tbody></table>`
 				: area.emptyHtml(__("No outsourced service vendor."))
-		}</div><p class="tlw-hint">${area.esc(
+		}<p class="tlw-hint">${area.esc(
 			__(
 				"The system only warns and logs; stopping a contract is the hospital's decision. A vendor is evaluated with an audit of type Outsourced Service."
 			)
-		)}</p>`;
+		)}</p></section>`;
 	},
 
 	field(area, name, el, st) {
@@ -2449,18 +2245,10 @@ window.TcKsnkPanels["hoa-chat"] = {
 		};
 	},
 
-	importProfile(st) {
-		return (st.form || {}).i_profile || ((st.data.profiles || [])[0] || {}).name;
-	},
-
 	async act(area, action, el, st) {
 		st.notice = null;
-		if (action === "view") {
-			st.view = el.dataset.value;
-			return area.refresh();
-		}
 		if (action === "panel") {
-			st.panel = el.dataset.panel || null;
+			st.panel = st.panel === el.dataset.panel ? null : el.dataset.panel;
 			return area.refresh();
 		}
 		if (action === "m-check") {
@@ -2487,9 +2275,7 @@ window.TcKsnkPanels["hoa-chat"] = {
 			}
 			const preview = st.preview || {};
 			st.preview = null;
-			st.panel = null;
 			st.form = { ...(st.form || {}), m_qty: "", m_note: "" };
-			await this.load(area, st, true);
 			st.notice = {
 				tone: "pass",
 				title: __("Saved {0}", [outcome.data.name]),
@@ -2500,7 +2286,7 @@ window.TcKsnkPanels["hoa-chat"] = {
 								preview.period
 						  )} · ${preview.item_name || ""}`,
 			};
-			area.refresh();
+			await this.load(area, st, true);
 			return area.reloadCounts();
 		}
 		if (action === "choose") {
@@ -2529,7 +2315,6 @@ window.TcKsnkPanels["hoa-chat"] = {
 				st.notice = outcome.error;
 				return area.refresh();
 			}
-			await this.load(area, st, true);
 			st.notice = {
 				tone: "pass",
 				title: __("Source {0} kept for {1}, {2}", [
@@ -2538,7 +2323,7 @@ window.TcKsnkPanels["hoa-chat"] = {
 					TcFlowKsnk.monthLabel(row.item.period),
 				]),
 			};
-			area.refresh();
+			await this.load(area, st, true);
 			return area.reloadCounts();
 		}
 		if (action === "i-check") {
@@ -2546,7 +2331,7 @@ window.TcKsnkPanels["hoa-chat"] = {
 			const outcome = await area.send(st, TCK_CHEM.check, {
 				kind: st.data.import_kind,
 				file_url: imp.file_url,
-				profile: this.importProfile(st),
+				profile: (st.form || {}).i_profile || ((st.data.profiles || [])[0] || {}).name,
 			});
 			if (!outcome.ok) st.notice = outcome.error;
 			else st.imp = { ...imp, check: outcome.data };
@@ -2557,7 +2342,7 @@ window.TcKsnkPanels["hoa-chat"] = {
 			const outcome = await area.send(st, TCK_CHEM.run, {
 				kind: st.data.import_kind,
 				file_url: imp.file_url,
-				profile: this.importProfile(st),
+				profile: (st.form || {}).i_profile || ((st.data.profiles || [])[0] || {}).name,
 				client_ts: TcFlow.clientTs(),
 			});
 			if (!outcome.ok) {
@@ -2570,7 +2355,6 @@ window.TcKsnkPanels["hoa-chat"] = {
 				: { name: outcome.data.batch, status: outcome.data.status };
 			st.imp = null;
 			st.panel = null;
-			await this.load(area, st, true);
 			st.notice = {
 				tone: "pass",
 				title:
@@ -2586,7 +2370,7 @@ window.TcKsnkPanels["hoa-chat"] = {
 								[b.name]
 						  ),
 			};
-			area.refresh();
+			await this.load(area, st, true);
 			return area.reloadCounts();
 		}
 	},
@@ -2625,4 +2409,3 @@ window.TcKsnkPanels["hoa-chat"] = {
 };
 
 window.TcKsnkCompliance = TcKsnkCompliance;
-window.TcKsnkReport = TcKsnkReport;

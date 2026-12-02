@@ -68,12 +68,8 @@ class TestKsnkAddress(FrappeTestCase):
 				unknownItem: K.resolve(data, "hai", "tuan-thu"),
 				unknownArea: K.resolve(data, "nope", "ghi-phieu"),
 				empty: K.resolve({ areas: [] }, "compliance", "x"),
-				setup: K.resolve({ areas: [{ key: "compliance", items: [{ slug: "mau-phieu", setup: true }] }] }, "compliance", "setup"),
-				noSetup: K.resolve(data, "compliance", "setup"),
 			});""",
 		)
-		self.assertEqual(out["setup"], {"area": "compliance", "item": "setup"})
-		self.assertEqual(out["noSetup"], {"area": "compliance", "item": "today"})
 		self.assertEqual(out["known"], {"area": "hai", "item": "ca-nkbv"})
 		self.assertEqual(out["unknownItem"], {"area": "hai", "item": "today"})
 		self.assertEqual(out["unknownArea"], {"area": "compliance", "item": "ghi-phieu"})
@@ -276,54 +272,9 @@ class TestKsnkPageAssets(FrappeTestCase):
 					missing.append(text)
 		for path in ("tracecore/ui/ksnk_work.py",):
 			source = (APP.parent / path).read_text(encoding="utf-8")
-			for text in re.findall(r'"(?:label|description|hint)": "([^"]+)"', source) + re.findall(
+			for text in re.findall(r'"(?:label|description)": "([^"]+)"', source) + re.findall(
 				r'_\("([^"]+)"\)', source
 			):
 				if text not in plain:
 					missing.append(text)
 		self.assertEqual(sorted(set(missing)), [])
-
-
-class TestKsnkReport(FrappeTestCase):  # AC-116-8 (demo v2): số lớn, thanh theo khoa
-	def run_report(self, body):
-		return run_js(
-			self,
-			[SHELL, KSNK, COMPLIANCE],
-			[["TcFlow"], ["TcFlowKsnk"], ["TcKsnkReport"]],
-			"const R = TcKsnkReport;" + chr(10) + body,
-		)
-
-	def test_quick_periods(self):
-		out = self.run_report(
-			"""const now = new Date(2026, 11, 2);
-			emit([R.period("month", now), R.period("last", now), R.period("quarter", now)]);"""
-		)
-		self.assertEqual(
-			out,
-			[
-				{"from_date": "2026-12-01", "to_date": "2026-12-02"},
-				{"from_date": "2026-11-01", "to_date": "2026-11-30"},
-				{"from_date": "2026-10-01", "to_date": "2026-12-02"},
-			],
-		)
-
-	def test_pass_rate_by_department_merges_templates(self):
-		out = self.run_report(
-			"""emit(R.byDepartment([
-				{ department: "ICU", passed: 3, scored: 4, sample_note: "" },
-				{ department: "ICU", passed: 1, scored: 4, sample_note: "Insufficient sample" },
-				{ department: "Nhi", passed: 5, scored: 5, sample_note: "" },
-				{ department: "Sản", passed: 0, scored: 0, sample_note: "Not calculated" },
-			]));"""
-		)
-		self.assertEqual([row["department"] for row in out], ["Nhi", "ICU", "Sản"])
-		self.assertEqual(out[1]["rate"], 50)
-		self.assertTrue(out[1]["short"])
-		self.assertFalse(out[0]["short"])
-		self.assertIsNone(out[2]["rate"])
-
-	def test_hand_hygiene_rate_over_moments(self):
-		out = self.run_report(
-			"""emit([R.hygieneRate([{ total: 10, actioned: 8 }, { total: 6, actioned: 3 }]), R.hygieneRate([])]);"""
-		)
-		self.assertEqual(out, [{"total": 16, "rate": 68.8}, {"total": 0, "rate": None}])
