@@ -12615,3 +12615,5 @@ Empty: use the value in TraceCore Settings.,Để trống: dùng giá trị tron
 Expiring Soon Within (Days),Sắp hết hạn trong vòng (ngày)
 Sterile packs expiring within this many days are listed on the sterile store dashboard and in the Sterile Storage Safety report.,Gói vô khuẩn hết hạn trong số ngày này được liệt kê trên dashboard kho vô khuẩn và trong Báo cáo an toàn lưu kho.
 Packs kept longer than this many days in the sterile store or at a department are listed in the Sterile Storage Safety report. Leave empty to skip the check.,Gói lưu ở kho vô khuẩn hoặc tại khoa quá số ngày này được liệt kê trong Báo cáo an toàn lưu kho. Để trống thì không kiểm.
+"Account {0} already has data and cannot be deleted. Untick 'Enabled' to disable the account instead.","Tài khoản {0} đã phát sinh dữ liệu, không thể xóa. Vui lòng bỏ tick 'Đã bật' để vô hiệu hóa.",
+Cannot delete account,Không thể xóa tài khoản,
