@@ -1223,3 +1223,331 @@ output.tcf-input {
 		text-align: left;
 	}
 }
+
+/* ---- khu Giặt là: thân ba bước là form riêng theo mẫu duyệt (AC-114-9) ---- */
+.tcf-col {
+	min-width: 0;
+}
+
+/* màn trạm trong khu chỉ còn tên trạm, stepper và ô quét thẻ khi chưa có phiên: không mã QR, không dòng phiên */
+.tcf-linen-host .tc-work,
+.tcf-linen-host .tc-session,
+.tcf-linen-host .tc-session-details,
+.tcf-linen-host .tc-notify-banner,
+.tcf-linen-host .tc-help-btn,
+.tcf-linen-host img.tc-cmd-qr {
+	display: none !important;
+}
+
+.tcf-linen-host:not(.tcf-linen-notify-open) .tc-notify-panel {
+	display: none !important;
+}
+
+.tcf-linen-host .tc-main {
+	padding-bottom: 0;
+}
+
+.tcf-linen-body {
+	display: flex;
+	flex-direction: column;
+	gap: var(--tc-sp-4);
+	padding: 0 var(--tc-sp-6-5) var(--tc-sp-12);
+}
+
+.tcf-linen-body .tcf-linen-hand {
+	margin: 0;
+}
+
+.tlw-scan {
+	display: flex;
+	align-items: stretch;
+	gap: var(--tc-touch-gap);
+	padding: var(--tc-sp-2) var(--tc-sp-2) var(--tc-sp-2) var(--tc-sp-3);
+	border: var(--tc-bw-hair) solid var(--tc-line);
+	border-radius: var(--tc-r-xl);
+	background: var(--tc-card);
+}
+
+.tlw-scan:focus-within {
+	border-color: var(--tc-focus);
+}
+
+.tlw-scan .tcf-scan-input {
+	border: 0;
+}
+
+.tlw-scan .tcf-btn {
+	min-height: var(--tc-touch-station);
+}
+
+.tlw-panel {
+	display: flex;
+	flex-direction: column;
+	gap: var(--tc-sp-4);
+	padding: var(--tc-sp-5);
+	border: var(--tc-bw-hair) solid var(--tc-line);
+	border-radius: var(--tc-r-xl);
+	background: var(--tc-card);
+}
+
+.tlw-panel h3 {
+	margin: 0;
+	color: var(--tc-text-heading);
+	font-size: var(--tc-fs-xl);
+}
+
+.tlw-row {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(var(--tc-role-card), 1fr));
+	gap: var(--tc-sp-4);
+}
+
+.tlw-field {
+	display: flex;
+	flex-direction: column;
+	gap: var(--tc-sp-1);
+	margin: 0;
+	font-weight: var(--tc-fw-regular);
+}
+
+.tlw-field > span {
+	color: var(--tc-text-2);
+	font-size: var(--tc-fs-md);
+}
+
+.tlw-field .tcf-select,
+.tlw-field .tcf-input {
+	margin-bottom: 0;
+}
+
+.tlw-seg {
+	display: inline-flex;
+	flex-wrap: wrap;
+	gap: var(--tc-sp-1);
+	align-self: flex-start;
+	padding: var(--tc-sp-1);
+	border-radius: var(--tc-r-lg);
+	background: var(--tc-soft);
+}
+
+.tlw-seg button {
+	min-width: calc(var(--tc-role-card) / 2);
+	min-height: var(--tc-touch-min);
+	padding: 0 var(--tc-sp-4);
+	border: var(--tc-bw-hair) solid transparent;
+	border-radius: var(--tc-r-md);
+	background: transparent;
+	color: var(--tc-text-2);
+	font: inherit;
+	cursor: pointer;
+}
+
+.tlw-seg button[aria-pressed="true"] {
+	border-color: var(--tc-line);
+	background: var(--tc-card);
+	color: var(--tc-primary);
+	font-weight: var(--tc-fw-bold);
+}
+
+.tlw-seg button[aria-pressed="true"]::before {
+	content: "✓ ";
+}
+
+.tlw-table th {
+	border: 0;
+	border-bottom: var(--tc-bw-hair) solid var(--tc-line);
+	background: var(--tc-bg);
+	color: var(--tc-text-2);
+	font-size: var(--tc-fs-md);
+}
+
+.tlw-table td {
+	border: 0;
+	border-bottom: var(--tc-bw-hair) solid var(--tc-border-row);
+	vertical-align: middle;
+}
+
+.tlw-table tbody tr:nth-child(even) td {
+	background: transparent;
+}
+
+.tlw-table .tcf-input,
+.tlw-table .tcf-select {
+	margin: 0;
+}
+
+.tlw-table tr.tlw-sel td {
+	background: var(--tc-primary-soft);
+}
+
+.tlw-hint {
+	display: block;
+	margin-top: var(--tc-sp-1);
+	color: var(--tc-text-muted);
+	font-size: var(--tc-fs-md);
+}
+
+.tlw-small {
+	min-height: var(--tc-touch-min);
+	padding: var(--tc-sp-1) var(--tc-sp-3);
+}
+
+.tcf-btn-secondary[aria-pressed="true"] {
+	border-color: var(--tc-primary);
+	background: var(--tc-primary-soft);
+	font-weight: var(--tc-fw-bold);
+}
+
+.tlw-check {
+	display: flex;
+	align-items: center;
+	gap: var(--tc-sp-2);
+	margin-top: var(--tc-sp-1);
+	font-size: var(--tc-fs-md);
+	font-weight: var(--tc-fw-regular);
+}
+
+.tlw-check input {
+	width: var(--tc-sp-5);
+	height: var(--tc-sp-5);
+	accent-color: var(--tc-primary);
+}
+
+.tlw-link {
+	min-height: var(--tc-touch-min);
+	border: 0;
+	background: transparent;
+	color: var(--tc-text-link);
+	font: inherit;
+	cursor: pointer;
+}
+
+.tlw-empty {
+	color: var(--tc-text-muted);
+	text-align: center;
+}
+
+.tlw-actions {
+	display: flex;
+	flex-wrap: wrap;
+	gap: var(--tc-touch-gap);
+}
+
+.tlw-submit {
+	display: flex;
+	justify-content: flex-end;
+	padding-top: var(--tc-sp-4);
+	border-top: var(--tc-bw-hair) solid var(--tc-border-row);
+}
+
+.tlw-submit .tcf-btn-wide {
+	width: auto;
+	min-width: calc(var(--tc-role-card) * 1.2);
+}
+
+.tlw-msg {
+	padding: var(--tc-sp-3) var(--tc-sp-4);
+	border: var(--tc-bw-hair) solid var(--tc-info);
+	border-left-width: var(--tc-bw-accent);
+	border-radius: var(--tc-r-lg);
+	background: var(--tc-info-tint);
+}
+
+.tlw-msg p,
+.tlw-msg ul {
+	margin: 0 0 var(--tc-sp-1);
+}
+
+.tlw-msg .tcf-input {
+	margin-top: var(--tc-sp-2);
+}
+
+.tlw-msg-title {
+	font-weight: var(--tc-fw-bold);
+}
+
+.tlw-msg[data-tone="error"] {
+	border-color: var(--tc-fail);
+	background: var(--tc-fail-tint);
+}
+
+.tlw-msg[data-tone="error"] .tlw-msg-title {
+	color: var(--tc-fail-text);
+}
+
+.tlw-msg[data-tone="pass"] {
+	border-color: var(--tc-pass);
+	background: var(--tc-pass-tint);
+}
+
+.tlw-msg[data-tone="warn"] {
+	border-color: var(--tc-warn);
+	background: var(--tc-warn-tint);
+}
+
+.tlw-tiles {
+	display: grid;
+	grid-template-columns: repeat(auto-fill, minmax(calc(var(--tc-role-card) * 0.7), 1fr));
+	gap: var(--tc-sp-3);
+}
+
+.tlw-tile {
+	position: relative;
+	display: flex;
+	flex-direction: column;
+	gap: var(--tc-sp-1);
+	min-height: calc(var(--tc-touch-station) * 1.7);
+	padding: var(--tc-sp-3) var(--tc-sp-4);
+	border: var(--tc-bw-hair) solid var(--tc-line);
+	border-radius: var(--tc-r-lg);
+	background: var(--tc-card);
+	color: var(--tc-text);
+	font: inherit;
+	text-align: left;
+	cursor: pointer;
+}
+
+.tlw-tile[aria-pressed="true"] {
+	border: var(--tc-bw-thick) solid var(--tc-primary);
+	background: var(--tc-primary-soft);
+}
+
+.tlw-tile[aria-pressed="true"]::after {
+	content: "✓";
+	position: absolute;
+	top: var(--tc-sp-2);
+	right: var(--tc-sp-3);
+	color: var(--tc-primary);
+	font-weight: var(--tc-fw-bold);
+}
+
+.tlw-tile small {
+	color: var(--tc-text-muted);
+}
+
+.tlw-pad {
+	width: 100%;
+	max-width: calc(var(--tc-role-card) * 2);
+	aspect-ratio: 3 / 1;
+	border: var(--tc-bw-med) dashed var(--tc-border-input);
+	border-radius: var(--tc-r-lg);
+	background: var(--tc-card);
+	color: var(--tc-text);
+	touch-action: none;
+}
+
+.tcf-linen-notify .tcf-nav-count {
+	margin-left: var(--tc-sp-1);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+	.tlw-msg[role] {
+		animation: tcf-in var(--tc-dur-base) var(--tc-ease) backwards;
+	}
+
+	.tlw-seg button,
+	.tlw-tile {
+		transition: background-color var(--tc-dur-fast) var(--tc-ease),
+			border-color var(--tc-dur-fast) var(--tc-ease);
+	}
+}

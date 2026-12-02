@@ -151,7 +151,7 @@ page_js = {
 	"tc-ksnk": ["public/js/ksnk/ksnk_shell.js"],
 	# A-158 (FEAT-099): khung giao diện người dùng cho luồng xử lý dụng cụ (Page tc-flow), phần thuần có test Node
 	# FEAT-102 (A-162): tc_flow_lead.js dựng 7 màn của khu Trưởng khoa KSNK
-	"tc-flow": ["public/js/tc_flow_shell.js", "public/js/tc_flow_lead.js"],
+	"tc-flow": ["public/js/tc_flow_shell.js", "public/js/tc_flow_lead.js", "public/js/tc_flow_linen.js"],
 }
 
 # include js in doctype views
