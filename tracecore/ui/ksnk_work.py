@@ -51,51 +51,30 @@ AREAS = [
 	},
 ]
 
-# mục làm việc theo khu, theo thứ tự tab (demo v2, A-173 bổ sung 02/12/2026): ``tab`` nhãn ngắn trên thanh tab, ``hint``
-# một câu trên ô việc của màn Hôm nay; ``setup`` = việc ít làm, gom vào tab Thiết lập
+# mục làm việc theo khu, theo thứ tự trên rail
 ITEMS = [
 	# FEAT-116: khu Giám sát tuân thủ
-	{
-		"slug": "ghi-phieu",
-		"area": "compliance",
-		"label": "Record an audit",
-		"tab": "Audits",
-		"hint": "Choose the department and the template, then answer one question at a time.",
-		"roles": AUDIT_ROLES,
-	},
+	{"slug": "ghi-phieu", "area": "compliance", "label": "Record an audit", "roles": AUDIT_ROLES},
 	{
 		"slug": "ve-sinh-tay",
 		"area": "compliance",
 		"label": "Hand hygiene by opportunity",
-		"tab": "Hand hygiene",
-		"hint": "Tap the moment, then what the person did.",
 		"roles": AUDIT_ROLES,
 	},
+	{"slug": "mau-phieu", "area": "compliance", "label": "Templates and schedules", "screen": "mau-phieu"},
 	{
 		"slug": "tuan-thu",
 		"area": "compliance",
 		"label": "Compliance report and NC",
-		"tab": "Results",
-		"hint": "Pass rate by department, non-conformance decisions.",
 		"screen": "tuan-thu",
 		# dòng Việc hôm nay từ số việc chờ: ghi rõ việc gì, không chỉ "n việc đang chờ"
 		"badge_title": "{0} audits waiting for a non-conformance decision",
 	},
 	{
-		"slug": "mau-phieu",
-		"area": "compliance",
-		"label": "Templates and schedules",
-		"hint": "Audit templates, versions and approval; audit schedules and coverage.",
-		"screen": "mau-phieu",
-		"setup": True,
-	},
-	{
 		"slug": "hoa-chat",
 		"area": "compliance",
 		"label": "Chemicals and outsourcing",
-		"hint": "IC chemicals by department and quarter; outsourced service vendors.",
 		"screen": "hoa-chat",
-		"setup": True,
 		"badge_title": "{0} chemical items to choose a source for or vendor licenses expired",
 	},
 ]
@@ -183,9 +162,6 @@ def areas(user=None):
 			{
 				"slug": item["slug"],
 				"label": _(item["label"]),
-				"tab": _(item["tab"], context="KSNK tab") if item.get("tab") else _(item["label"]),
-				"hint": _(item["hint"]) if item.get("hint") else "",
-				"setup": bool(item.get("setup")),
 				"badge": int(badges.get(item.get("screen"), 0) or 0),
 				"station": bool(item.get("roles")),
 			}

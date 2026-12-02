@@ -29,14 +29,7 @@ class TestKsnkWorkRegistry(IsolatedTestCase):
 
 	def test_compliance_area_has_the_five_items_in_order(self):
 		slugs = [item["slug"] for item in ksnk_work.ITEMS if item["area"] == "compliance"]
-		self.assertEqual(slugs, ["ghi-phieu", "ve-sinh-tay", "tuan-thu", "mau-phieu", "hoa-chat"])
-
-	def test_rare_items_go_to_the_setup_tab_and_every_item_has_a_hint(self):  # demo v2
-		setup = [item["slug"] for item in ksnk_work.ITEMS if item.get("setup")]
-		self.assertEqual(setup, ["mau-phieu", "hoa-chat"])
-		for item in ksnk_work.ITEMS:
-			self.assertTrue(item.get("hint"), item["slug"])
-			self.assertTrue(item.get("setup") or item.get("tab"), item["slug"])
+		self.assertEqual(slugs, ["ghi-phieu", "ve-sinh-tay", "mau-phieu", "tuan-thu", "hoa-chat"])
 
 	def test_audit_roles_match_the_station_rpc(self):
 		from tracecore.v1._common import AUDIT_ROLES
@@ -69,14 +62,11 @@ class TestKsnkWorkAreas(IsolatedTestCase):
 	def test_head_of_ic_sees_every_compliance_item(self):
 		result = ksnk_work.areas(self.users["R01"])
 		self.assertEqual(
-			_items(result, "compliance"), ["ghi-phieu", "ve-sinh-tay", "tuan-thu", "mau-phieu", "hoa-chat"]
+			_items(result, "compliance"), ["ghi-phieu", "ve-sinh-tay", "mau-phieu", "tuan-thu", "hoa-chat"]
 		)
 		area = next(row for row in result["areas"] if row["key"] == "compliance")
 		self.assertTrue(area["label"])
 		self.assertTrue(area["description"])
-		first = area["items"][0]
-		self.assertTrue(first["tab"] and first["hint"])
-		self.assertEqual([item["slug"] for item in area["items"] if item["setup"]], ["mau-phieu", "hoa-chat"])
 		self.assertFalse(result["read_only"])
 
 	def test_department_staff_only_record_audits(self):
@@ -91,7 +81,7 @@ class TestKsnkWorkAreas(IsolatedTestCase):
 
 	def test_board_member_is_read_only_without_recording(self):
 		result = ksnk_work.areas(self.users["R13"])
-		self.assertEqual(_items(result, "compliance"), ["tuan-thu", "mau-phieu", "hoa-chat"])
+		self.assertEqual(_items(result, "compliance"), ["mau-phieu", "tuan-thu", "hoa-chat"])
 		self.assertTrue(result["read_only"])
 
 	def test_cssd_staff_has_no_area(self):
