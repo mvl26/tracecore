@@ -1929,7 +1929,7 @@ class TcFlowPage {
 	linenWaitRows(key) {
 		const board = this.linenBoard || {};
 		const hour = (value) => (value ? String(value).slice(11, 16) : "");
-		const kg = (value) => frappe.format(value || 0, { fieldtype: "Float", precision: 1 });
+		const kg = (value) => format_number(value || 0, null, 1);
 		if (key === "laundry") {
 			const laundry = board.laundry || {};
 			const batch = (row, tone, text) => ({
@@ -2091,6 +2091,17 @@ class TcFlowPage {
 	// Thân ba bước là WasteStation của Page station (thu gom / kho / bàn giao): khung chỉ đổi màn của nó bằng hành động
 	// "waste-mode" có sẵn; việc đang chờ và hai mục Theo dõi đọc bằng RPC chỉ đọc waste_board.today. Dùng chung thẻ
 	// giao nhận và khung Đang chờ với khu Giặt là.
+	// sau một thao tác trong màn trạm (bấm nút, quét) nạp lại việc đang chờ của khu, gộp các lần bấm liền nhau
+	queueBoardReload() {
+		const mode = this.mode();
+		if (mode !== "waste" && mode !== "linen") return;
+		clearTimeout(this.boardTimer);
+		this.boardTimer = setTimeout(() => {
+			if (this.mode() === "waste") this.loadWasteBoard();
+			else if (this.mode() === "linen") this.loadLinenBoard();
+		}, 1500);
+	}
+
 	wasteScreen() {
 		const screen = this.host && this.host.screen;
 		return screen && screen.collect && screen.store && screen.handover ? screen : null;
@@ -2251,7 +2262,7 @@ class TcFlowPage {
 	wasteWaitRows(key) {
 		const board = this.wasteBoard || {};
 		const hour = (value) => (value ? String(value).slice(11, 16) : "");
-		const kg = (value) => frappe.format(value || 0, { fieldtype: "Float", precision: 1 });
+		const kg = (value) => format_number(value || 0, null, 1);
 		if (key === "store")
 			return (board.store || []).map((row) => ({
 				code: row.name,
@@ -2356,7 +2367,7 @@ class TcFlowPage {
 	}
 
 	wasteSideHtml(key, board) {
-		const kg = (value) => frappe.format(value || 0, { fieldtype: "Float", precision: 1 });
+		const kg = (value) => format_number(value || 0, null, 1);
 		const when = (value) => (value ? frappe.format(value, { fieldtype: "Datetime" }) : "");
 		const link = (href, text) =>
 			`<p><a class="tcf-btn tcf-btn-secondary tcf-link-btn" href="${tcfEsc(href)}">${tcfEsc(
@@ -2381,7 +2392,7 @@ class TcFlowPage {
 					__("Handover"),
 					__("Treatment Vendor"),
 					__("Handed over"),
-					__("Bags"),
+					__("Bags or Bins"),
 					"kg",
 					__("Status"),
 				],
@@ -2823,6 +2834,7 @@ class TcFlowPage {
 
 	// ---- thao tác ----
 	onSubmit(event) {
+		if (event.target.closest(".tcf-host")) this.queueBoardReload();
 		const form = event.target.closest(".tcf-trace .tcf-scan");
 		if (!form) return;
 		event.preventDefault();
@@ -2833,6 +2845,8 @@ class TcFlowPage {
 	}
 
 	onClick(event) {
+		// thao tác trong màn trạm của khu Giặt là / Chất thải: hẹn nạp lại việc đang chờ và số việc ở rail
+		if (event.target.closest(".tcf-host")) this.queueBoardReload();
 		const button = event.target.closest("[data-action^='tcf-']");
 		if (!button || button.disabled) return;
 		const action = button.dataset.action;

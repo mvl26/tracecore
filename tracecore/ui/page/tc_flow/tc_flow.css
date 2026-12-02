@@ -1560,3 +1560,8 @@ output.tcf-input {
 .tcf-zonebar-waste {
 	background: var(--tc-zone-waste);
 }
+
+/* mã phiếu, mã túi trong bảng Theo dõi không ngắt dòng */
+.tcf-waste-side .tcf-code {
+	white-space: nowrap;
+}
