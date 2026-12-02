@@ -413,6 +413,14 @@ const TcFlow = {
 		return typeof TraceCoreStation !== "undefined" ? TraceCoreStation : null;
 	},
 
+	// Lớp đọc cân của Page station (tc_weigh_line.js): toàn cục khi Page station đã nạp, hoặc lấy từ kit (FEAT-114)
+	weighReader: null,
+
+	weighLine() {
+		// eslint-disable-next-line no-undef
+		return typeof TcWeighLine !== "undefined" ? TcWeighLine : TcFlow.weighReader;
+	},
+
 	// Chạy script của Page station trong phạm vi riêng để lấy lớp TraceCoreStation. Script kết thúc bằng gán
 	// frappe.pages["station"].on_page_*: cho nó một đối tượng tạm rồi trả frappe.pages về như cũ, để lần mở Page station
 	// sau đó vẫn nạp như thường và không gặp lỗi khai báo trùng.
@@ -423,7 +431,9 @@ const TcFlow = {
 		pages.station = {};
 		try {
 			// eslint-disable-next-line no-new-func
-			return new Function(`${source}\n;return { TraceCoreStation };`)();
+			return new Function(
+				`${source}\n;return { TraceCoreStation, TcWeighLine: typeof TcWeighLine === "undefined" ? null : TcWeighLine };`
+			)();
 		} finally {
 			if (had) pages.station = before;
 			else delete pages.station;

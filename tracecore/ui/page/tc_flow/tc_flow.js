@@ -1,4 +1,4 @@
-/* global TcFlow, TcFlowLead */
+/* global TcFlow, TcFlowLead, TcLinenWork */
 // Page tc-flow (A-158): giao diện người dùng cho luồng xử lý dụng cụ — trang chọn vai trò, rail trạm, stepper T1–T8.
 // Khung này không tự ghi nghiệp vụ: thân mỗi trạm là màn của Page station (lớp TraceCoreStation nạp qua TcFlow.kit),
 // nên phiên thẻ, kiểm năng lực, offline, X-Idempotency-Key và client_ts chạy đúng mã hiện có. Khung chỉ đọc thêm
@@ -51,6 +51,7 @@ class TcFlowPage {
 		this.root.addEventListener("click", (event) => this.onClick(event));
 		this.root.addEventListener("submit", (event) => this.onSubmit(event));
 		this.root.addEventListener("change", (event) => this.onChange(event));
+		this.linenWork = new TcLinenWork(this, this.el(".tcf-linen-body")); // thân ba bước khu Giặt là (AC-114-9)
 		this.loadCatalog();
 	}
 
@@ -279,7 +280,9 @@ class TcFlowPage {
 				const doc = locals.Page && locals.Page.station;
 				if (!doc) throw new Error("station");
 				frappe.dom.set_style(doc.style || "", "tcf-station-style");
-				return TcFlow.kit(doc.__script || doc.script || "").TraceCoreStation;
+				const kit = TcFlow.kit(doc.__script || doc.script || "");
+				TcFlow.weighReader = kit.TcWeighLine || null;
+				return kit.TraceCoreStation;
 			})().catch((error) => {
 				this.kitPromise = null;
 				throw error;
@@ -319,9 +322,12 @@ class TcFlowPage {
 					};
 					this.setAddress(host.station);
 				}
-				if (host.session && this.mode() === "linen") {
-					this.applyLinenStep();
-					this.loadLinenBoard();
+				if (this.mode() === "linen") {
+					if (!host.session) this.linenWork.reset();
+					else {
+						this.linenWork.load();
+						this.loadLinenBoard();
+					}
 				}
 				if (host.session && this.mode() === "waste") {
 					this.applyWasteStep();
@@ -330,7 +336,9 @@ class TcFlowPage {
 				this.render();
 				if (this.pane === "stock") this.loadStock();
 			},
-			covered: () => this.pane !== "work",
+			covered: () =>
+				this.pane !== "work" ||
+				(this.mode() === "linen" && Boolean(this.host && this.host.session)),
 		};
 	}
 
@@ -419,13 +427,6 @@ class TcFlowPage {
 		const stepper = document.createElement("ol");
 		stepper.className = "tcf-stepper";
 		title.after(stepper);
-		// thẻ giao nhận của khu Giặt là: dưới ô quét và khung phiên, ngay trên màn làm việc (ô quét luôn trên cùng)
-		const hand = document.createElement("div");
-		hand.className = "tcf-linen-hand";
-		hand.hidden = true;
-		const work = host.root.querySelector(".tc-work");
-		if (work) work.before(hand);
-		else stepper.after(hand);
 	}
 
 	async leave() {
@@ -488,6 +489,8 @@ class TcFlowPage {
 		this.el(".tcf-linen-rec").hidden = true;
 		this.el(".tcf-linen-wait").hidden = true;
 		this.el(".tcf-waste-side").hidden = true;
+		this.el(".tcf-linen-body").hidden = true;
+		this.el(".tcf-linen-notify").hidden = true;
 		this.el(".tcf-work").classList.remove("tcf-work-wait");
 		if (this.manage) return this.renderManage();
 		if (this.lead) return this.renderLead();
@@ -515,7 +518,6 @@ class TcFlowPage {
 				: label;
 			role.textContent = session ? label : __("Scan employee card");
 		}
-		if (mode === "linen") this.syncLinenStep();
 		if (mode === "waste") this.syncWasteStep();
 		this.renderNav(mode, info);
 		this.renderCrumbs(mode, label);
@@ -523,8 +525,11 @@ class TcFlowPage {
 		if (host) this.renderNet(host);
 		this.el(".tcf-host").hidden = this.pane !== "work";
 		if (mode === "linen") this.renderLinen();
-		else if (mode === "waste") this.renderWaste();
-		else if (host) this.hideLinenHand(host);
+		else {
+			// khu Chất thải dùng chung stepper của khu Giặt là: chỉ gỡ phần riêng của khu Giặt là
+			this.leaveLinen(host, mode === "waste");
+			if (mode === "waste") this.renderWaste();
+		}
 		this.el(".tcf-stock").hidden = this.pane !== "stock";
 		this.el(".tcf-return").hidden = this.pane !== "return";
 		this.el(".tcf-issue").hidden = this.pane !== "issue";
@@ -1757,50 +1762,17 @@ class TcFlowPage {
 	// ---- khu Giặt là – Đồ vải (FEAT-114, A-171, SCR-81) ----
 	// Thân ba bước là LinenStation của Page station (thu gom / lô giặt / cấp phát): khung chỉ đổi chế độ của nó bằng
 	// hành động "linen-mode" có sẵn, đọc việc đang chờ và đối chiếu bằng RPC chỉ đọc linen_board.*.
-	linenScreen() {
-		const screen = this.host && this.host.screen;
-		return screen && screen.collect && screen.laundry && screen.issue ? screen : null;
-	}
-
-	// bước theo màn trạm đang mở (người dùng có thể đổi trong màn, ví dụ Giặt lại)
-	syncLinenStep() {
-		const screen = this.linenScreen();
-		if (!screen || this.linenStep === "reconcile") return;
-		// màn đồ vải vừa dựng (sau khi quét thẻ): đưa nó tới bước người dùng đã chọn trên rail
-		if (this.linenFor !== screen) {
-			this.linenFor = screen;
-			this.applyLinenStep();
-			return;
-		}
-		const key = ["collect", "laundry", "issue"].find((name) => screen.active === screen[name]);
-		if (key) this.linenStep = key;
-	}
-
-	applyLinenStep() {
-		const screen = this.linenScreen();
-		if (!screen || this.linenStep === "reconcile") return true;
-		if (screen.active === screen[this.linenStep]) return true;
-		if (screen.busy) return false;
-		screen.onAction("linen-mode", { dataset: { mode: this.linenStep } });
-		return screen.active === screen[this.linenStep];
-	}
-
 	setLinenStep(key) {
 		const step = TcFlow.linenStep(key).key;
-		if (step === this.linenStep) return;
-		const before = this.linenStep;
+		if (step === this.linenStep || this.linenWork.busy) return;
 		this.linenStep = step;
-		if (!this.applyLinenStep()) {
-			// màn đang gửi: giữ bước cũ, không mất dữ liệu đang nhập
-			this.linenStep = before;
-			return;
-		}
+		this.linenWork.msg = null;
 		this.linenAnimate = true;
 		this.render();
 		if (step === "reconcile") this.loadLinenRec();
 		else {
+			this.linenWork.load();
 			this.loadLinenBoard();
-			if (this.host) this.host.focus(true);
 		}
 	}
 
@@ -1862,22 +1834,48 @@ class TcFlowPage {
 			${party("to", __("Receives"), machine(step.taker[0]) ? "box" : "person")}`;
 	}
 
-	hideLinenHand(host) {
-		const hand = host.root && host.root.querySelector(".tcf-linen-hand");
-		if (hand) hand.hidden = true;
-		const stepper = host.root && host.root.querySelector(".tcf-stepper");
-		if (stepper) stepper.classList.remove("tcf-stepper-linen");
+	// rời khu Giặt là (sang trạm dụng cụ, cổng khoa): trả màn trạm về như cũ
+	leaveLinen(host, keepStepper = false) {
+		this.el(".tcf-linen-body").hidden = true;
+		this.el(".tcf-linen-notify").hidden = true;
+		if (!host || !host.root) return;
+		host.root.classList.remove("tcf-linen-host", "tcf-linen-notify-open");
+		const stepper = host.root.querySelector(".tcf-stepper");
+		if (stepper && !keepStepper) stepper.classList.remove("tcf-stepper-linen");
+	}
+
+	// chân rail: số thông báo chưa đọc của trạm; bấm mở danh sách thông báo của trạm ngay trong khung (AC-114-10)
+	renderLinenNotify() {
+		const button = this.el(".tcf-linen-notify");
+		const host = this.host;
+		const source = host && host.root && host.root.querySelector(".tc-notify-count");
+		button.hidden = !(host && host.session);
+		button.querySelector(".tcf-nav-count").textContent = (source && source.textContent) || "0";
+		button.setAttribute(
+			"aria-expanded",
+			String(
+				Boolean(host && host.root && host.root.classList.contains("tcf-linen-notify-open"))
+			)
+		);
+	}
+
+	toggleLinenNotify() {
+		const host = this.host;
+		if (!host || !host.root) return;
+		const open = host.root.classList.toggle("tcf-linen-notify-open");
+		const toggle = host.root.querySelector(".tc-notify-btn");
+		const shown = toggle && toggle.getAttribute("aria-expanded") === "true";
+		if (toggle && open !== shown) toggle.click();
+		this.renderLinenNotify();
 	}
 
 	renderLinen() {
 		const step = TcFlow.linenStep(this.linenStep);
 		const reconcile = step.key === "reconcile";
-		const hand =
-			this.host && this.host.root && this.host.root.querySelector(".tcf-linen-hand");
-		if (hand) {
-			hand.hidden = reconcile;
-			hand.innerHTML = this.linenHandHtml(step);
-		}
+		if (this.host && this.host.root) this.host.root.classList.add("tcf-linen-host");
+		this.linenWork.render();
+		this.renderLinenNotify();
+		const hand = this.el(".tcf-linen-body .tcf-linen-hand");
 		const slot = this.el(".tcf-linen-hand-slot");
 		slot.className = "tcf-linen-hand-slot tcf-linen-hand";
 		slot.innerHTML = reconcile ? this.linenHandHtml(step) : "";
@@ -2873,6 +2871,7 @@ class TcFlowPage {
 		// khung Đang chờ dùng chung với khu Chất thải y tế
 		else if (action === "tcf-linen-wait-refresh")
 			this.mode() === "waste" ? this.loadWasteBoard() : this.loadLinenBoard();
+		else if (action === "tcf-linen-notify") this.toggleLinenNotify();
 		else if (action === "tcf-linen-rec-refresh") this.loadLinenRec();
 		else if (action === "tcf-waste-step") this.setWasteStep(button.dataset.step);
 		else if (action === "tcf-waste-wait-refresh" || action === "tcf-waste-side-refresh")

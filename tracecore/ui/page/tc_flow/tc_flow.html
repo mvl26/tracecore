@@ -47,13 +47,17 @@
 			<nav class="tcf-nav" aria-label="{%= __("Station") %}"></nav>
 			<div class="tcf-foot">
 				<span class="tcf-net" role="status"></span>
+				<button type="button" class="tcf-btn tcf-btn-secondary tcf-linen-notify" data-action="tcf-linen-notify" aria-expanded="false" hidden>{%= __("Notifications", null, "TraceCore Launcher") %} <span class="tcf-nav-count">0</span></button>
 				<button type="button" class="tcf-btn tcf-btn-secondary" data-action="tcf-logout">{%= __("Log out") %}</button>
 			</div>
 		</aside>
 		<div class="tcf-main">
 			<div class="tcf-status" aria-live="polite"></div>
 			<div class="tcf-work">
-				<div class="tcf-host"></div>
+				<div class="tcf-col">
+					<div class="tcf-host"></div>
+					<div class="tcf-linen-body" hidden></div>
+				</div>
 				<aside class="tcf-linen-frame tcf-linen-wait" aria-live="polite" hidden>
 					<header class="tcf-linen-wait-head">
 						<h3></h3>
