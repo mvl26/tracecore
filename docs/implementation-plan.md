@@ -428,6 +428,15 @@ Quy ước: **FEAT-NNN** bất biến (không đánh số lại, bỏ = tombston
 - AC-107-4: Khi Nhập lại kho đang Bật và checklist đạt, gói về kho vô khuẩn, giữ Cycle ID, trừ tồn khoa, lập Phiếu nhập lại kho; gói đang thu hồi hoặc đã quét sử dụng bị chặn.
 - AC-107-5: T6 (nhập kho, nhập lại kho) chạy trên PDA với đủ 4 trạng thái loading / empty / error / offline.
 
+#### Acceptance criteria FEAT-108 [A-169] (EARS)
+
+- AC-108-1: Khi người dùng mở Báo cáo tồn kho thời gian thực, hệ thống phải hiện số gói/bộ theo loại bộ × vị trí (kho vô khuẩn theo kệ kèm dòng tổng kho, trạm đang xử lý, chờ tiếp nhận, từng khoa), hạn sớm nhất, cơ số min/max kèm chữ Đạt / Dưới tối thiểu / Vượt tối đa, và tự làm mới mỗi 60 giây.
+- AC-108-2: Khi người dùng chọn kỳ (và tùy chọn khoa, loại bộ, dụng cụ), Báo cáo tần suất sử dụng phải hiện theo loại bộ: số bộ, số chu trình, số lần sử dụng cho bệnh nhân, số lần trả không dùng, vòng quay (lần/bộ), số ngày trung bình một vòng, xếp hạng và chỉ giữ Top N nhiều nhất hoặc ít nhất.
+- AC-108-3: Khi người dùng mở Báo cáo khấu hao và tuổi thọ, hệ thống phải hiện cho từng bộ: ngày đưa vào dùng, tuổi (ngày), chu trình đã dùng / cơ số / còn lại / % còn lại, tốc độ dùng (chu trình/tháng), ngày dự kiến hết vòng đời, số lần sửa chữa và thay thế; lọc được theo % còn lại tối đa và theo dụng cụ.
+- AC-108-4: Khi người dùng mở Báo cáo an toàn lưu kho, hệ thống phải liệt kê từng gói đã quá hạn, sắp hết hạn trong số ngày cấu hình, hoặc lưu quá số ngày cấu hình, ở kho vô khuẩn và tại khoa, kèm kệ/khoa giữ, hạn, số ngày còn lại, số ngày đã lưu và hành động cần làm.
+- AC-108-5: Khi R10 đặt `storage_expiring_days` / `storage_max_days` trong TraceCore Settings, báo cáo an toàn lưu kho và dashboard kho phải dùng giá trị đó; bộ lọc của báo cáo ghi đè tạm thời.
+- AC-108-6: Cả 4 báo cáo xuất được Excel (nút của Report) và PDF (job nền, có người xuất, thời điểm xuất); chỉ R01, R02, R09, R10, System Manager (thêm R06 cho tồn kho và an toàn lưu kho) mở được.
+
 ### E-17 M16 An toàn nghề nghiệp [A-113]
 
 | ID | Feature | FRs | UCs | Screens | Blocks / Endpoints | Data | ADR | Size | Sprint |
