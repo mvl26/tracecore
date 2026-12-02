@@ -1,0 +1,181 @@
+{
+ "actions": [],
+ "autoname": "NK-.YYYY.-.#####",
+ "creation": "2026-12-02 09:00:00.000000",
+ "description": "Sterile stock receipt: the packs stored (or returned unopened by a department) in one session at the sterile storage station. Created and filled by the sterile storage service only.",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "receipt_type",
+  "station",
+  "column_break_head",
+  "received_by_user",
+  "received_by_name",
+  "section_time",
+  "started_at",
+  "submitted_at",
+  "client_ts",
+  "column_break_time",
+  "pack_count",
+  "source_loads",
+  "section_items",
+  "items",
+  "section_cancel",
+  "cancel_reason"
+ ],
+ "fields": [
+  {
+   "default": "Putaway",
+   "fieldname": "receipt_type",
+   "fieldtype": "Select",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Receipt Type",
+   "options": "Putaway\nReturn",
+   "read_only": 1,
+   "reqd": 1
+  },
+  {
+   "fieldname": "station",
+   "fieldtype": "Link",
+   "in_standard_filter": 1,
+   "label": "Station",
+   "options": "Zone Station",
+   "read_only": 1
+  },
+  {
+   "fieldname": "column_break_head",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "received_by_user",
+   "fieldtype": "Link",
+   "label": "Stored By (User)",
+   "options": "User",
+   "read_only": 1
+  },
+  {
+   "fieldname": "received_by_name",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Stored By",
+   "read_only": 1
+  },
+  {
+   "fieldname": "section_time",
+   "fieldtype": "Section Break"
+  },
+  {
+   "fieldname": "started_at",
+   "fieldtype": "Datetime",
+   "label": "Started At",
+   "read_only": 1
+  },
+  {
+   "fieldname": "submitted_at",
+   "fieldtype": "Datetime",
+   "in_list_view": 1,
+   "label": "Submitted At",
+   "read_only": 1
+  },
+  {
+   "fieldname": "client_ts",
+   "fieldtype": "Datetime",
+   "label": "Client Time (UTC)",
+   "read_only": 1
+  },
+  {
+   "fieldname": "column_break_time",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "pack_count",
+   "fieldtype": "Int",
+   "in_list_view": 1,
+   "label": "Packs",
+   "read_only": 1
+  },
+  {
+   "fieldname": "source_loads",
+   "fieldtype": "Small Text",
+   "label": "Source Loads",
+   "read_only": 1
+  },
+  {
+   "fieldname": "section_items",
+   "fieldtype": "Section Break",
+   "label": "Packs"
+  },
+  {
+   "fieldname": "items",
+   "fieldtype": "Table",
+   "label": "Packs",
+   "options": "Sterile Receipt Item",
+   "read_only": 1
+  },
+  {
+   "fieldname": "section_cancel",
+   "fieldtype": "Section Break",
+   "label": "Cancellation"
+  },
+  {
+   "allow_on_submit": 1,
+   "description": "Required to cancel the receipt. Cancelling does not take the packs out of the sterile store.",
+   "fieldname": "cancel_reason",
+   "fieldtype": "Small Text",
+   "label": "Cancel Reason"
+  }
+ ],
+ "index_web_pages_for_search": 0,
+ "is_submittable": 1,
+ "links": [],
+ "modified": "2026-12-02 09:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Reprocessing",
+ "name": "Sterile Receipt",
+ "naming_rule": "Expression",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "cancel": 1,
+   "create": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "System Manager",
+   "submit": 1,
+   "write": 1
+  },
+  {
+   "create": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "TC R06",
+   "submit": 1,
+   "write": 1
+  },
+  {
+   "cancel": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "TC R02",
+   "submit": 1,
+   "write": 1
+  },
+  {
+   "cancel": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "TC R01",
+   "write": 1
+  }
+ ],
+ "search_fields": "receipt_type,station,received_by_name",
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": [],
+ "track_changes": 1
+}

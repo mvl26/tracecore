@@ -2291,9 +2291,9 @@ Cannot load workspaces,Không tải được không gian làm việc,
 Try again,Thử lại,
 Offline,Ngoại tuyến,TraceCore Launcher
 A pack was scanned before any department was chosen.,Đã quét một gói khi chưa chọn khoa.,
-An Issue Note can only be confirmed by the issuing service.,Phiếu cấp phát chỉ được xác nhận qua chức năng cấp phát.,
-An Issue Note can only be created and changed by the issuing service.,Phiếu cấp phát chỉ được tạo và sửa qua chức năng cấp phát.,
-An Issue Note cannot be cancelled; return the packs instead.,Phiếu cấp phát không hủy được; hãy hoàn trả gói.,
+An Issue Note can only be confirmed by the issuing service.,Phiếu xuất kho vô khuẩn chỉ được xác nhận qua chức năng cấp phát.,
+An Issue Note can only be created and changed by the issuing service.,Phiếu xuất kho vô khuẩn chỉ được tạo và sửa qua chức năng cấp phát.,
+An Issue Note cannot be cancelled; return the packs instead.,Phiếu xuất kho vô khuẩn không hủy được; hãy hoàn trả gói.,
 Approve and issue,Duyệt và cấp phát,
 Approved At,Duyệt lúc,Issue Note
 Ask R02 to scan the card and enter the PIN here.,Nhờ giám sát CSSD quét thẻ và nhập PIN tại đây.,
@@ -2305,7 +2305,7 @@ Back to packs,Quay lại danh sách gói,
 Change department,Đổi khoa,
 "Check the set status, or call R02.","Kiểm tra trạng thái bộ, hoặc gọi giám sát CSSD.",
 Choose the department again from the list.,Chọn lại khoa trong danh sách.,
-Choose the department again to open a new issue note.,Chọn lại khoa để mở phiếu cấp phát mới.,
+Choose the department again to open a new issue note.,Chọn lại khoa để mở phiếu xuất kho vô khuẩn mới.,
 Choose the department first,Chọn khoa trước,
 Choose the department that receives the packs,Chọn khoa nhận gói,
 "Choose the department, then scan the packs...","Chọn khoa, rồi quét các gói...",
@@ -2327,16 +2327,16 @@ FEFO Note,Ghi chú FEFO,Issue Note Pack
 FEFO note,Ghi chú FEFO,
 In department,Tại khoa,
 In sterile store,Trong kho vô khuẩn,
-Issue Note,Phiếu cấp phát,
-Issue Note Pack,Gói trong phiếu cấp phát,
-Issue note confirmed.,Phiếu cấp phát đã xác nhận.,
-Issue note is already confirmed,Phiếu cấp phát đã được xác nhận,
-Issue note is not signed,Phiếu cấp phát chưa được ký,
-Issue note not found,Không tìm thấy phiếu cấp phát,
-Issue note {0} confirmed,Phiếu cấp phát {0} đã xác nhận,
-Issue note {0} does not exist.,Phiếu cấp phát {0} không tồn tại.,
-Issue note {0} has been confirmed and cannot change.,Phiếu cấp phát {0} đã xác nhận và không sửa được.,
-Issue note {0} has no packs yet.,Phiếu cấp phát {0} chưa có gói nào.,
+Issue Note,Phiếu xuất kho vô khuẩn,
+Issue Note Pack,Gói trong phiếu xuất kho vô khuẩn,
+Issue note confirmed.,Phiếu xuất kho vô khuẩn đã xác nhận.,
+Issue note is already confirmed,Phiếu xuất kho vô khuẩn đã được xác nhận,
+Issue note is not signed,Phiếu xuất kho vô khuẩn chưa được ký,
+Issue note not found,Không tìm thấy phiếu xuất kho vô khuẩn,
+Issue note {0} confirmed,Phiếu xuất kho vô khuẩn {0} đã xác nhận,
+Issue note {0} does not exist.,Phiếu xuất kho vô khuẩn {0} không tồn tại.,
+Issue note {0} has been confirmed and cannot change.,Phiếu xuất kho vô khuẩn {0} đã xác nhận và không sửa được.,
+Issue note {0} has no packs yet.,Phiếu xuất kho vô khuẩn {0} chưa có gói nào.,
 Issue this pack with note,Cấp gói này kèm ghi chú,
 "Issue {0} instead, or enter a note if the department asked for this Set ID.","Hãy cấp {0}, hoặc nhập ghi chú nếu khoa yêu cầu đúng Set ID này.",
 Issued At,Cấp phát lúc,Issue Note
@@ -2347,23 +2347,23 @@ Max,Tối đa,
 Min,Tối thiểu,
 Move the pack to this issue note,Chuyển gói sang phiếu này,
 "Move the pack to this issue note, or remove it from {0}.","Chuyển gói sang phiếu này, hoặc bỏ gói khỏi {0}.",
-New issue note,Phiếu cấp phát mới,
+New issue note,Phiếu xuất kho vô khuẩn mới,
 Next: the recipient scans the employee card and signs.,Tiếp theo: người nhận quét thẻ nhân viên và ký.,
 No department is available to issue to.,Chưa có khoa nào để cấp phát.,
-No packs on the issue note,Phiếu cấp phát chưa có gói,
+No packs on the issue note,Phiếu xuất kho vô khuẩn chưa có gói,
 No par level set,Chưa đặt cơ số,
 Nothing was drawn in the signature box.,Chưa có nét nào trong khung chữ ký.,
 Open the issuing screen on a T7 station.,Mở màn cấp phát trên trạm T7.,
 Over maximum,Vượt cơ số tối đa,
 "Over maximum, allowed","Vượt tối đa, được phép",
 Over-par Approved By,Người duyệt vượt cơ số,Issue Note
-Pack is on another issue note,Gói đang ở phiếu cấp phát khác,
+Pack is on another issue note,Gói đang ở phiếu xuất kho vô khuẩn khác,
 Pack {0} is already on draft issue note {1}.,Gói {0} đang nằm trên phiếu nháp {1}.,
 Pack {0} is {1}; only a pack in the sterile store can be issued.,Gói {0} đang ở trạng thái {1}; chỉ cấp phát được gói trong kho vô khuẩn.,
 Packs on this issue note ({0}),Gói trên phiếu ({0}),
 Par Level Check,Kết quả kiểm cơ số,Issue Note
-Print issue note,In phiếu cấp phát,
-"Print the issue note, then start the next one.","In phiếu cấp phát, rồi làm phiếu kế tiếp.",
+Print issue note,In phiếu xuất kho vô khuẩn,
+"Print the issue note, then start the next one.","In phiếu xuất kho vô khuẩn, rồi làm phiếu kế tiếp.",
 R02 PIN,PIN của giám sát CSSD,
 R02 approval,Giám sát CSSD duyệt,
 R02 approves,Giám sát CSSD duyệt,
@@ -2403,7 +2403,7 @@ Suggest issuing more,Gợi ý cấp bổ sung,
 Tap the department that receives the packs.,Chạm vào khoa nhận gói.,
 The card does not belong to an active employee.,Thẻ không thuộc nhân viên đang làm việc.,
 The department would hold more sets than its maximum for: {0}.,Khoa sẽ giữ nhiều bộ hơn cơ số tối đa với: {0}.,
-The recipient has not signed issue note {0}.,Người nhận chưa ký phiếu cấp phát {0}.,
+The recipient has not signed issue note {0}.,Người nhận chưa ký phiếu xuất kho vô khuẩn {0}.,
 The signature drawn on the screen is empty or too large.,Chữ ký vẽ trên màn hình trống hoặc quá lớn.,
 This account cannot issue packs at this station.,Tài khoản này không cấp phát gói tại trạm này.,
 This note,Phiếu này,
@@ -2416,7 +2416,7 @@ Within par level,Trong cơ số,
 {0} is not a {1} issuing station.,{0} không phải trạm cấp phát {1}.,
 {0} pack(s) issued to {1}.,Đã cấp {0} gói cho {1}.,
 {0}: {1} more pack(s) to reach the minimum,{0}: cần thêm {1} gói để đạt tối thiểu,
-Issue note,Phiếu cấp phát,TC Issue Note
+Issue note,Phiếu xuất kho vô khuẩn,TC Issue Note
 Not confirmed yet,Chưa xác nhận,TC Issue Note
 Department,Khoa,TC Issue Note
 Issued at,Cấp phát lúc,TC Issue Note
@@ -5315,8 +5315,8 @@ Instruments Confirmed,Đã xác nhận dụng cụ,
 Instruments at Their Limit,Dụng cụ đã đạt giới hạn,
 Is Connected,Có kết nối,
 Is Open,Đang mở,
-Issue note,Phiếu cấp phát,
-"Issue note of the T7 issuing station: several sterile packs handed to one department, signed by the recipient. Created, filled and submitted by the issuing service only.","Phiếu cấp phát của trạm cấp phát T7: nhiều gói vô khuẩn giao cho một khoa, có chữ ký người nhận. Chỉ dịch vụ cấp phát được tạo, điền và ghi sổ.",
+Issue note,Phiếu xuất kho vô khuẩn,
+"Issue note of the T7 issuing station: several sterile packs handed to one department, signed by the recipient. Created, filled and submitted by the issuing service only.","Phiếu xuất kho vô khuẩn của trạm cấp phát T7: nhiều gói vô khuẩn giao cho một khoa, có chữ ký người nhận. Chỉ dịch vụ cấp phát được tạo, điền và ghi sổ.",
 Issued At,Cấp phát lúc,
 Issued By,Người cấp phát,
 Issued By (User),Người cấp phát (Người dùng),
@@ -6148,7 +6148,7 @@ Scan the shelf location.,Quét vị trí kệ.
 Confirm to put the pack away.,Xác nhận để cất gói vào kệ.
 Choose the department request to fill.,Chọn yêu cầu của khoa cần cấp.
 Scan each pack you hand over.,Quét từng gói bàn giao.
-Confirm and print the issue note.,Xác nhận và in phiếu cấp phát.
+Confirm and print the issue note.,Xác nhận và in phiếu xuất kho vô khuẩn.
 Scan the Cycle ID on the pack before use.,Quét Cycle ID trên gói trước khi dùng.
 Enter the patient code and the surgery code.,Nhập mã bệnh nhân và mã ca phẫu thuật.
 Confirm the use of the pack.,Xác nhận sử dụng gói.
@@ -7572,7 +7572,7 @@ A CSSD supervisor must handle this load,Cần giám sát CSSD xử lý mẻ này
 Loads waiting for release ({0}),Mẻ chờ giải phóng ({0}),
 Waiting for release,Chờ giải phóng,
 Waiting for release - {0},Chờ giải phóng – {0},
-Pack {0} belongs to {1}; this issue note is for {2}.,Gói {0} thuộc {1}; phiếu cấp phát này cho {2}.,
+Pack {0} belongs to {1}; this issue note is for {2}.,Gói {0} thuộc {1}; phiếu xuất kho vô khuẩn này cho {2}.,
 "Check the department. To issue it anyway, enter the reason and confirm.","Kiểm tra lại khoa. Nếu vẫn cấp, nhập lý do rồi xác nhận.",
 Why issue this pack to this department?,Vì sao cấp gói này cho khoa này?,
 Issue this pack anyway,Vẫn cấp gói này,
@@ -8113,7 +8113,7 @@ Default indicator {0} cannot be used for this set: choose a class 5 or 6 chemica
 Suggested,Đề xuất,
 Empty,Trống,
 {0} pack(s) of this set type,{0} gói cùng loại bộ,
-Scan into the Issue Note box of Pack Trace,Quét vào ô Phiếu cấp phát ở màn Tra cứu,TC Issue Note
+Scan into the Issue Note box of Pack Trace,Quét vào ô Phiếu xuất kho vô khuẩn ở màn Tra cứu,TC Issue Note
 Scan to press this button,Quét để bấm nút này,
 Station Screen,Màn hình trạm,
 Command QR next to Buttons,QR mã lệnh cạnh nút,
@@ -12459,3 +12459,105 @@ No set with a code.,Không có bộ có mã.,
 Department hands over,Khoa bàn giao,
 CSSD receives,KSNK nhận,
 "Signature, full name","Ký, ghi rõ họ tên",
+Set {0} is {1}; only a set at a department can return to sterile stock.,Bộ {0} đang {1}; chỉ bộ đang ở khoa mới nhập lại kho vô khuẩn được.
+Set {0} is {1}; only a set at a department can be sent back for receipt.,Bộ {0} đang {1}; chỉ bộ đang ở khoa mới chuyển về chờ tiếp nhận được.
+Pack {0} returned to stock on {1},"Gói {0} đã nhập lại kho, kệ {1}"
+Receipt {0}: {1} packs,Phiếu {0}: {1} gói
+Pack {0} was not taken back into stock,Gói {0} không được nhập lại kho
+The Cycle ID is voided; the set is waiting for receipt.,Cycle ID đã bị hủy hiệu lực; bộ chờ tiếp nhận.
+Take the set to the dirty zone.,Đưa bộ về khu bẩn.
+Receipt {0} booked,Đã ghi sổ phiếu {0}
+{0} packs,{0} gói
+The print dialog opens; scan the next pack to start a new receipt.,Hộp thoại in đang mở; quét gói tiếp theo để bắt đầu phiếu mới.
+Return to sterile stock,Nhập lại kho vô khuẩn
+Returned by {0},Khoa trả: {0}
+At the department {0} h (max {1} h),Ở khoa {0} giờ (tối đa {1} giờ)
+Within the use-by date,Còn hạn dùng
+"Tick every item that passes, then scan the shelf code (KE-).","Tick mọi mục đạt, rồi quét mã kệ (KE-)."
+Refuse return: void the Cycle ID,Từ chối nhập lại: hủy Cycle ID
+Sterile stock receipt,Phiếu nhập kho vô khuẩn
+Sterile stock return note,Phiếu nhập lại kho
+Open receipts,Phiếu đang mở
+Book and print receipt,Ghi sổ và in phiếu
+Sterile Receipt,Phiếu nhập kho vô khuẩn
+Sterile stock receipt {0} does not exist.,Phiếu nhập kho vô khuẩn {0} không tồn tại.
+"Reload the screen, or call R02.","Tải lại màn hình, hoặc gọi R02."
+Receipt is already booked,Phiếu đã ghi sổ
+Sterile stock receipt {0} has already been booked or cancelled.,Phiếu nhập kho vô khuẩn {0} đã ghi sổ hoặc đã hủy.
+Scan the next pack; a new receipt opens by itself.,Quét gói tiếp theo; phiếu mới tự mở.
+Only R01 or R10 may change the return to sterile stock setting.,Chỉ R01 hoặc R10 được đổi cấu hình nhập lại kho.
+Maximum hours at the department must be greater than 0.,Số giờ tối đa ở khoa phải lớn hơn 0.
+"Package intact: not torn, wet or opened","Bao gói nguyên vẹn: không rách, ướt, mở"
+External indicator passed,Chỉ thị ngoài đạt
+Carried back in a closed box,Vận chuyển về trong hộp kín
+Return to sterile stock is off,Nhập lại kho đang tắt
+Pack {0} was issued to a department; this hospital does not take returned packs back into stock.,Gói {0} đã xuất cho khoa; bệnh viện không nhận gói khoa trả vào lại kho.
+Take the set to the dirty zone; receiving voids the Cycle ID.,Đưa bộ về khu bẩn; trạm tiếp nhận sẽ hủy Cycle ID.
+Pack was used,Gói đã sử dụng
+Pack {0} was scanned as used on a patient and cannot go back into stock.,"Gói {0} đã quét sử dụng cho người bệnh, không nhập lại kho được."
+Take the set to the dirty zone for reprocessing.,Đưa bộ về khu bẩn để tái xử lý.
+Pack is under recall,Gói đang bị thu hồi
+Pack {0} belongs to a load with a recall order and cannot go back into stock.,"Gói {0} thuộc mẻ đang có lệnh thu hồi, không nhập lại kho được."
+Follow the recall order: hand the pack to R02.,Làm theo lệnh thu hồi: giao gói cho R02.
+At the department for at most {0} hours (now {1} hours),Ở khoa không quá {0} giờ (hiện {1} giờ)
+Within the use-by date ({0}),Còn hạn dùng ({0})
+Checklist not passed,Checklist không đạt
+Pack {0} cannot go back into stock yet.,Gói {0} chưa nhập lại kho được.
+"Tick every item that passes, or press Refuse return if an item fails.","Tick mọi mục đạt, hoặc bấm Từ chối nhập lại nếu có mục không đạt."
+Pack was not issued,Gói chưa được xuất kho
+Pack {0} is {1}; only a pack returned by a department can be refused.,Gói {0} đang {1}; chỉ gói khoa trả về mới từ chối nhập lại được.
+Scan a pack returned by a department.,Quét gói do khoa trả về.
+Return to sterile stock refused: {0},Từ chối nhập lại kho: {0}
+Return to Sterile Stock,Nhập lại kho vô khuẩn
+Allow return to sterile stock,Cho phép nhập lại kho vô khuẩn
+Off: a pack returned unopened by a department goes back to the dirty zone and its Cycle ID is voided at receiving. On: the sterile storage station takes it back after a checklist. Only R01 or R10 may change this.,"Tắt: gói khoa trả chưa mở về khu bẩn, trạm tiếp nhận hủy Cycle ID. Bật: trạm kho vô khuẩn nhận lại gói sau khi đạt checklist. Chỉ R01 hoặc R10 được đổi."
+Maximum hours at the department,Số giờ tối đa ở khoa
+Sterile stock receipt: the packs stored (or returned unopened by a department) in one session at the sterile storage station. Created and filled by the sterile storage service only.,Phiếu nhập kho vô khuẩn: các gói cất kệ (hoặc khoa trả về chưa mở) trong một lần làm việc tại trạm kho vô khuẩn. Chỉ dịch vụ kho vô khuẩn tạo và thêm gói.
+Receipt Type,Loại phiếu
+Stored By,Người nhập kho
+Started At,Bắt đầu lúc
+Submitted At,Ghi sổ lúc
+Source Loads,Mẻ nguồn
+Cancellation,Hủy phiếu
+Cancel Reason,Lý do hủy
+Required to cancel the receipt. Cancelling does not take the packs out of the sterile store.,Bắt buộc khi hủy phiếu. Hủy phiếu không đưa gói ra khỏi kho vô khuẩn.
+A Sterile Receipt can only be created by the sterile storage service.,Phiếu nhập kho vô khuẩn chỉ được tạo qua chức năng kho vô khuẩn.
+Packs on a Sterile Receipt are added by scanning at the sterile storage station.,Gói của phiếu nhập kho chỉ được thêm bằng cách quét tại trạm kho vô khuẩn.
+The receipt has no packs.,Phiếu chưa có gói nào.
+Only R01 or R02 may cancel a sterile stock receipt.,Chỉ R01 hoặc R02 được hủy phiếu nhập kho vô khuẩn.
+Enter the cancel reason before cancelling the receipt.,Nhập lý do hủy trước khi hủy phiếu.
+Return to sterile stock settings,Cấu hình nhập lại kho
+Sterile Receipt Item,Gói của phiếu nhập kho vô khuẩn
+"One pack on a sterile stock receipt: shelf, use-by date and source load; for a return also the department and the checklist.","Một gói của phiếu nhập kho vô khuẩn: kệ, hạn dùng, mẻ nguồn; phiếu nhập lại có thêm khoa trả và checklist."
+Returned by Department,Khoa trả
+Returned by Department Name,Tên khoa trả
+Hours at Department,Số giờ ở khoa
+Checklist,Checklist
+Not booked yet,Chưa ghi sổ
+Stored by,Người nhập kho
+Booked at,Ghi sổ lúc
+Source loads,Mẻ nguồn
+Hours at department,Số giờ ở khoa
+Checked by,Người kiểm tra
+Not booked yet,Chưa ghi sổ,TC Sterile Receipt
+Cancelled: {0},Đã hủy: {0},TC Sterile Receipt
+Stored by,Người nhập kho,TC Sterile Receipt
+Booked at,Ghi sổ lúc,TC Sterile Receipt
+Source loads,Mẻ nguồn,TC Sterile Receipt
+Hours at department,Số giờ ở khoa,TC Sterile Receipt
+Checked by,Người kiểm tra,TC Sterile Receipt
+Returned by,Khoa trả,TC Sterile Receipt
+Sterile stock return note,Phiếu nhập lại kho,TC Sterile Receipt
+Sterile stock receipt,Phiếu nhập kho vô khuẩn,TC Sterile Receipt
+Station,Trạm,TC Sterile Receipt
+Started at,Bắt đầu lúc,TC Sterile Receipt
+No.,STT,TC Sterile Receipt
+Cycle ID,Cycle ID,TC Sterile Receipt
+Set name,Tên bộ,TC Sterile Receipt
+Location,Vị trí,TC Sterile Receipt
+Location,Vị trí
+Use-by date,Hạn sử dụng,TC Sterile Receipt
+Load,Mẻ,TC Sterile Receipt
+Total: {0} packs,Tổng: {0} gói,TC Sterile Receipt
+Page {0}/{1},Trang {0}/{1},TC Sterile Receipt
+Printed {0} by {1},In lúc {0} bởi {1},TC Sterile Receipt

@@ -304,3 +304,74 @@ class TestScheduler(IsolatedTestCase):
 		self.assertIn(
 			"tracecore.reprocessing.storage.run_expiry", hooks.scheduler_events["cron"]["0 0 * * *"]
 		)
+
+
+def _issued_pack(shelf):
+	"""Gói đã xuất kho cho một khoa (T7) để thử nhập lại kho; dựng bằng quyền Administrator."""
+	from tracecore.reprocessing import issuing
+
+	dept = factories.make_department("Khoa API nhập lại")
+	recipient = factories.make_employee(first_name="Người nhận API", department=dept)
+	pack = factories.make_stocked_pack(location=shelf)
+	note = issuing.create(dept, "TR-007")["issue_note"]
+	issuing.add_pack(note, pack.name, "TR-007")
+	issuing.sign(note, recipient.tc_card_id, "TR-007")
+	issuing.submit(note, "TR-007")
+	return pack
+
+
+class TestSterileReceiptApi(PutawayApiCase):
+	"""FEAT-107: phiếu nhập kho vô khuẩn và nhập lại kho qua RPC của màn T6."""
+
+	def setUp(self):
+		super().setUp()
+		self.addCleanup(
+			frappe.db.set_single_value, "TraceCore Settings", {"allow_restock": 0, "restock_max_hours": 24}
+		)
+
+	def test_stored_pack_opens_receipt_listed_in_overview_and_booked_by_rpc(self):
+		pack = make_released_pack()
+		stored = call(putaway_api.scan, raw=self.shelf.name, station=STATION, open_pack=pack.name)["stored"]
+		self.assertTrue(stored["receipt"])
+		overview = call(putaway_api.overview, station=STATION)
+		self.assertEqual([row["name"] for row in overview["receipts"]], [stored["receipt"]])
+		self.assertEqual(overview["restock"]["allow_restock"], False)
+		res = call(putaway_api.receipt_submit, receipt=stored["receipt"], station=STATION)
+		self.assertTrue(res["ok"])
+		self.assertIn("printview", res["print_url"])
+		self.assertEqual(frappe.db.get_value("Sterile Receipt", stored["receipt"], "docstatus"), 1)
+		again = call(putaway_api.receipt_submit, receipt=stored["receipt"], station=STATION)
+		assert_block(self, again, "RECEIPT_NOT_DRAFT", 409)
+
+	def test_returned_pack_when_restock_is_off_is_409(self):
+		pack = as_administrator(_issued_pack, self.shelf)
+		res = call(putaway_api.scan, raw=pack.name, station=STATION)
+		assert_block(self, res, "RESTOCK_DISABLED", 409)
+
+	def test_restock_with_checklist_and_reject(self):
+		frappe.db.set_single_value("TraceCore Settings", {"allow_restock": 1, "restock_max_hours": 24})
+		pack = as_administrator(_issued_pack, self.shelf)
+		card = call(putaway_api.scan, raw=pack.name, station=STATION)["pack"]
+		keys = [item["key"] for item in card["restock"]["checklist"]]
+		res = call(
+			putaway_api.scan,
+			raw=self.shelf.name,
+			station=STATION,
+			open_pack=pack.name,
+			checklist=frappe.as_json(keys[:1]),
+		)
+		assert_block(self, res, "RESTOCK_CHECKLIST_FAILED", 409)
+		res = call(
+			putaway_api.scan,
+			raw=self.shelf.name,
+			station=STATION,
+			open_pack=pack.name,
+			checklist=frappe.as_json(keys),
+		)
+		self.assertEqual(res["stored"]["action"], "Return")
+		other = as_administrator(_issued_pack, self.shelf)
+		res = call(
+			putaway_api.restock_reject, cycle_id=other.name, station=STATION, failed='["indicator_ok"]'
+		)
+		self.assertTrue(res["ok"])
+		self.assertEqual(frappe.db.get_value("Pack", other.name, "status"), "Void")
