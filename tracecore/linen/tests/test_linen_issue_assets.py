@@ -116,6 +116,33 @@ console.log(JSON.stringify({ tabs, handled, issue: linen.active === linen.issue 
 		)
 		self.assertEqual(out, {"tabs": True, "handled": True, "issue": True})
 
+	def test_only_the_open_screen_reacts_to_form_input(self):
+		"""Ba màn con nghe chung vùng kết quả của trạm: đổi Khoa ở Thu gom không được để màn Cấp phát tải tồn khoa
+		và vẽ đè form cấp phát (lỗi FEAT-035 thấy khi thử FEAT-114, A-171)."""
+		out = _node(
+			"""
+const { station, calls } = screen();
+const handlers = [];
+station.listen = (el, type, fn) => handlers.push({ type, fn });
+const linen = new LinenStation(station);
+station.screen = linen;
+const change = (field, value) => {
+	const event = { target: { dataset: { field }, value, type: 'select-one' } };
+	for (const h of handlers) if (h.type === 'change') h.fn(event);
+};
+change('department', 'D1');
+const onCollect = calls.map((c) => c.method);
+const collectDept = linen.collect.form.department;
+linen.onAction('linen-mode', { dataset: { mode: 'issue' } });
+change('department', 'D1');
+console.log(JSON.stringify({ onCollect, collectDept, onIssue: calls.map((c) => c.method), issueDept: linen.issue.form.department }));
+"""
+		)
+		self.assertNotIn("tracecore.v1.linen.balance", out["onCollect"])
+		self.assertEqual(out["collectDept"], "D1")
+		# khi Cấp phát đang mở thì chính nó nhận khoa
+		self.assertEqual(out["issueDept"], "D1")
+
 	def test_issue_screen_shows_the_tabs(self):
 		out = _node(
 			"""

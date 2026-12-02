@@ -58,7 +58,7 @@ class LinenIssue extends LinenCollect {
 	onInput(event) {
 		const target = event.target;
 		const field = target && target.dataset && target.dataset.field;
-		if (!field || !this.station.session) return;
+		if (!field || !this.station.session || this.inactive()) return;
 		const line = this.form.lines.find((row) => row.id === target.dataset.row);
 		if (field === "department") {
 			this.form.department = target.value;
