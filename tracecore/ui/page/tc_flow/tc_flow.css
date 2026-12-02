@@ -1565,3 +1565,66 @@ output.tcf-input {
 .tcf-waste-side .tcf-code {
 	white-space: nowrap;
 }
+
+/* ---- khu Chất thải: thân ba bước là form riêng (AC-115-9), dùng chung kiểu tlw-* của khu Giặt là ---- */
+.tcf-waste-body {
+	display: flex;
+	flex-direction: column;
+	gap: var(--tc-sp-4);
+	padding: 0 var(--tc-sp-6-5) var(--tc-sp-12);
+}
+
+.tcf-waste-body .tcf-linen-hand {
+	margin: 0;
+}
+
+.tlw-sub-title {
+	margin: var(--tc-sp-2) 0 0;
+	color: var(--tc-text-2);
+	font-size: var(--tc-fs-md);
+	font-weight: var(--tc-fw-bold);
+	letter-spacing: var(--tc-ls-code);
+	text-transform: uppercase;
+}
+
+.tlw-rooms {
+	display: grid;
+	grid-template-columns: repeat(auto-fill, minmax(var(--tc-role-card), 1fr));
+	gap: var(--tc-sp-3);
+}
+
+.tlw-room {
+	padding: var(--tc-sp-3) var(--tc-sp-4);
+	border: var(--tc-bw-hair) solid var(--tc-line);
+	border-radius: var(--tc-r-lg);
+	background: var(--tc-card);
+}
+
+.tlw-room .tlw-actions {
+	align-items: center;
+	margin-top: var(--tc-sp-2);
+}
+
+.tlw-temp {
+	width: calc(var(--tc-role-card) / 2);
+	margin: 0;
+}
+
+.tlw-bags {
+	display: flex;
+	flex-wrap: wrap;
+	gap: var(--tc-sp-2);
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.tlw-bags li {
+	display: inline-flex;
+	align-items: center;
+	gap: var(--tc-sp-1);
+	padding: 0 0 0 var(--tc-sp-3);
+	border: var(--tc-bw-hair) solid var(--tc-line);
+	border-radius: var(--tc-r-full);
+	background: var(--tc-bg);
+}
