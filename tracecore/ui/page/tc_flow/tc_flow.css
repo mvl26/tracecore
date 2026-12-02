@@ -891,14 +891,6 @@ output.tcf-input {
 	border-top-color: var(--tc-accent);
 }
 
-.tcf-role .tcf-role-steps {
-	flex: none;
-	padding-top: var(--tc-sp-2);
-	border-top: var(--tc-bw-hair) dashed var(--tc-line);
-	color: var(--tc-text-muted);
-	font-size: var(--tc-fs-md);
-}
-
 /* rail của khu là chỗ chuyển bước duy nhất: ẩn thanh tab riêng của trạm đồ vải */
 .tcf .tc-linen-tabs {
 	display: none !important;

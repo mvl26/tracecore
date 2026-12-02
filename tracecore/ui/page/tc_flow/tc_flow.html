@@ -26,7 +26,6 @@
 			<article class="tcf-role tcf-role-linen" hidden>
 				<h3>{%= __("Laundry and linen") %}</h3>
 				<p>{%= __("Collect dirty linen from departments, run laundry batches in house or outsourced, issue clean linen and reconcile collected, returned and disposed linen.") %}</p>
-				<p class="tcf-role-steps">{%= __("Collect → Laundry batch → Issue · Reconcile") %}</p>
 				<label class="tcf-sr" for="tcf-linen-station">{%= __("Station") %}</label>
 				<select id="tcf-linen-station" class="tcf-select" disabled></select>
 				<button type="button" class="tcf-btn tcf-btn-wide" data-action="tcf-enter" data-mode="linen" disabled>{%= __("Scan card at the laundry") %}</button>
@@ -34,7 +33,6 @@
 			<article class="tcf-role tcf-role-waste" hidden>
 				<h3>{%= __("Medical waste") %}</h3>
 				<p>{%= __("Collect waste at the departments, give the department a receipt, store the bags in the temporary waste store and hand them over to a licensed treatment vendor.") %}</p>
-				<p class="tcf-role-steps">{%= __("Collect → Store → Hand over · Bags on hold, documents") %}</p>
 				<label class="tcf-sr" for="tcf-waste-station">{%= __("Station") %}</label>
 				<select id="tcf-waste-station" class="tcf-select" disabled></select>
 				<button type="button" class="tcf-btn tcf-btn-wide" data-action="tcf-enter" data-mode="waste" disabled>{%= __("Scan card for medical waste") %}</button>
