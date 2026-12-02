@@ -401,10 +401,18 @@ def run_expiry():
 # --- Tồn, sắp hết hạn, FEFO, danh sách về khu bẩn ---------------------------------------------------------
 
 
+def expiring_days():
+	"""Ngưỡng "sắp hết hạn" của R10 (`TraceCore Settings.storage_expiring_days`, A-169); trống → 7 ngày."""
+	rows = frappe.db.sql(  # get_single_value trả 0 cho Int chưa lưu: đọc giá trị thật
+		"select value from `tabSingles` where doctype = 'TraceCore Settings' and field = 'storage_expiring_days'"
+	)
+	return cint(rows[0][0]) if rows and rows[0][0] not in (None, "") else EXPIRING_DAYS
+
+
 def overview(on=None):
 	"""Dashboard kho (FR-M2-13.2): tồn theo loại bộ, theo vị trí, gói hết hạn trong 7 ngày tới, gói chờ nhập kho (A-95)."""
 	reference = getdate(on or today())
-	horizon = getdate(add_days(reference, EXPIRING_DAYS))
+	horizon = getdate(add_days(reference, expiring_days()))
 	rows = _stock_rows()
 	by_type, by_location, expiring = {}, {}, []
 	names = dict(frappe.get_all("Sterile Location", fields=["name", "location_name"], as_list=True))
