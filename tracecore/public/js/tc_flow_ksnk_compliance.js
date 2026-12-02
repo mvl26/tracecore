@@ -1257,8 +1257,15 @@ window.TcKsnkPanels["tuan-thu"] = {
 		${
 			pending.length
 				? `<h3 class="tck-h">${area.esc(__("Your decision is needed"))}</h3>${pending
+						.slice(0, st.allNc ? pending.length : 3)
 						.map((row) => this.decideHtml(area, st, row))
-						.join("")}`
+						.join("")}${
+						pending.length > 3 && !st.allNc
+							? `<button type="button" class="tck-link" data-k="nc-all">${area.esc(
+									__("Show {0} more", [pending.length - 3])
+							  )}</button>`
+							: ""
+				  }`
 				: ""
 		}
 		<h3 class="tck-h">${area.esc(__("Pass rate by department"))}</h3>
@@ -1329,9 +1336,9 @@ window.TcKsnkPanels["tuan-thu"] = {
 			  )}</button><button type="button" class="tcf-btn tcf-btn-secondary" data-k="nc-ask" data-name="${area.esc(
 					row.name
 			  )}">${area.esc(__("Do not open…"))}</button>`;
-		return `<div class="tck-decide"><div class="tck-task-t"><b>${area.esc(
+		return `<div class="tck-decide"><div class="tck-task-t"><span><b>${area.esc(
 			row.department
-		)}</b> · <span class="tcf-mono">${area.esc(row.name)}</span><small>${area.esc(
+		)}</b> · <span class="tcf-mono">${area.esc(row.name)}</span></span><small>${area.esc(
 			__("Critical item failed")
 		)}: ${area.esc(failed)}</small>${
 			asking
@@ -1474,7 +1481,8 @@ window.TcKsnkPanels["tuan-thu"] = {
 			return this.load(area, st);
 		}
 		st.notice = null;
-		if (action === "nc-ask") st.dismiss = el.dataset.name;
+		if (action === "nc-all") st.allNc = true;
+		else if (action === "nc-ask") st.dismiss = el.dataset.name;
 		else if (action === "nc-back") st.dismiss = null;
 		else if (action === "nc-open" || action === "nc-dismiss") {
 			const name = el.dataset.name;
