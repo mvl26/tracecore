@@ -406,6 +406,8 @@ Quy ước: **FEAT-NNN** bất biến (không đánh số lại, bỏ = tombston
 - AC-114-6: Chỉ R07, R02, R01, System Manager gọi được `linen_board.*`; R08 và tài khoản khác bị từ chối (403).
 - AC-114-7: Mọi thao tác ghi vẫn qua RPC trạm đồ vải hiện có (phiên thẻ, `@idempotent`, `client_ts`); không DocType mới, không đổi RPC ghi.
 - AC-114-8: Khung Đang chờ và Đối chiếu có đủ loading / empty / error / offline; trạng thái luôn có chữ; chuyển động chỉ 120/200 ms và tắt khi `prefers-reduced-motion`.
+- AC-114-9 [bổ sung 02/12/2026, người dùng chọn phương án A trong chat]: Thân ba bước là form riêng của khu theo đúng mẫu duyệt (`public/js/tc_flow_linen.js`): không mã QR, không dòng vai trò/phiên/thu hồi khẩn của màn trạm; giữ đủ chức năng màn trạm cũ (thêm dòng bằng quét/gõ tên loại, Lấy cân qua agent cân, kg gõ tay phải xác nhận, quy đổi chiếc ↔ kg, lệch > 15 % phải ghi chú, cân tổng của xe, nhiễm theo dòng, in biên nhận; lô tại viện / thuê ngoài, hóa chất theo định mức, hoàn tất có sấy, số thực tế, lý do lệch định mức, Đạt / Không đạt, Giặt lại; cấp phát Trả sau giặt / Cấp mới, chưa trả, tồn khoa, định mức, người nhận quét thẻ hoặc ký cảm ứng, in biên nhận). Ghi qua RPC trạm hiện có (`linen.collect`, `laundry.start`, `laundry.complete`, `linen.issue`) bằng phiên thẻ của trạm trong khung, `X-Idempotency-Key` giữ nguyên khi gửi lại. Đây là ngoại lệ có chủ đích của nguyên tắc "khung không chép màn trạm" (A-158) cho khu Giặt là; màn trạm `/app/station` giữ nguyên, hủy đồ vải vẫn trên Desk.
+- AC-114-10: Chân rail của khu có nút Thông báo kèm số chưa đọc của trạm; bấm mở danh sách thông báo của trạm ngay trong khung.
 
 ### FEAT-115 Khu Chất thải y tế trong giao diện người dùng [A-172]
 
