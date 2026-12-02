@@ -404,10 +404,13 @@ class TcFlowPage {
 		const stepper = document.createElement("ol");
 		stepper.className = "tcf-stepper";
 		title.after(stepper);
+		// thẻ giao nhận của khu Giặt là: dưới ô quét và khung phiên, ngay trên màn làm việc (ô quét luôn trên cùng)
 		const hand = document.createElement("div");
 		hand.className = "tcf-linen-hand";
 		hand.hidden = true;
-		stepper.after(hand);
+		const work = host.root.querySelector(".tc-work");
+		if (work) work.before(hand);
+		else stepper.after(hand);
 	}
 
 	async leave() {
@@ -1926,7 +1929,10 @@ class TcFlowPage {
 		if (key === "issue")
 			return (board.issue || []).map((row) => ({
 				title: row.department_name,
-				detail: __("{0} pieces not returned", [row.unreturned]),
+				detail:
+					row.unreturned > 0
+						? __("{0} pieces not returned", [row.unreturned])
+						: __("Department stock below the minimum"),
 				tone: row.below_min ? "fail" : "warn",
 				text: row.below_min ? __("Below minimum") : __("Waiting for issue"),
 			}));

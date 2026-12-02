@@ -153,6 +153,9 @@ class TestTcFlowShell(FrappeTestCase):
 			"Linen Reconciliation",
 		):
 			self.assertIn(text, source)
+		# thẻ giao nhận đặt trên màn làm việc, dưới ô quét của trạm (ô quét luôn trên cùng)
+		self.assertIn('querySelector(".tc-work")', source)
+		self.assertIn("work.before(hand)", source)
 		# thanh tab riêng của trạm đồ vải ẩn trong khung: rail là chỗ chuyển bước duy nhất
 		self.assertIn(".tcf .tc-linen-tabs", css)
 		# số việc chờ ở rail chỉ là con số, có chữ cho trình đọc màn hình
