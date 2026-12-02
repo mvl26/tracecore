@@ -18,6 +18,8 @@
 
 > **Amendment A-167 (2026-11-30):** đáp ứng hồ sơ thầu "Phần số 2" (SRS v1.13) → **FEAT-103..113** chia 3 đợt (xem mục "Đợt A-167" ở §3). Amendment giờ máy khách 13/11/2026 đánh lại số A-168.
 > **Amendment A-171 (2026-12-02):** khu Giặt là – Đồ vải trên Page `tc-flow` cho R07 (thẻ vai trò, rail ba bước + Đối chiếu, thẻ giao nhận, việc đang chờ; thân là màn trạm đồ vải hiện có; RPC chỉ đọc `tracecore.v1.linen_board.*`) → **FEAT-114** (module Linen + UI, ngoài sprint), FR-M9-46, SCR-81. Số FEAT bắt đầu từ 114 vì FEAT-109..113 đã đặt cho đợt A-167.
+
+> **Amendment A-172 (2026-12-02):** khu Chất thải y tế trên Page `tc-flow` cho R07 (thẻ vai trò, rail ba bước + Theo dõi túi bị giữ / chờ chứng từ CTNH, thẻ giao nhận, việc đang chờ; thân là màn trạm chất thải hiện có; RPC chỉ đọc `tracecore.v1.waste_board.today`) → **FEAT-115** (module Waste + UI, ngoài sprint), FR-M9-47, SCR-82.
 > Thuật ngữ kỹ thuật giữ tiếng Anh (DocType, RPC, hook, Page, PWA…); nội dung tiếng Việt.
 
 ## 1. Overview
@@ -404,6 +406,23 @@ Quy ước: **FEAT-NNN** bất biến (không đánh số lại, bỏ = tombston
 - AC-114-6: Chỉ R07, R02, R01, System Manager gọi được `linen_board.*`; R08 và tài khoản khác bị từ chối (403).
 - AC-114-7: Mọi thao tác ghi vẫn qua RPC trạm đồ vải hiện có (phiên thẻ, `@idempotent`, `client_ts`); không DocType mới, không đổi RPC ghi.
 - AC-114-8: Khung Đang chờ và Đối chiếu có đủ loading / empty / error / offline; trạng thái luôn có chữ; chuyển động chỉ 120/200 ms và tắt khi `prefers-reduced-motion`.
+
+### FEAT-115 Khu Chất thải y tế trong giao diện người dùng [A-172]
+
+| FEAT | Mô tả | FR | SCR |
+| --- | --- | --- | --- |
+| FEAT-115 | Thẻ vai trò Chất thải y tế trên trang chọn vai trò của Page `tc-flow`; chọn trạm WASTE rồi quét thẻ thì mở trạm trong khung (`?station=<mã>`) với rail "Luồng công việc" Thu gom tại khoa / Nhập kho lưu giữ tạm / Bàn giao đơn vị xử lý và "Theo dõi" Túi bị giữ, Chờ chứng từ CTNH, stepper ba bước, thẻ giao nhận, khung Đang chờ. Bấm bước đổi màn của `WasteStation` (collect / store / handover). RPC chỉ đọc `tracecore.v1.waste_board.today` (dịch vụ `tracecore.waste.board`). Không DocType mới, không sửa RPC ghi. | FR-M9-47 | SCR-82 |
+
+#### Acceptance criteria FEAT-115 [A-172] (EARS)
+
+- AC-115-1: Khi tài khoản có ít nhất một trạm chức năng WASTE, trang chọn vai trò phải hiện thẻ Chất thải y tế với ô chọn trạm và nút "Quét thẻ vào chất thải"; bấm nút phải mở trạm trong cùng khung `/app/tracecore/home?station=<mã>` ở bước Thu gom tại khoa. Tài khoản không có trạm WASTE thì không thấy thẻ; trạm WASTE không nằm trong rail trạm của kỹ thuật viên.
+- AC-115-2: Khi đang ở khu Chất thải, rail phải có ba bước Thu gom tại khoa, Nhập kho lưu giữ tạm, Bàn giao đơn vị xử lý và nhóm Theo dõi Túi bị giữ, Chờ chứng từ CTNH; bấm một bước phải đổi màn của trạm chất thải tương ứng mà không tải lại trang; thanh tab riêng của trạm ẩn; stepper ba bước có ✓ và chữ cho bước đã qua.
+- AC-115-3: Mỗi bước phải hiện thẻ giao nhận: bên giao, bên nhận và chứng từ sinh ra (Phiếu thu gom + mã túi + biên nhận; túi Đang lưu giữ; Phiếu bàn giao + chi phí).
+- AC-115-4: Khung Đang chờ phải hiện từ dữ liệu thật: Thu gom = phiếu thu gom đã ghi sổ hôm nay (khoa, giờ, số túi, kg, chữ "Chưa biên nhận" khi khoa chưa quét thẻ); Nhập kho = túi Đã thu gom chưa nhập kho và túi Đang lưu giữ sắp quá hạn hoặc quá hạn (chữ, quá hạn trước); Bàn giao = tồn kho theo loại (số túi, kg, số túi quá hạn). Rail hiện số việc đang chờ của từng mục, chỉ con số.
+- AC-115-5: Theo dõi Túi bị giữ liệt kê túi trạng thái Bị giữ (mã, loại, khoa, ghi chú, kg); Chờ chứng từ CTNH liệt kê phiếu bàn giao đã ghi sổ có `document_pending` (mã, đơn vị, ngày giao, số ngày chờ); mỗi mục có nút mở danh sách trên Desk.
+- AC-115-6: Chỉ R07, R02, R01, System Manager gọi được `waste_board.*`; R08 và tài khoản khác bị từ chối (403).
+- AC-115-7: Mọi thao tác ghi vẫn qua RPC trạm chất thải hiện có (phiên thẻ, `@idempotent`, `client_ts`); không DocType mới, không đổi RPC ghi.
+- AC-115-8: Khung Đang chờ và Theo dõi có đủ loading / empty / error / offline; trạng thái luôn có chữ; chuyển động chỉ 120/200 ms và tắt khi `prefers-reduced-motion`.
 
 ### Đợt A-167 — Đáp ứng hồ sơ thầu "Phần số 2" (SRS v1.13) [A-167]
 
