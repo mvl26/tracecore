@@ -885,3 +885,341 @@ output.tcf-input {
 		animation: none !important;
 	}
 }
+
+/* ---- khu Giặt là – Đồ vải (FEAT-114, A-171, SCR-81): ít màu, trạng thái là chấm nhỏ kèm chữ ---- */
+.tcf-role-linen {
+	border-top-color: var(--tc-accent);
+}
+
+.tcf-role .tcf-role-steps {
+	flex: none;
+	padding-top: var(--tc-sp-2);
+	border-top: var(--tc-bw-hair) dashed var(--tc-line);
+	color: var(--tc-text-muted);
+	font-size: var(--tc-fs-md);
+}
+
+/* rail của khu là chỗ chuyển bước duy nhất: ẩn thanh tab riêng của trạm đồ vải */
+.tcf .tc-linen-tabs {
+	display: none !important;
+}
+
+.tcf-work {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr);
+	align-items: start;
+}
+
+.tcf-work.tcf-work-wait {
+	grid-template-columns: minmax(0, 1fr) calc(var(--tc-rail-w) * 1.2);
+}
+
+.tcf-linen-wait {
+	position: sticky;
+	top: 0;
+	display: flex;
+	flex-direction: column;
+	gap: var(--tc-sp-3);
+	margin: var(--tc-sp-5) var(--tc-sp-5) var(--tc-sp-5) 0;
+	padding: var(--tc-sp-4);
+	border: var(--tc-bw-hair) solid var(--tc-line);
+	border-radius: var(--tc-r-xl);
+	background: var(--tc-card);
+}
+
+.tcf-linen-wait-head {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: var(--tc-sp-2);
+}
+
+.tcf-linen-wait-head h3 {
+	margin: 0;
+	color: var(--tc-text-heading);
+	font-size: var(--tc-fs-xl);
+}
+
+.tcf-wait {
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.tcf-wait li {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: var(--tc-sp-2);
+	padding: var(--tc-sp-3) 0;
+	border-top: var(--tc-bw-hair) solid var(--tc-border-row);
+}
+
+.tcf-wait li:first-child {
+	border-top: 0;
+}
+
+.tcf-wait small {
+	display: block;
+	color: var(--tc-text-muted);
+	font-size: var(--tc-fs-md);
+}
+
+.tcf-dot {
+	display: inline-flex;
+	align-items: center;
+	gap: var(--tc-sp-1-5);
+	color: var(--tc-text-2);
+	font-size: var(--tc-fs-md);
+	white-space: nowrap;
+}
+
+.tcf-dot::before {
+	content: "";
+	width: var(--tc-sp-2);
+	height: var(--tc-sp-2);
+	border-radius: var(--tc-r-full);
+	background: var(--tc-neutral);
+}
+
+.tcf-dot[data-tone="pass"] {
+	color: var(--tc-pass-text);
+}
+
+.tcf-dot[data-tone="pass"]::before {
+	background: var(--tc-pass);
+}
+
+.tcf-dot[data-tone="fail"] {
+	color: var(--tc-fail-text);
+	font-weight: var(--tc-fw-bold);
+}
+
+.tcf-dot[data-tone="fail"]::before {
+	background: var(--tc-fail);
+}
+
+.tcf-dot[data-tone="warn"] {
+	color: var(--tc-warn-text);
+}
+
+.tcf-dot[data-tone="warn"]::before {
+	background: var(--tc-warn);
+}
+
+.tcf-dot[data-tone="info"] {
+	color: var(--tc-info-text);
+}
+
+.tcf-dot[data-tone="info"]::before {
+	background: var(--tc-info);
+}
+
+.tcf-nav-group {
+	margin: var(--tc-sp-3) var(--tc-sp-4) var(--tc-sp-1);
+	color: var(--tc-text-muted);
+	font-size: var(--tc-fs-sm);
+	font-weight: var(--tc-fw-bold);
+	letter-spacing: var(--tc-ls-code);
+	text-transform: uppercase;
+}
+
+.tcf-nav-step {
+	display: grid;
+	grid-template-columns: var(--tc-sp-8) minmax(0, 1fr) auto;
+	align-items: center;
+	gap: var(--tc-sp-2);
+}
+
+.tcf-nav-step[aria-current] {
+	border-left-color: var(--tc-accent);
+}
+
+.tcf-nav-num {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	width: var(--tc-sp-7);
+	height: var(--tc-sp-7);
+	border: var(--tc-bw-med) solid var(--tc-line);
+	border-radius: var(--tc-r-full);
+	background: var(--tc-card);
+	color: var(--tc-text-2);
+	font-size: var(--tc-fs-md);
+	font-weight: var(--tc-fw-regular);
+}
+
+.tcf-nav-step[aria-current] .tcf-nav-num {
+	border-color: var(--tc-accent);
+	color: var(--tc-text);
+}
+
+.tcf-nav-count {
+	min-width: var(--tc-count-min);
+	padding: 0 var(--tc-sp-2);
+	border-radius: var(--tc-r-full);
+	background: var(--tc-zebra);
+	color: var(--tc-text-2);
+	font-size: var(--tc-fs-sm);
+	font-weight: var(--tc-fw-regular);
+	text-align: center;
+}
+
+.tcf-stepper-linen .tcf-step[data-state="done"] {
+	background: var(--tc-card);
+}
+
+.tcf-stepper-linen .tcf-step[data-state="current"] {
+	border-color: var(--tc-accent);
+	background: var(--tc-accent);
+}
+
+.tcf-stepper-linen .tcf-step-mark {
+	font-weight: var(--tc-fw-bold);
+}
+
+.tcf-linen-hand {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+	align-items: center;
+	gap: var(--tc-sp-4);
+	margin: 0 0 var(--tc-sp-4);
+	padding: var(--tc-sp-3) var(--tc-sp-4);
+	border: var(--tc-bw-hair) solid var(--tc-line);
+	border-radius: var(--tc-r-xl);
+	background: var(--tc-card);
+}
+
+.tcf-linen-hand:empty {
+	display: none;
+}
+
+.tcf-hand-party {
+	display: flex;
+	align-items: center;
+	gap: var(--tc-sp-3);
+	min-width: 0;
+}
+
+.tcf-hand-to {
+	flex-direction: row-reverse;
+	text-align: right;
+}
+
+.tcf-hand-party b,
+.tcf-hand-party small {
+	display: block;
+}
+
+.tcf-hand-party small {
+	color: var(--tc-text-muted);
+	font-size: var(--tc-fs-md);
+}
+
+.tcf-hand-party .tcf-hand-role {
+	font-size: var(--tc-fs-sm);
+	letter-spacing: var(--tc-ls-code);
+	text-transform: uppercase;
+}
+
+.tcf-hand-ava {
+	display: flex;
+	flex: none;
+	align-items: center;
+	justify-content: center;
+	width: var(--tc-touch-min);
+	height: var(--tc-touch-min);
+	border-radius: var(--tc-r-full);
+	background: var(--tc-soft);
+	color: var(--tc-primary);
+}
+
+.tcf-ico {
+	width: var(--tc-sp-5);
+	height: var(--tc-sp-5);
+	fill: none;
+	stroke: currentColor;
+	stroke-linecap: round;
+	stroke-linejoin: round;
+	stroke-width: 1.8;
+}
+
+.tcf-hand-doc {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	gap: var(--tc-sp-1);
+}
+
+.tcf-hand-line {
+	color: var(--tc-primary);
+	font-size: var(--tc-fs-2xl);
+	line-height: var(--tc-lh-tight);
+}
+
+.tcf-hand-chip {
+	padding: var(--tc-sp-1) var(--tc-sp-3);
+	border: var(--tc-bw-hair) solid var(--tc-line);
+	border-radius: var(--tc-r-full);
+	background: var(--tc-bg);
+	font-size: var(--tc-fs-md);
+	text-align: center;
+}
+
+.tcf-zonebar-linen {
+	background: var(--tc-accent);
+}
+
+.tcf-table .tcf-num {
+	text-align: right;
+}
+
+.tcf-link-btn {
+	display: inline-flex;
+	align-items: center;
+	text-decoration: none;
+}
+
+/* chuyển động: 200 ms khi đổi bước, tắt khi người dùng chọn giảm chuyển động */
+@keyframes tcf-in {
+	from {
+		opacity: 0;
+		transform: translateY(var(--tc-sp-1-5));
+	}
+	to {
+		opacity: 1;
+		transform: none;
+	}
+}
+
+@media (prefers-reduced-motion: no-preference) {
+	.tcf-anim {
+		animation: tcf-in var(--tc-dur-base) var(--tc-ease) backwards;
+	}
+
+	.tcf-nav-step,
+	.tcf-nav-num {
+		transition: background-color var(--tc-dur-fast) var(--tc-ease),
+			border-color var(--tc-dur-fast) var(--tc-ease);
+	}
+}
+
+@media (max-width: 1180px) {
+	.tcf-work.tcf-work-wait {
+		grid-template-columns: minmax(0, 1fr);
+	}
+
+	.tcf-linen-wait {
+		position: static;
+		margin: 0 var(--tc-sp-5) var(--tc-sp-5);
+	}
+
+	.tcf-linen-hand {
+		grid-template-columns: minmax(0, 1fr);
+	}
+
+	.tcf-hand-to {
+		flex-direction: row;
+		text-align: left;
+	}
+}

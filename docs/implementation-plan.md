@@ -17,6 +17,7 @@
 > **Amendment A-162 (2026-11-13):** khu Trưởng khoa KSNK trên Page `tc-flow` (7 mục của prototype #17, RPC chỉ đọc `tracecore.v1.lead.*`, duyệt ghi đè qua RPC hiện có) → **FEAT-102** (module Admin Reports + UI, ngoài sprint), FR-M9-33, SCR-73. Thẻ Trưởng khoa KSNK không còn chuyển sang `/app/tracecore`. Người dùng yêu cầu ngày 13/11/2026; chủ đầu tư chưa xác nhận.
 
 > **Amendment A-167 (2026-11-30):** đáp ứng hồ sơ thầu "Phần số 2" (SRS v1.13) → **FEAT-103..113** chia 3 đợt (xem mục "Đợt A-167" ở §3). Amendment giờ máy khách 13/11/2026 đánh lại số A-168.
+> **Amendment A-171 (2026-12-02):** khu Giặt là – Đồ vải trên Page `tc-flow` cho R07 (thẻ vai trò, rail ba bước + Đối chiếu, thẻ giao nhận, việc đang chờ; thân là màn trạm đồ vải hiện có; RPC chỉ đọc `tracecore.v1.linen_board.*`) → **FEAT-114** (module Linen + UI, ngoài sprint), FR-M9-46, SCR-81. Số FEAT bắt đầu từ 114 vì FEAT-109..113 đã đặt cho đợt A-167.
 > Thuật ngữ kỹ thuật giữ tiếng Anh (DocType, RPC, hook, Page, PWA…); nội dung tiếng Việt.
 
 ## 1. Overview
@@ -386,6 +387,23 @@ Quy ước: **FEAT-NNN** bất biến (không đánh số lại, bỏ = tombston
 - AC-102-7: Khi người dùng mở Nhân sự và chứng chỉ, hệ thống phải hiện nhân viên đang làm có chứng chỉ hoặc năng lực trạm với chứng chỉ, hạn gần nhất, trạm được làm và tình trạng Đạt / Sắp hết N ngày / Hết hạn / Chưa có chứng chỉ.
 - AC-102-8: Khi người dùng mở Sổ tiệt khuẩn điện tử, hệ thống phải hiện các mẻ của máy và ngày đã chọn (giờ, chương trình, tham số, chỉ thị, số gói, người vận hành, giải phóng) và mở báo cáo Sterilization Log cùng bộ lọc để xuất PDF / Excel.
 - AC-102-9: Chỉ R01, R02, System Manager mở được các RPC `lead.*`; mỗi mục có đủ loading / empty / error / offline.
+
+### FEAT-114 Khu Giặt là – Đồ vải trong giao diện người dùng [A-171]
+
+| FEAT | Mô tả | FR | SCR |
+| --- | --- | --- | --- |
+| FEAT-114 | Thẻ vai trò Giặt là – Đồ vải trên trang chọn vai trò của Page `tc-flow`; chọn trạm LINEN rồi quét thẻ thì mở trạm trong khung (`?station=<mã>`) với rail "Luồng công việc" Thu gom đồ bẩn / Lô giặt / Cấp phát và "Theo dõi" Đối chiếu thu – trả – hủy, stepper ba bước, thẻ giao nhận, khung Đang chờ. Bấm bước đổi màn của `LinenStation` (collect / laundry / issue). RPC chỉ đọc `tracecore.v1.linen_board.today` và `tracecore.v1.linen_board.reconcile` (dịch vụ `tracecore.linen.board`, dùng lại `linen.reconcile`). Không DocType mới, không sửa RPC ghi. | FR-M9-46 | SCR-81 |
+
+#### Acceptance criteria FEAT-114 [A-171] (EARS)
+
+- AC-114-1: Khi tài khoản có ít nhất một trạm chức năng LINEN, trang chọn vai trò phải hiện thẻ Giặt là – Đồ vải với ô chọn trạm và nút "Quét thẻ vào nhà giặt"; bấm nút phải mở trạm trong cùng khung `/app/tracecore/home?station=<mã>` ở bước Thu gom đồ bẩn. Tài khoản không có trạm LINEN thì không thấy thẻ.
+- AC-114-2: Khi đang ở khu Giặt là, rail phải có ba bước Thu gom đồ bẩn, Lô giặt, Cấp phát và nhóm Theo dõi Đối chiếu thu – trả – hủy; bấm một bước phải đổi màn của trạm đồ vải tương ứng mà không tải lại trang; thanh tab riêng của trạm ẩn; stepper ba bước có ✓ và chữ cho bước đã qua.
+- AC-114-3: Mỗi bước phải hiện thẻ giao nhận: bên giao, bên nhận và chứng từ sinh ra (Phiếu thu gom; Lô giặt; Phiếu cấp đồ vải).
+- AC-114-4: Khung Đang chờ phải hiện từ dữ liệu thật: Thu gom = phiếu thu gom đã ghi sổ hôm nay (khoa, giờ, số chiếc, kg, có/không nhiễm); Lô giặt = lô Đang chạy và lô Không đạt chưa có lô giặt lại; Cấp phát = khoa còn đồ vải chưa trả, ghi chữ "Dưới tối thiểu" khi tồn khoa dưới định mức. Rail hiện số việc đang chờ của từng mục, chỉ con số.
+- AC-114-5: Khi người dùng mở Đối chiếu thu – trả – hủy và chọn tháng, hệ thống phải hiện theo khoa thu, trả, hủy, chênh lệch, %; lớn hơn 5 % ghi "Vượt 5 %" (BRU-LIN-004); có nút mở báo cáo Linen Reconciliation cùng kỳ.
+- AC-114-6: Chỉ R07, R02, R01, System Manager gọi được `linen_board.*`; R08 và tài khoản khác bị từ chối (403).
+- AC-114-7: Mọi thao tác ghi vẫn qua RPC trạm đồ vải hiện có (phiên thẻ, `@idempotent`, `client_ts`); không DocType mới, không đổi RPC ghi.
+- AC-114-8: Khung Đang chờ và Đối chiếu có đủ loading / empty / error / offline; trạng thái luôn có chữ; chuyển động chỉ 120/200 ms và tắt khi `prefers-reduced-motion`.
 
 ### Đợt A-167 — Đáp ứng hồ sơ thầu "Phần số 2" (SRS v1.13) [A-167]
 

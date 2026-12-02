@@ -99,6 +99,66 @@ class TestTcFlowShell(FrappeTestCase):
 		self.assertEqual(out["modes"], ["dept", "ktv", "ktv"])
 		self.assertEqual(out["labels"][:2], ["T1 Receiving", "T2 Wash"])
 
+	def test_linen_workspace_helpers(self):
+		"""FEAT-114 (A-171, AC-114-1, AC-114-2, AC-114-3): trạm LINEN, ba bước và thẻ giao nhận của khu Giặt là."""
+		out = run(
+			self,
+			"""emit({
+				linen: TcFlow.linenStations(stations).map((s) => s.name),
+				mode: TcFlow.mode(stations[3]),
+				ktv: TcFlow.ktvStations(stations).map((s) => s.name),
+				steps: TcFlow.LINEN_STEPS.map((s) => s.key),
+				side: TcFlow.LINEN_SIDE.key,
+				states: TcFlow.linenSteps("laundry").map((s) => s.state),
+				fromSide: TcFlow.linenSteps("reconcile").map((s) => s.state),
+				hand: [...TcFlow.LINEN_STEPS, TcFlow.LINEN_SIDE].every(
+					(s) => s.label && s.giver.length === 2 && s.taker.length === 2 && s.doc
+				),
+				find: TcFlow.linenStep("issue").label,
+				unknown: TcFlow.linenStep("nope").key,
+			});""",
+		)
+		self.assertEqual(out["linen"], ["TR-020"])
+		self.assertEqual(out["mode"], "linen")
+		self.assertNotIn("TR-020", out["ktv"])
+		self.assertEqual(out["steps"], ["collect", "laundry", "issue"])
+		self.assertEqual(out["side"], "reconcile")
+		self.assertEqual(out["states"], ["done", "current", "todo"])
+		self.assertEqual(out["fromSide"], ["todo", "todo", "todo"])
+		self.assertTrue(out["hand"])
+		self.assertEqual(out["find"], "Issue linen")
+		self.assertEqual(out["unknown"], "collect")
+
+	def test_linen_workspace_is_wired_into_the_page(self):
+		"""FEAT-114 (A-171): thẻ vai trò, khung giao nhận, Đang chờ, Đối chiếu; thân bước là màn trạm đồ vải."""
+		html = (PAGE_DIR / "tc_flow.html").read_text(encoding="utf-8")
+		css = (PAGE_DIR / "tc_flow.css").read_text(encoding="utf-8")
+		source = (PAGE_DIR / "tc_flow.js").read_text(encoding="utf-8")
+		for text in (
+			"tcf-role-linen",
+			'id="tcf-linen-station"',
+			'data-mode="linen"',
+			"tcf-linen-frame",
+			"tcf-linen-hand",
+			"tcf-linen-wait",
+			"tcf-linen-rec",
+			'data-action="tcf-linen-rec-refresh"',
+		):
+			self.assertIn(text, html)
+		for text in (
+			'"tracecore.v1.linen_board.today"',
+			'"tracecore.v1.linen_board.reconcile"',
+			'"linen-mode"',
+			"TcFlow.linenStations(this.catalog)",
+			"Linen Reconciliation",
+		):
+			self.assertIn(text, source)
+		# thanh tab riêng của trạm đồ vải ẩn trong khung: rail là chỗ chuyển bước duy nhất
+		self.assertIn(".tcf .tc-linen-tabs", css)
+		# số việc chờ ở rail chỉ là con số, có chữ cho trình đọc màn hình
+		self.assertIn("tcf-nav-count", source)
+		self.assertIn("items waiting", source)
+
 	def test_stepper_marks_done_and_current_steps(self):
 		out = run(self, """emit(TcFlow.stepper(stations, "TR-005"));""")
 		self.assertEqual([step["no"] for step in out], [1, 2, 5, 8])
