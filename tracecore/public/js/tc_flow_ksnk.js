@@ -142,8 +142,10 @@ const TcFlowKsnk = {
 	resultLabel(state) {
 		if (state.result === "Fail" && state.critical)
 			return { tone: "fail", label: __("Fail — critical item") };
-		if (state.result === "Fail") return { tone: "fail", label: __("Fail") };
-		if (state.result === "Pass") return { tone: "pass", label: __("Pass") };
+		if (state.result === "Fail")
+			return { tone: "fail", label: __("Fail", null, "Audit Session") };
+		if (state.result === "Pass")
+			return { tone: "pass", label: __("Pass", null, "Audit Session") };
 		return { tone: "neutral", label: __("Not scored yet") };
 	},
 
@@ -505,29 +507,42 @@ class TcKsnkArea {
 
 	// ---- vòng đời ----
 	// dữ liệu khu đã nạp cùng trang chọn vai trò: dùng lại, không gọi lần nữa
+	// Khu đang chờ dữ liệu (mở thẳng bằng địa chỉ) thì vẽ tiếp ngay; lần nạp riêng đang chạy không còn hiệu lực.
 	adopt(data) {
+		const waiting = this.state !== "ready" && Boolean(this.page.ksnk);
+		this.turn = (this.turn || 0) + 1;
 		this.data = data;
 		this.state = "ready";
+		if (waiting) this.settle();
+	}
+
+	// đặt khu/mục theo dữ liệu đã có rồi vẽ cả khung
+	settle() {
+		const place = TcFlowKsnk.resolve(this.data, this.area, this.item);
+		this.area = place.area;
+		this.item = place.item;
+		this.page.ksnk = this.area;
+		this.page.setAddress(null);
+		this.page.render();
+		this.openItem();
 	}
 
 	async load() {
+		const turn = (this.turn = (this.turn || 0) + 1);
 		this.state = "loading";
-		this.refresh();
+		this.page.render(); // pane hiện ngay với trạng thái đang tải
 		try {
 			const result = await this.page.get(TC_KSNK.areas);
+			if (turn !== this.turn) return;
 			this.data = result || { areas: [] };
 			this.state = "ready";
-			const place = TcFlowKsnk.resolve(this.data, this.area, this.item);
-			this.area = place.area;
-			this.item = place.item;
-			this.page.ksnk = this.area;
-			this.page.setAddress(null);
 		} catch (error) {
+			if (turn !== this.turn) return;
 			this.state = "error";
 			this.error = error;
+			return this.page.render();
 		}
-		this.page.render();
-		this.openItem();
+		this.settle();
 	}
 
 	// số việc chờ và Việc hôm nay đổi sau mỗi thao tác ghi: nạp lại ngầm, không xóa màn

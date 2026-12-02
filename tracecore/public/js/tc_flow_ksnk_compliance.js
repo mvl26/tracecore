@@ -323,11 +323,11 @@ window.TcKsnkPanels["ghi-phieu"] = {
 				scored
 					? `<div class="tck-answer">${button(
 							"Pass",
-							`✓ ${area.esc(__("Pass"))}`
-					  )}${button("Fail", `✕ ${area.esc(__("Fail"))}`)}${button(
-							"N/A",
-							area.esc(__("N/A", null, "Audit Answer"))
-					  )}</div>`
+							`✓ ${area.esc(__("Pass", null, "Audit Session"))}`
+					  )}${button(
+							"Fail",
+							`✕ ${area.esc(__("Fail", null, "Audit Session"))}`
+					  )}${button("N/A", area.esc(__("N/A", null, "Audit Answer")))}</div>`
 					: ""
 			}
 			${
@@ -698,8 +698,8 @@ window.TcKsnkPanels["ve-sinh-tay"] = {
 			<div class="tlw-field"><span>${area.esc(__("Gloves instead of hand hygiene"))}</span>${area.seg(
 			"glove",
 			[
-				["0", __("No")],
-				["1", __("Yes")],
+				["0", __("No", null, "Hand Hygiene Opportunity")],
+				["1", __("Yes", null, "Hand Hygiene Opportunity")],
 			],
 			form.glove || "0"
 		)}</div>

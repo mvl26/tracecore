@@ -13057,3 +13057,7 @@ Suggested non-conformances ({0}),Đề nghị mở NC ({0})
 {0} chemical items to choose a source for or vendor licenses expired,{0} mặt hàng hóa chất chờ chọn nguồn hoặc đơn vị thuê ngoài hết hạn giấy phép
 Reason,Lý do
 Audit,Phiếu
+Pass,Đạt,Audit Session
+Fail,Không đạt,Audit Session
+Yes,Có,Hand Hygiene Opportunity
+No,Không,Hand Hygiene Opportunity
