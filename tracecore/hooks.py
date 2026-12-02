@@ -156,6 +156,9 @@ page_js = {
 		"public/js/tc_flow_lead.js",
 		"public/js/tc_flow_linen.js",
 		"public/js/tc_flow_waste.js",
+		# FEAT-116 (A-173): khu KSNK trên trang home — khung (Việc hôm nay, rail, phiên thẻ AUDIT) và khu Giám sát tuân thủ
+		"public/js/tc_flow_ksnk.js",
+		"public/js/tc_flow_ksnk_compliance.js",
 	],
 }
 

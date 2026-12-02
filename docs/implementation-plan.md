@@ -20,6 +20,8 @@
 > **Amendment A-171 (2026-12-02):** khu Giặt là – Đồ vải trên Page `tc-flow` cho R07 (thẻ vai trò, rail ba bước + Đối chiếu, thẻ giao nhận, việc đang chờ; thân là màn trạm đồ vải hiện có; RPC chỉ đọc `tracecore.v1.linen_board.*`) → **FEAT-114** (module Linen + UI, ngoài sprint), FR-M9-46, SCR-81. Số FEAT bắt đầu từ 114 vì FEAT-109..113 đã đặt cho đợt A-167.
 
 > **Amendment A-172 (2026-12-02):** khu Chất thải y tế trên Page `tc-flow` cho R07 (thẻ vai trò, rail ba bước + Theo dõi túi bị giữ / chờ chứng từ CTNH, thẻ giao nhận, việc đang chờ; thân là màn trạm chất thải hiện có; RPC chỉ đọc `tracecore.v1.waste_board.today`) → **FEAT-115** (module Waste + UI, ngoài sprint), FR-M9-47, SCR-82.
+
+> **Amendment A-173 (2026-12-02):** phần thao tác KSNK toàn viện chuyển sang trang home thành năm khu trên Page `tc-flow` (Việc hôm nay, mục làm việc, màn phẳng riêng; RPC chỉ đọc `tracecore.v1.ksnk.areas`), Page `tc-ksnk` chỉ xem → **FEAT-116..121** (UI, ngoài sprint, làm lần lượt), FR-M9-48, SCR-83, SCR-84.
 > Thuật ngữ kỹ thuật giữ tiếng Anh (DocType, RPC, hook, Page, PWA…); nội dung tiếng Việt.
 
 ## 1. Overview
@@ -426,6 +428,37 @@ Quy ước: **FEAT-NNN** bất biến (không đánh số lại, bỏ = tombston
 - AC-115-7: Mọi thao tác ghi vẫn qua RPC trạm chất thải hiện có (phiên thẻ, `@idempotent`, `client_ts`); không DocType mới, không đổi RPC ghi.
 - AC-115-8: Khung Đang chờ và Theo dõi có đủ loading / empty / error / offline; trạng thái luôn có chữ; chuyển động chỉ 120/200 ms và tắt khi `prefers-reduced-motion`.
 - AC-115-9 [bổ sung 02/12/2026, người dùng yêu cầu "làm lại chất thải" như khu Giặt là]: Thân ba bước là form riêng của khu (`public/js/tc_flow_waste.js`): không mã QR, không dòng vai trò/phiên của màn trạm; giữ đủ chức năng màn trạm cũ — Thu gom: quét thẻ người giao (khoa lấy từ thẻ), quét/gõ tên loại để thêm dòng, số túi, Lấy cân, kg gõ tay phải xác nhận, chỉ có cân tổng của xe, phân loại sai kèm ghi chú, in nhãn túi (`label_pdf`), khoa quét thẻ biên nhận, in biên nhận; Nhập kho: quét vị trí `KE-` rồi túi `CT-` hoặc cả phiếu `TG-`, ghi nhiệt độ kho lạnh, bảng tồn và túi sắp quá hạn; Bàn giao: chọn đơn vị còn giấy phép và hợp đồng, thêm theo FIFO hoặc quét túi, bỏ túi, lý do bỏ qua túi cũ, kg bàn giao (cân hoặc gõ tay có xác nhận) với chênh lệch tính ngay trên màn, chứng từ CTNH hoặc "chứng từ gửi sau", biển số xe, đại diện đơn vị ký cảm ứng, chênh lệch vượt ngưỡng cần thẻ + PIN R02 (`verify_approver`, kiểm đủ chứng từ và chữ ký trước khi xin mã duyệt), in phiếu bàn giao. Ghi qua RPC trạm hiện có bằng phiên thẻ của trạm trong khung; màn trạm `/app/station` giữ nguyên; mở túi bị giữ và đính chứng từ vẫn trên Desk.
+
+### FEAT-116..121 Khu KSNK trên trang home [A-173]
+
+Mỗi FEAT một nhánh `feat/FEAT-NNN-<slug>`, TDD, merge `--no-ff` vào develop. FEAT-116 làm khung chung; FEAT-117..120 thêm khu theo cùng khuôn; FEAT-121 làm sau cùng.
+
+| FEAT | Mô tả | FR | SCR |
+| --- | --- | --- | --- |
+| FEAT-116 | Khung khu KSNK trên Page `tc-flow`: registry khu và mục `tracecore.ui.ksnk_work` (vai trò theo màn SCR tương ứng), RPC chỉ đọc `tracecore.v1.ksnk.areas` (khu, mục, số việc chờ, Việc hôm nay theo khu), thẻ khu trên trang chọn vai trò, rail Việc hôm nay + mục, màn phẳng (`public/js/tc_flow_ksnk.js`). Khu **Giám sát tuân thủ**: Ghi phiếu giám sát, Vệ sinh tay theo cơ hội (phiên thẻ trạm AUDIT), Mẫu phiếu & lịch giám sát, Báo cáo tuân thủ & NC, Hóa chất & thuê ngoài. | FR-M9-48, 48.1, 48.2, 48.3 | SCR-83 |
+| FEAT-117 | Khu **KSNK toàn viện**: Cơ cấu KSNK, Kế hoạch & văn bản, Đào tạo & cải tiến, Tự đánh giá QĐ 38, Gói hồ sơ cho đoàn kiểm tra | FR-M9-48.2 | SCR-83 |
+| FEAT-118 | Khu **Giám sát NKBV**: Ca NKBV, Mẫu số ngày (nhập file), Giám sát NKVM, Báo cáo NKBV & điều tra cắt ngang | FR-M9-48.2 | SCR-83 |
+| FEAT-119 | Khu **Vi sinh – Cách ly**: Vi sinh & đa kháng, Lệnh cách ly & phòng, Ổ dịch & khai báo | FR-M9-48.2 | SCR-83 |
+| FEAT-120 | Khu **Môi trường – Nghề nghiệp**: Phơi nhiễm & tiêm chủng, Vệ sinh môi trường, Nước thải y tế (A-153), ATTP & truyền thông | FR-M9-48.2 | SCR-83 |
+| FEAT-121 | Page `tc-ksnk` thành dashboard chỉ xem: bỏ nút ghi trên các màn SCR-47..67, thêm nút "Làm việc ở trang home" mở đúng khu và mục | FR-M9-48.4 | SCR-84 |
+
+#### Acceptance criteria FEAT-116 [A-173] (EARS)
+
+- AC-116-1: Khi tài khoản có quyền ở ít nhất một mục của một khu KSNK, trang chọn vai trò phải hiện nhóm "Kiểm soát nhiễm khuẩn" với thẻ của khu đó (tên, mô tả, danh sách mục, nút "Vào khu …"); khu không có mục được phép thì không hiện thẻ; tài khoản không có quyền KSNK nào thì không thấy nhóm.
+- AC-116-2: Khi người dùng bấm thẻ khu, hệ thống phải mở khu trong cùng khung (`/app/tracecore/home?ksnk=<khu>`) ở mục "Việc hôm nay"; rail có "★ Việc hôm nay" rồi "Mục làm việc", mỗi mục kèm số việc chờ (chỉ con số, không hiện khi bằng 0); bấm mục đổi màn không tải lại trang; nút quay về trang chọn vai trò.
+- AC-116-3: "Việc hôm nay" liệt kê việc của các mục trong khu từ `tracecore_ksnk_todos` và số việc chờ của `tracecore_ksnk_badges` (mục có số chờ mà không có dòng việc thì thêm một dòng "{n} việc chờ"), lỗi trước cảnh báo trước thông tin, mỗi dòng có chữ mức độ và nút "Làm ngay" mở đúng mục; rỗng thì ghi "Không có việc nào cần xử lý hôm nay".
+- AC-116-4: `tracecore.v1.ksnk.areas` (GET, phiên Desk) chỉ trả khu và mục theo vai trò người gọi; tài khoản không có vai trò KSNK nhận danh sách rỗng, không lỗi; một hook lỗi không làm hỏng kết quả.
+- AC-116-5: Ghi phiếu giám sát: chọn trạm AUDIT và quét thẻ trong khu; chọn khoa, chọn mẫu đã duyệt (từ `audit.context`); trả lời từng mục Đạt / Không đạt / Không áp dụng (mục trọng yếu ghi chữ "Trọng yếu"), Không đạt bắt buộc ghi chú; điểm và kết quả tính ngay trên màn theo cách chấm của mẫu; hình thức, vị trí, nghề nghiệp, mã NV được quan sát, đợt thiết bị / vùng vệ sinh / đơn vị suất ăn khi mẫu cần; ghi sổ qua `audit.submit_session` (`@idempotent`, `client_ts`, khóa giữ nguyên khi gửi lại); mẫu "Theo cơ hội" chuyển sang Vệ sinh tay.
+- AC-116-6: Vệ sinh tay theo cơ hội: chọn thời điểm 1–5 rồi hành động Sát khuẩn tay nhanh / Rửa tay / Bỏ lỡ, kỹ thuật, găng thay cho vệ sinh tay, nghề nghiệp giữ cho cơ hội sau; mỗi cơ hội gửi ngay qua `audit.record_opportunity`; số cơ hội và tỷ lệ tuân thủ tính trên màn; Ghi sổ phiếu qua `submit_session` cùng `session_uuid`.
+- AC-116-7: Mẫu phiếu & lịch: thư viện mẫu (mã, phiên bản, trạng thái chữ), chi tiết mẫu và mục; mẫu Nháp sửa và lưu (`save_template`), R01 duyệt (`approve_template`), mẫu đã duyệt tạo phiên bản mới (`new_version`); lịch giám sát kỳ hiện tại với độ phủ theo khoa, tạo/sửa lịch (`save_schedule`). Quyền như SCR-50.
+- AC-116-8: Báo cáo tuân thủ & NC: bộ lọc từ ngày, đến ngày, loại giám sát, mẫu, nghề nghiệp; ô số liệu gọn; bảng theo mẫu và khoa (chữ "Chưa đủ mẫu" khi thiếu cỡ mẫu); vệ sinh tay theo thời điểm; phiếu gợi ý NC với Mở NC / Không mở (lý do bắt buộc) chỉ cho R01/R11 (`open_nc`, `dismiss_nc`). Quyền như SCR-53.
+- AC-116-9: Hóa chất & thuê ngoài: chọn năm/quý; bảng hóa chất theo khoa (lít, chỉ số / 1.000 ngày NB, nguồn); nhập tay có nguồn qua xem trước rồi xác nhận (`manual_preview`, `manual_entry`); nhập file qua hồ sơ ánh xạ cột (`imports.check`, `imports.run`); hai nguồn thì chọn nguồn giữ kèm lý do (`choose_source`); đơn vị thuê ngoài với giấy phép, hợp đồng, lần đánh giá gần nhất, trạng thái chữ. Quyền như SCR-54 (R02, R10, R13 chỉ xem).
+- AC-116-10: Mọi màn có đủ loading / empty / error / offline; lỗi chặn inline theo thứ tự kết quả → lý do → hành động; trạng thái luôn có chữ; chỉ token `--tc-*`; chuyển động chỉ 120/200 ms và tắt khi `prefers-reduced-motion`; chuỗi qua `__()` và có bản dịch `vi.csv`. Page `tc-ksnk` giữ nguyên cho tới FEAT-121.
+
+#### Acceptance criteria FEAT-117..121 [A-173] (EARS)
+
+- AC-117..120-1: Mỗi mục của khu giữ đủ chức năng, quyền và quy tắc của màn SCR tương ứng (SCR-47, 48, 49, 56, 57, 58, 59, 60, 61, 62, 64, 65, 66 phần tự đánh giá và gói hồ sơ, 67), dựng lại theo mẫu duyệt như AC-116-2, AC-116-3, AC-116-10; mã người bệnh luôn che, xem đầy đủ chỉ R01/R11 có lý do + Audit Log.
+- AC-121-1: Page `tc-ksnk` không còn nút ghi; mọi số liệu, danh sách, bộ lọc và xuất báo cáo giữ nguyên; mỗi màn có nút "Làm việc ở trang home" mở `/app/tracecore/home?ksnk=<khu>&item=<mục>`.
 
 ### Đợt A-167 — Đáp ứng hồ sơ thầu "Phần số 2" (SRS v1.13) [A-167]
 
