@@ -42,6 +42,7 @@ const stations = [
 	{ name: "TR-002", label: "T2 Wash", station_no: 2, functions: ["WASH_LOAD", "WASH_UNLOAD"], implemented: true },
 	{ name: "TR-001", label: "Receiving", station_no: 1, functions: ["RECEIVE"], implemented: true },
 	{ name: "TR-020", label: "Linen", station_no: 20, functions: ["LINEN"], implemented: true },
+	{ name: "TR-WST", label: "Waste", station_no: 30, functions: ["WASTE"], implemented: true },
 	{ name: "TR-004", label: "Pack", station_no: 4, functions: ["PACK"], implemented: false },
 	{ name: "TR-005", label: "Sterilize", station_no: 5, functions: ["STERI_LOAD"], implemented: true },
 	{ name: "TR-05B", label: "Release", station_no: 5, functions: ["STERI_UNLOAD"], implemented: true },
@@ -161,6 +162,63 @@ class TestTcFlowShell(FrappeTestCase):
 		# số việc chờ ở rail chỉ là con số, có chữ cho trình đọc màn hình
 		self.assertIn("tcf-nav-count", source)
 		self.assertIn("items waiting", source)
+
+	def test_waste_workspace_helpers(self):
+		"""FEAT-115 (A-172, AC-115-1, AC-115-2, AC-115-3): trạm WASTE, ba bước và Theo dõi của khu Chất thải y tế."""
+		out = run(
+			self,
+			"""emit({
+				waste: TcFlow.wasteStations(stations).map((s) => s.name),
+				mode: TcFlow.mode(stations[4]),
+				ktv: TcFlow.ktvStations(stations).map((s) => s.name),
+				linen: TcFlow.linenStations(stations).map((s) => s.name),
+				steps: TcFlow.WASTE_STEPS.map((s) => s.key),
+				side: TcFlow.WASTE_SIDE.map((s) => s.key),
+				states: TcFlow.wasteSteps("store").map((s) => s.state),
+				fromSide: TcFlow.wasteSteps("held").map((s) => s.state),
+				hand: [...TcFlow.WASTE_STEPS, ...TcFlow.WASTE_SIDE].every(
+					(s) => s.label && s.giver.length === 2 && s.taker.length === 2 && s.doc
+				),
+				find: TcFlow.wasteStep("documents").label,
+				unknown: TcFlow.wasteStep("nope").key,
+			});""",
+		)
+		self.assertEqual(out["waste"], ["TR-WST"])
+		self.assertEqual(out["mode"], "waste")
+		self.assertNotIn("TR-WST", out["ktv"])
+		self.assertEqual(out["linen"], ["TR-020"])
+		self.assertEqual(out["steps"], ["collect", "store", "handover"])
+		self.assertEqual(out["side"], ["held", "documents"])
+		self.assertEqual(out["states"], ["done", "current", "todo"])
+		self.assertEqual(out["fromSide"], ["todo", "todo", "todo"])
+		self.assertTrue(out["hand"])
+		self.assertEqual(out["find"], "Waiting for hazardous waste documents")
+		self.assertEqual(out["unknown"], "collect")
+
+	def test_waste_workspace_is_wired_into_the_page(self):
+		"""FEAT-115 (A-172): thẻ vai trò, thẻ giao nhận, Đang chờ, Theo dõi; thân bước là màn trạm chất thải."""
+		html = (PAGE_DIR / "tc_flow.html").read_text(encoding="utf-8")
+		css = (PAGE_DIR / "tc_flow.css").read_text(encoding="utf-8")
+		source = (PAGE_DIR / "tc_flow.js").read_text(encoding="utf-8")
+		for text in (
+			"tcf-role-waste",
+			'id="tcf-waste-station"',
+			'data-mode="waste"',
+			"tcf-waste-side",
+			'data-action="tcf-waste-side-refresh"',
+		):
+			self.assertIn(text, html)
+		for text in (
+			'"tracecore.v1.waste_board.today"',
+			'"waste-mode"',
+			"TcFlow.wasteStations(this.catalog)",
+			'"tcf-waste-step"',
+			"/app/waste-container?status=Held",
+			"/app/waste-handover?document_pending=1",
+		):
+			self.assertIn(text, source)
+		self.assertIn(".tcf-zonebar-waste", css)
+		self.assertIn(".tcf-role-waste", css)
 
 	def test_stepper_marks_done_and_current_steps(self):
 		out = run(self, """emit(TcFlow.stepper(stations, "TR-005"));""")

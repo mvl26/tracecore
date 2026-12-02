@@ -1223,3 +1223,12 @@ output.tcf-input {
 		text-align: left;
 	}
 }
+
+/* ---- khu Chất thải y tế (FEAT-115, A-172, SCR-82): cùng khung với khu Giặt là; màu khu chỉ ở vạch mảnh ---- */
+.tcf-role-waste {
+	border-top-color: var(--tc-zone-waste);
+}
+
+.tcf-zonebar-waste {
+	background: var(--tc-zone-waste);
+}

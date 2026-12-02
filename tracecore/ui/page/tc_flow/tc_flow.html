@@ -31,6 +31,14 @@
 				<select id="tcf-linen-station" class="tcf-select" disabled></select>
 				<button type="button" class="tcf-btn tcf-btn-wide" data-action="tcf-enter" data-mode="linen" disabled>{%= __("Scan card at the laundry") %}</button>
 			</article>
+			<article class="tcf-role tcf-role-waste" hidden>
+				<h3>{%= __("Medical waste") %}</h3>
+				<p>{%= __("Collect waste at the departments, give the department a receipt, store the bags in the temporary waste store and hand them over to a licensed treatment vendor.") %}</p>
+				<p class="tcf-role-steps">{%= __("Collect → Store → Hand over · Bags on hold, documents") %}</p>
+				<label class="tcf-sr" for="tcf-waste-station">{%= __("Station") %}</label>
+				<select id="tcf-waste-station" class="tcf-select" disabled></select>
+				<button type="button" class="tcf-btn tcf-btn-wide" data-action="tcf-enter" data-mode="waste" disabled>{%= __("Scan card for medical waste") %}</button>
+			</article>
 		</div>
 	</section>
 	<div class="tcf-app" hidden>
@@ -67,6 +75,16 @@
 				</header>
 				<div class="tcf-linen-hand-slot"></div>
 				<div class="tcf-linen-rec-body"></div>
+			</section>
+			<section class="tcf-pane tcf-waste-side" aria-live="polite" hidden>
+				<div class="tcf-zonebar tcf-zonebar-waste" role="presentation"></div>
+				<p class="tcf-crumb"></p>
+				<header class="tcf-title">
+					<h2></h2>
+					<button type="button" class="tcf-btn tcf-btn-secondary" data-action="tcf-waste-side-refresh">{%= __("Refresh") %}</button>
+				</header>
+				<div class="tcf-waste-hand-slot"></div>
+				<div class="tcf-waste-side-body"></div>
 			</section>
 			<section class="tcf-pane tcf-stock" aria-live="polite" hidden>
 				<div class="tcf-zonebar" role="presentation"></div>
