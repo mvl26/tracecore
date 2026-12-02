@@ -1,4 +1,4 @@
-/* global TcFlow, TcFlowLead, TcLinenWork, TcWasteWork */
+/* global TcFlow, TcFlowLead, TcLinenWork, TcWasteWork, TcFlowKsnk, TcKsnkArea */
 // Page tc-flow (A-158): giao diện người dùng cho luồng xử lý dụng cụ — trang chọn vai trò, rail trạm, stepper T1–T8.
 // Khung này không tự ghi nghiệp vụ: thân mỗi trạm là màn của Page station (lớp TraceCoreStation nạp qua TcFlow.kit),
 // nên phiên thẻ, kiểm năng lực, offline, X-Idempotency-Key và client_ts chạy đúng mã hiện có. Khung chỉ đọc thêm
@@ -38,6 +38,8 @@ class TcFlowPage {
 		this.manage = null; // key phân hệ đang mở ở không gian quản lý
 		this.manageLink = null;
 		this.lead = null; // mục đang mở của khu Trưởng khoa KSNK (FEAT-102)
+		this.ksnk = null; // khóa khu KSNK đang mở trên trang home (FEAT-116): program | compliance | hai | micro | env
+		this.ksnkAreas = null; // tracecore.v1.ksnk.areas: thẻ khu trên trang chọn vai trò
 		this.linenStep = "collect"; // bước đang mở của khu Giặt là – Đồ vải (FEAT-114): collect | laundry | issue | reconcile
 		this.linenBoard = null; // việc đang chờ: tracecore.v1.linen_board.today
 		this.linenBoardState = "idle";
@@ -53,6 +55,7 @@ class TcFlowPage {
 		this.root.addEventListener("change", (event) => this.onChange(event));
 		this.linenWork = new TcLinenWork(this, this.el(".tcf-linen-body")); // thân ba bước khu Giặt là (AC-114-9)
 		this.wasteWork = new TcWasteWork(this, this.el(".tcf-waste-body")); // thân ba bước khu Chất thải (AC-115-9)
+		this.ksnkWork = new TcKsnkArea(this, this.el(".tcf-ksnk")); // khu KSNK: Việc hôm nay + mục làm việc (AC-116-2)
 		this.loadCatalog();
 	}
 
@@ -70,6 +73,9 @@ class TcFlowPage {
 		if (this.manage || manage) return this.enterManage(this.manage || manage, this.manageLink);
 		const lead = TcFlow.leadParam(window.location.search);
 		if (this.lead || lead) return this.enterLead(this.lead || lead);
+		const ksnk = TcFlowKsnk.param(window.location.search);
+		if (this.ksnk) return this.enterKsnk({ area: this.ksnk, item: this.ksnkWork.item });
+		if (ksnk) return this.enterKsnk(ksnk);
 		// Page station mở sau trang này sẽ hủy instance trạm đang giữ (on_page_load của nó): quay lại thì mở lại trạm đó
 		if (this.host && this.host.disposed) {
 			code = code || this.host.station;
@@ -115,7 +121,9 @@ class TcFlowPage {
 	}
 
 	setAddress(station) {
-		const address = TcFlow.path(station, this.dept && this.dept.name, this.manage, this.lead);
+		const address = this.ksnk
+			? TcFlowKsnk.path(this.ksnk, this.ksnkWork.item)
+			: TcFlow.path(station, this.dept && this.dept.name, this.manage, this.lead);
 		if (window.location.pathname + window.location.search !== address)
 			window.history.replaceState(window.history.state, "", address);
 	}
@@ -193,10 +201,13 @@ class TcFlowPage {
 		this.renderLanding();
 		try {
 			// khoa: tài khoản không có quyền cổng khoa thì thẻ khoa không có lựa chọn, trạm vẫn dùng được
-			const [context, wards] = await Promise.all([
+			const [context, wards, ksnk] = await Promise.all([
 				this.get("tracecore.v1.navigation.context"),
 				this.get("tracecore.v1.flow.departments").catch(() => null),
+				this.get("tracecore.v1.ksnk.areas").catch(() => null), // FEAT-116: thẻ khu KSNK
 			]);
+			this.ksnkAreas = ksnk;
+			if (ksnk) this.ksnkWork.adopt(ksnk);
 			this.catalog = (context && context.stations) || [];
 			this.departments = (wards && wards.departments) || [];
 			const admin = (context && context.admin_modules) || [];
@@ -213,6 +224,8 @@ class TcFlowPage {
 	}
 
 	showLanding() {
+		if (this.ksnk) this.ksnkWork.leave();
+		this.ksnk = null;
 		this.lead = null;
 		this.manage = null;
 		this.manageLink = null;
@@ -245,6 +258,42 @@ class TcFlowPage {
 		const waste = TcFlow.wasteStations(this.catalog);
 		this.el(".tcf-role-waste").hidden = !(this.catalogState === "ready" && waste.length);
 		this.fillSelect("waste", waste, __("No waste station for your account"));
+		this.renderKsnkCards();
+	}
+
+	// FEAT-116 (AC-116-1): thẻ của từng khu KSNK có mục được phép, nhóm "Kiểm soát nhiễm khuẩn"
+	renderKsnkCards() {
+		const areas = (this.ksnkAreas && this.ksnkAreas.areas) || [];
+		this.el(".tcf-ksnk-roles").hidden = !areas.length;
+		this.el(".tcf-ksnk-cards").innerHTML = areas
+			.map(
+				(area) => `<article class="tcf-role tcf-role-ksnk" data-area="${tcfEsc(area.key)}">
+				<h3>${tcfEsc(area.label)}</h3>
+				<p>${tcfEsc(area.description)}</p>
+				<ul class="tck-subitems">${(area.items || [])
+					.map((item) => `<li>${tcfEsc(item.label)}</li>`)
+					.join("")}</ul>
+				<button type="button" class="tcf-btn tcf-btn-wide" data-action="tcf-ksnk" data-area="${tcfEsc(
+					area.key
+				)}">${tcfEsc(__("Open {0}", [area.label]))}</button></article>`
+			)
+			.join("");
+	}
+
+	// FEAT-116 (AC-116-2): mở khu KSNK trong cùng khung, mặc định ở Việc hôm nay
+	enterKsnk(place) {
+		this.ksnk = place.area || TcFlowKsnk.AREAS[1];
+		this.manage = null;
+		this.manageLink = null;
+		this.lead = null;
+		this.dept = null;
+		this.modeHint = null;
+		this.entering += 1;
+		this.pane = "work";
+		this.view("app");
+		this.el(".tcf-status").innerHTML = "";
+		document.title = `${__("Infection control")} – TraceCore`;
+		this.ksnkWork.enter(this.ksnk, place.item);
 	}
 
 	// ô chọn của thẻ vai trò: trạm (kỹ thuật viên) hoặc khoa (cổng khoa)
@@ -348,6 +397,8 @@ class TcFlowPage {
 	}
 
 	async enter(code, mode) {
+		if (this.ksnk) this.ksnkWork.leave();
+		this.ksnk = null;
 		if (mode) this.modeHint = mode;
 		this.manage = null;
 		this.lead = null;
@@ -397,6 +448,8 @@ class TcFlowPage {
 
 	// cổng khoa: chọn khoa là vào thẳng Gói tại khoa; màn T8 chỉ mở khi sang Quét sử dụng
 	enterDept(department) {
+		if (this.ksnk) this.ksnkWork.leave();
+		this.ksnk = null;
 		this.dept = this.departments.find((row) => row.name === department.name) || department;
 		this.modeHint = "dept";
 		this.manage = null;
@@ -469,6 +522,7 @@ class TcFlowPage {
 	}
 
 	mode() {
+		if (this.ksnk) return "ksnk";
 		if (this.manage) return "manage";
 		if (this.lead) return "lead";
 		if (this.dept) return "dept";
@@ -498,6 +552,8 @@ class TcFlowPage {
 		this.el(".tcf-waste-body").hidden = true;
 		this.el(".tcf-linen-notify").hidden = true;
 		this.el(".tcf-work").classList.remove("tcf-work-wait");
+		this.el(".tcf-ksnk").hidden = !this.ksnk;
+		if (this.ksnk) return this.renderKsnk();
 		if (this.manage) return this.renderManage();
 		if (this.lead) return this.renderLead();
 		this.el(".tcf-manage").hidden = true;
@@ -541,6 +597,22 @@ class TcFlowPage {
 		this.el(".tcf-recall").hidden = this.pane !== "recall";
 		this.el(".tcf-linen").hidden = this.pane !== "linen";
 		this.el(".tcf-trace").hidden = this.pane !== "trace";
+	}
+
+	renderKsnk() {
+		for (const pane of [
+			"host",
+			"stock",
+			"return",
+			"issue",
+			"recall",
+			"linen",
+			"trace",
+			"manage",
+			"lead",
+		])
+			this.el(`.tcf-${pane}`).hidden = true;
+		this.ksnkWork.render();
 	}
 
 	paneLabel(pane) {
@@ -2418,6 +2490,8 @@ class TcFlowPage {
 	}
 
 	enterLead(pane) {
+		if (this.ksnk) this.ksnkWork.leave();
+		this.ksnk = null;
 		this.lead = TcFlow.LEAD_PANES.includes(pane) ? pane : TcFlow.LEAD_PANES[0];
 		this.manage = null;
 		this.manageLink = null;
@@ -2658,6 +2732,8 @@ class TcFlowPage {
 	// Danh sách phân hệ và link lấy từ navigation.context (đúng quyền của tài khoản). Danh sách, form, báo cáo là màn
 	// Desk hiện có, mở ngay trong khung này (iframe cùng origin, ẩn thanh trên của Desk) nên đủ chức năng thêm/sửa/in.
 	enterManage(key, link) {
+		if (this.ksnk) this.ksnkWork.leave();
+		this.ksnk = null;
 		this.manage = key || "instruments";
 		this.manageLink = link || null;
 		this.lead = null;
@@ -2816,9 +2892,14 @@ class TcFlowPage {
 	onClick(event) {
 		// thao tác trong màn trạm của khu Giặt là / Chất thải: hẹn nạp lại việc đang chờ và số việc ở rail
 		if (event.target.closest(".tcf-host")) this.queueBoardReload();
+		// rail của khu KSNK: nút data-k thuộc khu (FEAT-116)
+		const step = event.target.closest(".tcf-nav [data-k]");
+		if (step && this.ksnk) return this.ksnkWork.dispatch(step.dataset.k, step);
 		const button = event.target.closest("[data-action^='tcf-']");
 		if (!button || button.disabled) return;
 		const action = button.dataset.action;
+		if (action === "tcf-ksnk")
+			return this.enterKsnk({ area: button.dataset.area, item: TcFlowKsnk.TODAY });
 		if (this.onManageClick(action, button)) return;
 		if (this.onLeadClick(action, button)) return;
 		if (action === "tcf-catalog-retry") this.loadCatalog();

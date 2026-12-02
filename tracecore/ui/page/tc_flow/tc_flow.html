@@ -38,6 +38,10 @@
 				<button type="button" class="tcf-btn tcf-btn-wide" data-action="tcf-enter" data-mode="waste" disabled>{%= __("Scan card for medical waste") %}</button>
 			</article>
 		</div>
+		<div class="tcf-ksnk-roles" hidden>
+			<h2 class="tcf-group-h">{%= __("Infection control") %}</h2>
+			<div class="tcf-roles tcf-ksnk-cards"></div>
+		</div>
 	</section>
 	<div class="tcf-app" hidden>
 		<aside class="tcf-rail">
@@ -143,6 +147,14 @@
 					<button type="button" class="tcf-btn tcf-btn-secondary" data-action="tcf-lead-refresh">{%= __("Refresh") %}</button>
 				</header>
 				<div class="tcf-lead-body"></div>
+			</section>
+			<section class="tcf-pane tcf-ksnk" aria-live="polite" hidden>
+				<div class="tcf-zonebar tcf-zonebar-web" role="presentation"></div>
+				<p class="tcf-crumb"></p>
+				<header class="tcf-title tck-head">
+					<div><h2 class="tcf-ksnk-title"></h2><p class="tcf-ksnk-sub"></p></div>
+				</header>
+				<div class="tcf-ksnk-body"></div>
 			</section>
 			<section class="tcf-pane tcf-manage" hidden>
 				<div class="tcf-zonebar tcf-zonebar-web" role="presentation"></div>

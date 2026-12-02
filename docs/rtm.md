@@ -382,6 +382,7 @@ Bảng dưới là **tham chiếu từ bộ BA v1.10** (#15 RTM, #05 SRS, #06 UC
 | FR-M9-45, FR-M9-37.2 | UC-13 | SCR-80 | — (A-167) | FEAT-113 | — | — |
 | FR-M9-46 | UC-16, UC-17, UC-18 | SCR-81 | BRU-LIN-004 (A-171) | FEAT-114 | — | `tracecore/linen/tests/test_board.py`, `tracecore/v1/tests/test_linen_board_api.py`, `tracecore/tests/test_tc_flow_page.py` |
 | FR-M9-47 | UC-34, UC-35, UC-36 | SCR-82 | BRU-WST-001, BRU-WST-002 (A-172) | FEAT-115 | — | `tracecore/waste/tests/test_board.py`, `tracecore/v1/tests/test_waste_board_api.py`, `tracecore/tests/test_tc_flow_page.py` |
+| FR-M9-48, FR-M9-48.1..48.4 | UC-40..57 | SCR-83, SCR-84 | — (A-173) | FEAT-116..121 | — | `tracecore/ui/tests/test_ksnk_work.py`, `tracecore/v1/tests/test_ksnk_areas_api.py`, `tracecore/tests/test_tc_flow_ksnk.py` |
 | FR-M1-05.4, FR-M10-01.5, EI-HW-002, EI-HW-003, EI-HW-007, EI-HW-008 | BRU-ID-006 | SCR-02, SCR-38, Desk in thẻ bộ, nhãn QR đối tượng | — (A-114) | FEAT-075 | — | — |
 | FR-M10-01, FR-M10-02 | BRU-WST-001, BRU-WST-002, BRU-ID-006 | SCR-38 (mới) | — (v1.11) | — | — | — |
 | FR-M10-03 | BRU-WST-001, BRU-WST-002 | SCR-39 (mới) | — (v1.11) | — | — | — |

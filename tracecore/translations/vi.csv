@@ -12887,3 +12887,167 @@ Weight handed over,Kg bàn giao,
 Difference,Chênh lệch,
 Vendor representative signs here,Đại diện đơn vị xử lý ký vào đây,
 You sign for the hospital with the card of this station session.,Bạn ký thay bệnh viện bằng thẻ của phiên trạm này.,
+Urgent,Gấp
+For information,Để biết
+Could not load the data,Không tải được dữ liệu
+No connection,Mất kết nối
+The data below may be out of date; saving waits for the connection.,Số liệu dưới đây có thể chưa mới; thao tác lưu chờ có kết nối.
+Today's tasks,Việc hôm nay
+Work items,Mục làm việc
+No infection control work for your account,Tài khoản chưa có việc KSNK nào
+Your roles do not include any infection control work item.,Vai trò của tài khoản không có mục làm việc KSNK nào.
+Ask R10 for access.,Đề nghị R10 cấp quyền.
+This work item is not available yet.,Mục này chưa có trên trang home.
+{0} tasks waiting in {1}; urgent tasks first.,{0} việc cần xử lý trong khu {1}; việc gấp ở trên cùng.
+No task to handle today.,Không có việc nào cần xử lý hôm nay.
+Do it now,Làm ngay
+No audit station for your account,Tài khoản chưa có trạm giám sát
+Audits are recorded on a station with the AUDIT function.,Phiếu giám sát được ghi trên trạm có chức năng AUDIT.
+Ask R10 to give your account an audit station.,Đề nghị R10 gán trạm giám sát cho tài khoản.
+Scan your employee card: the observer of the audit is the employee of the card.,Quét thẻ nhân viên: người giám sát của phiếu là nhân viên của thẻ.
+Scan the card...,Quét thẻ...
+Checking the card...,Đang kiểm tra thẻ...
+Scan card to start,Quét thẻ để bắt đầu
+Card not read,Chưa đọc được thẻ
+No card number was read.,Không đọc được số thẻ.
+Scan the employee card again.,Quét lại thẻ nhân viên.
+Card not checked,Chưa kiểm tra được thẻ
+Check the connection and scan again.,Kiểm tra kết nối rồi quét lại.
+Card not accepted,Thẻ không được chấp nhận
+The station did not accept the card.,Trạm không chấp nhận thẻ này.
+Change observer,Đổi người giám sát
+No department you can audit. Ask R10 to set your departments.,Chưa có khoa nào bạn được giám sát. Đề nghị R10 gán khoa.
+Station session ended,Phiên trạm đã kết thúc
+The card session of the audit station has ended.,Phiên thẻ của trạm giám sát đã kết thúc.
+Scan your employee card again; the audit you filled is kept on this screen.,Quét lại thẻ nhân viên; phiếu đã điền vẫn giữ trên màn này.
+"Choose the department, then an approved template. Posted audits count toward the schedule coverage.",Chọn khoa rồi chọn mẫu phiếu đã duyệt. Phiếu ghi sổ được tính vào độ phủ của lịch giám sát.
+By opportunity,Theo cơ hội
+All or none,Đạt khi đủ tất cả
+Weighted score,Điểm có trọng số
+Approved templates,Mẫu phiếu đã duyệt
+No approved template is in effect. R01 approves templates in Templates and schedules.,Chưa có mẫu phiếu đã duyệt đang hiệu lực. R01 duyệt mẫu ở mục Mẫu phiếu & lịch.
+Change template,Đổi mẫu phiếu
+Audit mode,Hình thức
+For example: room 3,Ví dụ: buồng 3
+Profession of the observed person,Nghề nghiệp người được quan sát
+Employee ID of the observed person (optional),Mã NV người được quan sát (không bắt buộc)
+Post the audit,Ghi sổ phiếu
+Audit not sent yet,Phiếu chưa gửi được
+There was no answer from the server; the audit may not be saved.,Máy chủ chưa trả lời; phiếu có thể chưa được lưu.
+"Post the audit again: the same audit is sent, so it is not saved twice.",Bấm Ghi sổ phiếu lại: hệ thống gửi đúng phiếu này nên không lưu hai lần.
+Score {0}. Feedback was sent to the department.,Điểm {0}. Phản hồi đã gửi khoa.
+A critical item failed: the head of infection control decides on a non-conformance in the compliance report.,Có mục trọng yếu Không đạt: Trưởng khoa KSNK quyết định mở sự không phù hợp ở Báo cáo tuân thủ.
+"Each opportunity: tap the profession, the moment, then the action; it is sent at once.","Mỗi cơ hội: chạm nghề nghiệp, thời điểm rồi hành động; cơ hội được gửi ngay."
+Hand hygiene template,Mẫu phiếu vệ sinh tay
+No approved hand hygiene template is in effect.,Chưa có mẫu vệ sinh tay đã duyệt đang hiệu lực.
+Sending,Đang gửi
+opportunities,cơ hội
+compliance (hand rub + hand wash) / opportunities,tuân thủ (sát khuẩn + rửa tay) / cơ hội
+Profession (kept for the next opportunity),Nghề nghiệp (giữ cho cơ hội sau)
+"Moment — tap a moment, then the action",Thời điểm — chạm một thời điểm rồi chạm hành động
+Technique,Kỹ thuật
+Correct technique,Đúng kỹ thuật
+Not correct,Chưa đúng
+Gloves instead of hand hygiene,Găng thay cho vệ sinh tay
+No opportunity yet.,Chưa có cơ hội nào.
+{0} opportunities not sent yet,{0} cơ hội chưa gửi được
+"{0} opportunities, each sent at once","{0} cơ hội, gửi ngay từng cơ hội"
+Send again,Gửi lại
+Post the audit ({0} opportunities),Ghi sổ phiếu ({0} cơ hội)
+The audit has no opportunity.,Phiếu chưa có cơ hội nào.
+"Record at least one opportunity, then post the audit.",Ghi ít nhất một cơ hội rồi ghi sổ phiếu.
+Opportunities not sent yet,Còn cơ hội chưa gửi
+{0} opportunities have not reached the server.,{0} cơ hội chưa tới máy chủ.
+"Choose Send again, then post the audit.",Bấm Gửi lại rồi ghi sổ phiếu.
+"{0} opportunities, compliance {1}. Feedback was sent to the department.","{0} cơ hội, tuân thủ {1}. Phản hồi đã gửi khoa."
+Template library,Thư viện mẫu phiếu
+Starter templates come with the application as drafts; updates never overwrite a template the hospital edited.,Mẫu khởi tạo đi kèm ứng dụng ở dạng Nháp; cập nhật ứng dụng không ghi đè mẫu bệnh viện đã sửa.
+Approve version {0},Duyệt phiên bản {0}
+Version {0} is approved and locked; create a new version to change it. Audits already filled keep version {0}.,Phiên bản {0} đã duyệt và khóa; muốn sửa phải tạo phiên bản mới. Phiếu đã ghi giữ phiên bản {0}.
+Template code,Mã mẫu
+Audit type,Loại giám sát
+Scoring method,Cách chấm
+Bundle type,Loại gói dự phòng
+Minimum sample per department per month,Cỡ mẫu tối thiểu / khoa / tháng
+Pass threshold (%),Ngưỡng đạt (%)
+Legal reference,Căn cứ pháp lý
+Answer type,Kiểu trả lời
+Add item,Thêm mục
+Only the head of infection control approves templates; one failed critical item fails the whole audit.,Chỉ Trưởng khoa KSNK duyệt mẫu; một mục trọng yếu Không đạt thì cả phiếu Không đạt.
+Audit schedules this period,Lịch giám sát kỳ này
+Edit,Sửa
+Edit schedule {0},Sửa lịch {0}
+Approved template,Mẫu phiếu (đã duyệt)
+Target per department,Chỉ tiêu mỗi khoa
+Assignee (employee ID),Người phụ trách (mã nhân viên)
+Draft saved,Đã lưu nháp
+Template approved and locked,Đã duyệt và khóa mẫu
+New draft version created,Đã tạo phiên bản Nháp mới
+Schedule saved,Đã lưu lịch
+Apply,Áp dụng
+pass rate ({0}/{1} audits),tỷ lệ đạt ({0}/{1} phiếu)
+audits posted in {0} departments,phiếu đã ghi sổ ở {0} khoa
+audits with a failed critical item,phiếu có mục trọng yếu Không đạt
+feedback sent to departments,đã phản hồi khoa
+Pass rate = passed audits / scored audits; only posted audits count.,Tỷ lệ đạt = phiếu đạt / phiếu có kết quả; chỉ tính phiếu đã ghi sổ.
+Open the report to export Excel / PDF,Mở báo cáo để xuất Excel / PDF
+Pass rate,Tỷ lệ đạt
+Average score,Điểm trung bình
+Critical failed,Trọng yếu Không đạt
+Hand hygiene by moment,Vệ sinh tay theo thời điểm
+Hand hygiene by profession,Vệ sinh tay theo nghề nghiệp
+Critical item failed,Mục trọng yếu Không đạt
+Back,Quay lại
+Open non-conformance,Mở sự không phù hợp
+Do not open (give reason),Không mở (ghi lý do)
+Only the head of infection control and IC staff decide. Score and failed items are sent to the department automatically when the audit is posted.,Chỉ Trưởng khoa KSNK và chuyên trách KSNK quyết định. Điểm và mục không đạt tự gửi khoa khi ghi sổ phiếu.
+Latest posted audits,Phiếu ghi sổ gần đây
+Non-conformance {0} opened for audit {1},Đã mở sự không phù hợp {0} cho phiếu {1}
+No non-conformance for audit {0}; the reason is in the audit log,Không mở sự không phù hợp cho phiếu {0}; lý do đã ghi nhật ký
+No census,Chưa có mẫu số
+IC chemicals by department (litres),Hóa chất KSNK theo khoa (lít)
+"Hand rub per 1,000 patient-days",Sát khuẩn tay / 1.000 ngày nằm viện
+Choose source,Chọn nguồn
+No chemical consumption in this quarter.,Chưa có số liệu hóa chất trong quý này.
+Items with two sources are not counted yet,Mặt hàng có hai nguồn nên chưa tính
+Sources: {0},Nguồn: {0}
+Keep source,Giữ nguồn
+Source of the figure,Nguồn số liệu
+For example: pharmacy stock book of December,Ví dụ: sổ xuất kho khoa Dược tháng 12
+Column mapping profile,Hồ sơ ánh xạ cột
+Uploading the file...,Đang tải file lên...
+rows,dòng
+valid,hợp lệ
+"already imported, skipped","đã nhập, bỏ qua"
+errors,lỗi
+Row,Dòng
+Check the file,Kiểm tra file
+License expired,Giấy phép hết hạn
+Outsourced service vendors,Đơn vị thuê ngoài
+Service,Dịch vụ
+License,Giấy phép
+Contract,Hợp đồng
+Last evaluation,Lần đánh giá gần nhất
+Not evaluated this quarter,Chưa đánh giá quý này
+No outsourced service vendor.,Chưa có đơn vị thuê ngoài.
+The system only warns and logs; stopping a contract is the hospital's decision. A vendor is evaluated with an audit of type Outsourced Service.,Hệ thống chỉ cảnh báo và ghi nhật ký; ngừng hợp đồng là quyết định của bệnh viện. Đánh giá đơn vị là phiếu giám sát loại Dịch vụ thuê ngoài.
+Saved {0},Đã lưu {0}
+This month has two sources; choose the source to keep below.,Tháng này có hai nguồn số liệu; chọn nguồn giữ ở dưới.
+No reason was given for the source kept.,Chưa ghi lý do giữ nguồn.
+"Type why this source is kept, then choose again.",Ghi lý do giữ nguồn này rồi bấm lại.
+"Source {0} kept for {1}, {2}","Đã giữ nguồn {0} cho {1}, {2}"
+File not uploaded,Chưa tải được file
+The file could not be uploaded to the server.,Không tải được file lên máy chủ.
+Check the connection and choose the file again.,Kiểm tra kết nối rồi chọn lại file.
+"Structure, council and network; annual plan and documents; training; self-assessment; dossier.","Cơ cấu, Hội đồng, mạng lưới; kế hoạch năm và văn bản; đào tạo; tự đánh giá QĐ 38; gói hồ sơ."
+"Audits and hand hygiene, templates and schedules, compliance report and NC decisions, IC chemicals.","Ghi phiếu giám sát và vệ sinh tay, mẫu phiếu & lịch, báo cáo tuân thủ và quyết định NC, hóa chất KSNK."
+"HAI cases by case definition, patient-day census, SSI surveillance, point-prevalence survey.","Ca NKBV theo định nghĩa ca, mẫu số ngày, giám sát NKVM, điều tra cắt ngang."
+"Microbiology results and MDRO, isolation orders, outbreaks and notifications.","Kết quả vi sinh và đa kháng, lệnh cách ly, ổ dịch và khai báo."
+"Occupational exposure, immunization, environmental hygiene, wastewater, food safety.","Phơi nhiễm nghề nghiệp, tiêm chủng, vệ sinh môi trường, nước thải, ATTP."
+Record an audit,Ghi phiếu giám sát
+Hand hygiene by opportunity,Vệ sinh tay theo cơ hội
+Templates and schedules,Mẫu phiếu & lịch giám sát
+Compliance report and NC,Báo cáo tuân thủ & NC
+Chemicals and outsourcing,Hóa chất & thuê ngoài
+{0} items waiting,{0} việc đang chờ
+Open {0},Vào khu {0}
