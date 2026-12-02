@@ -1675,51 +1675,64 @@ window.TcKsnkPanels["tuan-thu"] = {
 		)}</div>`;
 	},
 
+	// đề nghị mở NC: bảng gọn, mỗi phiếu một dòng có chấm trạng thái (không khối đỏ — đây không phải lỗi chặn)
 	pendingHtml(area, st) {
 		const board = st.board;
 		const rows = board.pending || [];
 		if (!board.can_decide || !rows.length) return "";
-		return `<section class="tck-sec"><h3 class="tck-h">${area.esc(
-			__("Suggested non-conformances")
-		)}</h3>${rows
+		const failed = (row) =>
+			(row.failed_items || [])
+				.map((item) => `${item.question}${item.note ? ` (${item.note})` : ""}`)
+				.join("; ");
+		const body = rows
 			.map((row) => {
-				const reason = st.dismiss === row.name;
-				return `<div class="tlw-msg" data-tone="error"><p class="tlw-msg-title"><span class="tcf-mono">${area.esc(
+				const asking = st.dismiss === row.name;
+				const actions = asking
+					? ""
+					: `<button type="button" class="tcf-btn tcf-btn-secondary" data-k="nc-open" data-name="${area.esc(
+							row.name
+					  )}">${area.esc(__("Open non-conformance"))}</button>
+					<button type="button" class="tlw-link" data-k="nc-ask" data-name="${area.esc(
+						row.name
+					)}">${area.esc(__("Do not open (give reason)"))}</button>`;
+				const reason = asking
+					? `<tr class="tlw-sel"><td colspan="5"><div class="tlw-row">${area.input(
+							`reason:${row.name}`,
+							(st.form || {})[`reason:${row.name}`],
+							`type="text" placeholder="${area.esc(
+								__("Reason for not opening a non-conformance")
+							)}"`
+					  )}<div class="tlw-actions"><button type="button" class="tcf-btn tcf-btn-secondary" data-k="nc-back">${area.esc(
+							__("Back")
+					  )}</button><button type="button" class="tcf-btn" data-k="nc-dismiss" data-name="${area.esc(
+							row.name
+					  )}">${area.esc(__("Confirm"))}</button></div></div></td></tr>`
+					: "";
+				return `<tr><td><span class="tcf-mono">${area.esc(
 					row.name
-				)}</span> — ${area.esc(row.department)} · ${area.esc(
+				)}</span><br><small>${area.esc(
+					area.day(row.audit_date)
+				)}</small></td><td>${area.esc(row.department)}<br><small>${area.esc(
 					row.template_title || row.template_code
-				)} · ${area.esc(area.day(row.audit_date))}</p>
-				${(row.failed_items || [])
-					.map(
-						(item) =>
-							`<p>${area.esc(__("Critical item failed"))}: ${area.esc(
-								item.question
-							)}${item.note ? ` (${area.esc(item.note)})` : ""}</p>`
-					)
-					.join("")}
-				${
-					reason
-						? `<div class="tlw-row">${area.input(
-								`reason:${row.name}`,
-								(st.form || {})[`reason:${row.name}`],
-								`type="text" placeholder="${area.esc(
-									__("Reason for not opening a non-conformance")
-								)}"`
-						  )}</div><div class="tlw-actions"><button type="button" class="tcf-btn tcf-btn-secondary" data-k="nc-back">${area.esc(
-								__("Back")
-						  )}</button><button type="button" class="tcf-btn" data-k="nc-dismiss" data-name="${area.esc(
-								row.name
-						  )}">${area.esc(__("Confirm"))}</button></div>`
-						: `<div class="tlw-actions"><button type="button" class="tcf-btn" data-k="nc-open" data-name="${area.esc(
-								row.name
-						  )}">${area.esc(
-								__("Open non-conformance")
-						  )}</button><button type="button" class="tcf-btn tcf-btn-secondary" data-k="nc-ask" data-name="${area.esc(
-								row.name
-						  )}">${area.esc(__("Do not open (give reason)"))}</button></div>`
-				}</div>`;
+				)}</small></td><td>${area.dot(
+					"fail",
+					__("Critical item failed")
+				)}<br><small>${area.esc(failed(row))}</small></td><td>${area.dot(
+					"warn",
+					__("Waiting for a decision")
+				)}</td><td class="tck-row-actions">${actions}</td></tr>${reason}`;
 			})
-			.join("")}<p class="tlw-hint">${area.esc(
+			.join("");
+		return `<section class="tck-sec"><h3 class="tck-h">${area.esc(
+			__("Suggested non-conformances ({0})", [rows.length])
+		)}</h3><table class="tlw-table tck-nc"><thead><tr><th>${area.esc(
+			__("Audit")
+		)}</th><th>${area.esc(__("Department"))}</th><th>${area.esc(
+			__("Reason")
+		)}</th><th>${area.esc(
+			__("Status")
+		)}</th><th></th></tr></thead><tbody>${body}</tbody></table>
+		<p class="tlw-hint">${area.esc(
 			__(
 				"Only the head of infection control and IC staff decide. Score and failed items are sent to the department automatically when the audit is posted."
 			)

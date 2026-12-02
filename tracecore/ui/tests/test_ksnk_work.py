@@ -85,7 +85,33 @@ class TestKsnkWorkAreas(IsolatedTestCase):
 		self.assertTrue(result["read_only"])
 
 	def test_cssd_staff_has_no_area(self):
-		self.assertEqual(ksnk_work.areas(self.users["R03"]), {"areas": [], "read_only": True})
+		self.assertEqual(
+			ksnk_work.areas(self.users["R03"]), {"areas": [], "read_only": True, "audit_stations": []}
+		)
+
+	def test_audit_stations_listed_for_recording_roles_only(self):  # FR-M9-48.3
+		from tracecore.core import zones
+
+		station = (
+			frappe.get_doc(
+				{
+					"doctype": "Zone Station",
+					"zone_station_name": "KSNK work audit test",
+					"parent_zone": "ZONE-DEPT",
+					"is_active": 1,
+					"functions": [{"station_function": "AUDIT"}],
+				}
+			)
+			.insert(ignore_permissions=True)
+			.name
+		)
+		r01 = ksnk_work.areas(self.users["R01"])["audit_stations"]
+		self.assertIn(station, [row["name"] for row in r01])
+		for row in r01:
+			self.assertTrue(zones.station_has_function(row["name"], "AUDIT"))
+			self.assertEqual(row["functions"], ["AUDIT"])
+			self.assertTrue(row["label"])
+		self.assertEqual(ksnk_work.areas(self.users["R13"])["audit_stations"], [])
 
 	def test_badges_count_on_the_item_and_become_a_todo_row(self):
 		self.no_badges.stop()
@@ -95,6 +121,9 @@ class TestKsnkWorkAreas(IsolatedTestCase):
 		area = next(row for row in result["areas"] if row["key"] == "compliance")
 		report = next(item for item in area["items"] if item["slug"] == "tuan-thu")
 		self.assertEqual(report["badge"], 2)
+		# dòng việc ghi rõ việc gì của mục, không chỉ "n việc đang chờ"
+		self.assertIn("2", area["todos"][0]["title"])
+		self.assertNotEqual(area["todos"][0]["title"], "2 items waiting")
 		self.assertEqual(
 			[(row["item"], row["count"], row["severity"]) for row in area["todos"]], [("tuan-thu", 2, "warn")]
 		)
