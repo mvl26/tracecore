@@ -13,10 +13,12 @@ import frappe
 from frappe import _
 
 from tracecore.admin_reports import ic_board
+from tracecore.core import zones
 from tracecore.ui import ksnk
 
 # vai trò ghi phiếu giám sát trên trạm AUDIT — trùng tracecore.v1._common.AUDIT_ROLES (test giữ hai bên khớp)
 AUDIT_ROLES = ("TC R01", "TC R08", "TC R11", "TC R12", "System Manager")
+AUDIT_FUNCTION = "AUDIT"
 SCREEN_PREFIX = "/app/tc-ksnk/"
 SEVERITY_ORDER = ic_board.SEVERITY_ORDER
 
@@ -60,8 +62,21 @@ ITEMS = [
 		"roles": AUDIT_ROLES,
 	},
 	{"slug": "mau-phieu", "area": "compliance", "label": "Templates and schedules", "screen": "mau-phieu"},
-	{"slug": "tuan-thu", "area": "compliance", "label": "Compliance report and NC", "screen": "tuan-thu"},
-	{"slug": "hoa-chat", "area": "compliance", "label": "Chemicals and outsourcing", "screen": "hoa-chat"},
+	{
+		"slug": "tuan-thu",
+		"area": "compliance",
+		"label": "Compliance report and NC",
+		"screen": "tuan-thu",
+		# dòng Việc hôm nay từ số việc chờ: ghi rõ việc gì, không chỉ "n việc đang chờ"
+		"badge_title": "{0} audits waiting for a non-conformance decision",
+	},
+	{
+		"slug": "hoa-chat",
+		"area": "compliance",
+		"label": "Chemicals and outsourcing",
+		"screen": "hoa-chat",
+		"badge_title": "{0} chemical items to choose a source for or vendor licenses expired",
+	},
 ]
 
 # việc của hook todos mở mục khác với link của nó: khóa việc → mục ưu tiên (mục đầu người dùng được dùng)
@@ -104,14 +119,39 @@ def _todos(user, items):
 	return out
 
 
+def audit_stations():
+	"""Trạm AUDIT đang hoạt động để ghi phiếu trong khu (FR-M9-48.3). Danh sách trạm của trang chọn vai trò theo chức năng
+	trạm của vai trò nên không có trạm AUDIT cho R01/R11; đăng nhập bằng thẻ vẫn kiểm năng lực như mọi trạm."""
+	rows = frappe.get_all(
+		"Zone Station",
+		filters={"is_zone": 0, "is_active": 1},
+		fields=["name", "zone_station_name", "station_no"],
+		order_by="station_no asc, name asc",
+	)
+	return [
+		{
+			"name": row.name,
+			"label": row.zone_station_name or row.name,
+			"station_no": row.station_no,
+			"functions": [AUDIT_FUNCTION],
+		}
+		for row in rows
+		if zones.station_has_function(row.name, AUDIT_FUNCTION)
+	]
+
+
+def _badge_title(item, count):
+	return _(item.get("badge_title") or "{0} items waiting").format(count)
+
+
 def areas(user=None):
-	"""Khu và mục theo vai trò: ``{areas: [{key, label, description, items, todos}], read_only}``."""
+	"""Khu và mục theo vai trò: ``{areas: [{key, label, description, items, todos}], read_only, audit_stations}``."""
 	user = user or frappe.session.user
 	roles = set(frappe.get_roles(user))
 	screens = _screen_roles()
 	allowed = [item for item in ITEMS if _allowed(item, roles, screens)]
 	if not allowed:
-		return {"areas": [], "read_only": True}
+		return {"areas": [], "read_only": True, "audit_stations": []}
 	writers = (set(ksnk.OFFICE_ROLES) - set(ksnk.READ_ONLY_ROLES)) | set(AUDIT_ROLES)
 	badges = ksnk._badges(user)
 	by_slug = {item["slug"]: item for item in allowed}
@@ -137,7 +177,7 @@ def areas(user=None):
 			{
 				"key": f"badge:{item['slug']}",
 				"severity": "warn",
-				"title": _("{0} items waiting").format(item["badge"]),
+				"title": _badge_title(by_slug[item["slug"]], item["badge"]),
 				"count": item["badge"],
 				"detail": "",
 				"link": "",
@@ -156,4 +196,8 @@ def areas(user=None):
 				"todos": rows,
 			}
 		)
-	return {"areas": result, "read_only": not (roles & writers)}
+	return {
+		"areas": result,
+		"read_only": not (roles & writers),
+		"audit_stations": audit_stations() if roles & set(AUDIT_ROLES) else [],
+	}

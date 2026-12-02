@@ -747,9 +747,19 @@ class TcKsnkArea {
 		return outcome;
 	}
 
+	// trạm AUDIT để ghi phiếu: danh sách của ksnk.areas (R01/R11 không có trạm trong danh sách của trang chọn vai trò)
+	// gộp với trạm AUDIT trong danh sách của tài khoản, bỏ trùng
+	auditStations() {
+		const seen = new Set();
+		return [
+			...((this.data && this.data.audit_stations) || []),
+			...this.card.stations(this.page.catalog),
+		].filter((row) => !seen.has(row.name) && seen.add(row.name));
+	}
+
 	// phiên thẻ trạm AUDIT: khối chọn trạm + quét thẻ dùng chung cho Ghi phiếu và Vệ sinh tay
 	cardHtml(st) {
-		const stations = this.card.stations(this.page.catalog);
+		const stations = this.auditStations();
 		if (!stations.length)
 			return `<div class="tcf-alert" role="alert"><p class="tcf-alert-title">${this.esc(
 				__("No audit station for your account")
@@ -792,7 +802,7 @@ class TcKsnkArea {
 	async cardLogin(form, st, after) {
 		const box = form.querySelector(".tck-card-input");
 		const card = String((box && box.value) || "").trim();
-		const stations = this.card.stations(this.page.catalog);
+		const stations = this.auditStations();
 		const station =
 			(st.form && st.form.cardStation) ||
 			st.cardStation ||

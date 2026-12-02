@@ -1990,3 +1990,24 @@ output.tcf-input {
 		grid-template-columns: 1fr;
 	}
 }
+
+/* bảng chọn mẫu và bảng đề nghị NC của khu KSNK: chữ căn trái, nút gọn trong ô */
+.tck-pick .tlw-link {
+	display: block;
+	width: 100%;
+	text-align: left;
+}
+
+.tck-nc small,
+.tck-pick small {
+	color: var(--tc-text-muted);
+	font-size: var(--tc-fs-sm);
+}
+
+.tck-row-actions {
+	white-space: nowrap;
+}
+
+.tck-row-actions .tlw-link {
+	margin-left: var(--tc-sp-2);
+}
