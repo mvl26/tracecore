@@ -380,6 +380,7 @@ Bảng dưới là **tham chiếu từ bộ BA v1.10** (#15 RTM, #05 SRS, #06 UC
 | FR-M9-42 | UC-33 | SCR-78 | — (A-167) | FEAT-110 | — | — |
 | FR-M9-43, FR-M9-44, NFR-LIC-01 | UC-33 | SCR-79 | — (A-167) | FEAT-111, FEAT-112 | — | — |
 | FR-M9-45, FR-M9-37.2 | UC-13 | SCR-80 | — (A-167) | FEAT-113 | — | — |
+| FR-M9-46 | UC-16, UC-17, UC-18 | SCR-81 | BRU-LIN-004 (A-171) | FEAT-114 | — | `tracecore/linen/tests/test_board.py`, `tracecore/v1/tests/test_linen_board_api.py`, `tracecore/tests/test_tc_flow_page.py` |
 | FR-M1-05.4, FR-M10-01.5, EI-HW-002, EI-HW-003, EI-HW-007, EI-HW-008 | BRU-ID-006 | SCR-02, SCR-38, Desk in thẻ bộ, nhãn QR đối tượng | — (A-114) | FEAT-075 | — | — |
 | FR-M10-01, FR-M10-02 | BRU-WST-001, BRU-WST-002, BRU-ID-006 | SCR-38 (mới) | — (v1.11) | — | — | — |
 | FR-M10-03 | BRU-WST-001, BRU-WST-002 | SCR-39 (mới) | — (v1.11) | — | — | — |
