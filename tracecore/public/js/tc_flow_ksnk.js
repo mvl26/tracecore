@@ -860,6 +860,9 @@ class TcKsnkArea {
 		const form = event.target.closest("form[data-k]");
 		if (!form) return;
 		event.preventDefault();
+		// Enter trong một ô (hoặc máy quét gửi Enter) làm trình duyệt tự gửi form: form ghi chỉ lưu khi bấm nút Lưu thật,
+		// nếu không vừa mở form đã báo "Còn ô bắt buộc chưa điền". Form tìm kiếm / quét thẻ vẫn chạy khi nhấn Enter.
+		if (form.dataset.k === "sf-save" && !event.submitter) return;
 		this.dispatch(form.dataset.k, form);
 	}
 
