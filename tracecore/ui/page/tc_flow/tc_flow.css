@@ -1734,7 +1734,7 @@ output.tcf-input {
 
 /* nội dung khu trải hết chiều rộng khung như đồ vải, chất thải (FEAT-122, A-174) */
 .tcf-ksnk-body {
-	width: 100%;
+	min-width: 0;
 	padding: var(--tc-sp-6);
 }
 
