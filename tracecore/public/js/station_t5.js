@@ -1396,12 +1396,15 @@ class T5Load {
 				(row) => `<li class="tc-t5-pack${row.incompatible ? " is-bad" : ""}">
 					<div class="tc-t5-pack-id"><span>${tcPackLabelHtml(row)}</span>
 						<span class="tc-mono">${esc(row.set_id)}</span></div>
-					<div>${esc(__(row.method, null, "Pack"))} · ${esc(row.pack_type_name || "-")} · ${esc(
-					__("Expires {0}", [t5Date(row.expiry)])
-				)}<br>${TcProgramMatch.badgeHtml(load, row.set_type)}</div>
+					<div class="tc-t5-pack-info">${esc(__(row.method, null, "Pack"))} · ${esc(
+					row.pack_type_name || "-"
+				)} · ${esc(__("Expires {0}", [t5Date(row.expiry)]))}<br>${TcProgramMatch.badgeHtml(
+					load,
+					row.set_type
+				)}</div>
 					${typeof tcCyclesRemainingHtml === "function" ? tcCyclesRemainingHtml(row.cycles_remaining) : ""}
 					${this.gatesHtml(row.gates)}
-					<button type="button" class="tc-btn tc-btn-secondary" data-action="t5-remove"
+					<button type="button" class="tc-btn tc-btn-secondary tc-t5-pack-remove" data-action="t5-remove"
 						data-pack="${esc(row.cycle_id)}"${t5Disabled(Boolean(this.busy))}>${esc(
 					__("Remove from the list")
 				)}</button>
