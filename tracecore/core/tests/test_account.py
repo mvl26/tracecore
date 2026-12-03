@@ -213,6 +213,16 @@ class TestAccount(IsolatedTestCase):
 		self.assertNotIn("update-password", body)
 		self.assertNotIn("key=", body)
 
+	def test_account_is_created_when_no_outgoing_email_account(self):
+		# CI / site chưa cấu hình Email Account gửi đi: tạo tài khoản vẫn xong, R10 được báo thư chưa gửi
+		error = frappe.OutgoingEmailError("Please setup default outgoing Email Account")
+		with patch("frappe.sendmail", side_effect=error):
+			user = self.new_account("account.nomail@example.test", send_welcome_email=1)
+		self.assertTrue(frappe.db.exists("User", user))
+		self.assertTrue(self.account.password_is_expired(user))
+		messages = " ".join(str(row) for row in frappe.local.message_log or [])
+		self.assertIn("not sent", messages)
+
 	def test_no_welcome_email_when_unchecked(self):
 		with patch("frappe.sendmail") as sendmail:
 			self.new_account("account.quiet@example.test")

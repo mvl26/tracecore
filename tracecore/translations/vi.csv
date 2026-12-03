@@ -13864,3 +13864,4 @@ Draft,Nháp,Document status
 Cancelled,Đã hủy,Document status
 Submit,Ghi sổ,Document status
 Code,Mã,Document status
+"The account was created but the notification email was not sent: no outgoing email account is set up.","Đã tạo tài khoản nhưng chưa gửi được thư thông báo: chưa cài tài khoản email gửi đi.",
