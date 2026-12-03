@@ -13,6 +13,72 @@ const TC_KSNK_OPEN_GROUPS = "tc_ksnk_open_groups";
 window.TcKsnkScreens = window.TcKsnkScreens || {};
 
 const TcKsnk = {
+	// FEAT-121 (A-173; FR-M9-48.4): trang này chỉ còn để xem; mỗi màn có lối sang khu làm việc trên trang home
+	HOME: {
+		"chi-so": ["program", "today"],
+		"co-cau": ["program", "co-cau"],
+		"ke-hoach": ["program", "ke-hoach"],
+		"dao-tao": ["program", "dao-tao"],
+		"mau-phieu": ["compliance", "mau-phieu"],
+		"tuan-thu": ["compliance", "tuan-thu"],
+		"hoa-chat": ["compliance", "hoa-chat"],
+		"ca-nkbv": ["hai", "ca-nkbv"],
+		nkvm: ["hai", "nkvm"],
+		"bao-cao-nkbv": ["hai", "bao-cao-nkbv"],
+		"vi-sinh": ["micro", "vi-sinh"],
+		"cach-ly": ["micro", "cach-ly"],
+		"o-dich": ["micro", "o-dich"],
+		"phoi-nhiem": ["env", "phoi-nhiem"],
+		"moi-truong": ["env", "moi-truong"],
+		"nuoc-thai": ["env", "nuoc-thai"],
+		attp: ["env", "attp"],
+	},
+
+	homeLink(slug) {
+		const place = TcKsnk.HOME[slug];
+		if (!place) return "/app/tracecore/home";
+		const [area, item] = place;
+		return `/app/tracecore/home?ksnk=${area}${
+			item && item !== "today" ? `&item=${item}` : ""
+		}`;
+	},
+
+	viewOnlyHtml(slug) {
+		const esc = TcKsnk.esc;
+		return `<div class="tc-ksnk-viewonly" role="note"><span>${esc(
+			__(
+				"This page is for viewing only. Work is done in the infection control areas on the home page."
+			)
+		)}</span><a class="btn btn-primary btn-sm" href="${esc(TcKsnk.homeLink(slug))}">${esc(
+			__("Work on the home page")
+		)} →</a></div>`;
+	},
+
+	// lệnh ghi gửi từ trang chỉ xem bị chặn tại máy, không lên máy chủ
+	blockWrites() {
+		if (TcKsnk.writesBlocked || typeof tracecore === "undefined") return;
+		TcKsnk.writesBlocked = true;
+		const onPage = () => (frappe.get_route() || [])[0] === "tc-ksnk";
+		const blocked = () => ({
+			title: __("View only"),
+			reason: __("This page is for viewing only."),
+			action: __("Open the work area on the home page to make changes."),
+		});
+		const deskCall = tracecore.desk_call;
+		if (deskCall)
+			tracecore.desk_call = function (opts) {
+				if (!onPage()) return deskCall.apply(this, arguments);
+				if (opts && opts.on_block) opts.on_block(blocked());
+				else frappe.show_alert({ message: blocked().reason, indicator: "orange" });
+			};
+		const send = tracecore.codes && tracecore.codes.send;
+		if (send)
+			tracecore.codes.send = function (method, request, args) {
+				if (!onPage() || !request) return send.apply(this, arguments);
+				return Promise.resolve({ ok: false, error: blocked() });
+			};
+	},
+
 	esc(value) {
 		return String(value === null || value === undefined ? "" : value).replace(
 			/[&<>"']/g,
@@ -276,6 +342,7 @@ const TcKsnk = {
 
 	mount(wrapper) {
 		const esc = TcKsnk.esc;
+		TcKsnk.blockWrites();
 		const page = frappe.ui.make_app_page({
 			parent: wrapper,
 			title: __("Hospital Infection Control"),
@@ -406,11 +473,14 @@ const TcKsnk = {
 					content.html(TcKsnk.stateHtml("error", __("The screen script did not load.")));
 					return;
 				}
-				screen.render(content.get(0), {
+				content.html(
+					`${TcKsnk.viewOnlyHtml(item.slug)}<div class="tc-ksnk-screen-body"></div>`
+				);
+				screen.render(content.find(".tc-ksnk-screen-body").get(0), {
 					item,
 					filters: state.filters,
 					departments: state.nav.departments || [],
-					readOnly: !!state.nav.read_only,
+					readOnly: true,
 					esc,
 					get: (method, args) => tracecore.desk_get(method, args),
 					state: (kind, message) => TcKsnk.stateHtml(kind, message),

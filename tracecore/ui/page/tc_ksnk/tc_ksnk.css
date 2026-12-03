@@ -299,3 +299,9 @@
 .tc-ksnk .tc-ww-value { width: calc(var(--tc-sp-22) * 1.4); font-family: var(--tc-font-mono); text-align: right; }
 .tc-ksnk .tc-ww-kph { display: inline-flex; align-items: center; gap: var(--tc-sp-1); font-size: var(--tc-fs-xs); white-space: nowrap; }
 .tc-ksnk .tc-ww-sum-line { display: flex; flex-wrap: wrap; align-items: center; gap: var(--tc-sp-2); margin-top: var(--tc-sp-3); font-size: var(--tc-fs-sm); }
+
+/* FEAT-121 (A-173): trang KSNK chỉ để xem — dải nhắc + ẩn nút ghi và liên kết tạo mới còn sót trong màn */
+.tc-ksnk .tc-ksnk-viewonly { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--tc-sp-3); margin-bottom: var(--tc-sp-4); padding: var(--tc-sp-3) var(--tc-sp-4); border: var(--tc-bw-hair) solid var(--tc-info); border-left-width: var(--tc-bw-accent); border-radius: var(--tc-r-lg); background: var(--tc-info-tint); color: var(--tc-text); }
+.tc-ksnk .tc-ksnk-screen-body .btn-primary,
+.tc-ksnk .tc-ksnk-screen-body a[href$="/new"],
+.tc-ksnk .tc-ksnk-screen-body a[href*="/new?"] { display: none !important; }
