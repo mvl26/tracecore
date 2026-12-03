@@ -454,10 +454,12 @@ Mỗi FEAT một nhánh `feat/FEAT-NNN-<slug>`, TDD, merge `--no-ff` vào develo
 - AC-116-8: Báo cáo tuân thủ & NC: bộ lọc từ ngày, đến ngày, loại giám sát, mẫu, nghề nghiệp; ô số liệu gọn; bảng theo mẫu và khoa (chữ "Chưa đủ mẫu" khi thiếu cỡ mẫu); vệ sinh tay theo thời điểm; phiếu gợi ý NC với Mở NC / Không mở (lý do bắt buộc) chỉ cho R01/R11 (`open_nc`, `dismiss_nc`). Quyền như SCR-53.
 - AC-116-9: Hóa chất & thuê ngoài: chọn năm/quý; bảng hóa chất theo khoa (lít, chỉ số / 1.000 ngày NB, nguồn); nhập tay có nguồn qua xem trước rồi xác nhận (`manual_preview`, `manual_entry`); nhập file qua hồ sơ ánh xạ cột (`imports.check`, `imports.run`); hai nguồn thì chọn nguồn giữ kèm lý do (`choose_source`); đơn vị thuê ngoài với giấy phép, hợp đồng, lần đánh giá gần nhất, trạng thái chữ. Quyền như SCR-54 (R02, R10, R13 chỉ xem).
 - AC-116-10: Mọi màn có đủ loading / empty / error / offline; lỗi chặn inline theo thứ tự kết quả → lý do → hành động; trạng thái luôn có chữ; chỉ token `--tc-*`; chuyển động chỉ 120/200 ms và tắt khi `prefers-reduced-motion`; chuỗi qua `__()` và có bản dịch `vi.csv`. Page `tc-ksnk` giữ nguyên cho tới FEAT-121.
+- AC-116-11 [bổ sung 02/12/2026, demo v2]: Khu dùng thanh tab trên cùng thay rail trái; mục `setup` của `tracecore.ui.ksnk_work.ITEMS` gom vào tab Thiết lập; Ghi phiếu chấm từng câu một màn (Đạt / Không áp dụng tự sang câu sau, Không đạt ở lại để ghi chú, chấm số câu để quay lại), lỗi chặn đưa tới đúng câu cần sửa; Báo cáo tính tỷ lệ theo khoa = phiếu đạt / phiếu có kết quả của mọi mẫu, ghi "chưa đủ mẫu" khi có mẫu thiếu cỡ mẫu. Chức năng và RPC không đổi so với AC-116-5..9.
 
 #### Acceptance criteria FEAT-117..121 [A-173] (EARS)
 
 - AC-117..120-1: Mỗi mục của khu giữ đủ chức năng, quyền và quy tắc của màn SCR tương ứng (SCR-47, 48, 49, 56, 57, 58, 59, 60, 61, 62, 64, 65, 66 phần tự đánh giá và gói hồ sơ, 67), dựng lại theo mẫu duyệt như AC-116-2, AC-116-3, AC-116-10; mã người bệnh luôn che, xem đầy đủ chỉ R01/R11 có lý do + Audit Log.
+- AC-117..120-2 [bổ sung 03/12/2026, người dùng duyệt demo v2 5 khu `docs/design-refs/A-173/demo-ksnk-v2-5khu.html`]: mỗi khu theo khuôn AC-116-11 (tab trên cùng, Hôm nay, mỗi màn một việc, việc ít làm ở Thiết lập); màn tạo/sửa chưa có RPC ghi thì mở form Desk hiện có trong tab mới (giữ chức năng, không thêm RPC ghi).
 - AC-121-1: Page `tc-ksnk` không còn nút ghi; mọi số liệu, danh sách, bộ lọc và xuất báo cáo giữ nguyên; mỗi màn có nút "Làm việc ở trang home" mở `/app/tracecore/home?ksnk=<khu>&item=<mục>`.
 
 ### Đợt A-167 — Đáp ứng hồ sơ thầu "Phần số 2" (SRS v1.13) [A-167]

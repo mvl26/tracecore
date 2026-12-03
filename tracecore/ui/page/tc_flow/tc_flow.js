@@ -226,6 +226,7 @@ class TcFlowPage {
 	showLanding() {
 		if (this.ksnk) this.ksnkWork.leave();
 		this.ksnk = null;
+		this.root.classList.remove("tcf-ksnk-mode");
 		this.lead = null;
 		this.manage = null;
 		this.manageLink = null;
@@ -553,6 +554,8 @@ class TcFlowPage {
 		this.el(".tcf-linen-notify").hidden = true;
 		this.el(".tcf-work").classList.remove("tcf-work-wait");
 		this.el(".tcf-ksnk").hidden = !this.ksnk;
+		// khu KSNK (demo v2): thanh tab trên cùng thay rail trái
+		this.root.classList.toggle("tcf-ksnk-mode", Boolean(this.ksnk));
 		if (this.ksnk) return this.renderKsnk();
 		if (this.manage) return this.renderManage();
 		if (this.lead) return this.renderLead();
