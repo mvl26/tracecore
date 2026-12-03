@@ -1732,9 +1732,9 @@ output.tcf-input {
 	font-weight: var(--tc-fw-bold);
 }
 
+/* nội dung khu trải hết chiều rộng khung như đồ vải, chất thải (FEAT-122, A-174) */
 .tcf-ksnk-body {
-	max-width: calc(var(--tc-sp-12) * 23);
-	margin: 0 auto;
+	width: 100%;
 	padding: var(--tc-sp-6);
 }
 
@@ -2500,4 +2500,108 @@ output.tcf-input {
 	grid-template-columns: calc(var(--tc-sp-12) * 4) repeat(auto-fit, minmax(calc(var(--tc-sp-12) * 1.5), 1fr));
 	gap: var(--tc-sp-2);
 	align-items: center;
+}
+
+/* ---- form / danh sách / báo cáo riêng trong khu KSNK (FEAT-122, A-174; FR-M9-48.5): thay màn Desk ---- */
+.tck-sf {
+	display: flex;
+	flex-direction: column;
+	gap: var(--tc-sp-6);
+}
+
+.tck-sf-sec {
+	display: flex;
+	flex-direction: column;
+	gap: var(--tc-sp-3);
+	padding-top: var(--tc-sp-4);
+	border-top: var(--tc-bw-hair) solid var(--tc-line);
+}
+
+.tck-sf-sec:first-child {
+	padding-top: 0;
+	border-top: 0;
+}
+
+.tck-sf-grid {
+	display: grid;
+	grid-template-columns: repeat(auto-fill, minmax(min(100%, calc(var(--tc-sp-12) * 6)), 1fr));
+	gap: var(--tc-sp-4);
+	align-items: start;
+}
+
+.tck-sf-grid .tck-wide {
+	grid-column: 1 / -1;
+}
+
+.tck-sf-val {
+	min-height: var(--tc-touch-min);
+	margin: 0;
+	padding: var(--tc-sp-3) 0;
+	color: var(--tc-text);
+	overflow-wrap: anywhere;
+	white-space: pre-line;
+}
+
+.tck-sf-text {
+	min-height: calc(var(--tc-touch-min) * 2);
+	resize: vertical;
+}
+
+.tck-sf-check {
+	display: flex;
+	gap: var(--tc-sp-3);
+	align-items: center;
+	min-height: var(--tc-touch-min);
+	cursor: pointer;
+}
+
+.tck-sf-check input {
+	width: var(--tc-sp-6);
+	height: var(--tc-sp-6);
+	margin: 0;
+}
+
+.tck-req {
+	color: var(--tc-fail-text);
+}
+
+.tck-sf-table {
+	display: flex;
+	flex-direction: column;
+	gap: var(--tc-sp-3);
+}
+
+.tck-sf-tlabel {
+	color: var(--tc-text-2);
+	font-size: var(--tc-fs-md);
+}
+
+.tck-sf-table > .tcf-btn {
+	align-self: flex-start;
+}
+
+.tck-sf-row {
+	display: flex;
+	flex-direction: column;
+	gap: var(--tc-sp-3);
+	padding: var(--tc-sp-4);
+	border: var(--tc-bw-hair) solid var(--tc-line);
+	border-radius: var(--tc-r-lg);
+	background: var(--tc-card);
+}
+
+.tck-sf-rowhead {
+	display: flex;
+	gap: var(--tc-sp-3);
+	align-items: center;
+	justify-content: space-between;
+}
+
+.tck-sf-scroll {
+	width: 100%;
+	overflow-x: auto;
+}
+
+.tck-sf-scroll .tlw-table {
+	width: 100%;
 }

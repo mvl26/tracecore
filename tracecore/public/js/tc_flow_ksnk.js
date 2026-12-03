@@ -413,6 +413,8 @@ class TcKsnkArea {
 		this.card = new TcKsnkCard();
 		this.store = {}; // trạng thái từng mục: giữ khi đổi mục, xóa khi rời khu
 		this.animate = false;
+		// form / danh sách / báo cáo riêng trong khu thay màn Desk (FEAT-122, A-174)
+		this.sheet = window.TcKsnkSheet ? new window.TcKsnkSheet(this) : null;
 		pane.addEventListener("click", (event) => this.onClick(event));
 		pane.addEventListener("input", (event) => this.onField(event, false));
 		pane.addEventListener("change", (event) => this.onField(event, true));
@@ -597,6 +599,7 @@ class TcKsnkArea {
 		this.area = area;
 		this.item = item || TcFlowKsnk.TODAY;
 		this.animate = true;
+		if (this.sheet) this.sheet.clear();
 		this.takeParams();
 		if (this.state === "ready") {
 			const place = TcFlowKsnk.resolve(this.data, this.area, this.item);
@@ -622,6 +625,7 @@ class TcKsnkArea {
 	}
 
 	leave() {
+		if (this.sheet) this.sheet.clear();
 		this.card.logout();
 		this.store = {};
 		this.area = null;
@@ -629,7 +633,9 @@ class TcKsnkArea {
 	}
 
 	go(item) {
-		if (item === this.item) return;
+		const sheet = this.sheet && this.sheet.active();
+		if (this.sheet) this.sheet.clear();
+		if (item === this.item && !sheet) return;
 		this.item = item;
 		this.animate = true;
 		this.page.setAddress(null);
@@ -702,7 +708,8 @@ class TcKsnkArea {
 			)}</p><p class="tcf-alert-reason">${this.esc(
 				__("Your roles do not include any infection control work item.")
 			)}</p><p class="tcf-alert-action">${this.esc(__("Ask R10 for access."))}</p></div>`;
-		} else if (this.item === TcFlowKsnk.TODAY) html = this.todayHtml(area);
+		} else if (this.sheet && this.sheet.active()) html = this.sheet.html();
+		else if (this.item === TcFlowKsnk.TODAY) html = this.todayHtml(area);
 		else if (this.item === TcFlowKsnk.SETUP) html = this.setupHtml(area);
 		else {
 			const panel = this.panel();
@@ -798,6 +805,12 @@ class TcKsnkArea {
 
 	// ---- sự kiện ----
 	onClick(event) {
+		// liên kết tới form / danh sách / báo cáo Desk mở ngay trong khu, không sang trang Desk
+		const link = event.target.closest("a[href]");
+		if (link && this.pane.contains(link) && this.openDesk(link.getAttribute("href"))) {
+			event.preventDefault();
+			return;
+		}
 		const button = event.target.closest("[data-k]");
 		if (!button || button.disabled || !this.pane.contains(button)) return;
 		this.dispatch(button.dataset.k, button);
@@ -808,6 +821,7 @@ class TcKsnkArea {
 		if (action === "item") return this.go(button.dataset.item);
 		if (action === "home") return this.page.showLanding();
 		if (action === "reload") return this.load();
+		if (this.sheet && String(action).startsWith("sf-")) return this.sheet.act(action, button);
 		const panel = this.panel();
 		if (action === "seg") {
 			const st = this.st();
@@ -825,6 +839,10 @@ class TcKsnkArea {
 
 	onField(event, committed) {
 		const el = event.target;
+		if (this.sheet && this.sheet.active() && el.dataset) {
+			if (committed && el.type === "file" && el.dataset.sfFile) return this.sheet.upload(el);
+			if (el.dataset.sf || el.dataset.sfQ) return this.sheet.field(el, committed);
+		}
 		const panel = this.panel();
 		// ô chọn file của màn mục (nhập file): màn tự tải lên
 		if (committed && el.type === "file" && el.dataset.kFile && panel && panel.upload)
@@ -907,11 +925,19 @@ class TcKsnkArea {
 		};
 	}
 
-	// liên kết mở form / danh sách / báo cáo Desk trong tab mới (màn tạo/sửa chưa có RPC ghi)
+	// nút mở form / danh sách / báo cáo: mở ngay trong khu (FEAT-122, A-174); địa chỉ khác (trang trạm) mở tab mới
 	deskLink(href, label, primary = false) {
-		return `<a class="tcf-btn${primary ? "" : " tcf-btn-secondary"}" href="${this.esc(
+		const cls = `tcf-btn${primary ? "" : " tcf-btn-secondary"}`;
+		if (this.sheet && this.sheet.handles(href))
+			return `<a class="${cls}" href="${this.esc(href)}">${this.esc(label)}</a>`;
+		return `<a class="${cls}" href="${this.esc(
 			href
 		)}" target="_blank" rel="noopener">${this.esc(label)} ↗</a>`;
+	}
+
+	// mở địa chỉ Desk trong khu; false khi không phải form / danh sách / báo cáo (để trình duyệt xử lý)
+	openDesk(href) {
+		return Boolean(this.sheet && this.sheet.open(href));
 	}
 
 	// RPC ghi: một request cố định cho mỗi lần bấm; lỗi mạng thì giữ request để Thử lại gửi đúng khóa cũ

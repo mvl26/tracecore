@@ -416,7 +416,7 @@ window.TcKsnkPanels["vi-sinh"] = {
 					: area.dot("neutral", __("Not multidrug resistant"))
 			}<a class="tck-link" href="/app/microbiology-isolate/${encodeURIComponent(
 				row.name
-			)}" target="_blank" rel="noopener">${area.esc(__("Open"))} ↗</a></div>`;
+			)}">${area.esc(__("Open"))} ›</a></div>`;
 		return `<h3 class="tck-h">${area.esc(__("Isolates in the last 7 days"))}</h3>${
 			all.length
 				? `<div class="tck-rows">${rows.map(line).join("")}</div>${
@@ -1221,7 +1221,7 @@ window.TcKsnkPanels["cach-ly"] = {
 					row.isolate
 						? `<a class="tck-link" href="/app/microbiology-isolate/${encodeURIComponent(
 								row.isolate
-						  )}" target="_blank" rel="noopener">${area.esc(row.isolate)} ↗</a>`
+						  )}">${area.esc(row.isolate)} ›</a>`
 						: "",
 				],
 				[__("Isolation order no."), TcKsnkMicro.mono(area, row.name)],
@@ -1421,7 +1421,7 @@ window.TcKsnkPanels["cach-ly"] = {
 				room
 			)}<a class="tck-link" href="/app/isolation-room/${encodeURIComponent(
 				room.name
-			)}" target="_blank" rel="noopener">${area.esc(__("Open"))} ↗</a></div>`;
+			)}">${area.esc(__("Open"))} ›</a></div>`;
 		const missing = cov.missing || [];
 		return `${TcKsnkMicro.back(area, "back", __("Isolation"))}
 			<div class="tck-headrow"><div><h2 class="tck-h2">${area.esc(
@@ -2142,7 +2142,7 @@ window.TcKsnkPanels["o-dich"] = {
 						row.incident
 							? `<a class="tck-link" href="/app/incident-capa/${encodeURIComponent(
 									row.incident
-							  )}" target="_blank" rel="noopener">${area.esc(row.incident)} ↗</a>`
+							  )}">${area.esc(row.incident)} ›</a>`
 							: ""
 					}</div>`
 			)
@@ -2158,7 +2158,7 @@ window.TcKsnkPanels["o-dich"] = {
 						__(row.status || "New")
 					)}<a class="tck-link" href="/app/incident-capa/${encodeURIComponent(
 						row.incident
-					)}" target="_blank" rel="noopener">${area.esc(__("Open"))} ↗</a></div>`
+					)}">${area.esc(__("Open"))} ›</a></div>`
 			)
 			.join("");
 		const sub = (key, label) =>

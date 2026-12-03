@@ -220,7 +220,7 @@ const TcKsnkEnv = {
 	code(area, doctypeSlug, name, label) {
 		return `<a class="tcf-mono" href="/app/${doctypeSlug}/${encodeURIComponent(
 			name
-		)}" target="_blank" rel="noopener">${area.esc(label || name)}</a>`;
+		)}">${area.esc(label || name)}</a>`;
 	},
 
 	actions(parts) {
@@ -816,7 +816,7 @@ window.TcKsnkPanels["phoi-nhiem"] = {
 							(row) =>
 								`<a class="tck-rowbtn" href="/app/staff-immunization/${encodeURIComponent(
 									row.name
-								)}" target="_blank" rel="noopener"><span class="tck-task-t"><b>${area.esc(
+								)}"><span class="tck-task-t"><b>${area.esc(
 									row.employee_name || "—"
 								)}</b><small>${area.esc(
 									[
@@ -834,7 +834,7 @@ window.TcKsnkPanels["phoi-nhiem"] = {
 								)}</small></span>${this.immDot(
 									area,
 									row
-								)}<span aria-hidden="true">↗</span></a>`
+								)}<span aria-hidden="true">›</span></a>`
 						)
 						.join("")}</div>`
 				: area.emptyHtml(__("No vaccinations recorded yet."))
@@ -1126,7 +1126,7 @@ window.TcKsnkPanels["moi-truong"] = {
 				(row) =>
 					`<a class="tck-rowbtn" href="/app/environmental-sample/${encodeURIComponent(
 						row.name
-					)}" target="_blank" rel="noopener"><span class="tck-task-t"><b><span class="tcf-mono">${area.esc(
+					)}"><span class="tck-task-t"><b><span class="tcf-mono">${area.esc(
 						row.name
 					)}</span> · ${area.esc(
 						row.environment_zone_name || row.environment_zone || ""
@@ -1143,7 +1143,7 @@ window.TcKsnkPanels["moi-truong"] = {
 						row.is_resample_of
 							? area.dot("info", __("Resample of {0}", [row.is_resample_of]))
 							: ""
-					}${TcKsnkEnv.resultDot(area, row.result)}<span aria-hidden="true">↗</span></a>`
+					}${TcKsnkEnv.resultDot(area, row.result)}<span aria-hidden="true">›</span></a>`
 			)
 			.join("");
 		return `${TcKsnkEnv.h3(area, __("Test results — month {0}", [month]))}${
@@ -2297,7 +2297,7 @@ window.TcKsnkPanels["nuoc-thai"] = {
 	async newPermit(area, st) {
 		const permit = (st.data.permits || [])[0];
 		if (!permit) {
-			window.open("/app/wastewater-permit/new", "_blank");
+			area.openDesk("/app/wastewater-permit/new");
 			return;
 		}
 		const result = await TcKsnkEnv.send(area, st, TCK_WW.newVersion, { permit: permit.name });
@@ -2310,8 +2310,7 @@ window.TcKsnkPanels["nuoc-thai"] = {
 				"Edit the draft in the permit form, then post it to approve; the current version stays in effect until then."
 			),
 		};
-		window.open(`/app/wastewater-permit/${encodeURIComponent(result.name)}`, "_blank");
-		area.refresh();
+		area.openDesk(`/app/wastewater-permit/${encodeURIComponent(result.name)}`);
 	},
 
 	// file phiếu kết quả: tải lên riêng tư bằng /api/method/upload_file của phiên Desk
@@ -2523,7 +2522,7 @@ window.TcKsnkPanels["attp"] = {
 							(row) =>
 								`<a class="tck-rowbtn" href="/app/food-handler-health-check/${encodeURIComponent(
 									row.name
-								)}" target="_blank" rel="noopener"><span class="tck-task-t"><b>${area.esc(
+								)}"><span class="tck-task-t"><b>${area.esc(
 									row.full_name || "—"
 								)}</b><small>${area.esc(
 									[
@@ -2540,7 +2539,7 @@ window.TcKsnkPanels["attp"] = {
 								)}</small></span>${this.handlerDots(
 									area,
 									row
-								)}<span aria-hidden="true">↗</span></a>`
+								)}<span aria-hidden="true">›</span></a>`
 						)
 						.join("")}</div>`
 				: area.emptyHtml(__("No health checks recorded yet."))
@@ -2779,9 +2778,10 @@ window.TcKsnkPanels["attp"] = {
 		if (action === "qr") return this.printQr(area, st, name);
 		if (action === "outbreak") {
 			// điều tra ổ dịch mở ở khu Vi sinh – Cách ly, mục Ổ dịch, điền sẵn từ sự cố
-			window.location.href =
+			area.openDesk(
 				"/app/tracecore/home?ksnk=micro&item=o-dich&source_doctype=Foodborne%20Event&source_name=" +
-				encodeURIComponent(name);
+					encodeURIComponent(name)
+			);
 			return;
 		}
 		const asks = {

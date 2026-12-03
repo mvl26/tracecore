@@ -13811,3 +13811,54 @@ Work on the home page,Làm việc ở trang home
 View only,Chỉ xem
 This page is for viewing only.,Trang này chỉ để xem.
 Open the work area on the home page to make changes.,Mở khu làm việc trên trang home để thao tác.
+A cancelled document stays in the records and cannot be used again.,Chứng từ đã hủy vẫn lưu trong hồ sơ và không dùng lại được.
+Add row,Thêm dòng
+After it is submitted it cannot be edited; it can only be cancelled.,"Sau khi ghi sổ thì không sửa được nữa, chỉ có thể hủy."
+"Ask R10 for access, or ask a colleague who has the right.","Đề nghị R10 cấp quyền, hoặc nhờ đồng nghiệp có quyền làm."
+Cancel document,Hủy chứng từ
+Cancel this document?,Hủy chứng từ này?
+Cancelled {0},Đã hủy {0}
+"Check the file size and type, then choose it again.",Kiểm tra dung lượng và loại file rồi chọn lại.
+Choose the filters,Chọn điều kiện lọc
+"Correct the form, then save again.",Sửa lại form rồi lưu lại.
+Download Excel,Tải Excel
+"Fill in the fields marked *, then save again.",Điền các ô có dấu * rồi lưu lại.
+Form not available,Không mở được form
+Go back and use the work item screen.,Quay lại và dùng màn của mục làm việc.
+Go back to the list and choose another record.,Quay lại danh sách và chọn bản ghi khác.
+New {0},Tạo mới: {0}
+No data for these filters.,Không có dữ liệu với điều kiện lọc này.
+No file,Chưa có file
+No records yet.,Chưa có bản ghi nào.
+No rows yet.,Chưa có dòng nào.
+"No, go back","Không, quay lại"
+Record not found,Không tìm thấy bản ghi
+Remove file,Bỏ file
+Remove row,Xóa dòng
+Required fields are empty,Còn ô bắt buộc chưa điền
+Required: {0},Bắt buộc: {0}
+Save and submit,Lưu và ghi sổ
+Saved (hidden),Đã lưu (ẩn)
+Saved; leave empty to keep it,Đã lưu; để trống nếu giữ nguyên
+Search,Tìm
+Search by code or title,Tìm theo mã hoặc tên
+Showing the 50 most recent; search to find older ones.,Đang hiện 50 bản ghi mới nhất; tìm để thấy bản cũ hơn.
+Showing {0} of {1} rows; download Excel for all.,Đang hiện {0}/{1} dòng; tải Excel để xem đủ.
+Submit this document?,Ghi sổ chứng từ này?
+Submitted {0},Đã ghi sổ {0}
+The data was not accepted.,Dữ liệu không được chấp nhận.
+The server did not accept the file.,Máy chủ không nhận file.
+This document is cancelled; it can only be viewed.,"Chứng từ đã hủy, chỉ xem được."
+This form cannot be opened in the infection control area.,Form này không mở được trong khu KSNK.
+Uploading {0}...,Đang tải lên {0}...
+View report,Xem báo cáo
+You can view this form; your roles do not allow changes.,Bạn xem được form này; vai trò của bạn không cho sửa.
+Your roles do not allow this action on this form.,Vai trò của bạn không được làm thao tác này trên form.
+required,bắt buộc
+{0} {1} does not exist or was removed.,{0} {1} không tồn tại hoặc đã bị xóa.
+"Saving...","Đang lưu...",
+Submitted,Đã ghi sổ,Document status
+Draft,Nháp,Document status
+Cancelled,Đã hủy,Document status
+Submit,Ghi sổ,Document status
+Code,Mã,Document status
