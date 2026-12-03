@@ -54,7 +54,14 @@ EVENTS = {
 	# FEAT-035: đồ vải chênh lệch thu - trả - hủy trong tháng > 5 % hoặc tồn khoa dưới tối thiểu
 	"LINEN_VARIANCE": ("Linen reconciliation variance", "Normal", 0, 0, (FALLBACK_ROLE,)),
 	# FEAT-043: tồn dưới tối thiểu và lô sắp hết hạn; email cho kế toán vật tư (R09)
-	"STOCK_BELOW_MIN": ("Stock below minimum", "Normal", 1, 0, ("TC R09",)),
+	"STOCK_BELOW_MIN": ("Stock below minimum", "Normal", 1, 1, ("TC R09",)),  # T6: cả PDA (FR-M9-10.2)
+	# FEAT-105 (FR-M6-10): tồn vượt tồn tối đa của kho; email + cờ PDA cho R09
+	"STOCK_ABOVE_MAX": ("Stock above maximum", "Normal", 1, 1, ("TC R09",)),
+	# FEAT-105 T3 (FR-M8-05): kho vô khuẩn thiếu/dư so với cơ số min/max của loại bộ; R02, R06, email + PDA
+	"STERILE_STOCK_SHORTAGE": ("Sterile stock below minimum", "Normal", 1, 1, (FALLBACK_ROLE, "TC R06")),
+	"STERILE_STOCK_EXCESS": ("Sterile stock above maximum", "Normal", 1, 1, (FALLBACK_ROLE, "TC R06")),
+	# FEAT-105 T6 (FR-M8-03, AC-105-3): bộ sắp hết cơ số chu trình; chuông PDA của R02, email do R10 bật ở Rule
+	"SET_PAR_NEAR_LIMIT": ("Set close to its cycle limit", "Normal", 0, 1, (FALLBACK_ROLE,)),
 	"BATCH_EXPIRING": ("Batch expiring soon", "Normal", 1, 0, ("TC R09",)),
 	# FEAT-046: Cost Sheet thiếu đơn giá (FR-M7-05.2), kế toán vật tư (R09) bổ sung bảng giá
 	"COST_SHEET_UNPRICED": ("Cost sheet unpriced", "Normal", 0, 0, ("TC R09",)),
@@ -174,6 +181,8 @@ EVENTS = {
 	# FEAT-073 (A-151): sự cố nghi ngộ độc thực phẩm → báo ngay R01, R11 (FR-M17-04); chưa đặt ngưỡng số người → R01
 	# (UC-56 E2); hạn khám sức khỏe người chế biến còn 30 ngày / quá hạn → R11 (FR-M17-02)
 	"FOODBORNE_EVENT_REPORTED": ("Suspected food poisoning", "Urgent", 1, 1, ("TC R01", "TC R11")),
+	# FEAT-106 (A-167 P8, FR-M2-26.7): phiếu yêu cầu tiệt trùng Gấp quá thời điểm cần trả → R02, một lần mỗi phiếu
+	"STERILIZE_REQUEST_OVERDUE": ("Urgent sterilization request overdue", "Normal", 1, 1, ("TC R02",)),
 	"FOODBORNE_THRESHOLD_MISSING": ("Food poisoning outbreak threshold not set", "Normal", 0, 0, ("TC R01",)),
 	"FOOD_HANDLER_CHECK_DUE": ("Food handler health check due", "Normal", 0, 1, ("TC R11",)),
 	"FOOD_HANDLER_CHECK_OVERDUE": ("Food handler health check overdue", "Normal", 0, 1, ("TC R11",)),

@@ -8,12 +8,17 @@
 const T6_SCAN = "tracecore.v1.putaway.scan";
 const T6_OVERVIEW = "tracecore.v1.putaway.overview";
 const T6_DAMAGED = "tracecore.v1.pack.mark_damaged";
+// FEAT-107: phiếu nhập kho vô khuẩn, nhập lại kho có checklist; SCR-76 trên PDA (màn ≤ 480 px)
+const T6_RECEIPT_SUBMIT = "tracecore.v1.putaway.receipt_submit";
+const T6_REJECT = "tracecore.v1.putaway.restock_reject";
+const T6_PDA_QUERY = "(max-width: 480px)";
 // từ chối của lần quét kệ không làm gói đang mở hết ý nghĩa: giữ thẻ gói để quét lại kệ khác
 const T6_KEEP_PACK_CODES = [
 	"LOCATION_NOT_FOUND",
 	"LOCATION_INACTIVE",
 	"PACK_ALREADY_ON_LOCATION",
 	"SCAN_INVALID",
+	"RESTOCK_CHECKLIST_FAILED",
 ];
 const T6_PACK_BADGE = {
 	Released: "g",
@@ -47,6 +52,19 @@ class T6Storage {
 		this.notice = null;
 		this.damaging = false; // đang nhập lý do báo rách/ướt
 		this.reasonError = false;
+		this.ticks = new Set(); // mục checklist nhập lại kho đã tick của gói đang mở
+		this.watchSurface();
+	}
+
+	// SCR-76: cùng màn trên PDA; bề rộng ≤ 480 px đặt surface PDA (một cột, nút full-width)
+	watchSurface() {
+		if (!window.matchMedia) return;
+		const query = window.matchMedia(T6_PDA_QUERY);
+		const apply = () => {
+			this.station.root.dataset.surface = query.matches ? "PDA" : "STN";
+		};
+		apply();
+		if (query.addEventListener) query.addEventListener("change", apply);
 	}
 
 	get dialogOpen() {
@@ -63,6 +81,7 @@ class T6Storage {
 		this.notice = null;
 		this.damaging = false;
 		this.reasonError = false;
+		this.ticks = new Set();
 		this.input.placeholder = __("Scan the pack code (post-sterilization label)...");
 		this.input.setAttribute(
 			"aria-label",
@@ -86,11 +105,9 @@ class T6Storage {
 		if (!raw) return this.station.focus();
 		if (this.station.isOffline()) return this.station.setOffline(true);
 		this.damaging = false;
-		await this.request(
-			T6_SCAN,
-			{ raw, station: this.station.station, open_pack: this.openPack() },
-			(res) => this.onScan(res)
-		);
+		const args = { raw, station: this.station.station, open_pack: this.openPack() };
+		if (this.pack && this.pack.restock) args.checklist = JSON.stringify([...this.ticks]);
+		await this.request(T6_SCAN, args, (res) => this.onScan(res));
 	}
 
 	async request(method, args, onOk) {
@@ -187,15 +204,25 @@ class T6Storage {
 		this.notice = null;
 		if (res.kind === "pack") {
 			this.pack = res.pack;
+			this.ticks = new Set();
 		} else if (res.kind === "stored") {
 			const done = res.stored;
+			const titles = {
+				Move: __("Pack {0} moved to {1}", [this.packName(done), done.location]),
+				Return: __("Pack {0} returned to stock on {1}", [
+					this.packName(done),
+					done.location,
+				]),
+			};
+			const receipt = done.receipt
+				? " · " + __("Receipt {0}: {1} packs", [done.receipt, done.receipt_count])
+				: "";
 			this.notice = {
 				variant: "ok",
 				title:
-					done.action === "Move"
-						? __("Pack {0} moved to {1}", [this.packName(done), done.location])
-						: __("Pack {0} stored on {1}", [this.packName(done), done.location]),
-				reason: __("Use-by date {0}", [t6Date(done.expiry)]),
+					titles[done.action] ||
+					__("Pack {0} stored on {1}", [this.packName(done), done.location]),
+				reason: __("Use-by date {0}", [t6Date(done.expiry)]) + receipt,
 				action: __("Scan the next pack."),
 			};
 			this.pack = null;
@@ -206,9 +233,12 @@ class T6Storage {
 	}
 
 	// ---- thao tác trên màn ----
-	onAction(action) {
+	onAction(action, button) {
 		const handlers = {
 			retry: () => this.retry(),
+			tick: () => this.toggleTick(button && button.dataset.key),
+			"restock-reject": () => this.rejectRestock(),
+			"receipt-submit": () => this.submitReceipt(button && button.dataset.receipt),
 			damaged: () => this.startDamaged(),
 			"damaged-cancel": () => this.cancelDamaged(),
 			"damaged-submit": () => this.submitDamaged(),
@@ -221,6 +251,51 @@ class T6Storage {
 		if (!handlers[action]) return false; // offline, call-r02: TraceCoreStation xử lý
 		handlers[action]();
 		return true;
+	}
+
+	// ---- nhập lại kho (FEAT-107) ----
+	toggleTick(key) {
+		if (!key || !this.pack || !this.pack.restock) return;
+		if (this.ticks.has(key)) this.ticks.delete(key);
+		else this.ticks.add(key);
+		this.show();
+	}
+
+	rejectRestock() {
+		if (!this.pack || !this.pack.restock) return;
+		const cycleId = this.openPack();
+		const failed = this.pack.restock.checklist
+			.map((item) => item.key)
+			.filter((key) => !this.ticks.has(key));
+		this.request(
+			T6_REJECT,
+			{ cycle_id: cycleId, station: this.station.station, failed: JSON.stringify(failed) },
+			() => {
+				this.notice = {
+					variant: "ok",
+					title: __("Pack {0} was not taken back into stock", [cycleId]),
+					reason: __("The Cycle ID is voided; the set is waiting for receipt."),
+					action: __("Take the set to the dirty zone."),
+				};
+				this.pack = null;
+				this.show();
+				this.loadOverview();
+			}
+		);
+	}
+
+	submitReceipt(receipt) {
+		if (!receipt) return;
+		this.request(T6_RECEIPT_SUBMIT, { receipt, station: this.station.station }, (res) => {
+			this.notice = {
+				variant: "ok",
+				title: __("Receipt {0} booked", [res.receipt.name]),
+				reason: __("{0} packs", [res.receipt.pack_count]),
+				action: __("The print dialog opens; scan the next pack to start a new receipt."),
+			};
+			if (res.print_url) window.open(res.print_url, "_blank", "noopener");
+			this.loadOverview();
+		});
 	}
 
 	startDamaged() {
@@ -420,13 +495,59 @@ class T6Storage {
 			<div class="tc-gates" aria-label="${esc(__("Step gates"))}">${(pack.gates || [])
 			.map((gate) => this.gateHtml(gate))
 			.join("")}</div>
-			<p class="tc-t6-hint">${esc(hint)}</p>
+			${pack.restock ? this.restockHtml(pack.restock) : `<p class="tc-t6-hint">${esc(hint)}</p>`}
 			${this.damaging ? this.damagedFormHtml() : this.packActionsHtml(stored)}
 		</section>`;
 	}
 
+	// SCR-76: checklist nhập lại kho; mục giờ ở khoa và hạn dùng do hệ thống tính, không tick tay
+	restockHtml(restock) {
+		const mark = (ok) =>
+			ok
+				? `<span aria-hidden="true">&#10003; </span>${esc(
+						__("Pass", null, "Step Gate Result")
+				  )}`
+				: `<span aria-hidden="true">&#10005; </span>${esc(
+						__("Fail", null, "Step Gate Result")
+				  )}`;
+		const items = restock.checklist
+			.map((item) => {
+				const on = this.ticks.has(item.key);
+				return `<button type="button" class="tc-t6-check${
+					on ? " is-on" : ""
+				}" data-action="tick"
+					data-key="${esc(item.key)}" aria-pressed="${on ? "true" : "false"}">
+					<span aria-hidden="true">${on ? "&#9745;" : "&#9744;"}</span> ${esc(item.label)}
+				</button>`;
+			})
+			.join("");
+		const hours =
+			restock.hours_at_department === null || restock.hours_at_department === undefined
+				? "-"
+				: String(restock.hours_at_department).replace(".", ",");
+		return `<div class="tc-t6-restock" aria-label="${esc(__("Return to sterile stock"))}">
+			<h3>${esc(__("Returned by {0}", [restock.department_name || restock.department || "-"]))}</h3>
+			<div class="tc-t6-checks">${items}</div>
+			<dl class="tc-res-grid">
+				<dt>${esc(__("At the department {0} h (max {1} h)", [hours, restock.max_hours]))}</dt>
+				<dd>${mark(restock.hours_ok)}</dd>
+				<dt>${esc(__("Within the use-by date"))}</dt><dd>${mark(!restock.expired)}</dd>
+			</dl>
+			<p class="tc-t6-hint">${esc(
+				__("Tick every item that passes, then scan the shelf code (KE-).")
+			)}</p>
+		</div>`;
+	}
+
 	packActionsHtml(stored) {
 		return `<div class="tc-actions">
+			${
+				this.pack && this.pack.restock
+					? `<button type="button" class="tc-btn tc-btn-danger" data-action="restock-reject">${esc(
+							__("Refuse return: void the Cycle ID")
+					  )}</button>`
+					: ""
+			}
 			${
 				stored
 					? `<button type="button" class="tc-btn tc-btn-danger" data-action="damaged">${esc(
@@ -471,6 +592,7 @@ class T6Storage {
 		return `<p class="tc-empty">${esc(
 			__("Scan the pack code (post-sterilization label).")
 		)}</p>
+			${this.receiptsHtml(data.receipts)}
 			${this.pendingHtml(data.pending)}
 			<section class="tc-t6-block">
 				<h3>${esc(__("Sterile stock by set type"))}</h3>
@@ -544,6 +666,28 @@ class T6Storage {
 	packName(done) {
 		const pack = this.pack && this.pack.cycle_id === done.cycle_id ? this.pack : {};
 		return tcPackLabel({ ...pack, cycle_id: done.cycle_id });
+	}
+
+	// FEAT-107: phiếu nhập kho / nhập lại kho Nháp của trạm và người dùng, ghi sổ và in ngay trên T6
+	receiptsHtml(receipts) {
+		if (!receipts || !receipts.length) return "";
+		const kinds = {
+			Putaway: __("Sterile stock receipt"),
+			Return: __("Sterile stock return note"),
+		};
+		return `<section class="tc-t6-block" aria-label="${esc(__("Open receipts"))}">
+			<h3>${esc(__("Open receipts"))}</h3>
+			${receipts
+				.map(
+					(row) => `<div class="tc-t6-receipt">
+					<p><b>${esc(kinds[row.receipt_type] || row.receipt_type)}</b>
+						<span class="tc-code">${esc(row.name)}</span> · ${esc(__("{0} packs", [row.pack_count]))}</p>
+					<button type="button" class="tc-btn tc-btn-primary" data-action="receipt-submit"
+						data-receipt="${esc(row.name)}">${esc(__("Book and print receipt"))}</button>
+				</div>`
+				)
+				.join("")}
+		</section>`;
 	}
 
 	// #1837 T6-03: gói đã giải phóng, chưa nhập kho

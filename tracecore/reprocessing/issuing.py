@@ -13,7 +13,7 @@ from frappe.utils import cint, cstr, getdate, now_datetime, today
 
 from tracecore.core import audit, error_codes, extension, gs1, station_auth, step_gate, zones
 from tracecore.core.errors import Block, BlockedError
-from tracecore.reprocessing import pack_display, storage
+from tracecore.reprocessing import cycles_remaining, pack_display, storage
 
 FUNCTION = "ISSUE"
 ISSUED = "Issued"
@@ -87,21 +87,54 @@ def _department(department):
 	return name
 
 
-def department_stock(department):
-	"""Tồn khoa theo loại bộ (C4): gói `Issued` nằm trong phiếu cấp phát đã ghi sổ của khoa."""
-	rows = frappe.db.sql(
+def issued_packs(set_type=None, department=None):
+	"""Gói `Issued` nằm trong phiếu cấp phát đã ghi sổ (C4), mỗi dòng ``{department, set_type, pack, set_unit}``.
+
+	Một nguồn cho tồn khoa: ``department_stock`` và hook ``tracecore_department_issued_packs`` (M8 gợi ý, FR-M8-05.1)
+	cùng dùng. Lọc theo loại bộ / khoa khi có.
+	"""
+	return frappe.db.sql(
 		"""
-		select p.set_type, count(*) as qty
+		select n.department, p.set_type, p.name as pack, p.set_unit
 		from `tabIssue Note` n
 		join `tabIssue Note Pack` r on r.parent = n.name and r.parenttype = 'Issue Note'
 		join `tabPack` p on p.name = r.pack
-		where n.docstatus = 1 and n.department = %s and p.docstatus = 1 and p.status = %s
-		group by p.set_type
+		where n.docstatus = 1 and p.docstatus = 1 and p.status = %(status)s
+			and (%(set_type)s is null or p.set_type = %(set_type)s)
+			and (%(department)s is null or n.department = %(department)s)
+		order by n.issued_at asc, p.name asc
 		""",
-		(department, ISSUED),
+		{"status": ISSUED, "set_type": set_type or None, "department": department or None},
 		as_dict=True,
 	)
-	return {row.set_type: cint(row.qty) for row in rows}
+
+
+def department_stock(department):
+	"""Tồn khoa theo loại bộ (C4): gói `Issued` nằm trong phiếu cấp phát đã ghi sổ của khoa."""
+	stock = {}
+	for row in issued_packs(department=department):
+		stock[row.set_type] = stock.get(row.set_type, 0) + 1
+	return stock
+
+
+def last_issue_departments(set_units):
+	"""``{set_unit: khoa nhận phiếu cấp phát đã ghi sổ gần nhất}`` (hook ``tracecore_last_issue_department``)."""
+	set_units = list(set_units or ())
+	if not set_units:
+		return {}
+	rows = frappe.db.sql(
+		"""
+		select p.set_unit, n.department
+		from `tabIssue Note` n
+		join `tabIssue Note Pack` r on r.parent = n.name and r.parenttype = 'Issue Note'
+		join `tabPack` p on p.name = r.pack
+		where n.docstatus = 1 and p.set_unit in %s
+		order by n.issued_at asc, n.name asc
+		""",
+		(tuple(set_units),),
+		as_dict=True,
+	)
+	return {row.set_unit: row.department for row in rows}  # dòng sau (mới hơn) ghi đè dòng trước
 
 
 def sterile_stock():
@@ -373,7 +406,7 @@ def add_pack(issue_note, raw, station, note=None, move=False, client_ts=None, de
 	doc = _note(issue_note, for_update=True)
 	name = _pack_name(raw)
 	if any(row.pack == name for row in doc.packs):
-		return view(doc)
+		return _scanned_view(doc, name)
 	pack = storage._lock_pack(name)
 	_check_issuable(pack)
 	other = _other_draft(name, doc.name)
@@ -413,7 +446,16 @@ def add_pack(issue_note, raw, station, note=None, move=False, client_ts=None, de
 	)
 	_clear_signature(doc)
 	_save(doc)
-	return view(doc)
+	return _scanned_view(doc, name, pack.set_unit)
+
+
+def _scanned_view(doc, pack, set_unit=None):
+	"""Phiếu kèm ``scanned`` của gói vừa quét: số chu trình còn lại (FEAT-105), không tính cho mọi dòng của phiếu."""
+	set_unit = set_unit or frappe.db.get_value("Pack", pack, "set_unit")
+	return {
+		**view(doc),
+		"scanned": {"cycle_id": pack, "set_id": set_unit, "cycles_remaining": cycles_remaining.of(set_unit)},
+	}
 
 
 def _department_name(department):

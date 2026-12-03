@@ -127,6 +127,17 @@ class TestAddPack(IssuingCase):
 		row = view["packs"][0]
 		self.assertEqual((row["set_id"], row["set_type"]), (pack.set_unit, self.set_type))
 
+	def test_add_pack_returns_cycles_remaining_of_scanned_pack(self):
+		name = self.draft()
+		pack = self.stocked()
+		frappe.db.set_value("Set Unit", pack.set_unit, {"max_cycles": 300, "cycles_used": 25})
+		for _ in range(2):  # quét lặp vẫn hiện số
+			view = issuing.add_pack(name, pack.name, STATION)
+			self.assertEqual(view["scanned"]["cycle_id"], pack.name)
+			self.assertEqual(view["scanned"]["cycles_remaining"]["remaining"], 275)
+		frappe.db.set_value("Set Unit", pack.set_unit, "max_cycles", 0)
+		self.assertIsNone(issuing.add_pack(name, pack.name, STATION)["scanned"]["cycles_remaining"])
+
 	def test_add_pack_accepts_datamatrix_hri(self):
 		name = self.draft()
 		pack = self.stocked()

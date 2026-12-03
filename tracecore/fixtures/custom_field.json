@@ -600,5 +600,111 @@
   "label": "Health Field Graduate",
   "name": "Employee-tc_health_field",
   "options": null
+ },
+ {
+  "doctype": "Custom Field",
+  "dt": "Department",
+  "name": "Department-tc_unit_type",
+  "fieldname": "tc_unit_type",
+  "fieldtype": "Select",
+  "label": "Unit Type",
+  "options": "\nHospital Department\nWard\nOperating Room\nProcedure Room\nPatient Room\nOther",
+  "in_standard_filter": 1,
+  "in_list_view": 1,
+  "insert_after": "parent_department",
+  "description": "Department, ward or room in the department tree (A-167). A department used by TraceCore gets Hospital Department automatically."
+ },
+ {
+  "doctype": "Custom Field",
+  "dt": "Department",
+  "name": "Department-tc_unit_code",
+  "fieldname": "tc_unit_code",
+  "fieldtype": "Data",
+  "label": "Unit Code",
+  "read_only": 1,
+  "unique": 1,
+  "no_copy": 1,
+  "in_list_view": 1,
+  "insert_after": "tc_unit_type",
+  "description": "QR code KP-#### issued by TraceCore; it is never reused."
+ },
+ {
+  "doctype": "Custom Field",
+  "dt": "Employee",
+  "name": "Employee-tc_is_practitioner",
+  "fieldname": "tc_is_practitioner",
+  "fieldtype": "Check",
+  "label": "Surgeon / Practitioner",
+  "insert_after": "tc_health_field",
+  "default": "0",
+  "in_standard_filter": 1,
+  "description": "Tick for doctors and surgeons chosen or scanned at T8 (A-167, FR-M9-36)."
+ },
+ {
+  "doctype": "Custom Field",
+  "dt": "Employee",
+  "name": "Employee-tc_academic_title",
+  "fieldname": "tc_academic_title",
+  "fieldtype": "Data",
+  "label": "Academic Title",
+  "insert_after": "tc_is_practitioner",
+  "depends_on": "eval:doc.tc_is_practitioner"
+ },
+ {
+  "doctype": "Custom Field",
+  "dt": "Employee",
+  "name": "Employee-tc_specialty",
+  "fieldname": "tc_specialty",
+  "fieldtype": "Link",
+  "label": "Specialty",
+  "insert_after": "tc_academic_title",
+  "options": "Department",
+  "depends_on": "eval:doc.tc_is_practitioner"
+ },
+ {
+  "doctype": "Custom Field",
+  "dt": "Employee",
+  "name": "Employee-tc_practice_license_no",
+  "fieldname": "tc_practice_license_no",
+  "fieldtype": "Data",
+  "label": "Practice License No.",
+  "insert_after": "tc_specialty",
+  "depends_on": "eval:doc.tc_is_practitioner"
+ },
+ {
+  "doctype": "Custom Field",
+  "dt": "Item Reorder",
+  "name": "Item Reorder-tc_max_qty",
+  "fieldname": "tc_max_qty",
+  "fieldtype": "Float",
+  "label": "Maximum Stock",
+  "insert_after": "warehouse_reorder_qty",
+  "non_negative": 1,
+  "in_list_view": 1,
+  "description": "Stock above this level raises an excess alert. 0 or empty means no maximum."
+ },
+ {
+  "doctype": "Custom Field",
+  "dt": "Item Reorder",
+  "name": "Item Reorder-tc_stock_alert",
+  "fieldname": "tc_stock_alert",
+  "fieldtype": "Select",
+  "label": "Stock Alert State",
+  "options": "\nBelow\nAbove",
+  "insert_after": "tc_max_qty",
+  "read_only": 1,
+  "no_copy": 1,
+  "description": "Open stock alert of this warehouse (set by the daily job)."
+ },
+ {
+  "doctype": "Custom Field",
+  "dt": "Item Reorder",
+  "name": "Item Reorder-tc_stock_alert_since",
+  "fieldname": "tc_stock_alert_since",
+  "fieldtype": "Datetime",
+  "label": "Stock Alert Since",
+  "insert_after": "tc_stock_alert",
+  "read_only": 1,
+  "no_copy": 1
  }
 ]

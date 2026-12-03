@@ -1,6 +1,7 @@
 """RPC tracecore.v1.flow.* — cổng khoa trên Page tc-flow (FEAT-099, A-158, FR-M9-31; FEAT-100, A-160, FR-M2-26).
 
-Phiên Desk. RPC ghi duy nhất là `request_return` (yêu cầu lấy đồ bẩn, `@idempotent`), còn lại chỉ đọc. Khoa lấy từ danh mục khoa nhận cấp phát; gói tại khoa dùng lại
+Phiên Desk. RPC ghi: `request_return` (phiếu yêu cầu tiệt trùng, FEAT-106 A-167 P8), `cancel_return`, đề nghị cấp
+(`@idempotent`); còn lại chỉ đọc. Khoa lấy từ danh mục khoa nhận cấp phát; gói tại khoa dùng lại
 ``reprocessing.usage.department_overview`` (cùng dữ liệu màn T8). Giới hạn khoa như truy xuất gói:
 R01/R02 xem mọi khoa, R08 chỉ khoa của mình. Không trả mã người bệnh.
 """
@@ -9,6 +10,7 @@ import frappe
 from frappe import _
 from frappe.utils import cint, today
 
+from tracecore.core import label_pdf
 from tracecore.core.client_time import parse_client_ts
 from tracecore.core.idempotency import idempotent
 from tracecore.linen import received as linen_received_service
@@ -18,6 +20,7 @@ from tracecore.reprocessing import usage as usage_service
 SEE_ALL_ROLES = {"TC R01", "TC R02", "System Manager"}
 WARD_ROLE = "TC R08"
 WARD_FILTERS = {"is_group": 0, "disabled": 0, "tc_is_ward": 1}
+PRINT_FORMAT = "TC Dirty Return Request"
 
 
 def _own_department(user):
@@ -122,12 +125,17 @@ def return_overview(department=None):
 		"candidates": dirty_return.candidates(name),
 		"requests": dirty_return.requests_on(name, today()),
 		"sent_sets": dirty_return.sets_on(name, today()),
+		# FEAT-106 (A-167 P8): phiếu còn mở (mọi ngày) kèm mức ưu tiên, cần trả, tiến độ x/y
+		"priorities": list(dirty_return.PRIORITIES),
+		"open_requests": dirty_return.open_requests(name),
 	}
 
 
 @frappe.whitelist(methods=["POST"])
 @idempotent
-def request_return(department=None, items=None, client_ts=None):
+def request_return(
+	department=None, items=None, priority=None, needed_by=None, untracked=None, client_ts=None
+):
 	"""Khoa gửi yêu cầu lấy đồ bẩn cho các bộ đã chọn; không đổi trạng thái bộ (BRU-FLOW-003).
 
 	Từ chối nghiệp vụ trả ``{"ok": false, "error": {code, title, reason, action}}`` (mã HTTP 200) để trang hiện
@@ -135,10 +143,54 @@ def request_return(department=None, items=None, client_ts=None):
 	"""
 	name = _ward(department)
 	try:
-		created = dirty_return.create(name, items, parse_client_ts(client_ts))
+		created = dirty_return.create(
+			name,
+			items,
+			parse_client_ts(client_ts),
+			priority=priority,
+			needed_by=needed_by or None,  # giờ hệ thống "YYYY-MM-DD HH:MM:SS" như đề nghị cấp
+			untracked=untracked,
+		)
 	except dirty_return.ReturnRejected as error:
 		return {"ok": False, "error": error.as_dict()}
 	return {**return_overview(name), **created}
+
+
+def _request_department(request):
+	department = frappe.db.get_value("Dirty Return Request", request, "department") if request else None
+	if not department:
+		frappe.throw(_("Request {0} does not exist.").format(request or "-"), frappe.DoesNotExistError)
+	return department
+
+
+@frappe.whitelist(methods=["POST"])
+@idempotent
+def cancel_return(request=None, reason=None, client_ts=None):
+	"""Hủy phiếu yêu cầu tiệt trùng còn chờ lấy (FR-M2-26.8): người lập hoặc R02, lý do bắt buộc; từ chối nghiệp vụ trả
+	``{"ok": false, "error"}`` để trang hiện alert inline; thành công trả danh sách mới như `return_overview`."""
+	name = _ward(_request_department(request))
+	parse_client_ts(client_ts)
+	try:
+		dirty_return.cancel(request, reason)
+	except dirty_return.ReturnRejected as error:
+		return {"ok": False, "error": error.as_dict()}
+	return {**return_overview(name), "cancelled": request}
+
+
+def _render_request_pdf(request):
+	"""PDF phiếu (Print Format "TC Dirty Return Request"); quyền đã kiểm theo khoa ở nơi gọi (R08 không đọc Desk)."""
+	frappe.flags.ignore_print_permissions = True
+	try:
+		return frappe.get_print("Dirty Return Request", request, print_format=PRINT_FORMAT, as_pdf=True)
+	finally:
+		frappe.flags.ignore_print_permissions = False
+
+
+@frappe.whitelist(methods=["GET"])
+def return_request_pdf(request=None):
+	"""In phiếu yêu cầu tiệt trùng kèm QR mã phiếu (FR-M2-26.4, A-114: PDF mở hộp thoại In của trình duyệt)."""
+	_ward(_request_department(request))
+	return {"ok": True, **label_pdf.encode(_render_request_pdf(request), f"{request}.pdf")}
 
 
 @frappe.whitelist(methods=["GET"])
@@ -165,6 +217,7 @@ def issue_overview(department=None):
 		"department": name,
 		"max_qty": issue_request.MAX_QTY,
 		"options": issue_request.options(name),
+		"procedures": issue_request.procedures(),
 		"requests": issue_request.requests_on(name, today()),
 	}
 
@@ -180,6 +233,18 @@ def request_issue(department=None, set_type=None, qty=None, needed_by=None, clie
 	name = _ward(department)
 	try:
 		created = issue_request.create(name, set_type, qty, needed_by, parse_client_ts(client_ts))
+	except issue_request.RequestRejected as error:
+		return {"ok": False, "error": error.as_dict()}
+	return {**issue_overview(name), **created}
+
+
+@frappe.whitelist(methods=["POST"])
+@idempotent
+def request_issue_procedure(department=None, procedure=None, needed_by=None, client_ts=None):
+	"""Đề nghị cấp theo loại hình phẫu thuật (FEAT-103, FR-M9-35): một đề nghị cho mỗi bộ tiêu chuẩn."""
+	name = _ward(department)
+	try:
+		created = issue_request.create_for_procedure(name, procedure, needed_by, parse_client_ts(client_ts))
 	except issue_request.RequestRejected as error:
 		return {"ok": False, "error": error.as_dict()}
 	return {**issue_overview(name), **created}

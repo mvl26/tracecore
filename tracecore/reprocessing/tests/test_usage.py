@@ -107,6 +107,25 @@ class TestScan(UsageCase):
 		self.assertEqual((card["pack_department"], card["scanner_department"]), (self.dept, self.dept))
 		self.assertFalse(card["department_mismatch"])
 
+	def test_scan_card_shows_cycles_remaining(self):
+		frappe.db.set_value("Set Unit", self.pack.set_unit, {"max_cycles": 300, "cycles_used": 40})
+		card = usage.scan(self.pack.name, STATION, self.nurse)
+		self.assertEqual(card["cycles_remaining"]["remaining"], 260)
+
+	def test_scan_card_has_no_number_when_limit_undefined(self):
+		frappe.db.set_value("Set Unit", self.pack.set_unit, {"max_cycles": 0})
+		self.assertIsNone(usage.scan(self.pack.name, STATION, self.nurse)["cycles_remaining"])
+
+	def test_only_scan_computes_cycles_remaining(self):
+		# bước xác nhận sử dụng (_card mặc định) không tính số: tránh truy vấn thừa
+		with patch("tracecore.reprocessing.usage.cycles_remaining.of") as of:
+			card = usage._card(frappe.get_doc("Pack", self.pack.name), self.nurse)
+		of.assert_not_called()
+		self.assertNotIn("cycles_remaining", card)
+		with patch("tracecore.reprocessing.usage.cycles_remaining.of", return_value=None) as of:
+			self.assertIn("cycles_remaining", usage.scan(self.pack.name, STATION, self.nurse))
+		of.assert_called_once()
+
 	def test_scan_wrong_station_and_bad_codes(self):
 		self.assertEqual(blocked(self, usage.scan, self.pack.name, T7, self.nurse).code, "STATION_WRONG_STEP")
 		self.assertEqual(blocked(self, usage.scan, "xyz", STATION, self.nurse).code, "SCAN_INVALID")

@@ -127,6 +127,51 @@ def user_updated(doc, method=None):
 		audit.log("Create", "User", doc.name, new={"event": "Account Created"})
 
 
+# A-170: nguồn cho biết tài khoản đã "phát sinh dữ liệu": nhật ký do chính user thực hiện (Audit Log `user`, Activity
+# Log `user` gồm cả đăng nhập) và bản ghi user tạo (Version, Comment, mọi DocType của TraceCore theo `owner`).
+# Audit Log người khác ghi VỀ tài khoản (vd "Account Created") không tính; Audit Log nằm trong ignore_links_on_delete.
+USER_ACTIVITY_SOURCES = (
+	("Activity Log", "user"),
+	("Audit Log", "user"),
+	("Version", "owner"),
+	("Comment", "owner"),
+)
+
+
+def _user_has_data(user):
+	for doctype, field in USER_ACTIVITY_SOURCES:
+		if frappe.db.exists(doctype, {field: user}):
+			return True
+	modules = frappe.get_all("Module Def", filters={"app_name": "tracecore"}, pluck="name")
+	for doctype in frappe.get_all(
+		"DocType",
+		filters={"module": ("in", modules), "istable": 0, "issingle": 0, "is_virtual": 0},
+		pluck="name",
+	):
+		if frappe.db.exists(doctype, {"owner": user}):
+			return True
+	return False
+
+
+def on_user_trash(doc, method=None):
+	"""Handler on_trash của User (A-170): chặn khi tài khoản đã đăng nhập hoặc đã có dữ liệu; còn lại để Frappe xử lý.
+
+	Frappe vẫn tự chặn tài khoản chuẩn (Administrator, Guest) và tài khoản còn liên kết (vd Employee.user_id)."""
+	if doc.name in ("Administrator", "Guest"):
+		return
+	if doc.get("last_login") or _user_has_data(doc.name):
+		frappe.throw(
+			_(
+				"Account {0} already has data and cannot be deleted. Untick 'Enabled' to disable the account instead."
+			).format(doc.name),
+			frappe.LinkExistsError,
+			title=_("Cannot delete account"),
+		)
+	if not doc.flags.tc_delete_logged:  # on_trash có thể chạy hai lần
+		doc.flags.tc_delete_logged = True
+		audit.log("Delete", "User", doc.name, old={"event": "Account Deleted", "email": doc.email})
+
+
 def validate_employee(doc, method=None):
 	before = doc.get_doc_before_save()
 	if before:

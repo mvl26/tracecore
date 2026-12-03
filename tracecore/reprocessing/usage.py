@@ -13,9 +13,9 @@ from frappe import _
 from frappe.utils import add_to_date, cint, formatdate, getdate, now_datetime, today
 from frappe.utils.password import get_decrypted_password
 
-from tracecore.core import audit, gs1, step_gate, zones
+from tracecore.core import audit, care_units, gs1, step_gate, zones
 from tracecore.core.errors import Block, BlockedError
-from tracecore.reprocessing import pack_display, storage
+from tracecore.reprocessing import cycles_remaining, pack_display, patients, storage
 
 FUNCTION = "USE"
 ISSUED = "Issued"
@@ -210,10 +210,119 @@ def _surgery_packs(surgery_code):
 	)
 
 
-def _card(pack, employee):
+def _room(room_unit, department):
+	"""Phòng chọn ở T8 (không bắt buộc, A-167 a1): phải là phòng đang dùng thuộc khoa của người quét."""
+	room_unit = room_unit.strip() if isinstance(room_unit, str) else ""
+	if not room_unit:
+		return None
+	if room_unit in {row.name for row in care_units.rooms_of(department)}:
+		return room_unit
+	raise _blocked(
+		"ROOM_INVALID",
+		_("Room not in this department"),
+		_("{0} is not an active room of {1}.").format(room_unit, department or "-"),
+		_("Choose a room from the list, or leave the room empty."),
+	)
+
+
+def _procedure(procedure_group):
+	procedure_group = procedure_group.strip() if isinstance(procedure_group, str) else ""
+	if not procedure_group:
+		return None
+	if frappe.db.exists("Surgical Procedure Group", procedure_group):
+		return procedure_group
+	raise _blocked(
+		"PROCEDURE_INVALID",
+		_("Procedure type not found"),
+		_("Procedure type {0} does not exist.").format(procedure_group),
+		_("Choose a procedure type from the list, or leave it empty."),
+	)
+
+
+def _surgeon(employee):
+	"""Bác sĩ/PTV chọn hoặc quét ở T8 (FR-M9-36): nhân viên đang làm có cờ PTV; trống → None."""
+	employee = employee.strip() if isinstance(employee, str) else ""
+	if not employee:
+		return None
+	row = frappe.db.get_value(
+		"Employee", employee, ["name", "employee_name", "tc_is_practitioner", "status"], as_dict=True
+	)
+	if row and cint(row.tc_is_practitioner) and row.status == "Active":
+		return row
+	raise _blocked(
+		"SURGEON_INVALID",
+		_("Not a surgeon"),
+		_("{0} is not an active surgeon or practitioner.").format(employee),
+		_("Choose a surgeon from the list, or scan the surgeon's staff card."),
+	)
+
+
+def surgeons(department=None):
+	"""PTV đang làm (khoa của người quét trước), kèm mã thẻ để T8 nhận khi quét thẻ bác sĩ."""
+	rows = frappe.get_all(
+		"Employee",
+		filters={"tc_is_practitioner": 1, "status": "Active"},
+		fields=["name", "employee_name", "department", "tc_card_id", "tc_academic_title"],
+		order_by="employee_name asc",
+	)
+	rows.sort(key=lambda row: row.department != department)
+	return [
+		{
+			"name": row.name,
+			"employee_name": row.employee_name,
+			"title": row.tc_academic_title,
+			"department": row.department,
+			"card": row.tc_card_id or row.name,
+		}
+		for row in rows
+	]
+
+
+def standard_check(procedure, surgery_code):
+	"""Bộ tiêu chuẩn còn thiếu của ca mổ (A-167 c1): so loại bộ đã dùng cùng mã ca mổ với bộ tiêu chuẩn; None nếu
+	không chọn loại hình phẫu thuật."""
+	if not procedure:
+		return None
+	from tracecore.reprocessing import issue_request
+
+	found = next((row for row in issue_request.procedures() if row["procedure"] == procedure), None) or {}
+	used = {}
+	for set_type in frappe.get_all(
+		"Usage Record", filters={"surgery_code": surgery_code, "docstatus": 1}, pluck="set_type"
+	):
+		used[set_type] = used.get(set_type, 0) + 1
+	missing = [
+		{
+			**row,
+			"required": row["qty"],
+			"used": used.get(row["set_type"], 0),
+			"missing": row["qty"] - used.get(row["set_type"], 0),
+		}
+		for row in found.get("sets", [])
+		if used.get(row["set_type"], 0) < row["qty"]
+	]
+	return {
+		"procedure": procedure,
+		"procedure_name": found.get("procedure_name", procedure),
+		"missing": missing,
+	}
+
+
+def t8_options(employee):
+	"""Phòng của khoa người quét và loại hình phẫu thuật kèm bộ tiêu chuẩn cho màn T8 (chỉ đọc)."""
+	from tracecore.reprocessing import issue_request
+
+	return {
+		"rooms": care_units.rooms_of(_scanner_department(employee)),
+		"procedures": issue_request.procedures(),
+		"surgeons": surgeons(_scanner_department(employee)),  # FEAT-104
+	}
+
+
+def _card(pack, employee, with_cycles=False):
 	pack_department = _pack_department(pack)
 	scanner_department = _scanner_department(employee)
-	return {
+	card = {
 		"cycle_id": pack.name,
 		"set_id": pack.set_unit,
 		"set_type": pack.set_type,
@@ -227,6 +336,9 @@ def _card(pack, employee):
 			pack_department and scanner_department and pack_department != scanner_department
 		),
 	}
+	if with_cycles:  # FEAT-105: chỉ lúc quét, bước xác nhận sử dụng không cần số
+		card["cycles_remaining"] = cycles_remaining.of(pack.set_unit)
+	return card
 
 
 def scan(raw, station, employee=None):
@@ -238,7 +350,7 @@ def scan(raw, station, employee=None):
 	_require_station(station)
 	pack = _pack_for_scan(raw)
 	_check_usable(pack)
-	return _card(pack, employee)
+	return _card(pack, employee, with_cycles=True)
 
 
 def _text(value, limit, code, title, reason, action):
@@ -265,6 +377,9 @@ def confirm(
 	department_reason=None,
 	client_ts=None,
 	used_at=None,
+	room_unit=None,
+	procedure_group=None,
+	surgeon_employee=None,
 ):
 	"""Xác nhận sử dụng một gói (FR-M2-17): Usage Record ghi sổ, Pack → Used, Set Unit → Chờ tiếp nhận.
 
@@ -302,6 +417,10 @@ def confirm(
 		pack = storage._lock_pack(storage._pack_name(cycle_id))
 		_check_usable(pack, getdate(used_at) if used_at else None)
 		card = _card(pack, employee)
+		room = _room(room_unit, card["scanner_department"] or card["pack_department"])
+		procedure = _procedure(procedure_group)
+		practitioner = _surgeon(surgeon_employee)
+		department = card["scanner_department"] or card["pack_department"]
 		reason = _optional(department_reason, MAX_REASON)
 		if card["department_mismatch"] and not reason:
 			raise _blocked(
@@ -328,11 +447,15 @@ def confirm(
 				"scanned_by_user": frappe.session.user,
 				"scanned_by": employee,
 				"patient_code": patient_code or None,
+				"patient": patients.ensure(patient_code, department) if patient_code else None,
 				"emergency": 1 if emergency else 0,
 				"patient_code_due": add_to_date(now, hours=EMERGENCY_HOURS) if emergency else None,
 				"surgery_code": surgery_code,
-				"surgeon": _optional(surgeon, MAX_NAME),
+				"surgeon": practitioner.employee_name if practitioner else _optional(surgeon, MAX_NAME),
+				"surgeon_employee": practitioner.name if practitioner else None,
 				"room": _optional(room, MAX_CODE),
+				"room_unit": room,
+				"procedure_group": procedure,
 			}
 		)
 		record.flags.tc_usage = True
@@ -352,6 +475,7 @@ def confirm(
 		"emergency": bool(record.emergency),
 		"patient_code_due": record.patient_code_due,
 		"surgery_packs": _surgery_packs(surgery_code),
+		"standard_check": standard_check(procedure, surgery_code),
 	}
 
 
@@ -393,6 +517,7 @@ def set_patient_code(usage, patient_code, employee=None):
 	)
 	record.flags.tc_usage = True
 	record.patient_code = code
+	record.patient = patients.ensure(code, record.department)  # FEAT-104: nối hồ sơ Bệnh nhân
 	record.save(ignore_permissions=True)
 	return {"usage": record.name, "patient_code_masked": record.patient_code_masked}
 

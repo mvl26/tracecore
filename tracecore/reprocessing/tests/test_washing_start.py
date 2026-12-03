@@ -202,7 +202,7 @@ class TestWashingStart(FrappeTestCase):
 		self.assertFalse(frappe.db.exists("Wash Batch Set Unit", {"set_unit": unit.name}))
 
 	def test_start_accepts_client_clock_far_from_server(self):
-		# A-160: thời điểm nạp theo giờ máy khách; lệch giờ server chỉ ghi Audit Log
+		# A-168: thời điểm nạp theo giờ máy khách; lệch giờ server chỉ ghi Audit Log
 		unit = make_wash_ready_set()
 		before = self.batch_count()
 		skewed = client_time.utc_now() - timedelta(seconds=client_time.max_skew_seconds() + 3600)

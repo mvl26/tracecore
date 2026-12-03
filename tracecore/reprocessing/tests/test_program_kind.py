@@ -1,5 +1,7 @@
 """Chương trình test và loại gói tương thích ở T5 (A-83; ticket #1821, #1839, #1840; FR-M2-09, FR-M5-02)."""
 
+from unittest.mock import patch
+
 import frappe
 
 from tracecore.core import client_time
@@ -96,6 +98,24 @@ class TestAdmission(ProgramKindCase):
 		block = blocked(self, sterilizing.admit_pack, pack.name, self.machine.name, self.regular.name)
 		self.assertEqual(block.code, "PACK_INCOMPATIBLE")
 		self.assertIn(self.regular.name, block.reason)
+
+	def test_admitted_pack_shows_cycles_remaining(self):
+		pack = make_load_ready_pack()
+		frappe.db.set_value("Set Unit", pack.set_unit, {"max_cycles": 300, "cycles_used": 40})
+		admitted = sterilizing.admit_pack(pack.name, self.machine.name, self.regular.name, with_cycles=True)
+		self.assertEqual(admitted["cycles_remaining"]["remaining"], 260)
+		frappe.db.set_value("Set Unit", pack.set_unit, "max_cycles", 0)
+		admitted = sterilizing.admit_pack(pack.name, self.machine.name, self.regular.name, with_cycles=True)
+		self.assertIsNone(admitted["cycles_remaining"])
+
+	def test_recheck_and_default_admit_do_not_compute_cycles(self):
+		# kiểm lại khi đổi chương trình / hoàn thành mẻ giữ khóa: không tính số chu trình (tránh N+1)
+		pack = make_load_ready_pack()
+		with patch("tracecore.reprocessing.sterilizing.cycles_remaining.of") as of:
+			sterilizing.recheck_packs(self.machine.name, self.regular.name, [pack.name])
+			admitted = sterilizing.admit_pack(pack.name, self.machine.name, self.regular.name)
+		of.assert_not_called()
+		self.assertNotIn("cycles_remaining", admitted)
 
 	def test_listed_pack_type_is_accepted(self):
 		admitted = sterilizing.admit_pack(make_load_ready_pack().name, self.machine.name, self.regular.name)

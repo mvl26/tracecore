@@ -1,9 +1,12 @@
 """RPC tracecore.v1.dashboard.* (FEAT-006, FR-M9-01, FR-M9-13, UC-32, SCR-32; A-54 D2, D11, D13)."""
 
+from unittest.mock import patch
+
 import frappe
 
 from tracecore.core import gs1
-from tracecore.tests.factories import make_set_unit, make_user
+from tracecore.par import sterile
+from tracecore.tests.factories import make_par_level, make_set_type, make_set_unit, make_user
 from tracecore.tests.utils import IsolatedTestCase
 from tracecore.v1 import dashboard as api
 
@@ -50,6 +53,26 @@ class TestSummaryByRole(DashboardCase):
 	def test_r09_gets_sterile_stock_and_par_only(self):
 		self.assertEqual(set(self.summary_as(["TC R09"])["blocks"]), {"sterile", "stock", "par"})
 
+	def test_r06_gets_the_sterile_block_with_open_alerts_only(self):  # FR-M8-05, AC-105-2
+		set_type = make_set_type("DBA001").name
+		make_par_level("Instrument Set Type", set_type, par_kind="Sterile Stock", min_qty=2, max_qty=4)
+		sterile.run_hourly()  # 0 gói < tối thiểu 2 → Thiếu
+		blocks = self.summary_as(["TC R06"])["blocks"]
+		self.assertEqual(set(blocks), {"sterile"})
+		(row,) = [r for r in blocks["sterile"]["alerts"] if r["set_type"] == set_type]
+		self.assertEqual((row["state"], row["qty"], row["min_qty"], row["max_qty"]), ("Shortage", 0, 2, 4))
+
+	def test_r08_cannot_read_the_dashboard(self):  # không lộ cảnh báo cho vai trò khác
+		with self.assertRaises(frappe.PermissionError):
+			self.summary_as(["TC R08"])
+
+	def test_stock_block_passes_through_items_above_maximum(self):  # FR-M6-10
+		rows = [{"item": "VT-X", "warehouse": "W", "qty": 15, "maximum": 10, "excess": 5, "uom": "Cái"}]
+		overview = {"below_minimum": [], "above_maximum": rows, "expiring": [], "unconfigured": []}
+		with patch("tracecore.v1.dashboard.inventory_alerts.overview", return_value=overview):
+			blocks = self.summary_as(["TC R09"])["blocks"]
+		self.assertEqual(blocks["stock"]["above_maximum"], rows)
+
 	def test_r10_gets_equipment_and_certificates_only(self):
 		self.assertEqual(set(self.summary_as(["TC R10"])["blocks"]), {"equipment", "certificates"})
 
@@ -91,8 +114,8 @@ class TestSummaryContent(DashboardCase):
 		self.assertEqual([row["status"] for row in blocks["sets"]], list(api.board.SET_STATUSES))
 		self.assertEqual(set(blocks["output"]), {"station", "user", "equipment"})
 		self.assertEqual(set(blocks["failures"]), {"load", "wash"})
-		self.assertEqual(set(blocks["sterile"]), {"total", "by_set_type", "expiring"})
-		self.assertEqual(set(blocks["stock"]), {"below_minimum", "expiring"})
+		self.assertEqual(set(blocks["sterile"]), {"total", "by_set_type", "expiring", "alerts"})
+		self.assertEqual(set(blocks["stock"]), {"below_minimum", "above_maximum", "expiring"})
 		for name in ("par", "overrides", "recalls", "certificates", "equipment"):
 			self.assertEqual(set(blocks[name]), {"count", "rows"}, name)
 		self.assertIn("ZONE-CLEAN", [row["value"] for row in result["options"]["zones"]])

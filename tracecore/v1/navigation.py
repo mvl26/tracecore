@@ -159,6 +159,7 @@ MANAGEMENT_GROUPS = (
 			"Pack",
 			"Sterilization Load",
 			"Sterile Putaway",
+			"Sterile Receipt",
 			"Issue Note",
 			"Usage Record",
 		),
@@ -447,6 +448,22 @@ ROLE_FLOWS = {
 		("audit", (("report", ("Audit Log", "report:Audit Trail")),)),
 	),
 }
+# FEAT-108 (A-169, SCR-77): 4 báo cáo quản trị CSSD — nhóm menu, luồng của R01/R02/R09/R10, thẻ module admin
+CSSD_REPORTS = (
+	"report:CSSD Real-time Stock",
+	"report:Instrument Usage Frequency",
+	"report:Instrument Life and Depreciation",
+	"report:Sterile Storage Safety",
+)
+MANAGEMENT_GROUPS = (*MANAGEMENT_GROUPS, ("CSSD management reports", CSSD_REPORTS))
+FLOWS["cssd_reports"] = {
+	"cluster": "business",
+	"label": "CSSD management reports",
+	"icon": "chart",
+	"description": "Live stock, usage frequency, instrument life and storage safety.",
+}
+for _role in ("TC R01", "TC R02", "TC R09", "TC R10"):
+	ROLE_FLOWS[_role] = (*ROLE_FLOWS[_role], ("cssd_reports", (("report", CSSD_REPORTS),)))
 ADMIN_MODULES = (
 	{
 		"key": "overview",
@@ -487,6 +504,7 @@ ADMIN_MODULES = (
 					"Pack",
 					"Sterilization Load",
 					"Sterile Putaway",
+					"Sterile Receipt",
 					"Issue Note",
 					"Usage Record",
 					"Incident CAPA",
@@ -637,6 +655,18 @@ ADMIN_MODULES = (
 		"icon": "notification",
 		"description": "Notifications sent to your account.",
 		"sections": (("page", ("notifications",)),),
+	},
+)
+
+ADMIN_MODULES = (
+	*ADMIN_MODULES,
+	{
+		"key": "cssd_reports",
+		"cluster": "business",
+		"label": "CSSD management reports",
+		"icon": "chart",
+		"description": "Live stock, usage frequency, instrument life and storage safety.",
+		"sections": (("report", CSSD_REPORTS),),
 	},
 )
 

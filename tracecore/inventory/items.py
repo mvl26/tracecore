@@ -223,8 +223,27 @@ def _validate_reorder_levels(doc) -> None:
 				_("Row #{0}: minimum stock cannot be negative.").format(row.idx),
 				_("Enter 0 or a positive quantity."),
 			)
+		_validate_maximum(row)
 		if cint(frappe.db.get_value("Warehouse", warehouse, "is_group")):
 			_throw(
 				_("Row #{0}: {1} is a group warehouse.").format(row.idx, warehouse),
 				_("Choose a leaf warehouse that holds stock."),
 			)
+
+
+def _validate_maximum(row) -> None:
+	"""FEAT-105 (A-167 P10): tồn tối đa không âm; có tối đa thì tối thiểu không vượt tối đa (bằng nhau thì cho)."""
+	maximum = flt(row.get("tc_max_qty"))
+	if maximum < 0:
+		_throw(
+			_("Row #{0}: maximum stock cannot be negative.").format(row.idx),
+			_("Enter 0 for no maximum, or a positive quantity."),
+		)
+	minimum = flt(row.get("warehouse_reorder_level"))
+	if maximum > 0 and minimum > maximum:
+		_throw(
+			_("Row #{0}: minimum stock ({1}) is greater than maximum stock ({2}).").format(
+				row.idx, minimum, maximum
+			),
+			_("Lower the minimum or raise the maximum."),
+		)

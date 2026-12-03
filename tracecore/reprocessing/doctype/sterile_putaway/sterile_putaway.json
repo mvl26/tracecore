@@ -20,7 +20,8 @@
   "column_break_who",
   "putaway_at",
   "client_ts",
-  "note"
+  "note",
+  "sterile_receipt"
  ],
  "fields": [
   {
@@ -60,7 +61,7 @@
    "fieldtype": "Select",
    "in_list_view": 1,
    "label": "Action",
-   "options": "Putaway\nMove",
+   "options": "Putaway\nMove\nReturn",
    "reqd": 1
   },
   {
@@ -129,12 +130,19 @@
    "fieldname": "note",
    "fieldtype": "Small Text",
    "label": "Note"
+  },
+  {
+   "fieldname": "sterile_receipt",
+   "fieldtype": "Link",
+   "label": "Sterile Receipt",
+   "options": "Sterile Receipt",
+   "read_only": 1
   }
  ],
  "index_web_pages_for_search": 0,
  "is_submittable": 1,
  "links": [],
- "modified": "2026-11-01 21:30:00.000000",
+ "modified": "2026-12-02 09:00:00.000000",
  "modified_by": "Administrator",
  "module": "Reprocessing",
  "name": "Sterile Putaway",

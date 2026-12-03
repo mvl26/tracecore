@@ -420,8 +420,9 @@ def waiting_sets():
 
 	Cùng điều kiện nhận của `admit_set`; bộ T2 Không đạt nằm ở `redo_queue`. Chỉ để hiển thị, KTV vẫn quét từng bộ.
 	"""
-	return frappe.db.sql(
-		"""select unit.name as set_id, set_type.set_type_name as set_name, department.department_name
+	return prioritize_urgent(
+		frappe.db.sql(
+			"""select unit.name as set_id, set_type.set_type_name as set_name, department.department_name
 		from `tabSet Unit` unit
 		join `tabStep Gate Result` t1 on t1.set_unit = unit.name and t1.cycle_no = unit.current_cycle_no
 			and t1.step = 'T1' and t1.result = 'Pass'
@@ -436,13 +437,41 @@ def waiting_sets():
 				where row.set_unit = unit.name and batch.status in %(open)s and batch.docstatus = 0
 			)
 		order by unit.name asc""",
-		{
-			"step": STEP,
-			"statuses": step_gate.STATION_STATUSES[STEP],
-			"pending": step_gate.PENDING,
-			"open": OPEN_STATUSES,
-		},
-		as_dict=True,
+			{
+				"step": STEP,
+				"statuses": step_gate.STATION_STATUSES[STEP],
+				"pending": step_gate.PENDING,
+				"open": OPEN_STATUSES,
+			},
+			as_dict=True,
+		)
+	)
+
+
+def prioritize_urgent(rows):
+	"""Bộ của phiếu yêu cầu tiệt trùng Gấp còn mở lên đầu, hạn sớm trước (FEAT-106, FR-M2-26.7); gắn ``urgent``,
+	``needed_by``, ``overdue``, ``request``. Thứ tự còn lại giữ nguyên."""
+	from tracecore.reprocessing import dirty_return  # dirty_return → usage: nạp muộn, tránh import vòng
+
+	urgent = dirty_return.urgent_sets()
+	for row in rows:
+		info = urgent.get(row["set_id"])
+		row.update(
+			{
+				"urgent": bool(info),
+				"needed_by": info["needed_by"] if info else None,
+				"overdue": bool(info and info["overdue"]),
+				"request": info["request"] if info else None,
+			}
+		)
+	order = {id(row): index for index, row in enumerate(rows)}
+	return sorted(
+		rows,
+		key=lambda row: (
+			not row["urgent"],
+			get_datetime(row["needed_by"]) if row["needed_by"] else get_datetime("2999-01-01"),
+			order[id(row)],
+		),
 	)
 
 
@@ -669,7 +698,7 @@ def start(
 	nhận; chương trình có vật tư bắt buộc chưa xác nhận → CONSUMABLES_NOT_CONFIRMED (`core.run_consumables.rows`).
 
 	`client_ts` là kết quả `parse_client_ts` (UTC); giờ nạp = giờ hệ thống của nó, lệch giờ server quá
-	`client_time.max_skew_seconds()` → chỉ ghi Audit Log (A-160), vẫn nhận. `operator` là Employee đăng nhập thẻ.
+	`client_time.max_skew_seconds()` → chỉ ghi Audit Log (A-168), vẫn nhận. `operator` là Employee đăng nhập thẻ.
 	Máy phải Sẵn sàng, chương trình thuộc máy, hóa chất còn hạn (cả lô bị từ chối nếu sai). Bộ nào không còn hợp lệ
 	(bị lô khác lấy, đã qua T2…) vào `rejected` mà không dừng lô; không còn bộ nào → BATCH_EMPTY. Mọi lỗi hoàn tác về
 	savepoint rồi ném lại: không còn lô, dòng Code Registry hay số series nào. In không bao giờ làm mất mã lô.

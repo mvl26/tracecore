@@ -61,6 +61,66 @@ def options(department):
 	return rows
 
 
+def procedures():
+	"""Loại hình phẫu thuật kèm bộ tiêu chuẩn (FR-M9-35): ``[{procedure, procedure_name, sets: [{set_type,
+	set_name, qty}]}]``. Đọc ``Surgical Procedure Group`` theo tên DocType, không import M13."""
+	groups = frappe.get_all(
+		"Surgical Procedure Group", fields=["name", "group_name"], order_by="group_name asc, name asc"
+	)
+	rows = frappe.get_all(
+		"Surgical Procedure Standard Set",
+		filters={"parenttype": "Surgical Procedure Group", "parentfield": "standard_sets"},
+		fields=["parent", "set_type", "qty"],
+		order_by="parent asc, idx asc",
+	)
+	names = dict(frappe.get_all("Instrument Set Type", fields=["name", "set_type_name"], as_list=True))
+	sets = {}
+	for row in rows:
+		sets.setdefault(row.parent, []).append(
+			{
+				"set_type": row.set_type,
+				"set_name": names.get(row.set_type) or row.set_type,
+				"qty": cint(row.qty) or 1,
+			}
+		)
+	return [
+		{
+			"procedure": group.name,
+			"procedure_name": group.group_name or group.name,
+			"sets": sets.get(group.name, []),
+		}
+		for group in groups
+	]
+
+
+def create_for_procedure(department, procedure, needed_by, client_ts=None):
+	"""Một đề nghị cấp cho mỗi bộ tiêu chuẩn của loại hình phẫu thuật (FR-M9-35); một lỗi thì không ghi đề nghị nào."""
+	found = next((row for row in procedures() if row["procedure"] == procedure), None)
+	if not found:
+		raise RequestRejected(
+			"PROCEDURE_INVALID",
+			_("Procedure type {0} does not exist.").format(procedure or "-"),
+			_("Choose a procedure type from the list, then send the request again."),
+		)
+	if not found["sets"]:
+		raise RequestRejected(
+			"NO_STANDARD_SETS",
+			_("Procedure type {0} has no standard sets.").format(found["procedure_name"]),
+			_("Ask the CSSD head nurse to add its standard sets, or request set types one by one."),
+		)
+	frappe.db.savepoint("tc_issue_procedure")
+	try:
+		requests = [
+			create(department, row["set_type"], row["qty"], needed_by, client_ts)["request"]
+			for row in found["sets"]
+		]
+	except Exception:
+		frappe.db.rollback(save_point="tc_issue_procedure")
+		raise
+	# không dùng khóa "requests": v1.flow ghép kết quả với issue_overview, nơi "requests" là danh sách đề nghị hôm nay
+	return {"request_names": requests, "procedure": procedure}
+
+
 def _quantity(value):
 	text = str(value if value is not None else "").strip()
 	if not text.isdigit() or not 1 <= int(text) <= MAX_QTY:

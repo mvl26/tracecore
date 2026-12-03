@@ -435,11 +435,46 @@ def prepare_receipt(doc, method=None) -> None:
 			title=_("Unit price is 0"),
 			indicator="orange",
 		)
+	_warn_over_maximum(rows)
 	if doc.get("_action") == "submit":
 		for row, line in zip(rows, lines, strict=True):
 			name = ensure_batch(row.item_code, line.batch_id, line.expiry, doc.get("tc_supplier"))
 			row.use_serial_batch_fields = 1
 			row.batch_no = name
+
+
+def _warn_over_maximum(rows: list) -> None:
+	"""FR-M6-10: nhập làm tồn vượt tồn tối đa của kho thì chỉ cảnh báo (cam), phiếu vẫn lưu và ghi sổ được."""
+	additions: dict[tuple[str, str], float] = {}
+	for row in rows:
+		warehouse = row.get("t_warehouse")
+		if not warehouse:
+			continue
+		# before_validate: ERPNext chưa tính lại transfer_qty, nên ưu tiên qty nhân hệ số quy đổi
+		qty = flt(row.get("qty")) * (flt(row.get("conversion_factor")) or 1) or flt(row.get("transfer_qty"))
+		additions[(row.item_code, warehouse)] = additions.get((row.item_code, warehouse), 0) + qty
+	# import trong hàm: alerts → consume → receipt.today_vn, import ở đầu file tạo vòng làm hook Stock Entry lỗi
+	from tracecore.inventory import alerts
+
+	over = alerts.projected_over_max(additions)
+	if not over:
+		return
+	lines = "".join(
+		"<li>"
+		+ frappe.utils.escape_html(
+			_("{0} in warehouse {1}: {2} after receiving, maximum {3}").format(
+				entry["item"], entry["warehouse"], entry["qty_after"], entry["maximum"]
+			)
+		)
+		+ "</li>"
+		for entry in over
+	)
+	frappe.msgprint(
+		_("The stock of these items will exceed the maximum; the receipt can still be posted:")
+		+ f"<ul>{lines}</ul>",
+		title=_("Stock will exceed the maximum"),
+		indicator="orange",
+	)
 
 
 def _default_company() -> str | None:

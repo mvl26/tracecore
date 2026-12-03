@@ -12,7 +12,7 @@ import frappe
 from frappe import _
 from frappe.utils import cint, flt, now_datetime
 
-from tracecore.core import audit, indicators
+from tracecore.core import audit, care_units, indicators
 
 DOCTYPE = "IC Indicator Value"
 PERIOD = re.compile(r"^\d{4}-(0[1-9]|1[0-2])$")
@@ -63,7 +63,11 @@ def status(row, ind) -> str:
 
 def _departments():
 	return frappe.get_all(
-		"Department", filters={"tc_is_ward": 1, "disabled": 0, "is_group": 0}, pluck="name", order_by="name"
+		"Department",
+		filters={"tc_is_ward": 1, "disabled": 0},
+		or_filters=care_units.department_or_filters(),  # A-167: khoa có buồng/phòng con là nhóm nhưng vẫn là khoa
+		pluck="name",
+		order_by="name",
 	)
 
 

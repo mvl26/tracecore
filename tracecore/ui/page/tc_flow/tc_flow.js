@@ -1,4 +1,4 @@
-/* global TcFlow, TcFlowLead */
+/* global TcFlow, TcFlowLead, TcLinenWork, TcWasteWork, TcFlowKsnk, TcKsnkArea */
 // Page tc-flow (A-158): giao diện người dùng cho luồng xử lý dụng cụ — trang chọn vai trò, rail trạm, stepper T1–T8.
 // Khung này không tự ghi nghiệp vụ: thân mỗi trạm là màn của Page station (lớp TraceCoreStation nạp qua TcFlow.kit),
 // nên phiên thẻ, kiểm năng lực, offline, X-Idempotency-Key và client_ts chạy đúng mã hiện có. Khung chỉ đọc thêm
@@ -38,11 +38,24 @@ class TcFlowPage {
 		this.manage = null; // key phân hệ đang mở ở không gian quản lý
 		this.manageLink = null;
 		this.lead = null; // mục đang mở của khu Trưởng khoa KSNK (FEAT-102)
+		this.ksnk = null; // khóa khu KSNK đang mở trên trang home (FEAT-116): program | compliance | hai | micro | env
+		this.ksnkAreas = null; // tracecore.v1.ksnk.areas: thẻ khu trên trang chọn vai trò
+		this.linenStep = "collect"; // bước đang mở của khu Giặt là – Đồ vải (FEAT-114): collect | laundry | issue | reconcile
+		this.linenBoard = null; // việc đang chờ: tracecore.v1.linen_board.today
+		this.linenBoardState = "idle";
+		this.linenMonth = null; // tháng của Đối chiếu, "YYYY-MM"
+		this.linenAnimate = false;
 		this.visible = false;
+		this.wasteStep = "collect"; // bước đang mở của khu Chất thải y tế (FEAT-115): collect | store | handover | held | documents
+		this.wasteBoard = null; // việc đang chờ: tracecore.v1.waste_board.today
+		this.wasteBoardState = "idle";
 		this.entering = 0;
 		this.root.addEventListener("click", (event) => this.onClick(event));
 		this.root.addEventListener("submit", (event) => this.onSubmit(event));
 		this.root.addEventListener("change", (event) => this.onChange(event));
+		this.linenWork = new TcLinenWork(this, this.el(".tcf-linen-body")); // thân ba bước khu Giặt là (AC-114-9)
+		this.wasteWork = new TcWasteWork(this, this.el(".tcf-waste-body")); // thân ba bước khu Chất thải (AC-115-9)
+		this.ksnkWork = new TcKsnkArea(this, this.el(".tcf-ksnk")); // khu KSNK: Việc hôm nay + mục làm việc (AC-116-2)
 		this.loadCatalog();
 	}
 
@@ -60,6 +73,9 @@ class TcFlowPage {
 		if (this.manage || manage) return this.enterManage(this.manage || manage, this.manageLink);
 		const lead = TcFlow.leadParam(window.location.search);
 		if (this.lead || lead) return this.enterLead(this.lead || lead);
+		const ksnk = TcFlowKsnk.param(window.location.search);
+		if (this.ksnk) return this.enterKsnk({ area: this.ksnk, item: this.ksnkWork.item });
+		if (ksnk) return this.enterKsnk(ksnk);
 		// Page station mở sau trang này sẽ hủy instance trạm đang giữ (on_page_load của nó): quay lại thì mở lại trạm đó
 		if (this.host && this.host.disposed) {
 			code = code || this.host.station;
@@ -105,7 +121,9 @@ class TcFlowPage {
 	}
 
 	setAddress(station) {
-		const address = TcFlow.path(station, this.dept && this.dept.name, this.manage, this.lead);
+		const address = this.ksnk
+			? TcFlowKsnk.path(this.ksnk, this.ksnkWork.item)
+			: TcFlow.path(station, this.dept && this.dept.name, this.manage, this.lead);
 		if (window.location.pathname + window.location.search !== address)
 			window.history.replaceState(window.history.state, "", address);
 	}
@@ -183,10 +201,13 @@ class TcFlowPage {
 		this.renderLanding();
 		try {
 			// khoa: tài khoản không có quyền cổng khoa thì thẻ khoa không có lựa chọn, trạm vẫn dùng được
-			const [context, wards] = await Promise.all([
+			const [context, wards, ksnk] = await Promise.all([
 				this.get("tracecore.v1.navigation.context"),
 				this.get("tracecore.v1.flow.departments").catch(() => null),
+				this.get("tracecore.v1.ksnk.areas").catch(() => null), // FEAT-116: thẻ khu KSNK
 			]);
+			this.ksnkAreas = ksnk;
+			if (ksnk) this.ksnkWork.adopt(ksnk);
 			this.catalog = (context && context.stations) || [];
 			this.departments = (wards && wards.departments) || [];
 			const admin = (context && context.admin_modules) || [];
@@ -203,6 +224,9 @@ class TcFlowPage {
 	}
 
 	showLanding() {
+		if (this.ksnk) this.ksnkWork.leave();
+		this.ksnk = null;
+		this.root.classList.remove("tcf-ksnk-mode");
 		this.lead = null;
 		this.manage = null;
 		this.manageLink = null;
@@ -229,6 +253,48 @@ class TcFlowPage {
 			__("No station for your account")
 		);
 		this.fillSelect("dept", this.departments, __("No department for your account"));
+		const linen = TcFlow.linenStations(this.catalog);
+		this.el(".tcf-role-linen").hidden = !(this.catalogState === "ready" && linen.length);
+		this.fillSelect("linen", linen, __("No linen station for your account"));
+		const waste = TcFlow.wasteStations(this.catalog);
+		this.el(".tcf-role-waste").hidden = !(this.catalogState === "ready" && waste.length);
+		this.fillSelect("waste", waste, __("No waste station for your account"));
+		this.renderKsnkCards();
+	}
+
+	// FEAT-116 (AC-116-1): thẻ của từng khu KSNK có mục được phép, nhóm "Kiểm soát nhiễm khuẩn"
+	renderKsnkCards() {
+		const areas = (this.ksnkAreas && this.ksnkAreas.areas) || [];
+		this.el(".tcf-ksnk-roles").hidden = !areas.length;
+		this.el(".tcf-ksnk-cards").innerHTML = areas
+			.map(
+				(area) => `<article class="tcf-role tcf-role-ksnk" data-area="${tcfEsc(area.key)}">
+				<h3>${tcfEsc(area.label)}</h3>
+				<p>${tcfEsc(area.description)}</p>
+				<ul class="tck-subitems">${(area.items || [])
+					.map((item) => `<li>${tcfEsc(item.label)}</li>`)
+					.join("")}</ul>
+				<button type="button" class="tcf-btn tcf-btn-wide" data-action="tcf-ksnk" data-area="${tcfEsc(
+					area.key
+				)}">${tcfEsc(__("Open {0}", [area.label]))}</button></article>`
+			)
+			.join("");
+	}
+
+	// FEAT-116 (AC-116-2): mở khu KSNK trong cùng khung, mặc định ở Việc hôm nay
+	enterKsnk(place) {
+		this.ksnk = place.area || TcFlowKsnk.AREAS[1];
+		this.manage = null;
+		this.manageLink = null;
+		this.lead = null;
+		this.dept = null;
+		this.modeHint = null;
+		this.entering += 1;
+		this.pane = "work";
+		this.view("app");
+		this.el(".tcf-status").innerHTML = "";
+		document.title = `${__("Infection control")} – TraceCore`;
+		this.ksnkWork.enter(this.ksnk, place.item);
 	}
 
 	// ô chọn của thẻ vai trò: trạm (kỹ thuật viên) hoặc khoa (cổng khoa)
@@ -265,7 +331,9 @@ class TcFlowPage {
 				const doc = locals.Page && locals.Page.station;
 				if (!doc) throw new Error("station");
 				frappe.dom.set_style(doc.style || "", "tcf-station-style");
-				return TcFlow.kit(doc.__script || doc.script || "").TraceCoreStation;
+				const kit = TcFlow.kit(doc.__script || doc.script || "");
+				TcFlow.weighReader = kit.TcWeighLine || null;
+				return kit.TraceCoreStation;
 			})().catch((error) => {
 				this.kitPromise = null;
 				throw error;
@@ -305,18 +373,47 @@ class TcFlowPage {
 					};
 					this.setAddress(host.station);
 				}
+				if (this.mode() === "linen") {
+					if (!host.session) this.linenWork.reset();
+					else {
+						this.linenWork.load();
+						this.loadLinenBoard();
+					}
+				}
+				if (this.mode() === "waste") {
+					if (!host.session) this.wasteWork.reset();
+					else {
+						this.wasteWork.load();
+						this.loadWasteBoard();
+					}
+				}
 				this.render();
 				if (this.pane === "stock") this.loadStock();
 			},
-			covered: () => this.pane !== "work",
+			covered: () =>
+				this.pane !== "work" ||
+				(["linen", "waste"].includes(this.mode()) &&
+					Boolean(this.host && this.host.session)),
 		};
 	}
 
 	async enter(code, mode) {
+		if (this.ksnk) this.ksnkWork.leave();
+		this.ksnk = null;
 		if (mode) this.modeHint = mode;
 		this.manage = null;
 		this.lead = null;
-		if (mode === "ktv") this.dept = null;
+		if (mode === "ktv" || mode === "linen" || mode === "waste") this.dept = null;
+		if (mode === "waste") {
+			this.wasteStep = "collect";
+			this.wasteBoard = null;
+			this.loadWasteBoard();
+		}
+		if (mode === "linen") {
+			this.linenStep = "collect";
+			this.linenBoard = null;
+			this.loadLinenBoard();
+		}
 		const turn = ++this.entering;
 		this.pane = "work";
 		this.setAddress(code);
@@ -352,6 +449,8 @@ class TcFlowPage {
 
 	// cổng khoa: chọn khoa là vào thẳng Gói tại khoa; màn T8 chỉ mở khi sang Quét sử dụng
 	enterDept(department) {
+		if (this.ksnk) this.ksnkWork.leave();
+		this.ksnk = null;
 		this.dept = this.departments.find((row) => row.name === department.name) || department;
 		this.modeHint = "dept";
 		this.manage = null;
@@ -396,6 +495,10 @@ class TcFlowPage {
 		this.dept = null;
 		this.cardStations = null;
 		this.pane = "work";
+		this.linenStep = "collect";
+		this.linenBoard = null;
+		this.wasteStep = "collect";
+		this.wasteBoard = null;
 		if (host) {
 			try {
 				await host.endSession();
@@ -420,9 +523,12 @@ class TcFlowPage {
 	}
 
 	mode() {
+		if (this.ksnk) return "ksnk";
 		if (this.manage) return "manage";
 		if (this.lead) return "lead";
 		if (this.dept) return "dept";
+		if (this.modeHint === "linen") return "linen";
+		if (this.modeHint === "waste") return "waste";
 		// vào bằng thẻ kỹ thuật viên thì rail giữ đủ T1–T8 kể cả khi đang ở trạm sử dụng
 		if (this.modeHint === "ktv") return "ktv";
 		const info = this.stationInfo();
@@ -440,6 +546,17 @@ class TcFlowPage {
 
 	render() {
 		if (this.root.dataset.view !== "app") return;
+		this.el(".tcf-linen-rec").hidden = true;
+		this.el(".tcf-linen-wait").hidden = true;
+		this.el(".tcf-waste-side").hidden = true;
+		this.el(".tcf-linen-body").hidden = true;
+		this.el(".tcf-waste-body").hidden = true;
+		this.el(".tcf-linen-notify").hidden = true;
+		this.el(".tcf-work").classList.remove("tcf-work-wait");
+		this.el(".tcf-ksnk").hidden = !this.ksnk;
+		// khu KSNK (demo v2): thanh tab trên cùng thay rail trái
+		this.root.classList.toggle("tcf-ksnk-mode", Boolean(this.ksnk));
+		if (this.ksnk) return this.renderKsnk();
 		if (this.manage) return this.renderManage();
 		if (this.lead) return this.renderLead();
 		this.el(".tcf-manage").hidden = true;
@@ -471,12 +588,34 @@ class TcFlowPage {
 		this.renderStepper(mode, info);
 		if (host) this.renderNet(host);
 		this.el(".tcf-host").hidden = this.pane !== "work";
+		if (mode === "linen") this.renderLinen();
+		else {
+			// khu Chất thải dùng chung stepper của khu Giặt là: chỉ gỡ phần riêng của khu Giặt là
+			this.leaveLinen(host, mode === "waste");
+			if (mode === "waste") this.renderWaste();
+		}
 		this.el(".tcf-stock").hidden = this.pane !== "stock";
 		this.el(".tcf-return").hidden = this.pane !== "return";
 		this.el(".tcf-issue").hidden = this.pane !== "issue";
 		this.el(".tcf-recall").hidden = this.pane !== "recall";
 		this.el(".tcf-linen").hidden = this.pane !== "linen";
 		this.el(".tcf-trace").hidden = this.pane !== "trace";
+	}
+
+	renderKsnk() {
+		for (const pane of [
+			"host",
+			"stock",
+			"return",
+			"issue",
+			"recall",
+			"linen",
+			"trace",
+			"manage",
+			"lead",
+		])
+			this.el(`.tcf-${pane}`).hidden = true;
+		this.ksnkWork.render();
 	}
 
 	paneLabel(pane) {
@@ -499,6 +638,14 @@ class TcFlowPage {
 			}).join("");
 			return;
 		}
+		if (mode === "linen") {
+			nav.innerHTML = this.linenNavHtml();
+			return;
+		}
+		if (mode === "waste") {
+			nav.innerHTML = this.wasteNavHtml();
+			return;
+		}
 		const stations = this.railStations();
 		if (info && !stations.some((station) => station.name === info.name)) stations.push(info);
 		nav.innerHTML = stations
@@ -516,6 +663,10 @@ class TcFlowPage {
 	renderCrumbs(mode, label) {
 		const parts = [__("Home")];
 		if (mode === "dept") parts.push(__("Department portal"), this.paneLabel(this.pane));
+		else if (mode === "linen")
+			parts.push(__("Laundry and linen"), __(TcFlow.linenStep(this.linenStep).label));
+		else if (mode === "waste")
+			parts.push(__("Medical waste"), __(TcFlow.wasteStep(this.wasteStep).label));
 		else if (label) parts.push(label);
 		const text = parts.join(" › ");
 		for (const crumb of this.root.querySelectorAll(".tcf-crumb")) crumb.textContent = text;
@@ -525,6 +676,8 @@ class TcFlowPage {
 	renderStepper(mode, info) {
 		const stepper = this.root.querySelector(".tcf-stepper");
 		if (!stepper) return;
+		if (mode === "linen") return this.renderLinenStepper(stepper);
+		if (mode === "waste") return this.renderWasteStepper(stepper);
 		const steps = mode === "dept" || !info ? [] : TcFlow.stepper(this.catalog, info.name);
 		stepper.hidden = !steps.length;
 		stepper.innerHTML = steps
@@ -729,6 +882,8 @@ class TcFlowPage {
 		}
 	}
 
+	// FEAT-106 (A-167 P8): Phiếu yêu cầu tiệt trùng = yêu cầu lấy đồ bẩn mở rộng: mức Gấp, cần trả, dòng không mã,
+	// in phiếu QR, phiếu đang mở kèm tiến độ x/y, hủy có lý do
 	returnHtml(data, notice) {
 		const conditions = data.conditions || [];
 		const options = conditions
@@ -761,32 +916,36 @@ class TcFlowPage {
 				</tr>`;
 			})
 			.join("");
-		const time = (value) => (value ? frappe.datetime.str_to_user(value) : "");
-		// mỗi bộ đã gửi một dòng (theo Set ID), mới gửi trước; trạng thái theo từng bộ
-		const sent = (data.sent_sets || [])
-			.map((row) => {
-				const status = row.received ? "Received" : "Waiting";
-				return `<tr>
-					<td class="tcf-code">${tcfEsc(row.set_id)}</td>
-					<td>${tcfEsc(row.set_name || row.set_type)}</td>
-					<td>${tcfEsc(__(row.condition, null, "Dirty Return"))}</td>
-					<td>${tcfEsc(time(row.requested_at))}</td>
-					<td>${tcfEsc(row.requested_by_name)}</td>
-					<td><span class="tcf-badge" data-tone="${TcFlow.returnTone(status)}">${tcfEsc(
-					row.received ? __("Received at T1") : __("Waiting for CSSD pickup")
-				)}</span></td>
-				</tr>`;
-			})
-			.join("");
 		const head = (columns) =>
 			`<thead><tr>${columns
 				.map((column) => `<th scope="col">${tcfEsc(column)}</th>`)
 				.join("")}</tr></thead>`;
-		const done = notice ? `<p class="tcf-done" role="status">${tcfEsc(notice)}</p>` : "";
+		const printed =
+			notice && notice.request
+				? `<button type="button" class="tcf-btn tcf-btn-secondary" data-action="tcf-return-print"
+					data-request="${tcfEsc(notice.request)}">${tcfEsc(__("Print request"))}</button>`
+				: "";
+		const done = notice
+			? `<div class="tcf-done" role="status"><p>${tcfEsc(notice.text)}</p>${printed}</div>`
+			: "";
+		const priorities = (data.priorities || ["Normal", "Urgent"])
+			.map(
+				(value) =>
+					`<option value="${tcfEsc(value)}">${tcfEsc(
+						__(value, null, "Dirty Return Request")
+					)}</option>`
+			)
+			.join("");
 		return `<section class="tcf-card">
-				<h3>${tcfEsc(__("Sets that can be returned"))}</h3>
+				<h3>${tcfEsc(__("Sterilization request"))}</h3>
 				${done}
 				<div class="tcf-return-alert"></div>
+				<div class="tcf-form">
+					<label class="tcf-field"><span>${tcfEsc(__("Priority"))}</span>
+						<select class="tcf-select tcf-return-priority">${priorities}</select></label>
+					<label class="tcf-field"><span>${tcfEsc(__("Needed back by (required when urgent)"))}</span>
+						<input class="tcf-input tcf-return-needed" type="datetime-local" /></label>
+				</div>
 				${
 					rows
 						? `<table class="tcf-table">${head([
@@ -795,40 +954,153 @@ class TcFlowPage {
 								__("Set type"),
 								__("Status"),
 								__("Condition on return"),
-						  ])}<tbody>${rows}</tbody></table>
-						<button type="button" class="tcf-btn tcf-return-send" data-action="tcf-return-send">${tcfEsc(
-							__("Send pickup request")
-						)}</button>`
+						  ])}<tbody>${rows}</tbody></table>`
 						: `<p class="tcf-empty">${tcfEsc(
 								__("No set of the department is waiting to be returned.")
 						  )}</p>`
 				}
+				<h4>${tcfEsc(__("Untracked instruments and supplies"))}</h4>
+				<div class="tcf-untracked">${this.untrackedRowHtml()}</div>
+				<button type="button" class="tcf-btn tcf-btn-secondary" data-action="tcf-return-add-untracked">${tcfEsc(
+					__("Add untracked item")
+				)}</button>
+				<button type="button" class="tcf-btn tcf-return-send" data-action="tcf-return-send">${tcfEsc(
+					__("Send sterilization request")
+				)}</button>
 				<p class="tcf-note">${tcfEsc(
 					__(
 						"The request is only a notice; the set status changes only when the technician scans it at receiving T1."
 					)
 				)}</p>
 			</section>
-			<section class="tcf-card">
-				<h3>${tcfEsc(__("Requests sent today"))}</h3>
-				${
-					sent
-						? `<table class="tcf-table">${head([
-								__("Set ID"),
-								__("Set type"),
-								__("Condition on return"),
-								__("Sent at"),
-								__("Sent by"),
-								__("Status"),
-						  ])}<tbody>${sent}</tbody></table>`
-						: `<p class="tcf-empty">${tcfEsc(__("No request was sent today."))}</p>`
-				}
-			</section>`;
+			${this.openRequestsHtml(data.open_requests || [])}`;
+	}
+
+	untrackedRowHtml() {
+		return `<div class="tcf-form tcf-untracked-row">
+			<label class="tcf-field"><span>${tcfEsc(__("Description"))}</span>
+				<input class="tcf-input tcf-untracked-desc" type="text" maxlength="140" /></label>
+			<label class="tcf-field"><span>${tcfEsc(__("Quantity"))}</span>
+				<input class="tcf-input tcf-untracked-qty" type="number" inputmode="numeric" min="1" max="9999"
+					step="1" value="1" /></label>
+			<button type="button" class="tcf-btn tcf-btn-secondary" data-action="tcf-return-remove-untracked">${tcfEsc(
+				__("Remove")
+			)}</button>
+		</div>`;
+	}
+
+	static requestStatusText(status) {
+		return (
+			{
+				Waiting: __("Waiting for CSSD pickup"),
+				Received: __("Received at T1"),
+				Completed: __("Completed", null, "Dirty Return Request"),
+				Cancelled: __("Cancelled", null, "Dirty Return Request"),
+			}[status] || status
+		);
+	}
+
+	static stageText(stage) {
+		return (
+			{
+				Waiting: __("Waiting for pickup"),
+				Missing: __("Missing at T1"),
+				Processing: __("Being reprocessed"),
+				Ready: __("Ready in sterile store"),
+				Returned: __("Returned to the department"),
+				Closed: __("Closed (disposed or end of life)"),
+			}[stage] || stage
+		);
+	}
+
+	openRequestsHtml(requests) {
+		const time = (value) => (value ? frappe.datetime.str_to_user(value) : "");
+		const rows = requests
+			.map((row) => {
+				const overdue = row.overdue
+					? ` <span class="tcf-badge" data-tone="fail">${tcfEsc(__("Overdue"))}</span>`
+					: "";
+				const priority =
+					row.priority === "Urgent"
+						? `<span class="tcf-badge" data-tone="warn">${tcfEsc(
+								__("Urgent", null, "Dirty Return Request")
+						  )}</span>${overdue}`
+						: tcfEsc(__("Normal", null, "Dirty Return Request"));
+				const sets = (row.sets || [])
+					.map(
+						(set) =>
+							`<li><span class="tcf-code">${tcfEsc(set.set_id)}</span> ${tcfEsc(
+								set.set_name || ""
+							)}: ${tcfEsc(TcFlowPage.stageText(set.stage))}</li>`
+					)
+					.join("");
+				const progress = row.total
+					? __("{0}/{1} sets returned", [row.done, row.total])
+					: __("No set with a code");
+				const extra = row.untracked_count
+					? `<br>${tcfEsc(__("{0} untracked line(s)", [row.untracked_count]))}`
+					: "";
+				const cancel = row.can_cancel
+					? `<button type="button" class="tcf-btn tcf-btn-secondary" data-action="tcf-return-cancel"
+							data-request="${tcfEsc(row.request)}">${tcfEsc(__("Cancel request"))}</button>`
+					: "";
+				const reason =
+					row.status === "Cancelled" && row.cancel_reason
+						? `<br>${tcfEsc(__("Reason: {0}", [row.cancel_reason]))}`
+						: "";
+				const details = sets
+					? `<details><summary>${tcfEsc(__("Sets"))}</summary><ul>${sets}</ul></details>`
+					: "";
+				return `<tr data-request="${tcfEsc(row.request)}">
+					<td class="tcf-code">${tcfEsc(row.request)}</td>
+					<td>${tcfEsc(time(row.requested_at))}<br>${tcfEsc(row.requested_by_name || "")}</td>
+					<td>${priority}</td>
+					<td>${tcfEsc(time(row.needed_by))}</td>
+					<td><span class="tcf-badge" data-tone="${TcFlow.returnTone(row.status)}">${tcfEsc(
+					TcFlowPage.requestStatusText(row.status)
+				)}</span>${reason}<br>${tcfEsc(progress)}${extra}${details}</td>
+					<td><button type="button" class="tcf-btn tcf-btn-secondary" data-action="tcf-return-print"
+							data-request="${tcfEsc(row.request)}">${tcfEsc(__("Print"))}</button>${cancel}</td>
+				</tr>`;
+			})
+			.join("");
+		const head = [
+			__("Request"),
+			__("Sent at"),
+			__("Priority"),
+			__("Needed by"),
+			__("Progress"),
+			__("Actions"),
+		]
+			.map((column) => `<th scope="col">${tcfEsc(column)}</th>`)
+			.join("");
+		return `<section class="tcf-card">
+			<h3>${tcfEsc(__("Open sterilization requests"))}</h3>
+			<div class="tcf-return-cancel-slot"></div>
+			${
+				rows
+					? `<table class="tcf-table"><thead><tr>${head}</tr></thead><tbody>${rows}</tbody></table>`
+					: `<p class="tcf-empty">${tcfEsc(__("No open sterilization request."))}</p>`
+			}
+		</section>`;
 	}
 
 	returnAlert(title, reason, action) {
 		const slot = this.el(".tcf-return-alert");
 		if (slot) slot.innerHTML = title ? this.alertHtml(title, reason, action) : "";
+	}
+
+	addUntracked() {
+		const list = this.el(".tcf-untracked");
+		if (!list) return;
+		list.insertAdjacentHTML("beforeend", this.untrackedRowHtml());
+		const rows = list.querySelectorAll(".tcf-untracked-desc");
+		rows[rows.length - 1].focus();
+	}
+
+	removeUntracked(button) {
+		const row = button.closest(".tcf-untracked-row");
+		if (row) row.remove();
 	}
 
 	async sendReturn() {
@@ -842,11 +1114,30 @@ class TcFlowPage {
 				set_id: row.dataset.set,
 				condition: row.querySelector(".tcf-return-condition").value,
 			}));
-		if (!items.length) {
+		// dòng không mã: bỏ dòng trống hoàn toàn; dòng có mô tả mà sai số lượng để máy chủ từ chối kèm lý do
+		const untracked = Array.from(box.querySelectorAll(".tcf-untracked-row"))
+			.map((row) => ({
+				description: row.querySelector(".tcf-untracked-desc").value.trim(),
+				qty: parseInt(row.querySelector(".tcf-untracked-qty").value, 10) || 0,
+			}))
+			.filter((line) => line.description);
+		const priorityBox = box.querySelector(".tcf-return-priority");
+		const priority = priorityBox ? priorityBox.value : "Normal";
+		const needed = (box.querySelector(".tcf-return-needed") || {}).value || "";
+		const neededBy = needed ? `${needed.replace("T", " ")}:00` : "";
+		if (!items.length && !untracked.length) {
 			this.returnAlert(
 				failed,
-				__("No set was chosen."),
-				__("Tick at least one set, then send the request again.")
+				__("No set or untracked item was chosen."),
+				__("Tick at least one set or add an untracked item, then send the request again.")
+			);
+			return;
+		}
+		if (priority === "Urgent" && !neededBy) {
+			this.returnAlert(
+				failed,
+				__("An urgent request needs the time the sets are needed back."),
+				__("Enter the needed-by time, then send the request again.")
 			);
 			return;
 		}
@@ -861,7 +1152,7 @@ class TcFlowPage {
 			return;
 		}
 		// gửi lại cùng lựa chọn sau lỗi mạng: dùng lại khóa và nội dung cũ để máy chủ không tạo yêu cầu thứ hai
-		const fingerprint = JSON.stringify([dept.name, items]);
+		const fingerprint = JSON.stringify([dept.name, items, untracked, priority, neededBy]);
 		if (!this.returnAttempt || this.returnAttempt.fingerprint !== fingerprint)
 			this.returnAttempt = {
 				fingerprint,
@@ -869,6 +1160,9 @@ class TcFlowPage {
 				body: {
 					department: dept.name,
 					items: JSON.stringify(items),
+					untracked: JSON.stringify(untracked),
+					priority,
+					needed_by: neededBy,
 					client_ts: TcFlow.clientTs(),
 				},
 			};
@@ -894,10 +1188,10 @@ class TcFlowPage {
 				);
 				return;
 			}
-			box.innerHTML = this.returnHtml(
-				result,
-				__("Request {0} was sent for {1} sets.", [result.request, result.set_count])
-			);
+			box.innerHTML = this.returnHtml(result, {
+				request: result.request,
+				text: __("Request {0} was sent for {1} sets.", [result.request, result.set_count]),
+			});
 		} catch (error) {
 			this.returnAlert(
 				failed,
@@ -908,6 +1202,83 @@ class TcFlowPage {
 			this.returnSending = false;
 			const again = box.querySelector(".tcf-return-send");
 			if (again) again.disabled = false;
+		}
+	}
+
+	async printReturn(request) {
+		if (!request) return;
+		try {
+			const result = await this.get("tracecore.v1.flow.return_request_pdf", { request });
+			if (!result || !result.pdf_b64) throw new Error("pdf");
+			await window.tcPrintPdf(result.pdf_b64, result.filename);
+		} catch (error) {
+			this.returnAlert(
+				__("The request could not be printed"),
+				this.connectionReason(error),
+				__("Check the connection and print again.")
+			);
+		}
+	}
+
+	// hủy phiếu: form lý do inline (không modal); lỗi chặn hiện alert inline của khối
+	askCancelReturn(request) {
+		const slot = this.el(".tcf-return-cancel-slot");
+		if (!slot) return;
+		this.returnCancel = { request, key: TcFlow.uuid() };
+		slot.innerHTML = `<div class="tcf-cancel-form">
+			<div class="tcf-return-cancel-alert"></div>
+			<label class="tcf-field"><span>${tcfEsc(__("Reason for cancelling request {0}", [request]))}</span>
+				<textarea class="tcf-input tcf-return-cancel-reason" rows="2" maxlength="500"></textarea></label>
+			<button type="button" class="tcf-btn" data-action="tcf-return-cancel-confirm">${tcfEsc(
+				__("Cancel request")
+			)}</button>
+			<button type="button" class="tcf-btn tcf-btn-secondary" data-action="tcf-return-cancel-back">${tcfEsc(
+				__("Keep request")
+			)}</button>
+		</div>`;
+		slot.querySelector(".tcf-return-cancel-reason").focus();
+	}
+
+	closeCancelReturn() {
+		this.returnCancel = null;
+		const slot = this.el(".tcf-return-cancel-slot");
+		if (slot) slot.innerHTML = "";
+	}
+
+	async confirmCancelReturn() {
+		const box = this.el(".tcf-return-body");
+		const pending = this.returnCancel;
+		if (!pending || this.returnSending) return;
+		const failed = __("The request was not cancelled");
+		const alert = (title, reason, action) => {
+			const slot = this.el(".tcf-return-cancel-alert");
+			if (slot) slot.innerHTML = this.alertHtml(title, reason, action);
+		};
+		const reason = this.el(".tcf-return-cancel-reason").value.trim();
+		if (!reason) {
+			alert(failed, __("The reason for cancelling is required."), __("Type the reason."));
+			return;
+		}
+		this.returnSending = true;
+		try {
+			const result = await this.post(
+				"tracecore.v1.flow.cancel_return",
+				{ request: pending.request, reason, client_ts: TcFlow.clientTs() },
+				pending.key
+			);
+			if (!result || !result.ok) {
+				const error = (result && result.error) || {};
+				alert(error.title || failed, error.reason || "", error.action || "");
+				return;
+			}
+			this.returnCancel = null;
+			box.innerHTML = this.returnHtml(result, {
+				text: __("Request {0} was cancelled.", [pending.request]),
+			});
+		} catch (error) {
+			alert(failed, this.connectionReason(error), __("Check the connection and try again."));
+		} finally {
+			this.returnSending = false;
 		}
 	}
 
@@ -1135,8 +1506,25 @@ class TcFlowPage {
 			.join("");
 		const done = notice ? `<p class="tcf-done" role="status">${tcfEsc(notice)}</p>` : "";
 		const soon = TcFlow.clientTs(new Date(Date.now() + 2 * 3600 * 1000)).slice(0, 16);
+		// FEAT-103 (A-167, FR-M9-35): đề nghị cả bộ tiêu chuẩn của một loại hình phẫu thuật
+		const procedures = (data.procedures || []).filter((row) => (row.sets || []).length);
+		this.issueProcedures = procedures;
+		const procedureField = procedures.length
+			? `<label class="tcf-field"><span>${tcfEsc(__("Procedure type"))}</span>
+					<select class="tcf-select tcf-issue-proc"><option value="">${tcfEsc(
+						__("Not chosen: request set types one by one")
+					)}</option>${procedures
+					.map(
+						(row) =>
+							`<option value="${tcfEsc(row.procedure)}">${tcfEsc(
+								row.procedure_name
+							)}</option>`
+					)
+					.join("")}</select></label>`
+			: "";
 		const form = options
 			? `<div class="tcf-form">
+					${procedureField}
 					<label class="tcf-field"><span>${tcfEsc(__("Set type"))}</span>
 						<select class="tcf-select tcf-issue-type">${options}</select></label>
 					<label class="tcf-field"><span>${tcfEsc(__("Quantity"))}</span>
@@ -1147,6 +1535,7 @@ class TcFlowPage {
 					<label class="tcf-field"><span>${tcfEsc(__("Department par level"))}</span>
 						<output class="tcf-input tcf-issue-par" aria-live="polite"></output></label>
 				</div>
+				<p class="tcf-note tcf-issue-proc-sets" aria-live="polite"></p>
 				<button type="button" class="tcf-btn tcf-issue-send" data-action="tcf-issue-send">${tcfEsc(
 					__("Send issue request")
 				)}</button>`
@@ -1199,8 +1588,31 @@ class TcFlowPage {
 		].join(" · ");
 	}
 
+	// chọn loại hình phẫu thuật: hiện bộ tiêu chuẩn, khóa ô loại bộ và số lượng (gửi một đề nghị cho mỗi bộ)
+	syncIssueProcedure() {
+		const select = this.el(".tcf-issue-proc");
+		const out = this.el(".tcf-issue-proc-sets");
+		if (!select || !out) return;
+		const chosen = (this.issueProcedures || []).find((row) => row.procedure === select.value);
+		[".tcf-issue-type", ".tcf-issue-qty"].forEach((selector) => {
+			const box = this.el(selector);
+			if (box) box.disabled = Boolean(chosen);
+		});
+		out.textContent = chosen
+			? __("Standard sets to request: {0}", [
+					chosen.sets.map((row) => `${row.set_name} \u00d7${row.qty}`).join(", "),
+			  ])
+			: "";
+	}
+
 	onChange(event) {
-		if (event.target.closest(".tcf-issue-type")) this.syncIssuePar();
+		if (event.target.id === "tcf-linen-month") {
+			this.linenMonth = event.target.value || null;
+			this.loadLinenRec();
+			return;
+		}
+		if (event.target.closest(".tcf-issue-proc")) this.syncIssueProcedure();
+		else if (event.target.closest(".tcf-issue-type")) this.syncIssuePar();
 		// Sổ tiệt khuẩn điện tử: đổi máy hoặc ngày thì nạp lại
 		else if (event.target.closest(".tcf-log-machine, .tcf-log-date") && this.lead === "log") {
 			this.logMachine = this.el(".tcf-log-machine").value || null;
@@ -1226,12 +1638,17 @@ class TcFlowPage {
 			return;
 		}
 		const needed = box.querySelector(".tcf-issue-needed").value;
-		const fields = {
-			department: dept.name,
-			set_type: box.querySelector(".tcf-issue-type").value,
-			qty: box.querySelector(".tcf-issue-qty").value.trim(),
-			needed_by: needed ? `${needed.replace("T", " ")}:00` : "",
-		};
+		const procBox = box.querySelector(".tcf-issue-proc");
+		const procedure = procBox ? procBox.value : "";
+		const neededBy = needed ? `${needed.replace("T", " ")}:00` : "";
+		const fields = procedure
+			? { department: dept.name, procedure, needed_by: neededBy }
+			: {
+					department: dept.name,
+					set_type: box.querySelector(".tcf-issue-type").value,
+					qty: box.querySelector(".tcf-issue-qty").value.trim(),
+					needed_by: neededBy,
+			  };
 		// gửi lại cùng nội dung sau lỗi mạng: dùng lại khóa và client_ts cũ để máy chủ không tạo đề nghị thứ hai
 		const fingerprint = JSON.stringify(fields);
 		if (!this.issueAttempt || this.issueAttempt.fingerprint !== fingerprint)
@@ -1247,7 +1664,9 @@ class TcFlowPage {
 		this.paneAlert("issue");
 		try {
 			const result = await this.post(
-				"tracecore.v1.flow.request_issue",
+				procedure
+					? "tracecore.v1.flow.request_issue_procedure"
+					: "tracecore.v1.flow.request_issue",
 				attempt.body,
 				attempt.key
 			);
@@ -1263,7 +1682,14 @@ class TcFlowPage {
 				);
 				return;
 			}
-			box.innerHTML = this.issueHtml(result, __("Request {0} was sent.", [result.request]));
+			box.innerHTML = this.issueHtml(
+				result,
+				procedure
+					? __("{0} requests were sent for the standard sets.", [
+							(result.request_names || []).length,
+					  ])
+					: __("Request {0} was sent.", [result.request])
+			);
 			this.syncIssuePar();
 		} catch (error) {
 			this.paneAlert(
@@ -1413,7 +1839,662 @@ class TcFlowPage {
 	}
 
 	// ---- khu Trưởng khoa KSNK (FEAT-102, A-162): 7 mục chỉ đọc; HTML dựng ở TcFlowLead (tc_flow_lead.js) ----
+	// ---- khu Giặt là – Đồ vải (FEAT-114, A-171, SCR-81) ----
+	// Thân ba bước là LinenStation của Page station (thu gom / lô giặt / cấp phát): khung chỉ đổi chế độ của nó bằng
+	// hành động "linen-mode" có sẵn, đọc việc đang chờ và đối chiếu bằng RPC chỉ đọc linen_board.*.
+	setLinenStep(key) {
+		const step = TcFlow.linenStep(key).key;
+		if (step === this.linenStep || this.linenWork.busy) return;
+		this.linenStep = step;
+		this.linenWork.msg = null;
+		this.linenAnimate = true;
+		this.render();
+		if (step === "reconcile") this.loadLinenRec();
+		else {
+			this.linenWork.load();
+			this.loadLinenBoard();
+		}
+	}
+
+	linenNavHtml() {
+		const counts = (this.linenBoard && this.linenBoard.counts) || {};
+		const item = (step, number) => {
+			const current = step.key === this.linenStep ? ' aria-current="page"' : "";
+			const count = counts[step.key]
+				? ` <span class="tcf-nav-count">${tcfEsc(
+						counts[step.key]
+				  )}<span class="tcf-sr"> ${tcfEsc(__("items waiting"))}</span></span>`
+				: "";
+			return `<button type="button" class="tcf-nav-item tcf-nav-step" data-action="tcf-linen-step"
+				data-step="${step.key}"${current}><span class="tcf-nav-num" aria-hidden="true">${tcfEsc(
+				number
+			)}</span><span class="tcf-nav-text">${tcfEsc(__(step.label))}</span>${count}</button>`;
+		};
+		return `<p class="tcf-nav-group">${tcfEsc(__("Work steps"))}</p>
+			${TcFlow.LINEN_STEPS.map((step, index) => item(step, index + 1)).join("")}
+			<p class="tcf-nav-group">${tcfEsc(__("Follow-up section"))}</p>
+			${item(TcFlow.LINEN_SIDE, "≡")}`;
+	}
+
+	renderLinenStepper(stepper) {
+		const steps = this.linenStep === "reconcile" ? [] : TcFlow.linenSteps(this.linenStep);
+		stepper.hidden = !steps.length;
+		stepper.classList.add("tcf-stepper-linen");
+		stepper.innerHTML = steps
+			.map((step, index) => {
+				const current = step.state === "current" ? ' aria-current="step"' : "";
+				const mark = step.state === "done" ? "✓" : String(index + 1);
+				const done =
+					step.state === "done"
+						? `<span class="tcf-sr">${tcfEsc(__("Done"))}: </span>`
+						: "";
+				return `<li class="tcf-step" data-state="${
+					step.state
+				}"${current}><span class="tcf-step-mark"
+					aria-hidden="true">${mark}</span>${done}${tcfEsc(__(step.label))}</li>`;
+			})
+			.join("");
+	}
+
+	linenHandHtml(step, machine = (text) => /Washer|Linen collections|Linen issues/.test(text)) {
+		const icon = (kind) =>
+			kind === "box"
+				? '<svg class="tcf-ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="2"/><circle cx="12" cy="13" r="4"/></svg>'
+				: '<svg class="tcf-ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg>';
+		const party = (side, role, kind) => `<div class="tcf-hand-party tcf-hand-${side}">
+				<span class="tcf-hand-ava">${icon(kind)}</span>
+				<span><small class="tcf-hand-role">${tcfEsc(role)}</small><b>${tcfEsc(
+			__(step[side === "from" ? "giver" : "taker"][0])
+		)}</b><small>${tcfEsc(
+			__(step[side === "from" ? "giver" : "taker"][1])
+		)}</small></span></div>`;
+		return `${party("from", __("Hands over"), machine(step.giver[0]) ? "box" : "person")}
+			<div class="tcf-hand-doc"><span class="tcf-hand-line" aria-hidden="true">→</span>
+				<span class="tcf-hand-chip">${tcfEsc(__(step.doc))}</span></div>
+			${party("to", __("Receives"), machine(step.taker[0]) ? "box" : "person")}`;
+	}
+
+	// rời khu Giặt là (sang trạm dụng cụ, cổng khoa): trả màn trạm về như cũ
+	leaveLinen(host, keepStepper = false) {
+		this.el(".tcf-linen-body").hidden = true;
+		this.el(".tcf-linen-notify").hidden = true;
+		if (!host || !host.root) return;
+		host.root.classList.remove("tcf-linen-host", "tcf-linen-notify-open");
+		const stepper = host.root.querySelector(".tcf-stepper");
+		if (stepper && !keepStepper) stepper.classList.remove("tcf-stepper-linen");
+	}
+
+	// chân rail: số thông báo chưa đọc của trạm; bấm mở danh sách thông báo của trạm ngay trong khung (AC-114-10)
+	renderLinenNotify() {
+		const button = this.el(".tcf-linen-notify");
+		const host = this.host;
+		const source = host && host.root && host.root.querySelector(".tc-notify-count");
+		button.hidden = !(host && host.session);
+		button.querySelector(".tcf-nav-count").textContent = (source && source.textContent) || "0";
+		button.setAttribute(
+			"aria-expanded",
+			String(
+				Boolean(host && host.root && host.root.classList.contains("tcf-linen-notify-open"))
+			)
+		);
+	}
+
+	toggleLinenNotify() {
+		const host = this.host;
+		if (!host || !host.root) return;
+		const open = host.root.classList.toggle("tcf-linen-notify-open");
+		const toggle = host.root.querySelector(".tc-notify-btn");
+		const shown = toggle && toggle.getAttribute("aria-expanded") === "true";
+		if (toggle && open !== shown) toggle.click();
+		this.renderLinenNotify();
+	}
+
+	renderLinen() {
+		const step = TcFlow.linenStep(this.linenStep);
+		const reconcile = step.key === "reconcile";
+		if (this.host && this.host.root) this.host.root.classList.add("tcf-linen-host");
+		this.linenWork.render();
+		this.renderLinenNotify();
+		const hand = this.el(".tcf-linen-body .tcf-linen-hand");
+		const slot = this.el(".tcf-linen-hand-slot");
+		slot.className = "tcf-linen-hand-slot tcf-linen-hand";
+		slot.innerHTML = reconcile ? this.linenHandHtml(step) : "";
+		this.el(".tcf-host").hidden = reconcile;
+		this.el(".tcf-linen-rec").hidden = !reconcile;
+		this.el(".tcf-linen-wait").hidden = reconcile;
+		this.el(".tcf-work").classList.toggle("tcf-work-wait", !reconcile);
+		if (reconcile)
+			this.el(".tcf-linen-rec .tcf-crumb").textContent = [
+				__("Home"),
+				__("Laundry and linen"),
+				__(step.label),
+			].join(" › ");
+		this.renderLinenWait();
+		if (this.linenAnimate) {
+			this.linenAnimate = false;
+			for (const node of [
+				hand,
+				slot,
+				this.el(".tcf-linen-wait"),
+				this.el(".tcf-linen-rec-body"),
+			]) {
+				if (!node) continue;
+				node.classList.remove("tcf-anim");
+				void node.offsetWidth; // chạy lại hiệu ứng vào
+				node.classList.add("tcf-anim");
+			}
+		}
+	}
+
+	async loadLinenBoard() {
+		this.linenBoardState = "loading";
+		this.renderLinenWait();
+		try {
+			const data = await this.get("tracecore.v1.linen_board.today");
+			this.linenBoard = data || null;
+			this.linenBoardState = "ready";
+		} catch (error) {
+			this.linenBoardState = "error";
+			this.linenBoardError = this.connectionReason(error);
+		}
+		if (this.mode() === "linen") this.render();
+	}
+
+	linenWaitTitle(key) {
+		if (key === "laundry") return __("Running batches and batches to rewash");
+		if (key === "issue") return __("Departments with linen not returned");
+		return __("Collected today");
+	}
+
+	linenWaitRows(key) {
+		const board = this.linenBoard || {};
+		const hour = (value) => (value ? String(value).slice(11, 16) : "");
+		const kg = (value) => format_number(value || 0, null, 1);
+		if (key === "laundry") {
+			const laundry = board.laundry || {};
+			const batch = (row, tone, text) => ({
+				code: row.name,
+				detail: [
+					row.equipment || row.vendor,
+					hour(row.started_at),
+					`${kg(row.weight_kg)} kg`,
+				]
+					.filter(Boolean)
+					.join(" · "),
+				tone,
+				text,
+			});
+			return [
+				...(laundry.failed || []).map((row) => batch(row, "fail", __("Needs rewash"))),
+				...(laundry.running || []).map((row) =>
+					batch(row, "info", __("Running", null, "Laundry Batch"))
+				),
+			];
+		}
+		if (key === "issue")
+			return (board.issue || []).map((row) => ({
+				title: row.department_name,
+				detail:
+					row.unreturned > 0
+						? __("{0} pieces not returned", [row.unreturned])
+						: __("Department stock below the minimum"),
+				tone: row.below_min ? "fail" : "warn",
+				text: row.below_min ? __("Below minimum") : __("Waiting for issue"),
+			}));
+		return (board.collect || []).map((row) => ({
+			title: row.department_name,
+			detail: [
+				hour(row.collected_at),
+				__("{0} pieces", [row.total_qty]),
+				`${kg(row.total_weight_kg)} kg`,
+			].join(" · "),
+			tone: row.contaminated ? "warn" : "info",
+			text: row.contaminated ? __("Contaminated") : __("Not contaminated"),
+		}));
+	}
+
+	renderLinenWait() {
+		const key = this.linenStep;
+		const box = this.el(".tcf-linen-wait");
+		if (!box || key === "reconcile") return;
+		box.querySelector("h3").textContent = this.linenWaitTitle(key);
+		const body = box.querySelector(".tcf-linen-wait-body");
+		if (this.linenBoardState === "loading" && !this.linenBoard) {
+			body.innerHTML = this.loadingHtml();
+			return;
+		}
+		if (this.linenBoardState === "error") {
+			body.innerHTML = this.alertHtml(
+				__("Could not load the waiting work"),
+				this.linenBoardError,
+				__("Check the connection and try again."),
+				"tcf-linen-wait-refresh"
+			);
+			return;
+		}
+		const rows = this.linenWaitRows(key);
+		body.innerHTML = rows.length
+			? `<ul class="tcf-wait">${rows
+					.map(
+						(row) =>
+							`<li><span>${
+								row.code
+									? `<span class="tcf-code">${tcfEsc(row.code)}</span>`
+									: `<b>${tcfEsc(row.title)}</b>`
+							}<small>${tcfEsc(
+								row.detail
+							)}</small></span><span class="tcf-dot" data-tone="${
+								row.tone
+							}">${tcfEsc(row.text)}</span></li>`
+					)
+					.join("")}</ul>`
+			: `<p class="tcf-empty">${tcfEsc(__("Nothing waiting at this step."))}</p>`;
+	}
+
+	async loadLinenRec() {
+		const body = this.el(".tcf-linen-rec-body");
+		const input = this.el("#tcf-linen-month");
+		if (!this.linenMonth) this.linenMonth = frappe.datetime.get_today().slice(0, 7);
+		input.value = this.linenMonth;
+		body.innerHTML = this.loadingHtml();
+		let data;
+		try {
+			data = await this.get("tracecore.v1.linen_board.reconcile", {
+				month: this.linenMonth,
+			});
+		} catch (error) {
+			body.innerHTML = this.alertHtml(
+				__("Could not load the reconciliation"),
+				this.connectionReason(error),
+				__("Check the connection and try again."),
+				"tcf-linen-rec-refresh"
+			);
+			return;
+		}
+		body.innerHTML = this.linenRecHtml(data || {});
+	}
+
+	linenRecHtml(data) {
+		const pct = (value) =>
+			`${Number(value || 0)
+				.toFixed(1)
+				.replace(".", ",")} %`;
+		const report = `/app/query-report/${encodeURIComponent(
+			"Linen Reconciliation"
+		)}?from_date=${encodeURIComponent(data.from_date || "")}&to_date=${encodeURIComponent(
+			data.to_date || ""
+		)}`;
+		const link = `<p><a class="tcf-btn tcf-btn-secondary tcf-link-btn" href="${tcfEsc(
+			report
+		)}">${tcfEsc(__("Open the Linen Reconciliation report (Excel)"))}</a></p>`;
+		const rows = data.rows || [];
+		if (!rows.length)
+			return `<p class="tcf-empty">${tcfEsc(
+				__("No linen moved in this month.")
+			)}</p>${link}`;
+		const head = this.tableHead([
+			__("Department", null, "Zone Station"),
+			__("Collected (pieces)"),
+			__("Returned (pieces)"),
+			__("Disposed (pieces)"),
+			__("Variance (pieces)"),
+			"%",
+			__("Status"),
+		]);
+		const body = rows
+			.map(
+				(row) =>
+					`<tr><td>${tcfEsc(row.department_name)}</td><td class="tcf-num">${tcfEsc(
+						row.collected
+					)}</td><td class="tcf-num">${tcfEsc(
+						row.returned
+					)}</td><td class="tcf-num">${tcfEsc(
+						row.disposed
+					)}</td><td class="tcf-num">${tcfEsc(
+						row.variance
+					)}</td><td class="tcf-num">${tcfEsc(
+						pct(row.variance_pct)
+					)}</td><td><span class="tcf-dot" data-tone="${
+						row.over ? "fail" : "pass"
+					}">${tcfEsc(row.over ? __("Over 5 %") : __("Within limit"))}</span></td></tr>`
+			)
+			.join("");
+		return `<div class="tcf-card"><table class="tcf-table">${head}<tbody>${body}</tbody></table></div>
+			<p class="tcf-note">${tcfEsc(
+				__(
+					"Variance = collected − returned − disposed. Departments see their own figures in the department portal."
+				)
+			)}</p>${link}`;
+	}
+
+	// ---- khu Chất thải y tế (FEAT-115, A-172, SCR-82) ----
+	// Thân ba bước là WasteStation của Page station (thu gom / kho / bàn giao): khung chỉ đổi màn của nó bằng hành động
+	// "waste-mode" có sẵn; việc đang chờ và hai mục Theo dõi đọc bằng RPC chỉ đọc waste_board.today. Dùng chung thẻ
+	// giao nhận và khung Đang chờ với khu Giặt là.
+	// sau một thao tác trong màn trạm (bấm nút, quét) nạp lại việc đang chờ của khu, gộp các lần bấm liền nhau
+	queueBoardReload() {
+		const mode = this.mode();
+		if (mode !== "waste" && mode !== "linen") return;
+		clearTimeout(this.boardTimer);
+		this.boardTimer = setTimeout(() => {
+			if (this.mode() === "waste") this.loadWasteBoard();
+			else if (this.mode() === "linen") this.loadLinenBoard();
+		}, 1500);
+	}
+
+	wasteOnSide(key = this.wasteStep) {
+		return TcFlow.WASTE_SIDE.some((step) => step.key === key);
+	}
+
+	setWasteStep(key) {
+		const step = TcFlow.wasteStep(key).key;
+		if (step === this.wasteStep || this.wasteWork.busy) return;
+		this.wasteStep = step;
+		this.wasteWork.msg = null;
+		this.linenAnimate = true;
+		this.render();
+		this.loadWasteBoard();
+		if (!this.wasteOnSide(step)) this.wasteWork.load();
+	}
+
+	wasteNavHtml() {
+		const counts = (this.wasteBoard && this.wasteBoard.counts) || {};
+		const item = (step, number) => {
+			const current = step.key === this.wasteStep ? ' aria-current="page"' : "";
+			const count = counts[step.key]
+				? ` <span class="tcf-nav-count">${tcfEsc(
+						counts[step.key]
+				  )}<span class="tcf-sr"> ${tcfEsc(__("items waiting"))}</span></span>`
+				: "";
+			return `<button type="button" class="tcf-nav-item tcf-nav-step" data-action="tcf-waste-step"
+				data-step="${step.key}"${current}><span class="tcf-nav-num" aria-hidden="true">${tcfEsc(
+				number
+			)}</span><span class="tcf-nav-text">${tcfEsc(__(step.label))}</span>${count}</button>`;
+		};
+		return `<p class="tcf-nav-group">${tcfEsc(__("Work steps"))}</p>
+			${TcFlow.WASTE_STEPS.map((step, index) => item(step, index + 1)).join("")}
+			<p class="tcf-nav-group">${tcfEsc(__("Follow-up section"))}</p>
+			${TcFlow.WASTE_SIDE.map((step) => item(step, "≡")).join("")}`;
+	}
+
+	renderWasteStepper(stepper) {
+		const steps = this.wasteOnSide() ? [] : TcFlow.wasteSteps(this.wasteStep);
+		stepper.hidden = !steps.length;
+		stepper.classList.add("tcf-stepper-linen");
+		stepper.innerHTML = steps
+			.map((step, index) => {
+				const current = step.state === "current" ? ' aria-current="step"' : "";
+				const mark = step.state === "done" ? "✓" : String(index + 1);
+				const done =
+					step.state === "done"
+						? `<span class="tcf-sr">${tcfEsc(__("Done"))}: </span>`
+						: "";
+				return `<li class="tcf-step" data-state="${
+					step.state
+				}"${current}><span class="tcf-step-mark"
+					aria-hidden="true">${mark}</span>${done}${tcfEsc(__(step.label))}</li>`;
+			})
+			.join("");
+	}
+
+	wasteHandHtml(step) {
+		return this.linenHandHtml(step, (text) =>
+			/Waste store|treatment vendor|Treatment vendor|Misclassified/.test(text)
+		);
+	}
+
+	renderWaste() {
+		const step = TcFlow.wasteStep(this.wasteStep);
+		const side = this.wasteOnSide();
+		// màn trạm trong khu chỉ còn ô quét thẻ; thân bước là form riêng (AC-115-9)
+		if (this.host && this.host.root) this.host.root.classList.add("tcf-linen-host");
+		this.wasteWork.render();
+		this.renderLinenNotify();
+		const hand = this.el(".tcf-waste-body .tcf-linen-hand");
+		const slot = this.el(".tcf-waste-hand-slot");
+		slot.className = "tcf-waste-hand-slot tcf-linen-hand";
+		slot.innerHTML = side ? this.wasteHandHtml(step) : "";
+		this.el(".tcf-host").hidden = side;
+		this.el(".tcf-waste-side").hidden = !side;
+		this.el(".tcf-linen-wait").hidden = side;
+		this.el(".tcf-work").classList.toggle("tcf-work-wait", !side);
+		if (side) {
+			this.el(".tcf-waste-side .tcf-crumb").textContent = [
+				__("Home"),
+				__("Medical waste"),
+				__(step.label),
+			].join(" › ");
+			this.el(".tcf-waste-side h2").textContent = __(step.label);
+			this.renderWasteSide();
+		} else this.renderWasteWait();
+		if (this.linenAnimate) {
+			this.linenAnimate = false;
+			for (const node of [
+				hand,
+				slot,
+				this.el(".tcf-linen-wait"),
+				this.el(".tcf-waste-side-body"),
+			]) {
+				if (!node) continue;
+				node.classList.remove("tcf-anim");
+				void node.offsetWidth; // chạy lại hiệu ứng vào
+				node.classList.add("tcf-anim");
+			}
+		}
+	}
+
+	async loadWasteBoard() {
+		this.wasteBoardState = "loading";
+		if (this.mode() === "waste") this.renderWaste();
+		try {
+			const data = await this.get("tracecore.v1.waste_board.today");
+			this.wasteBoard = data || null;
+			this.wasteBoardState = "ready";
+		} catch (error) {
+			this.wasteBoardState = "error";
+			this.wasteBoardError = this.connectionReason(error);
+		}
+		if (this.mode() === "waste") this.render();
+	}
+
+	wasteWaitTitle(key) {
+		if (key === "store") return __("Bags to store and bags close to the limit");
+		if (key === "handover") return __("Waste in the store by type");
+		return __("Collected today");
+	}
+
+	wasteWaitRows(key) {
+		const board = this.wasteBoard || {};
+		const hour = (value) => (value ? String(value).slice(11, 16) : "");
+		const kg = (value) => format_number(value || 0, null, 1);
+		if (key === "store")
+			return (board.store || []).map((row) => ({
+				code: row.name,
+				detail: [
+					__(row.waste_type),
+					row.department_name,
+					row.state === "waiting"
+						? __("collected {0}", [hour(row.collected_at)])
+						: __("limit {0}", [
+								frappe.format(row.storage_due, { fieldtype: "Datetime" }),
+						  ]),
+				]
+					.filter(Boolean)
+					.join(" · "),
+				tone:
+					row.state === "overdue" ? "fail" : row.state === "due_soon" ? "warn" : "info",
+				text:
+					row.state === "overdue"
+						? __("Past the limit")
+						: row.state === "due_soon"
+						? __("Close to the limit")
+						: __("Not stored yet"),
+			}));
+		if (key === "handover")
+			return (board.handover || []).map((row) => ({
+				title: __(row.waste_type),
+				detail: [__("{0} bags", [row.bags]), `${kg(row.weight_kg)} kg`].join(" · "),
+				tone: row.overdue ? "fail" : "info",
+				text: row.overdue
+					? __("{0} past the limit", [row.overdue])
+					: __("Waiting for handover"),
+			}));
+		return (board.collect || []).map((row) => ({
+			title: row.department_name,
+			detail: [
+				hour(row.collected_at),
+				__("{0} bags", [row.total_containers]),
+				`${kg(row.total_weight_kg)} kg`,
+				row.held_kg ? __("{0} kg on hold", [kg(row.held_kg)]) : "",
+			]
+				.filter(Boolean)
+				.join(" · "),
+			tone: row.acknowledged ? "pass" : "warn",
+			text: row.acknowledged ? __("Receipt confirmed") : __("No receipt yet"),
+		}));
+	}
+
+	renderWasteWait() {
+		const key = this.wasteStep;
+		const box = this.el(".tcf-linen-wait");
+		if (!box || this.wasteOnSide(key)) return;
+		box.querySelector("h3").textContent = this.wasteWaitTitle(key);
+		const body = box.querySelector(".tcf-linen-wait-body");
+		if (this.wasteBoardState === "loading" && !this.wasteBoard) {
+			body.innerHTML = this.loadingHtml();
+			return;
+		}
+		if (this.wasteBoardState === "error") {
+			body.innerHTML = this.alertHtml(
+				__("Could not load the waiting work"),
+				this.wasteBoardError,
+				__("Check the connection and try again."),
+				"tcf-waste-wait-refresh"
+			);
+			return;
+		}
+		const rows = this.wasteWaitRows(key);
+		body.innerHTML = rows.length
+			? `<ul class="tcf-wait">${rows
+					.map(
+						(row) =>
+							`<li><span>${
+								row.code
+									? `<span class="tcf-code">${tcfEsc(row.code)}</span>`
+									: `<b>${tcfEsc(row.title)}</b>`
+							}<small>${tcfEsc(
+								row.detail
+							)}</small></span><span class="tcf-dot" data-tone="${
+								row.tone
+							}">${tcfEsc(row.text)}</span></li>`
+					)
+					.join("")}</ul>`
+			: `<p class="tcf-empty">${tcfEsc(__("Nothing waiting at this step."))}</p>`;
+	}
+
+	renderWasteSide() {
+		const body = this.el(".tcf-waste-side-body");
+		if (this.wasteBoardState === "loading" && !this.wasteBoard) {
+			body.innerHTML = this.loadingHtml();
+			return;
+		}
+		if (this.wasteBoardState === "error") {
+			body.innerHTML = this.alertHtml(
+				__("Could not load the waiting work"),
+				this.wasteBoardError,
+				__("Check the connection and try again."),
+				"tcf-waste-side-refresh"
+			);
+			return;
+		}
+		body.innerHTML = this.wasteSideHtml(this.wasteStep, this.wasteBoard || {});
+	}
+
+	wasteSideHtml(key, board) {
+		const kg = (value) => format_number(value || 0, null, 1);
+		const when = (value) => (value ? frappe.format(value, { fieldtype: "Datetime" }) : "");
+		const link = (href, text) =>
+			`<p><a class="tcf-btn tcf-btn-secondary tcf-link-btn" href="${tcfEsc(href)}">${tcfEsc(
+				text
+			)}</a></p>`;
+		const table = (head, rows) =>
+			`<div class="tcf-card"><table class="tcf-table">${this.tableHead(
+				head
+			)}<tbody>${rows}</tbody></table></div>`;
+		if (key === "documents") {
+			const rows = board.documents || [];
+			const open = link(
+				"/app/waste-handover?document_pending=1",
+				__("Open the handovers on the Desk to attach the documents")
+			);
+			if (!rows.length)
+				return `<p class="tcf-empty">${tcfEsc(
+					__("No handover is waiting for documents.")
+				)}</p>${open}`;
+			return `${table(
+				[
+					__("Handover"),
+					__("Treatment Vendor"),
+					__("Handed over"),
+					__("Bags or Bins"),
+					"kg",
+					__("Status"),
+				],
+				rows
+					.map(
+						(row) =>
+							`<tr><td class="tcf-code">${tcfEsc(row.name)}</td><td>${tcfEsc(
+								row.vendor_name
+							)}</td><td>${tcfEsc(
+								when(row.handover_at)
+							)}</td><td class="tcf-num">${tcfEsc(
+								row.total_containers
+							)}</td><td class="tcf-num">${tcfEsc(
+								kg(row.total_handover_kg)
+							)}</td><td><span class="tcf-dot" data-tone="${
+								row.days > 7 ? "fail" : "warn"
+							}">${tcfEsc(__("Waiting {0} days", [row.days]))}</span></td></tr>`
+					)
+					.join("")
+			)}<p class="tcf-note">${tcfEsc(
+				__(
+					"The scan of the hazardous waste document is attached on the Desk form of the handover."
+				)
+			)}</p>${open}`;
+		}
+		const rows = board.held || [];
+		const open = link(
+			"/app/waste-container?status=Held",
+			__("Open the bags on the Desk to release them (R02)")
+		);
+		if (!rows.length)
+			return `<p class="tcf-empty">${tcfEsc(__("No bag is on hold."))}</p>${open}`;
+		return `${table(
+			[
+				__("Container Code"),
+				__("Waste Type"),
+				__("Department", null, "Zone Station"),
+				__("Note"),
+				"kg",
+			],
+			rows
+				.map(
+					(row) =>
+						`<tr><td class="tcf-code">${tcfEsc(row.name)}</td><td>${tcfEsc(
+							__(row.waste_type)
+						)}</td><td>${tcfEsc(row.department_name || "")}</td><td>${tcfEsc(
+							row.misclass_note || ""
+						)}</td><td class="tcf-num">${tcfEsc(kg(row.weight_kg))}</td></tr>`
+				)
+				.join("")
+		)}<p class="tcf-note">${tcfEsc(
+			__("A held bag does not count in the weight of its collection until R02 releases it.")
+		)}</p>${open}`;
+	}
+
 	enterLead(pane) {
+		if (this.ksnk) this.ksnkWork.leave();
+		this.ksnk = null;
 		this.lead = TcFlow.LEAD_PANES.includes(pane) ? pane : TcFlow.LEAD_PANES[0];
 		this.manage = null;
 		this.manageLink = null;
@@ -1451,6 +2532,7 @@ class TcFlowPage {
 		])
 			this.el(`.tcf-${pane}`).hidden = true;
 		this.el(".tcf-lead").hidden = false;
+		this.el(".tcf-linen-rec").hidden = true;
 		this.el(".tcf-who-name").textContent = frappe.session.user_fullname || "";
 		this.el(".tcf-who-role").textContent = __("Head of infection control");
 		this.el(".tcf-net").textContent = "";
@@ -1653,6 +2735,8 @@ class TcFlowPage {
 	// Danh sách phân hệ và link lấy từ navigation.context (đúng quyền của tài khoản). Danh sách, form, báo cáo là màn
 	// Desk hiện có, mở ngay trong khung này (iframe cùng origin, ẩn thanh trên của Desk) nên đủ chức năng thêm/sửa/in.
 	enterManage(key, link) {
+		if (this.ksnk) this.ksnkWork.leave();
+		this.ksnk = null;
 		this.manage = key || "instruments";
 		this.manageLink = link || null;
 		this.lead = null;
@@ -1798,6 +2882,7 @@ class TcFlowPage {
 
 	// ---- thao tác ----
 	onSubmit(event) {
+		if (event.target.closest(".tcf-host")) this.queueBoardReload();
 		const form = event.target.closest(".tcf-trace .tcf-scan");
 		if (!form) return;
 		event.preventDefault();
@@ -1808,15 +2893,24 @@ class TcFlowPage {
 	}
 
 	onClick(event) {
+		// thao tác trong màn trạm của khu Giặt là / Chất thải: hẹn nạp lại việc đang chờ và số việc ở rail
+		if (event.target.closest(".tcf-host")) this.queueBoardReload();
+		// rail của khu KSNK: nút data-k thuộc khu (FEAT-116)
+		const step = event.target.closest(".tcf-nav [data-k]");
+		if (step && this.ksnk) return this.ksnkWork.dispatch(step.dataset.k, step);
 		const button = event.target.closest("[data-action^='tcf-']");
 		if (!button || button.disabled) return;
 		const action = button.dataset.action;
+		if (action === "tcf-ksnk")
+			return this.enterKsnk({ area: button.dataset.area, item: TcFlowKsnk.TODAY });
 		if (this.onManageClick(action, button)) return;
 		if (this.onLeadClick(action, button)) return;
 		if (action === "tcf-catalog-retry") this.loadCatalog();
 		else if (action === "tcf-enter") {
 			const code = this.el(`#tcf-${button.dataset.mode}-station`).value;
 			if (code && button.dataset.mode === "dept") this.enterDept({ name: code });
+			else if (code && button.dataset.mode === "linen") this.enter(code, "linen");
+			else if (code && button.dataset.mode === "waste") this.enter(code, "waste");
 			else if (code) this.enter(code, "ktv");
 		} else if (action === "tcf-enter-retry") {
 			const code = TcFlow.stationParam(window.location.search);
@@ -1829,11 +2923,26 @@ class TcFlowPage {
 		else if (action === "tcf-stock-refresh") this.loadStock();
 		else if (action === "tcf-return-refresh") this.loadReturn();
 		else if (action === "tcf-return-send") this.sendReturn();
+		else if (action === "tcf-return-add-untracked") this.addUntracked();
+		else if (action === "tcf-return-remove-untracked") this.removeUntracked(button);
+		else if (action === "tcf-return-print") this.printReturn(button.dataset.request);
+		else if (action === "tcf-return-cancel") this.askCancelReturn(button.dataset.request);
+		else if (action === "tcf-return-cancel-confirm") this.confirmCancelReturn();
+		else if (action === "tcf-return-cancel-back") this.closeCancelReturn();
 		else if (action === "tcf-issue-refresh") this.loadIssue();
 		else if (action === "tcf-issue-send") this.sendIssue();
 		else if (action === "tcf-recall-refresh") this.loadRecall();
 		else if (action === "tcf-recall-confirm") this.confirmRecall(button);
 		else if (action === "tcf-linen-refresh") this.loadLinen();
+		else if (action === "tcf-linen-step") this.setLinenStep(button.dataset.step);
+		// khung Đang chờ dùng chung với khu Chất thải y tế
+		else if (action === "tcf-linen-wait-refresh")
+			this.mode() === "waste" ? this.loadWasteBoard() : this.loadLinenBoard();
+		else if (action === "tcf-linen-notify") this.toggleLinenNotify();
+		else if (action === "tcf-linen-rec-refresh") this.loadLinenRec();
+		else if (action === "tcf-waste-step") this.setWasteStep(button.dataset.step);
+		else if (action === "tcf-waste-wait-refresh" || action === "tcf-waste-side-refresh")
+			this.loadWasteBoard();
 		else if (action === "tcf-trace-retry") this.runTrace(this.traceCode);
 		else if (action === "tcf-logout") this.leave();
 	}

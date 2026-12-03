@@ -22,6 +22,7 @@ fixtures = [
 		"dt": "Custom Field",
 		"or_filters": [
 			["name", "like", "Item-tc_%"],
+			["name", "like", "Item Reorder-tc_%"],  # FEAT-105 (A-167 P10): tồn tối đa theo kho
 			["name", "like", "Stock Entry-tc_%"],
 			["name", "like", "Stock Entry Detail-tc_%"],
 			["name", "like", "Employee-tc_%"],
@@ -98,6 +99,8 @@ page_js = {
 		"public/js/tc_scan_burst.js",
 		# FEAT-052 A-71: tiêu đề mã lỗi và Hướng dẫn xử lý dùng chung, nạp trước các màn
 		"public/js/station_error.js",
+		# FEAT-105 T5: số chu trình còn lại khi quét bộ, dùng chung T1/T5/T7/T8
+		"public/js/station_cycles.js",
 		"public/js/station_t4.js",
 		"public/js/station_t6.js",
 		# A-110: chương trình theo máy của loại bộ, dùng chung cho T2 và T5
@@ -148,7 +151,21 @@ page_js = {
 	"tc-ksnk": ["public/js/ksnk/ksnk_shell.js"],
 	# A-158 (FEAT-099): khung giao diện người dùng cho luồng xử lý dụng cụ (Page tc-flow), phần thuần có test Node
 	# FEAT-102 (A-162): tc_flow_lead.js dựng 7 màn của khu Trưởng khoa KSNK
-	"tc-flow": ["public/js/tc_flow_shell.js", "public/js/tc_flow_lead.js"],
+	"tc-flow": [
+		"public/js/tc_flow_shell.js",
+		"public/js/tc_flow_lead.js",
+		"public/js/tc_flow_linen.js",
+		"public/js/tc_flow_waste.js",
+		# FEAT-116 (A-173): khu KSNK trên trang home — khung (Việc hôm nay, rail, phiên thẻ AUDIT) và khu Giám sát tuân thủ
+		"public/js/tc_flow_ksnk.js",
+		"public/js/tc_flow_ksnk_form.js",
+		"public/js/tc_flow_ksnk_compliance.js",
+		# FEAT-117..120 (A-173): khu KSNK toàn viện, Giám sát NKBV, Vi sinh - Cách ly, Môi trường - Nghề nghiệp
+		"public/js/tc_flow_ksnk_program.js",
+		"public/js/tc_flow_ksnk_hai.js",
+		"public/js/tc_flow_ksnk_micro.js",
+		"public/js/tc_flow_ksnk_env.js",
+	],
 }
 
 # include js in doctype views
@@ -164,6 +181,8 @@ doctype_js = {
 	"Employee": "public/js/employee.js",
 	"Batch": "public/js/batch.js",
 	"Zone Station": "public/js/zone_station.js",
+	# FEAT-103 (A-167): cây Khoa → Buồng → Phòng, nút thêm đơn vị con và in nhãn QR KP-####
+	"Department": "public/js/department.js",
 	# Đổi nhân viên không xóa Khoa đã nhập (thay fetch_from employee.department)
 	"Occupational Exposure": "public/js/occupational_exposure.js",
 }
@@ -227,6 +246,10 @@ jinja = {
 		"tracecore.ui.waste_print.tc_waste_receipt_context",
 		# Print Format "TC Waste Handover" (FEAT-049, FR-M10-04.5): phiếu bàn giao chất thải
 		"tracecore.ui.waste_print.tc_waste_handover_context",
+		# Print Format "TC Dirty Return Request" (FEAT-106, FR-M2-26.4): phiếu yêu cầu tiệt trùng kèm QR
+		"tracecore.ui.return_request_print.tc_return_request_context",
+		# Print Format "TC Sterile Receipt" (FEAT-107): phiếu nhập kho vô khuẩn / phiếu nhập lại kho
+		"tracecore.ui.sterile_receipt_print.tc_sterile_receipt_context",
 		# Print Format "TC Stock Count Sheet" (FEAT-043, FR-M6-05): phiếu kiểm kê kho
 		"tracecore.ui.stock_count_print.tc_stock_count_context",
 		# Print Format "TC IC Annual Plan" / "TC IC Annual Summary" (FEAT-058, FR-M11-04, FR-M11-06)
@@ -404,7 +427,13 @@ doc_events = {
 		"before_validate": "tracecore.core.account.validate_user",
 		"after_insert": "tracecore.core.account.user_updated",
 		"on_update": "tracecore.core.account.user_updated",
-		"on_trash": "tracecore.core.audit.block_delete",
+		# A-170: chỉ chặn xóa khi tài khoản đã đăng nhập hoặc đã có dữ liệu; còn lại Frappe xử lý như thường
+		"on_trash": "tracecore.core.account.on_user_trash",
+	},
+	# FEAT-103 (A-167 P4): loại đơn vị, vị trí trong cây, chặn vô hiệu khi còn đơn vị con / gói tại khoa, mã KP-
+	"Department": {
+		"validate": "tracecore.admin_reports.care_units.validate",
+		"on_update": "tracecore.admin_reports.care_units.on_update",
 	},
 	"Employee": {
 		"onload": "tracecore.core.account.employee_onload",
@@ -416,6 +445,7 @@ doc_events = {
 		"on_trash": "tracecore.core.audit.block_delete",
 	},
 	"Set Unit": dict(_AUDIT_EVENTS),
+	"Patient": dict(_AUDIT_EVENTS),  # FEAT-104 (A-167): tạo/sửa ghi Audit, mã/họ tên Password không vào log
 	"Instrument": dict(_AUDIT_EVENTS),
 	"Instrument Group": dict(_AUDIT_EVENTS),
 	# loại bộ: Create/Update có old/new (ảnh, hạn lưu, phương pháp, GTIN), không xóa (FEAT-015 S14)
@@ -449,6 +479,8 @@ doc_events = {
 	# kho vô khuẩn (FEAT-025): kệ KE- và chứng từ nhập kho / chuyển vị trí
 	"Sterile Location": dict(_AUDIT_EVENTS),
 	"Sterile Putaway": dict(_AUDIT_EVENTS),
+	# FEAT-107: phiếu nhập kho vô khuẩn / nhập lại kho; lý do hủy sửa sau ghi sổ cũng ghi Audit Log
+	"Sterile Receipt": {**_AUDIT_EVENTS, "on_update_after_submit": "tracecore.core.audit.on_document_event"},
 	# phiếu cấp phát T7 (FEAT-026): nháp đổi danh sách gói/người nhận, ghi sổ khi xác nhận; không xóa
 	"Issue Note": dict(_AUDIT_EVENTS),
 	# quét sử dụng T8 (FEAT-027): mã bệnh nhân (Password) bị bỏ khỏi Audit; bổ sung mã sau ghi sổ (ca cấp cứu)
@@ -553,7 +585,12 @@ doc_events = {
 			# nhóm Packaging đổi hạn lưu loại gói qua form Item → Audit Log Update, không chặn (FEAT-015 S7)
 			"tracecore.instrument.shelf_life.audit_item_change",
 		],
+		# A-166 (FR-M9-16): chỉ R10/Administrator xóa vật tư chưa có giao dịch; ghi Audit Delete
+		"on_trash": "tracecore.core.audit.block_delete",
 	},
+	# A-166: kho và nhà cung cấp chưa dùng do R10/Administrator xóa (FR-M9-16)
+	"Warehouse": {"on_trash": "tracecore.core.audit.block_delete"},
+	"Supplier": {"on_trash": "tracecore.core.audit.block_delete"},
 	# Batch và phiếu nhập kho vật tư: Audit Log chỉ khi liên quan Item CSSD; xóa bị chặn ở permission (không on_trash)
 	"Batch": {
 		"after_insert": "tracecore.inventory.audit.on_cssd_event",
@@ -691,6 +728,8 @@ tracecore_pack_context = [
 	"tracecore.par.check.pack_context",
 ]
 tracecore_pack_prechecks = ["tracecore.par.check.check_pack"]
+# FEAT-105, FR-M9-10.2: số chu trình còn lại khi quét bộ ở T1/T5/T7/T8; ctx {set_unit} -> dict | None
+tracecore_cycles_remaining = ["tracecore.par.check.remaining_hook"]
 # FEAT-037, FR-M4-03.1: chứng chỉ bắt buộc của năng lực trạm còn thiếu/hết hạn khi đăng nhập trạm (core không import hr)
 tracecore_competency_missing_certificates = ["tracecore.hr.competency.missing_certificate_types"]
 tracecore_pack_checks = ["tracecore.instrument.maintenance.check_pack"]
@@ -702,7 +741,10 @@ tracecore_after_cycle_id = [
 # M2 (FEAT-023) gọi ĐÚNG MỘT LẦN cho mỗi lần giải phóng Đạt: (ctx {set_unit, set_type, bom_version, cycle_id}) -> None,
 # +1 bộ đếm bảo dưỡng. cycle_id bắt buộc theo hợp đồng: cùng cycle_id gọi lại không đếm thêm (last_release_cycle);
 # thiếu cycle_id thì không chống trùng.
-tracecore_after_release = ["tracecore.instrument.maintenance.on_set_released"]
+tracecore_after_release = [
+	"tracecore.instrument.maintenance.on_set_released",
+	"tracecore.par.alerts.on_set_released",  # FEAT-105 T6: bộ sắp hết cơ số → chuông PDA R02 (chạy sau step_gate.count_cycle)
+]
 # core.step_gate.start_cycle (FEAT-015 S3): (ctx {set_unit, set_type, cycle_no, on}) -> int | None, phiên bản BOM ghim
 # cho chu trình mới (số nguyên đầu tiên được ghi vào Set Unit.cycle_bom_version; không có → 0)
 tracecore_cycle_bom_version = ["tracecore.instrument.bom_versions.pin_cycle_version"]
@@ -730,6 +772,9 @@ tracecore_after_waste_handover_cancel = ["tracecore.costing.from_waste.on_handov
 # M1 cấp Set ID (FEAT-016, A-13 G5): (ctx {set_type}) -> {value, source} | None, cơ số tối đa nguồn của loại bộ;
 # M8 trả Par Level riêng của loại bộ, nếu không thì cơ số thấp nhất của dụng cụ trong BOM (không import chéo M1 ↔ M8).
 tracecore_set_type_cap = ["tracecore.par.config.set_type_cap"]
+# M1 đọc cơ số tái xử lý hiệu lực của dụng cụ (FEAT-105, FR-M8-01.5): (ctx {codes}) -> {mã: {value, source}};
+# M8 trả cơ số riêng, nếu chưa có thì Par Level của nhóm dụng cụ (không import chéo M1 ↔ M8).
+tracecore_instrument_limits = ["tracecore.par.config.instrument_limits_hook"]
 # M2 (FEAT-021) gọi khi lô rửa đóng: (ctx {batch, equipment, program, sets, chemicals, result}) -> None.
 #  - wash_complete: sau khi kết luận Đạt (FEAT-042 trừ hóa chất theo định mức, FEAT-046 chi phí lô)
 #  - wash_failed:   sau khi kết luận Không đạt (FEAT-030 tự tạo NC)
@@ -747,6 +792,11 @@ tracecore_after_laundry_complete = [
 # M2 (FEAT-026, A-17 C5) gọi khi cấp phát T7: (ctx {department, set_type, stock, adding}) -> dict, so tồn khoa + số
 # gói cấp với cơ số khoa (Par Level Department Stock); không hàm nào trả dict → coi như khoa chưa cấu hình cơ số
 tracecore_issue_par_check = ["tracecore.par.stock.issue_par"]
+# M8 (FEAT-105 T4, FR-M8-05.1) hỏi M2, không import: gói đang cấp cho khoa (tồn khoa C4) và khoa nhận phiếu gần nhất
+#  - department_issued_packs: (set_type) -> [{department, set_type, pack, set_unit}]
+#  - last_issue_department:   (set_units) -> {set_unit: department}
+tracecore_department_issued_packs = ["tracecore.reprocessing.issuing.issued_packs"]
+tracecore_last_issue_department = ["tracecore.reprocessing.issuing.last_issue_departments"]
 # M2 T5 nạp mẻ (FEAT-022, UC-09):
 #  - load_equipment_checks: (equipment) -> Block | None, điều kiện chọn máy tiệt khuẩn (FEAT-040: test ngày, kiểm định)
 #  - after_load_complete:   (ctx) sau khi Hoàn thành nạp (ctx: load, equipment, program, packs, sets)
@@ -945,6 +995,8 @@ tracecore_after_assembly = []
 
 scheduler_events = {
 	"cron": {
+		# FEAT-105 T3, FR-M8-05: so tồn kho vô khuẩn với cơ số min/max từng loại bộ; không báo lặp khi cảnh báo đang mở
+		"0 * * * *": ["tracecore.par.sterile.run_hourly"],
 		# A-114: bỏ cron gửi ZPL `print_server.dispatch_pending`; nhãn in ra PDF qua hộp thoại In của trình duyệt
 		# FEAT-010, FR-M9-10.1, UC-38 E1/E3: gửi lại email/SMS lỗi (tối đa 3 lần), leo thang thông báo khẩn chưa đọc
 		"*/5 * * * *": [
@@ -964,6 +1016,8 @@ scheduler_events = {
 			"tracecore.hai_surveillance.ssi.remind",
 			# FEAT-069 (FR-M14-10, A-150 Q6): nhắc khai báo bệnh truyền nhiễm nửa hạn, quá hạn, rồi mỗi ngày
 			"tracecore.microbiology.notifiable.remind",
+			# FEAT-106 (A-167 P8, FR-M2-26.6/.7): phiếu yêu cầu tiệt trùng Gấp quá hạn → R02 (một lần mỗi phiếu)
+			"tracecore.reprocessing.dirty_return.run_overdue",
 		],
 		# FEAT-043, FR-M6-06: 06:00 cảnh báo tồn dưới tối thiểu và lô sắp hết hạn (email R09)
 		"0 6 * * *": ["tracecore.inventory.alerts.run_daily"],

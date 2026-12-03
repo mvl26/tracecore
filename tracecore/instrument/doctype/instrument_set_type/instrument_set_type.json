@@ -11,6 +11,7 @@
   "set_type_name",
   "method",
   "department",
+  "specialty",
   "column_break_header",
   "is_implant",
   "assembly_minutes",
@@ -80,6 +81,14 @@
    "label": "Department",
    "options": "Department",
    "reqd": 1
+  },
+  {
+   "fieldname": "specialty",
+   "fieldtype": "Link",
+   "label": "Specialty",
+   "options": "Department",
+   "in_standard_filter": 1,
+   "description": "Clinical specialty of this set type (A-167, FR-M1-03.11); the list of set types can be filtered by it."
   },
   {
    "fieldname": "column_break_header",
@@ -258,7 +267,7 @@
  "image_field": "tray_image",
  "index_web_pages_for_search": 0,
  "links": [],
- "modified": "2026-11-12 18:40:18.808774",
+ "modified": "2026-11-30 12:00:00.000000",
  "modified_by": "Administrator",
  "module": "Instrument",
  "name": "Instrument Set Type",

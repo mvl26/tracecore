@@ -1,4 +1,4 @@
-"""A-160: thời điểm nghiệp vụ theo giờ máy khách — lệch giờ server chỉ ghi Audit Log, không từ chối (ADR-003)."""
+"""A-168: thời điểm nghiệp vụ theo giờ máy khách — lệch giờ server chỉ ghi Audit Log, không từ chối (ADR-003)."""
 
 import json
 from datetime import timedelta

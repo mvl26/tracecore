@@ -123,10 +123,16 @@ class LinenCollect {
 	}
 
 	// ---- gõ vào form: cập nhật trạng thái, không dựng lại cả màn (giữ con trỏ) ----
+	// màn con của LinenStation: ba màn nghe chung vùng kết quả của trạm, chỉ màn đang mở nhận nhập liệu
+	inactive() {
+		const hub = this.station.screen;
+		return Boolean(hub && hub.active && hub.active !== this);
+	}
+
 	onInput(event) {
 		const target = event.target;
 		const field = target && target.dataset && target.dataset.field;
-		if (!field || !this.station.session) return;
+		if (!field || !this.station.session || this.inactive()) return;
 		const line = this.form.lines.find((row) => row.id === target.dataset.row);
 		const checkbox = target.type === "checkbox";
 		if (field === "department") this.form.department = target.value;

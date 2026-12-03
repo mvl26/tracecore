@@ -15,6 +15,15 @@
 > **Amendment A-160 (2026-11-13):** khoa gửi yêu cầu lấy đồ bẩn từ cổng khoa của Page `tc-flow` (DocType `Dirty Return Request`, RPC `tracecore.v1.flow.return_overview` / `request_return`) → **FEAT-100** (module Reprocessing + UI, ngoài sprint), FR-M2-26, SCR-69. Người dùng yêu cầu ngày 13/11/2026; chủ đầu tư chưa xác nhận.
 > **Amendment A-161 (2026-11-13):** ba mục còn lại của cổng khoa trên Page `tc-flow`: Xác nhận thu hồi, Đề nghị cấp bộ dụng cụ (DocType `Set Issue Request`), Đồ vải đã nhận → **FEAT-101** (module Reprocessing + Linen + UI, ngoài sprint), FR-M2-27, FR-M9-32, SCR-70..72. Người dùng yêu cầu ngày 13/11/2026; chủ đầu tư chưa xác nhận.
 > **Amendment A-162 (2026-11-13):** khu Trưởng khoa KSNK trên Page `tc-flow` (7 mục của prototype #17, RPC chỉ đọc `tracecore.v1.lead.*`, duyệt ghi đè qua RPC hiện có) → **FEAT-102** (module Admin Reports + UI, ngoài sprint), FR-M9-33, SCR-73. Thẻ Trưởng khoa KSNK không còn chuyển sang `/app/tracecore`. Người dùng yêu cầu ngày 13/11/2026; chủ đầu tư chưa xác nhận.
+
+> **Amendment A-167 (2026-11-30):** đáp ứng hồ sơ thầu "Phần số 2" (SRS v1.13) → **FEAT-103..113** chia 3 đợt (xem mục "Đợt A-167" ở §3). Amendment giờ máy khách 13/11/2026 đánh lại số A-168.
+> **Amendment A-171 (2026-12-02):** khu Giặt là – Đồ vải trên Page `tc-flow` cho R07 (thẻ vai trò, rail ba bước + Đối chiếu, thẻ giao nhận, việc đang chờ; thân là màn trạm đồ vải hiện có; RPC chỉ đọc `tracecore.v1.linen_board.*`) → **FEAT-114** (module Linen + UI, ngoài sprint), FR-M9-46, SCR-81. Số FEAT bắt đầu từ 114 vì FEAT-109..113 đã đặt cho đợt A-167.
+
+> **Amendment A-172 (2026-12-02):** khu Chất thải y tế trên Page `tc-flow` cho R07 (thẻ vai trò, rail ba bước + Theo dõi túi bị giữ / chờ chứng từ CTNH, thẻ giao nhận, việc đang chờ; thân là màn trạm chất thải hiện có; RPC chỉ đọc `tracecore.v1.waste_board.today`) → **FEAT-115** (module Waste + UI, ngoài sprint), FR-M9-47, SCR-82.
+
+> **Amendment A-173 (2026-12-02):** phần thao tác KSNK toàn viện chuyển sang trang home thành năm khu trên Page `tc-flow` (Việc hôm nay, mục làm việc, màn phẳng riêng; RPC chỉ đọc `tracecore.v1.ksnk.areas`), Page `tc-ksnk` chỉ xem → **FEAT-116..121** (UI, ngoài sprint, làm lần lượt), FR-M9-48, SCR-83, SCR-84.
+
+> **Amendment A-174 (2026-12-03):** khu KSNK trên trang home không còn mở form / danh sách / báo cáo Desk: form, danh sách và báo cáo riêng trong khu, ghi qua RPC form chung `tracecore.v1.ksnk_form.*`; nội dung khu trải hết chiều rộng → **FEAT-122** (UI + RPC, ngoài sprint), FR-M9-48.5.
 > Thuật ngữ kỹ thuật giữ tiếng Anh (DocType, RPC, hook, Page, PWA…); nội dung tiếng Việt.
 
 ## 1. Overview
@@ -384,6 +393,139 @@ Quy ước: **FEAT-NNN** bất biến (không đánh số lại, bỏ = tombston
 - AC-102-7: Khi người dùng mở Nhân sự và chứng chỉ, hệ thống phải hiện nhân viên đang làm có chứng chỉ hoặc năng lực trạm với chứng chỉ, hạn gần nhất, trạm được làm và tình trạng Đạt / Sắp hết N ngày / Hết hạn / Chưa có chứng chỉ.
 - AC-102-8: Khi người dùng mở Sổ tiệt khuẩn điện tử, hệ thống phải hiện các mẻ của máy và ngày đã chọn (giờ, chương trình, tham số, chỉ thị, số gói, người vận hành, giải phóng) và mở báo cáo Sterilization Log cùng bộ lọc để xuất PDF / Excel.
 - AC-102-9: Chỉ R01, R02, System Manager mở được các RPC `lead.*`; mỗi mục có đủ loading / empty / error / offline.
+
+### FEAT-114 Khu Giặt là – Đồ vải trong giao diện người dùng [A-171]
+
+| FEAT | Mô tả | FR | SCR |
+| --- | --- | --- | --- |
+| FEAT-114 | Thẻ vai trò Giặt là – Đồ vải trên trang chọn vai trò của Page `tc-flow`; chọn trạm LINEN rồi quét thẻ thì mở trạm trong khung (`?station=<mã>`) với rail "Luồng công việc" Thu gom đồ bẩn / Lô giặt / Cấp phát và "Theo dõi" Đối chiếu thu – trả – hủy, stepper ba bước, thẻ giao nhận, khung Đang chờ. Bấm bước đổi màn của `LinenStation` (collect / laundry / issue). RPC chỉ đọc `tracecore.v1.linen_board.today` và `tracecore.v1.linen_board.reconcile` (dịch vụ `tracecore.linen.board`, dùng lại `linen.reconcile`). Không DocType mới, không sửa RPC ghi. | FR-M9-46 | SCR-81 |
+
+#### Acceptance criteria FEAT-114 [A-171] (EARS)
+
+- AC-114-1: Khi tài khoản có ít nhất một trạm chức năng LINEN, trang chọn vai trò phải hiện thẻ Giặt là – Đồ vải với ô chọn trạm và nút "Quét thẻ vào nhà giặt"; bấm nút phải mở trạm trong cùng khung `/app/tracecore/home?station=<mã>` ở bước Thu gom đồ bẩn. Tài khoản không có trạm LINEN thì không thấy thẻ.
+- AC-114-2: Khi đang ở khu Giặt là, rail phải có ba bước Thu gom đồ bẩn, Lô giặt, Cấp phát và nhóm Theo dõi Đối chiếu thu – trả – hủy; bấm một bước phải đổi màn của trạm đồ vải tương ứng mà không tải lại trang; thanh tab riêng của trạm ẩn; stepper ba bước có ✓ và chữ cho bước đã qua.
+- AC-114-3: Mỗi bước phải hiện thẻ giao nhận: bên giao, bên nhận và chứng từ sinh ra (Phiếu thu gom; Lô giặt; Phiếu cấp đồ vải).
+- AC-114-4: Khung Đang chờ phải hiện từ dữ liệu thật: Thu gom = phiếu thu gom đã ghi sổ hôm nay (khoa, giờ, số chiếc, kg, có/không nhiễm); Lô giặt = lô Đang chạy và lô Không đạt chưa có lô giặt lại; Cấp phát = khoa còn đồ vải chưa trả, ghi chữ "Dưới tối thiểu" khi tồn khoa dưới định mức. Rail hiện số việc đang chờ của từng mục, chỉ con số.
+- AC-114-5: Khi người dùng mở Đối chiếu thu – trả – hủy và chọn tháng, hệ thống phải hiện theo khoa thu, trả, hủy, chênh lệch, %; lớn hơn 5 % ghi "Vượt 5 %" (BRU-LIN-004); có nút mở báo cáo Linen Reconciliation cùng kỳ.
+- AC-114-6: Chỉ R07, R02, R01, System Manager gọi được `linen_board.*`; R08 và tài khoản khác bị từ chối (403).
+- AC-114-7: Mọi thao tác ghi vẫn qua RPC trạm đồ vải hiện có (phiên thẻ, `@idempotent`, `client_ts`); không DocType mới, không đổi RPC ghi.
+- AC-114-8: Khung Đang chờ và Đối chiếu có đủ loading / empty / error / offline; trạng thái luôn có chữ; chuyển động chỉ 120/200 ms và tắt khi `prefers-reduced-motion`.
+- AC-114-9 [bổ sung 02/12/2026, người dùng chọn phương án A trong chat]: Thân ba bước là form riêng của khu theo đúng mẫu duyệt (`public/js/tc_flow_linen.js`): không mã QR, không dòng vai trò/phiên/thu hồi khẩn của màn trạm; giữ đủ chức năng màn trạm cũ (thêm dòng bằng quét/gõ tên loại, Lấy cân qua agent cân, kg gõ tay phải xác nhận, quy đổi chiếc ↔ kg, lệch > 15 % phải ghi chú, cân tổng của xe, nhiễm theo dòng, in biên nhận; lô tại viện / thuê ngoài, hóa chất theo định mức, hoàn tất có sấy, số thực tế, lý do lệch định mức, Đạt / Không đạt, Giặt lại; cấp phát Trả sau giặt / Cấp mới, chưa trả, tồn khoa, định mức, người nhận quét thẻ hoặc ký cảm ứng, in biên nhận). Ghi qua RPC trạm hiện có (`linen.collect`, `laundry.start`, `laundry.complete`, `linen.issue`) bằng phiên thẻ của trạm trong khung, `X-Idempotency-Key` giữ nguyên khi gửi lại. Đây là ngoại lệ có chủ đích của nguyên tắc "khung không chép màn trạm" (A-158) cho khu Giặt là; màn trạm `/app/station` giữ nguyên, hủy đồ vải vẫn trên Desk.
+- AC-114-10: Chân rail của khu có nút Thông báo kèm số chưa đọc của trạm; bấm mở danh sách thông báo của trạm ngay trong khung.
+
+### FEAT-115 Khu Chất thải y tế trong giao diện người dùng [A-172]
+
+| FEAT | Mô tả | FR | SCR |
+| --- | --- | --- | --- |
+| FEAT-115 | Thẻ vai trò Chất thải y tế trên trang chọn vai trò của Page `tc-flow`; chọn trạm WASTE rồi quét thẻ thì mở trạm trong khung (`?station=<mã>`) với rail "Luồng công việc" Thu gom tại khoa / Nhập kho lưu giữ tạm / Bàn giao đơn vị xử lý và "Theo dõi" Túi bị giữ, Chờ chứng từ CTNH, stepper ba bước, thẻ giao nhận, khung Đang chờ. Bấm bước đổi màn của `WasteStation` (collect / store / handover). RPC chỉ đọc `tracecore.v1.waste_board.today` (dịch vụ `tracecore.waste.board`). Không DocType mới, không sửa RPC ghi. | FR-M9-47 | SCR-82 |
+
+#### Acceptance criteria FEAT-115 [A-172] (EARS)
+
+- AC-115-1: Khi tài khoản có ít nhất một trạm chức năng WASTE, trang chọn vai trò phải hiện thẻ Chất thải y tế với ô chọn trạm và nút "Quét thẻ vào chất thải"; bấm nút phải mở trạm trong cùng khung `/app/tracecore/home?station=<mã>` ở bước Thu gom tại khoa. Tài khoản không có trạm WASTE thì không thấy thẻ; trạm WASTE không nằm trong rail trạm của kỹ thuật viên.
+- AC-115-2: Khi đang ở khu Chất thải, rail phải có ba bước Thu gom tại khoa, Nhập kho lưu giữ tạm, Bàn giao đơn vị xử lý và nhóm Theo dõi Túi bị giữ, Chờ chứng từ CTNH; bấm một bước phải đổi màn của trạm chất thải tương ứng mà không tải lại trang; thanh tab riêng của trạm ẩn; stepper ba bước có ✓ và chữ cho bước đã qua.
+- AC-115-3: Mỗi bước phải hiện thẻ giao nhận: bên giao, bên nhận và chứng từ sinh ra (Phiếu thu gom + mã túi + biên nhận; túi Đang lưu giữ; Phiếu bàn giao + chi phí).
+- AC-115-4: Khung Đang chờ phải hiện từ dữ liệu thật: Thu gom = phiếu thu gom đã ghi sổ hôm nay (khoa, giờ, số túi, kg, chữ "Chưa biên nhận" khi khoa chưa quét thẻ); Nhập kho = túi Đã thu gom chưa nhập kho và túi Đang lưu giữ sắp quá hạn hoặc quá hạn (chữ, quá hạn trước); Bàn giao = tồn kho theo loại (số túi, kg, số túi quá hạn). Rail hiện số việc đang chờ của từng mục, chỉ con số.
+- AC-115-5: Theo dõi Túi bị giữ liệt kê túi trạng thái Bị giữ (mã, loại, khoa, ghi chú, kg); Chờ chứng từ CTNH liệt kê phiếu bàn giao đã ghi sổ có `document_pending` (mã, đơn vị, ngày giao, số ngày chờ); mỗi mục có nút mở danh sách trên Desk.
+- AC-115-6: Chỉ R07, R02, R01, System Manager gọi được `waste_board.*`; R08 và tài khoản khác bị từ chối (403).
+- AC-115-7: Mọi thao tác ghi vẫn qua RPC trạm chất thải hiện có (phiên thẻ, `@idempotent`, `client_ts`); không DocType mới, không đổi RPC ghi.
+- AC-115-8: Khung Đang chờ và Theo dõi có đủ loading / empty / error / offline; trạng thái luôn có chữ; chuyển động chỉ 120/200 ms và tắt khi `prefers-reduced-motion`.
+- AC-115-9 [bổ sung 02/12/2026, người dùng yêu cầu "làm lại chất thải" như khu Giặt là]: Thân ba bước là form riêng của khu (`public/js/tc_flow_waste.js`): không mã QR, không dòng vai trò/phiên của màn trạm; giữ đủ chức năng màn trạm cũ — Thu gom: quét thẻ người giao (khoa lấy từ thẻ), quét/gõ tên loại để thêm dòng, số túi, Lấy cân, kg gõ tay phải xác nhận, chỉ có cân tổng của xe, phân loại sai kèm ghi chú, in nhãn túi (`label_pdf`), khoa quét thẻ biên nhận, in biên nhận; Nhập kho: quét vị trí `KE-` rồi túi `CT-` hoặc cả phiếu `TG-`, ghi nhiệt độ kho lạnh, bảng tồn và túi sắp quá hạn; Bàn giao: chọn đơn vị còn giấy phép và hợp đồng, thêm theo FIFO hoặc quét túi, bỏ túi, lý do bỏ qua túi cũ, kg bàn giao (cân hoặc gõ tay có xác nhận) với chênh lệch tính ngay trên màn, chứng từ CTNH hoặc "chứng từ gửi sau", biển số xe, đại diện đơn vị ký cảm ứng, chênh lệch vượt ngưỡng cần thẻ + PIN R02 (`verify_approver`, kiểm đủ chứng từ và chữ ký trước khi xin mã duyệt), in phiếu bàn giao. Ghi qua RPC trạm hiện có bằng phiên thẻ của trạm trong khung; màn trạm `/app/station` giữ nguyên; mở túi bị giữ và đính chứng từ vẫn trên Desk.
+
+### FEAT-116..121 Khu KSNK trên trang home [A-173]
+
+Mỗi FEAT một nhánh `feat/FEAT-NNN-<slug>`, TDD, merge `--no-ff` vào develop. FEAT-116 làm khung chung; FEAT-117..120 thêm khu theo cùng khuôn; FEAT-121 làm sau cùng.
+
+| FEAT | Mô tả | FR | SCR |
+| --- | --- | --- | --- |
+| FEAT-116 | Khung khu KSNK trên Page `tc-flow`: registry khu và mục `tracecore.ui.ksnk_work` (vai trò theo màn SCR tương ứng), RPC chỉ đọc `tracecore.v1.ksnk.areas` (khu, mục, số việc chờ, Việc hôm nay theo khu), thẻ khu trên trang chọn vai trò, rail Việc hôm nay + mục, màn phẳng (`public/js/tc_flow_ksnk.js`). Khu **Giám sát tuân thủ**: Ghi phiếu giám sát, Vệ sinh tay theo cơ hội (phiên thẻ trạm AUDIT), Mẫu phiếu & lịch giám sát, Báo cáo tuân thủ & NC, Hóa chất & thuê ngoài. | FR-M9-48, 48.1, 48.2, 48.3 | SCR-83 |
+| FEAT-117 | Khu **KSNK toàn viện**: Cơ cấu KSNK, Kế hoạch & văn bản, Đào tạo & cải tiến, Tự đánh giá QĐ 38, Gói hồ sơ cho đoàn kiểm tra | FR-M9-48.2 | SCR-83 |
+| FEAT-118 | Khu **Giám sát NKBV**: Ca NKBV, Mẫu số ngày (nhập file), Giám sát NKVM, Báo cáo NKBV & điều tra cắt ngang | FR-M9-48.2 | SCR-83 |
+| FEAT-119 | Khu **Vi sinh – Cách ly**: Vi sinh & đa kháng, Lệnh cách ly & phòng, Ổ dịch & khai báo | FR-M9-48.2 | SCR-83 |
+| FEAT-120 | Khu **Môi trường – Nghề nghiệp**: Phơi nhiễm & tiêm chủng, Vệ sinh môi trường, Nước thải y tế (A-153), ATTP & truyền thông | FR-M9-48.2 | SCR-83 |
+| FEAT-121 | Page `tc-ksnk` thành dashboard chỉ xem: bỏ nút ghi trên các màn SCR-47..67, thêm nút "Làm việc ở trang home" mở đúng khu và mục | FR-M9-48.4 | SCR-84 |
+
+#### Acceptance criteria FEAT-116 [A-173] (EARS)
+
+- AC-116-1: Khi tài khoản có quyền ở ít nhất một mục của một khu KSNK, trang chọn vai trò phải hiện nhóm "Kiểm soát nhiễm khuẩn" với thẻ của khu đó (tên, mô tả, danh sách mục, nút "Vào khu …"); khu không có mục được phép thì không hiện thẻ; tài khoản không có quyền KSNK nào thì không thấy nhóm.
+- AC-116-2: Khi người dùng bấm thẻ khu, hệ thống phải mở khu trong cùng khung (`/app/tracecore/home?ksnk=<khu>`) ở mục "Việc hôm nay"; rail có "★ Việc hôm nay" rồi "Mục làm việc", mỗi mục kèm số việc chờ (chỉ con số, không hiện khi bằng 0); bấm mục đổi màn không tải lại trang; nút quay về trang chọn vai trò.
+- AC-116-3: "Việc hôm nay" liệt kê việc của các mục trong khu từ `tracecore_ksnk_todos` và số việc chờ của `tracecore_ksnk_badges` (mục có số chờ mà không có dòng việc thì thêm một dòng "{n} việc chờ"), lỗi trước cảnh báo trước thông tin, mỗi dòng có chữ mức độ và nút "Làm ngay" mở đúng mục; rỗng thì ghi "Không có việc nào cần xử lý hôm nay".
+- AC-116-4: `tracecore.v1.ksnk.areas` (GET, phiên Desk) chỉ trả khu và mục theo vai trò người gọi; tài khoản không có vai trò KSNK nhận danh sách rỗng, không lỗi; một hook lỗi không làm hỏng kết quả.
+- AC-116-5: Ghi phiếu giám sát: chọn trạm AUDIT và quét thẻ trong khu; chọn khoa, chọn mẫu đã duyệt (từ `audit.context`); trả lời từng mục Đạt / Không đạt / Không áp dụng (mục trọng yếu ghi chữ "Trọng yếu"), Không đạt bắt buộc ghi chú; điểm và kết quả tính ngay trên màn theo cách chấm của mẫu; hình thức, vị trí, nghề nghiệp, mã NV được quan sát, đợt thiết bị / vùng vệ sinh / đơn vị suất ăn khi mẫu cần; ghi sổ qua `audit.submit_session` (`@idempotent`, `client_ts`, khóa giữ nguyên khi gửi lại); mẫu "Theo cơ hội" chuyển sang Vệ sinh tay.
+- AC-116-6: Vệ sinh tay theo cơ hội: chọn thời điểm 1–5 rồi hành động Sát khuẩn tay nhanh / Rửa tay / Bỏ lỡ, kỹ thuật, găng thay cho vệ sinh tay, nghề nghiệp giữ cho cơ hội sau; mỗi cơ hội gửi ngay qua `audit.record_opportunity`; số cơ hội và tỷ lệ tuân thủ tính trên màn; Ghi sổ phiếu qua `submit_session` cùng `session_uuid`.
+- AC-116-7: Mẫu phiếu & lịch: thư viện mẫu (mã, phiên bản, trạng thái chữ), chi tiết mẫu và mục; mẫu Nháp sửa và lưu (`save_template`), R01 duyệt (`approve_template`), mẫu đã duyệt tạo phiên bản mới (`new_version`); lịch giám sát kỳ hiện tại với độ phủ theo khoa, tạo/sửa lịch (`save_schedule`). Quyền như SCR-50.
+- AC-116-8: Báo cáo tuân thủ & NC: bộ lọc từ ngày, đến ngày, loại giám sát, mẫu, nghề nghiệp; ô số liệu gọn; bảng theo mẫu và khoa (chữ "Chưa đủ mẫu" khi thiếu cỡ mẫu); vệ sinh tay theo thời điểm; phiếu gợi ý NC với Mở NC / Không mở (lý do bắt buộc) chỉ cho R01/R11 (`open_nc`, `dismiss_nc`). Quyền như SCR-53.
+- AC-116-9: Hóa chất & thuê ngoài: chọn năm/quý; bảng hóa chất theo khoa (lít, chỉ số / 1.000 ngày NB, nguồn); nhập tay có nguồn qua xem trước rồi xác nhận (`manual_preview`, `manual_entry`); nhập file qua hồ sơ ánh xạ cột (`imports.check`, `imports.run`); hai nguồn thì chọn nguồn giữ kèm lý do (`choose_source`); đơn vị thuê ngoài với giấy phép, hợp đồng, lần đánh giá gần nhất, trạng thái chữ. Quyền như SCR-54 (R02, R10, R13 chỉ xem).
+- AC-116-10: Mọi màn có đủ loading / empty / error / offline; lỗi chặn inline theo thứ tự kết quả → lý do → hành động; trạng thái luôn có chữ; chỉ token `--tc-*`; chuyển động chỉ 120/200 ms và tắt khi `prefers-reduced-motion`; chuỗi qua `__()` và có bản dịch `vi.csv`. Page `tc-ksnk` giữ nguyên cho tới FEAT-121.
+- AC-116-11 [bổ sung 02/12/2026, demo v2]: Khu dùng thanh tab trên cùng thay rail trái; mục `setup` của `tracecore.ui.ksnk_work.ITEMS` gom vào tab Thiết lập; Ghi phiếu chấm từng câu một màn (Đạt / Không áp dụng tự sang câu sau, Không đạt ở lại để ghi chú, chấm số câu để quay lại), lỗi chặn đưa tới đúng câu cần sửa; Báo cáo tính tỷ lệ theo khoa = phiếu đạt / phiếu có kết quả của mọi mẫu, ghi "chưa đủ mẫu" khi có mẫu thiếu cỡ mẫu. Chức năng và RPC không đổi so với AC-116-5..9.
+
+#### Acceptance criteria FEAT-117..121 [A-173] (EARS)
+
+- AC-117..120-1: Mỗi mục của khu giữ đủ chức năng, quyền và quy tắc của màn SCR tương ứng (SCR-47, 48, 49, 56, 57, 58, 59, 60, 61, 62, 64, 65, 66 phần tự đánh giá và gói hồ sơ, 67), dựng lại theo mẫu duyệt như AC-116-2, AC-116-3, AC-116-10; mã người bệnh luôn che, xem đầy đủ chỉ R01/R11 có lý do + Audit Log.
+- AC-117..120-2 [bổ sung 03/12/2026, người dùng duyệt demo v2 5 khu `docs/design-refs/A-173/demo-ksnk-v2-5khu.html`]: mỗi khu theo khuôn AC-116-11 (tab trên cùng, Hôm nay, mỗi màn một việc, việc ít làm ở Thiết lập); màn tạo/sửa chưa có RPC ghi riêng thì mở form riêng ngay trong khu theo FEAT-122 [sửa theo A-174, 03/12/2026; trước đó mở form Desk trong tab mới].
+- AC-121-1: Page `tc-ksnk` không còn nút ghi; mọi số liệu, danh sách, bộ lọc và xuất báo cáo giữ nguyên; mỗi màn có nút "Làm việc ở trang home" mở `/app/tracecore/home?ksnk=<khu>&item=<mục>`.
+
+### FEAT-122 Form riêng trong khu KSNK [A-174]
+
+Thay mọi chỗ năm khu KSNK (FEAT-116..120) mở form / danh sách / báo cáo Desk bằng màn riêng trong khu. Registry `tracecore/ui/ksnk_forms.py` (DocType được mở, `write` = được ghi); RPC `tracecore/v1/ksnk_form.py`: `meta` (GET, cấu trúc form theo DocPerm và permlevel), `get` (GET, chứng từ không kèm giá trị Password), `list_rows` (GET), `save` (POST, @idempotent, `action` = save / submit / cancel, savepoint, lỗi validate trả `ok: false` có lý do). Engine `public/js/tc_flow_ksnk_form.js` (`TcKsnkSheet`): khung `TcKsnkArea` chặn mọi liên kết `/app/…` trong khu và mở form / danh sách / báo cáo (query report chạy `frappe.desk.query_report.run`, tải Excel bằng `export_query`); gợi ý ô Link bằng `frappe.desk.search.search_link`; file đính kèm tải lên `upload_file` (private). `.tcf-ksnk-body` bỏ `max-width`. FR-M9-48.5. Cỡ M.
+
+#### Acceptance criteria FEAT-122 [A-174] (EARS)
+
+- AC-122-1: Khi người dùng bấm một nút / liên kết tới `/app/<doctype>/new`, `/app/<doctype>/<mã>`, `/app/<doctype>` hoặc `/app/query-report/<tên>` trong năm khu, hệ thống phải mở màn tương ứng ngay trong khu (không tab mới, không trang Desk), có nút Quay lại về màn mục; mọi DocType mà file khu trỏ tới đều có trong `ksnk_forms.FORMS`. Tải file (xuất ZIP, mẫu nhập, in QR) và trang trạm giữ nguyên.
+- AC-122-2: Form hiện trường theo DocType: nhóm theo Section Break, dấu * cho ô bắt buộc, `depends_on` / `mandatory_depends_on` / `read_only_depends_on`, bảng con thêm / xóa dòng, ô Link có gợi ý, ô ngày giờ; trường ngoài permlevel của người dùng chỉ xem hoặc ẩn. Ô bắt buộc trống thì lỗi chặn inline trước khi gửi.
+- AC-122-3: Lưu / Lưu và ghi sổ / Hủy chứng từ gọi `tracecore.v1.ksnk_form.save` (@idempotent, `client_ts`); quyền theo DocPerm thật (R13 chỉ xem); lỗi validate của DocType hiện inline theo thứ tự kết quả → lý do → hành động; ghi sổ và hủy có bước xác nhận.
+- AC-122-4: Trường Password (mã người bệnh) không bao giờ có giá trị trong phản hồi `get`; ô nhập để trống khi lưu thì giữ mã cũ (NFR-PRIV-01).
+- AC-122-5: Danh sách trong khu: 50 bản mới sửa nhất, tìm theo mã / tiêu đề, cột `in_list_view`, trạng thái chữ, nút Tạo mới khi có quyền; báo cáo có bộ lọc theo định nghĩa của report, bảng (tối đa 300 dòng) và nút Tải Excel.
+- AC-122-6: Nội dung khu KSNK trải hết chiều rộng khung ở 1366 px và 1920 px như khu đồ vải, chất thải; chỉ token `--tc-*`, chuỗi qua `__()` có bản dịch `vi.csv`.
+
+### Đợt A-167 — Đáp ứng hồ sơ thầu "Phần số 2" (SRS v1.13) [A-167]
+
+Đợt 1 (FEAT-103..107) làm trước, cần cho demo thẩm định; đợt 2 (FEAT-108..110), đợt 3 (FEAT-111..113) theo sau. Mỗi FEAT một nhánh `feat/FEAT-NNN-<slug>`, TDD, merge `--no-ff` vào develop.
+
+| FEAT | Đợt | Mô tả | FR | SCR | Cỡ |
+| --- | --- | --- | --- | --- | --- |
+| FEAT-103 | 1 | Buồng/Phòng là cấp con của cây Khoa (`Department.tc_unit_type`, `tc_unit_code`, nhãn QR), loại hình phẫu thuật kèm bộ tiêu chuẩn (`Surgical Procedure Standard Set`), chuyên khoa của loại bộ, T8 chọn phòng | FR-M9-34, FR-M9-34.1, FR-M9-35, FR-M1-03.11 | SCR-74 | M |
+| FEAT-104 | 1 | Bác sĩ/PTV (Custom Field Employee), danh mục `Patient` (tạo/sửa/xóa, mã mã hóa, họ tên theo cấu hình mặc định Tắt), T8 chọn/quét bác sĩ và liên kết bệnh nhân | FR-M9-36, FR-M9-37, FR-M9-37.1 | SCR-75 | M |
+| FEAT-105 | 1 | Cơ số theo nhóm dụng cụ, menu "Khấu hao"; tồn tối đa vật tư; cơ số min/max kho vô khuẩn; cảnh báo trên PDA | FR-M8-01.5, FR-M6-10, FR-M8-05, FR-M8-05.1, FR-M9-10.2 | — | S |
+| FEAT-106 | 1 | Phiếu yêu cầu tiệt trùng: mở rộng yêu cầu lấy đồ bẩn (Gấp, cần trả, dụng cụ không mã, in phiếu QR), T1 quét phiếu đối chiếu, tiến độ, hủy có lý do | FR-M2-26.4..26.8 | SCR-69 (mở rộng) | M |
+| FEAT-107 | 1 | Phiếu nhập kho vô khuẩn (`Sterile Receipt`), "Phiếu xuất kho vô khuẩn", nhập lại kho có checklist (cấu hình mặc định Tắt), T6 trên PDA | FR-M2-28, FR-M2-28.1, FR-M2-29..29.3 | SCR-76 | M |
+| FEAT-108 | 2 | 4 báo cáo: tồn kho thời gian thực, tần suất sử dụng, khấu hao và tuổi thọ, an toàn lưu kho | FR-M9-38..41 | SCR-77 | M |
+| FEAT-109 | 2 | Quét và đếm chu trình theo dụng cụ lẻ, tra cứu dụng cụ | FR-M1-02.5, FR-M1-02.6 | — | L |
+| FEAT-110 | 2 | Trình thiết kế tem nhãn kéo-thả, xuất PDF | FR-M9-42 | SCR-78 | L |
+| FEAT-111 | 3 | License theo thiết bị ký số, đăng ký PC/PDA | FR-M9-43, NFR-LIC-01 | SCR-79 | L |
+| FEAT-112 | 3 | Cập nhật và vá lỗi ký số, sao lưu, khôi phục | FR-M9-44 | SCR-79 | M |
+| FEAT-113 | 3 | Cổng tích hợp HIS/EMR/OR (REST + FHIR R4), nhật ký giao dịch | FR-M9-45, FR-M9-37.2 | SCR-80 | L |
+
+#### Acceptance criteria đợt 1 [A-167] (EARS)
+
+- AC-103-1: Khi R10 tạo một Buồng hoặc Phòng dưới một Khoa, hệ thống phải cấp mã `KP-` duy nhất, lưu loại, cho in nhãn QR và hiện trong cây Khoa.
+- AC-103-2: Nếu R10 vô hiệu một Khoa/Buồng còn phòng hoạt động hoặc còn bộ Tại khoa, thì hệ thống phải chặn và liệt kê đối tượng còn liên kết.
+- AC-103-3: Khi R08 quét sử dụng tại T8, hệ thống phải cho chọn phòng thuộc khoa của mình thay ô gõ tay; dữ liệu cũ ở ô `room` vẫn hiện.
+- AC-103-4: Khi R02 khai bộ tiêu chuẩn cho một loại hình phẫu thuật, hệ thống phải gợi ý danh sách đó khi khoa lập đề nghị cấp và tại T8.
+- AC-103-5: Khi người dùng lọc danh mục loại bộ theo chuyên khoa, hệ thống phải chỉ hiện loại bộ của chuyên khoa đó.
+- AC-104-1: Khi R02 đánh dấu một nhân viên là PTV, hệ thống phải cho chọn hoặc quét thẻ người đó tại T8 và lưu Link Employee vào phiếu sử dụng.
+- AC-104-2: Khi R08 nhập tại T8 một mã bệnh nhân chưa có, hệ thống phải tạo Bệnh nhân với mã mã hóa và liên kết phiếu sử dụng; nhập lại cùng mã thì dùng lại bản ghi cũ.
+- AC-104-3: Khi R01/R02/R10 sửa Bệnh nhân, hệ thống phải ghi Audit Log; khi R10 xóa Bệnh nhân đã có phiếu sử dụng, hệ thống phải chặn và chỉ cho vô hiệu.
+- AC-104-4: Khi cấu hình Lưu họ tên người bệnh đang Tắt, form Bệnh nhân không có ô họ tên; khi Bật, họ tên lưu mã hóa, mọi danh sách/báo cáo/xuất file che tên, xem đầy đủ chỉ R01/R11 có lý do và Audit Log.
+- AC-105-1: Khi R02 đặt cơ số cho một nhóm dụng cụ, dụng cụ trong nhóm chưa có cơ số riêng phải dùng giá trị đó; menu hiện "Khấu hao (cơ số tái xử lý)".
+- AC-105-2: Khi tồn vật tư vượt tối đa hoặc tồn kho vô khuẩn một loại bộ ngoài khoảng min/max, hệ thống phải cảnh báo trên dashboard, PDA và email.
+- AC-105-3: Khi quét một bộ trên PDA, hệ thống phải hiện số chu trình còn lại; cảnh báo thiếu/thừa/khấu hao hiện ở chuông PDA của vai trò nhận.
+- AC-106-1: Khi khoa lập phiếu yêu cầu tiệt trùng có dụng cụ không mã, mức Gấp và thời điểm cần trả, hệ thống phải lưu và in được phiếu kèm QR mã phiếu.
+- AC-106-2: Khi KTV quét QR phiếu tại T1, hệ thống phải mở phiếu tiếp nhận điền sẵn, báo thiếu/thừa và chuyển phiếu sang Đã tiếp nhận.
+- AC-106-3: Khi khoa mở phiếu, hệ thống phải hiện tiến độ x/y bộ; phiếu Gấp quá hạn báo R02; hủy phiếu chỉ được khi chưa tiếp nhận và có lý do.
+- AC-107-1: Khi R06 quét nhiều gói vào kho trong một lần, hệ thống phải lập một Phiếu nhập kho vô khuẩn ghi sổ được và in được.
+- AC-107-2: Phiếu cấp phát T7 hiện tên "Phiếu xuất kho vô khuẩn" trên giao diện và bản in.
+- AC-107-3: Khi Nhập lại kho đang Tắt (mặc định), quét gói khoa trả về thì xử lý như hiện nay (hủy Cycle ID, bộ về Chờ tiếp nhận).
+- AC-107-4: Khi Nhập lại kho đang Bật và checklist đạt, gói về kho vô khuẩn, giữ Cycle ID, trừ tồn khoa, lập Phiếu nhập lại kho; gói đang thu hồi hoặc đã quét sử dụng bị chặn.
+- AC-107-5: T6 (nhập kho, nhập lại kho) chạy trên PDA với đủ 4 trạng thái loading / empty / error / offline.
+
+#### Acceptance criteria FEAT-108 [A-169] (EARS)
+
+- AC-108-1: Khi người dùng mở Báo cáo tồn kho thời gian thực, hệ thống phải hiện số gói/bộ theo loại bộ × vị trí (kho vô khuẩn theo kệ kèm dòng tổng kho, trạm đang xử lý, chờ tiếp nhận, từng khoa), hạn sớm nhất, cơ số min/max kèm chữ Đạt / Dưới tối thiểu / Vượt tối đa, và tự làm mới mỗi 60 giây.
+- AC-108-2: Khi người dùng chọn kỳ (và tùy chọn khoa, loại bộ, dụng cụ), Báo cáo tần suất sử dụng phải hiện theo loại bộ: số bộ, số chu trình, số lần sử dụng cho bệnh nhân, số lần trả không dùng, vòng quay (lần/bộ), số ngày trung bình một vòng, xếp hạng và chỉ giữ Top N nhiều nhất hoặc ít nhất.
+- AC-108-3: Khi người dùng mở Báo cáo khấu hao và tuổi thọ, hệ thống phải hiện cho từng bộ: ngày đưa vào dùng, tuổi (ngày), chu trình đã dùng / cơ số / còn lại / % còn lại, tốc độ dùng (chu trình/tháng), ngày dự kiến hết vòng đời, số lần sửa chữa và thay thế; lọc được theo % còn lại tối đa và theo dụng cụ.
+- AC-108-4: Khi người dùng mở Báo cáo an toàn lưu kho, hệ thống phải liệt kê từng gói đã quá hạn, sắp hết hạn trong số ngày cấu hình, hoặc lưu quá số ngày cấu hình, ở kho vô khuẩn và tại khoa, kèm kệ/khoa giữ, hạn, số ngày còn lại, số ngày đã lưu và hành động cần làm.
+- AC-108-5: Khi R10 đặt `storage_expiring_days` / `storage_max_days` trong TraceCore Settings, báo cáo an toàn lưu kho và dashboard kho phải dùng giá trị đó; bộ lọc của báo cáo ghi đè tạm thời.
+- AC-108-6: Cả 4 báo cáo xuất được Excel (nút của Report) và PDF (job nền, có người xuất, thời điểm xuất); chỉ R01, R02, R09, R10, System Manager (thêm R06 cho tồn kho và an toàn lưu kho) mở được.
 
 ### E-17 M16 An toàn nghề nghiệp [A-113]
 
