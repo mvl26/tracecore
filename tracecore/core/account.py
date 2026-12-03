@@ -107,11 +107,21 @@ def send_account_email(email):
 		_("If your role uses two-factor authentication, a verification code will be sent to this email."),
 		_("Sign in at: {0}").format(f'<a href="{escape_html(login_url)}">{escape_html(login_url)}</a>'),
 	)
-	frappe.sendmail(
-		recipients=[email],
-		subject=_("Your TraceCore account"),
-		message="".join(f"<p>{line}</p>" for line in lines),
-	)
+	try:
+		frappe.sendmail(
+			recipients=[email],
+			subject=_("Your TraceCore account"),
+			message="".join(f"<p>{line}</p>" for line in lines),
+		)
+	except frappe.OutgoingEmailError:
+		# chưa có Email Account gửi đi (site mới, CI): tài khoản vẫn tạo xong, báo R10 tự thông báo cho người dùng
+		frappe.clear_last_message()
+		frappe.msgprint(
+			_(
+				"The account was created but the notification email was not sent: no outgoing email account is set up."
+			),
+			indicator="orange",
+		)
 
 
 def user_updated(doc, method=None):
