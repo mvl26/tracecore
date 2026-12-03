@@ -143,6 +143,9 @@ function t5StepsHtml(current, hub = {}) {
 				number === current ? "is-current" : number < current ? "is-done" : "is-pending";
 			return `<button type="button" class="tc-t5-step ${state}" data-action="t5-step" data-step="${number}"${
 				number === current ? ' aria-current="step"' : ""
+			}${
+				// bước đã xong: không gắn QR mã lệnh (vẫn bấm tay được để xem lại)
+				number < current ? " data-no-qr" : ""
 			}${step.enabled ? "" : " disabled"}>${
 				number < current ? '<span aria-hidden="true">&#10003; </span>' : ""
 			}${number}. ${esc(step.label)}${step.count ? ` (${esc(step.count)})` : ""}</button>`;
