@@ -1337,3 +1337,13 @@ class TestDemoPackTypeMethod(IsolatedTestCase):
 		frappe.db.set_value("Item", code, "tc_compatible_method", None)
 		devdata._ensure_pack_type(spec)
 		self.assertEqual(frappe.db.get_value("Item", code, "tc_compatible_method"), "Plasma")
+
+
+class TestE2eTwoFactor(IsolatedTestCase):
+	def test_e2e_site_keeps_two_factor_but_uses_totp(self):
+		from tracecore.setup.install import apply_system_settings
+
+		apply_system_settings()
+		self.assertEqual(devdata.use_totp_two_factor(), "OTP App")
+		self.assertEqual(frappe.db.get_single_value("System Settings", "two_factor_method"), "OTP App")
+		self.assertTrue(frappe.db.get_single_value("System Settings", "enable_two_factor_auth"))
