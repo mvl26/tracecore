@@ -1978,7 +1978,10 @@ class TraceCoreStation {
 				!TC_QR_SKIP.actions.includes(button.dataset.action) &&
 				!TC_QR_SKIP.pattern.test(button.dataset.action) &&
 				!button.closest(TC_QR_SKIP.containers) &&
-				!button.closest("[hidden]")
+				!button.closest("[hidden]") &&
+				// nút bước/tab đang mở (bấm không có tác dụng) và nút tự đánh dấu không cần QR (vd bước đã xong ở T5)
+				!button.hasAttribute("aria-current") &&
+				!button.hasAttribute("data-no-qr")
 		);
 	}
 
