@@ -25,6 +25,23 @@ window.TcKsnkPanels = window.TcKsnkPanels || {};
 const TcFlowKsnk = {
 	AREAS: ["program", "compliance", "hai", "micro", "env"],
 	TODAY: "today",
+	SETUP: "setup", // tab Thiết lập: các mục `setup` (việc ít làm)
+
+	// hình vẽ nét (SVG nội tuyến, không font icon) của ô việc trên màn Hôm nay; mục chưa khai thì hình danh sách
+	ICONS: {
+		"ghi-phieu": '<path d="M9 4h6v3H9zM7 5H5v15h14V5h-2"/><path d="M8 12l2 2 4-4M8 17h8"/>',
+		"ve-sinh-tay":
+			'<path d="M8 13V5.5a1.5 1.5 0 0 1 3 0V11M11 10V4.5a1.5 1.5 0 0 1 3 0V11M14 10.5V6a1.5 1.5 0 0 1 3 0v7c0 4-2.5 7-6 7-2.5 0-4-1.5-5.5-3.5L3.8 13a1.5 1.5 0 0 1 2.4-1.8L8 13"/>',
+		"tuan-thu": '<path d="M4 20V4M4 20h16M8 16v-5M12 16V8M16 16v-3"/>',
+		card: '<rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="11" r="2"/><path d="M6 16c.7-1.5 1.8-2 3-2s2.3.5 3 2M14 10h4M14 13h3"/>',
+		list: '<path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/>',
+	},
+
+	icon(key) {
+		return `<svg class="tck-ic" viewBox="0 0 24 24">${
+			TcFlowKsnk.ICONS[key] || TcFlowKsnk.ICONS.list
+		}</svg>`;
+	},
 
 	// ?ksnk=<khu>&item=<mục>; không có ?ksnk thì null; khóa lạ để khung chọn khu đầu tiên được phép
 	param(search) {
@@ -45,7 +62,9 @@ const TcFlowKsnk = {
 		const areas = (data && data.areas) || [];
 		const found = areas.find((row) => row.key === area) || areas[0] || null;
 		if (!found) return { area: null, item: TcFlowKsnk.TODAY };
-		const known = (found.items || []).some((row) => row.slug === item);
+		const known =
+			(found.items || []).some((row) => row.slug === item) ||
+			(item === TcFlowKsnk.SETUP && (found.items || []).some((row) => row.setup));
 		return { area: found.key, item: known ? item : TcFlowKsnk.TODAY };
 	},
 
@@ -550,7 +569,7 @@ class TcKsnkArea {
 		try {
 			const result = await this.page.get(TC_KSNK.areas);
 			if (result) this.data = result;
-			if (this.page.ksnk) this.renderRail();
+			if (this.page.ksnk) this.renderHead();
 			if (this.item === TcFlowKsnk.TODAY) this.refresh();
 		} catch (error) {
 			// giữ số cũ; lần mở sau nạp lại
@@ -594,60 +613,57 @@ class TcKsnkArea {
 		if (this.state === "ready" && panel && panel.load) panel.load(this, this.st());
 	}
 
-	// ---- vẽ ----
+	// ---- vẽ (demo v2): thanh trên (Trang chủ, tên khu, người dùng) + tab; rail trái của Page ẩn ở khu KSNK ----
 	render() {
-		const area = this.current();
-		const page = this.page;
-		page.el(".tcf-who-name").textContent = frappe.session.user_fullname || "";
-		page.el(".tcf-who-role").textContent = area ? area.label : __("Infection control");
-		page.el(".tcf-net").textContent = "";
-		this.renderRail();
-		const crumbs = [__("Home"), __("Infection control")];
-		if (area) crumbs.push(area.label);
-		this.pane.querySelector(".tcf-crumb").textContent = crumbs.join(" › ");
+		this.renderHead();
 		this.refresh();
 	}
 
-	renderRail() {
+	// tab đang sáng: mục Thiết lập (việc ít làm) sáng tab Thiết lập
+	tabOf(item) {
 		const area = this.current();
-		const nav = this.page.el(".tcf-nav");
-		if (!area) {
-			nav.innerHTML = "";
-			return;
-		}
-		const count = (value) =>
-			value
-				? ` <span class="tcf-nav-count">${this.esc(value)}<span class="tcf-sr"> ${this.esc(
-						__("items waiting")
-				  )}</span></span>`
-				: "";
-		const button = (slug, mark, label, value) =>
-			`<button type="button" class="tcf-nav-item tcf-nav-step" data-k="item" data-item="${this.esc(
-				slug
-			)}"${
-				slug === this.item ? ' aria-current="page"' : ""
-			}><span class="tcf-nav-num" aria-hidden="true">${this.esc(
-				mark
-			)}</span><span class="tcf-nav-text">${this.esc(label)}</span>${count(value)}</button>`;
-		nav.innerHTML = `${button(
-			TcFlowKsnk.TODAY,
-			"★",
-			__("Today's tasks"),
-			TcFlowKsnk.todoCount(area)
-		)}
-			<p class="tcf-nav-group">${this.esc(__("Work items"))}</p>
-			${(area.items || [])
-				.map((row, index) => button(row.slug, index + 1, row.label, row.badge))
-				.join("")}`;
-		// rail là phần tử chung của Page: bấm mục ở rail đi qua khu này
-		nav.dataset.owner = "ksnk";
+		const found = area && (area.items || []).find((row) => row.slug === item);
+		return found && found.setup ? TcFlowKsnk.SETUP : item;
+	}
+
+	renderHead() {
+		const head = this.pane.querySelector(".tck-top");
+		if (!head) return;
+		const area = this.current();
+		const items = (area && area.items) || [];
+		const tabs = [[TcFlowKsnk.TODAY, __("Today"), TcFlowKsnk.todoCount(area)]];
+		items.filter((row) => !row.setup).forEach((row) => tabs.push([row.slug, row.tab, 0]));
+		if (items.some((row) => row.setup)) tabs.push([TcFlowKsnk.SETUP, __("Setup"), 0]);
+		const active = this.tabOf(this.item);
+		head.innerHTML = `<div class="tck-top-in"><button type="button" class="tck-back" data-k="home">‹ ${this.esc(
+			__("Home")
+		)}</button><h1>${this.esc(
+			area ? area.label : __("Infection control")
+		)}</h1><span class="tck-me">${this.esc(frappe.session.user_fullname || "")}</span></div>${
+			area
+				? `<nav class="tck-tabs" aria-label="${this.esc(area.label)}">${tabs
+						.map(
+							([key, label, count]) =>
+								`<button type="button" data-k="item" data-item="${this.esc(key)}"${
+									key === active ? ' aria-current="page"' : ""
+								}>${this.esc(label)}${
+									count
+										? ` <span class="tck-count">${this.esc(
+												count
+										  )}<span class="tcf-sr"> ${this.esc(
+												__("items waiting")
+										  )}</span></span>`
+										: ""
+								}</button>`
+						)
+						.join("")}</nav>`
+				: ""
+		}`;
 	}
 
 	refresh() {
 		if (!this.body) return;
 		const area = this.current();
-		const title = this.pane.querySelector(".tcf-ksnk-title");
-		const sub = this.pane.querySelector(".tcf-ksnk-sub");
 		let html;
 		if (this.state === "loading" || this.state === "idle") html = this.loadingHtml();
 		else if (this.state === "error") html = this.errorHtml(this.error);
@@ -658,43 +674,97 @@ class TcKsnkArea {
 				__("Your roles do not include any infection control work item.")
 			)}</p><p class="tcf-alert-action">${this.esc(__("Ask R10 for access."))}</p></div>`;
 		} else if (this.item === TcFlowKsnk.TODAY) html = this.todayHtml(area);
+		else if (this.item === TcFlowKsnk.SETUP) html = this.setupHtml(area);
 		else {
 			const panel = this.panel();
-			html = panel
-				? panel.html(this, this.st())
-				: this.emptyHtml(__("This work item is not available yet."));
-		}
-		if (title)
-			title.textContent =
-				this.item === TcFlowKsnk.TODAY ? __("Today's tasks") : this.itemLabel(this.item);
-		if (sub) {
-			const count = TcFlowKsnk.todoCount(area);
-			sub.textContent =
-				area && this.item === TcFlowKsnk.TODAY
-					? __("{0} tasks waiting in {1}; urgent tasks first.", [count, area.label])
+			const back =
+				this.tabOf(this.item) === TcFlowKsnk.SETUP
+					? `<button type="button" class="tck-link" data-k="item" data-item="${
+							TcFlowKsnk.SETUP
+					  }">‹ ${this.esc(__("Setup"))}</button>`
 					: "";
+			html =
+				back +
+				(panel
+					? panel.html(this, this.st())
+					: this.emptyHtml(__("This work item is not available yet.")));
 		}
 		this.body.innerHTML = `${this.offline() ? this.offlineHtml() : ""}<div class="tck-flat${
 			this.animate ? " tcf-anim" : ""
 		}">${html}</div>`;
 		this.animate = false;
+		// ô quét thẻ luôn có focus khi màn có ô quét
+		const auto = this.body.querySelector("[data-autofocus]");
+		if (auto) auto.focus();
 	}
 
+	// màn Hôm nay: lời chào, ô việc chính có hình, rồi việc cần xử lý (số to, một câu, một nút)
 	todayHtml(area) {
 		const rows = area.todos || [];
-		if (!rows.length) return this.emptyHtml(__("No task to handle today."));
-		return `<div class="tck-todo">${rows
+		const main = (area.items || []).filter((row) => !row.setup).slice(0, 3);
+		const tiles = main
 			.map(
-				(row) => `<div class="tck-todo-row">
-				${this.dot(TcFlowKsnk.tone(row.severity), TcFlowKsnk.severityLabel(row.severity))}
-				<div class="tck-todo-text"><b>${this.esc(row.title)}</b><small>${this.esc(
+				(row) =>
+					`<button type="button" class="tck-act" data-k="item" data-item="${this.esc(
+						row.slug
+					)}"><span class="tck-act-ic" aria-hidden="true">${TcFlowKsnk.icon(
+						row.slug
+					)}</span><b>${this.esc(row.label)}</b><span>${this.esc(
+						row.hint
+					)}</span></button>`
+			)
+			.join("");
+		const tasks = rows
+			.map(
+				(row) => `<div class="tck-task"><span class="tck-task-n">${this.esc(
+					row.count || ""
+				)}</span>
+				<div class="tck-task-t"><b>${this.esc(row.title)}</b><small>${this.esc(
 					[row.detail, this.itemLabel(row.item)].filter(Boolean).join(" · ")
 				)}</small></div>
+				${this.dot(TcFlowKsnk.tone(row.severity), TcFlowKsnk.severityLabel(row.severity))}
 				<button type="button" class="tcf-btn tcf-btn-secondary" data-k="item" data-item="${this.esc(
 					row.item
-				)}">${this.esc(__("Do it now"))} →</button></div>`
+				)}">${this.esc(__("Do it now"))}</button></div>`
 			)
-			.join("")}</div>`;
+			.join("");
+		return `<div><h2 class="tck-h2">${this.esc(
+			__("Hello {0}", [frappe.session.user_fullname || ""])
+		)}</h2><p class="tck-lead">${this.esc(
+			rows.length
+				? __("{0} tasks are waiting for you today.", [rows.length])
+				: __("No task to handle today.")
+		)}</p></div>
+			${tiles ? `<div class="tck-acts3">${tiles}</div>` : ""}
+			${
+				rows.length
+					? `<h3 class="tck-h">${this.esc(
+							__("Needs attention")
+					  )}</h3><div class="tck-tasks">${tasks}</div>`
+					: ""
+			}`;
+	}
+
+	// tab Thiết lập: việc ít làm, mỗi dòng mở một màn riêng
+	setupHtml(area) {
+		const rows = (area.items || []).filter((row) => row.setup);
+		return `<div><h2 class="tck-h2">${this.esc(
+			__("Setup")
+		)}</h2><p class="tck-lead">${this.esc(
+			__("Work done now and then; each line opens its own screen.")
+		)}</p></div>
+			<div class="tck-rows">${rows
+				.map(
+					(row) =>
+						`<button type="button" class="tck-rowbtn" data-k="item" data-item="${this.esc(
+							row.slug
+						)}"><span class="tck-task-t"><b>${this.esc(
+							row.label
+						)}</b><small>${this.esc(row.hint)}</small></span>${
+							row.badge ? this.dot("warn", __("{0} items waiting", [row.badge])) : ""
+						}<span aria-hidden="true">›</span></button>`
+				)
+				.join("")}</div>`;
 	}
 
 	// ---- sự kiện ----
@@ -707,6 +777,7 @@ class TcKsnkArea {
 	// rail nằm ngoài pane của khu: Page chuyển nút data-k của rail vào đây
 	dispatch(action, button) {
 		if (action === "item") return this.go(button.dataset.item);
+		if (action === "home") return this.page.showLanding();
 		if (action === "reload") return this.load();
 		const panel = this.panel();
 		if (action === "seg") {
@@ -772,7 +843,7 @@ class TcKsnkArea {
 		].filter((row) => !seen.has(row.name) && seen.add(row.name));
 	}
 
-	// phiên thẻ trạm AUDIT: khối chọn trạm + quét thẻ dùng chung cho Ghi phiếu và Vệ sinh tay
+	// phiên thẻ trạm AUDIT (demo v2): màn quét thẻ ở giữa, ô quét có focus; nhiều trạm thì chọn trạm dưới ô quét
 	cardHtml(st) {
 		const stations = this.auditStations();
 		if (!stations.length)
@@ -783,34 +854,37 @@ class TcKsnkArea {
 			)}</p><p class="tcf-alert-action">${this.esc(
 				__("Ask R10 to give your account an audit station.")
 			)}</p></div>`;
-		const chosen = st.cardStation || stations[0].name;
-		return `<form class="tck-card" data-k="card-login" autocomplete="off">
-			<p class="tlw-hint">${this.esc(
-				__(
-					"Scan your employee card: the observer of the audit is the employee of the card."
-				)
+		const chosen = (st.form && st.form.cardStation) || st.cardStation || stations[0].name;
+		const station =
+			stations.length > 1
+				? this.field(
+						__("Station"),
+						`<select class="tcf-select" data-f="cardStation">${stations
+							.map(
+								(row) =>
+									`<option value="${this.esc(row.name)}"${
+										row.name === chosen ? " selected" : ""
+									}>${this.esc(TcFlow.stationLabel(row))}</option>`
+							)
+							.join("")}</select>`
+				  )
+				: `<p class="tlw-hint">${this.esc(__("Station"))}: ${this.esc(
+						TcFlow.stationLabel(stations[0])
+				  )}</p>`;
+		return `<form class="tck-scan" data-k="card-login" autocomplete="off">
+			<span class="tck-scan-ic" aria-hidden="true">${TcFlowKsnk.icon("card")}</span>
+			<h2 class="tck-h2">${this.esc(__("Scan your employee card"))}</h2>
+			<p class="tck-lead">${this.esc(
+				__("The person who scans the card is the observer of the audit.")
 			)}</p>
-			<div class="tlw-row">${this.field(
-				__("Station"),
-				`<select class="tcf-select" data-f="cardStation">${stations
-					.map(
-						(row) =>
-							`<option value="${this.esc(row.name)}"${
-								row.name === chosen ? " selected" : ""
-							}>${this.esc(TcFlow.stationLabel(row))}</option>`
-					)
-					.join("")}</select>`
-			)}${this.field(
-			__("Employee card"),
-			`<input class="tcf-input tck-card-input" type="password" name="card" autocomplete="off" placeholder="${this.esc(
-				__("Scan the card...")
-			)}">`
-		)}</div>
-			<div class="tlw-actions"><button type="submit" class="tcf-btn"${
-				st.cardBusy ? " disabled" : ""
-			}>${this.esc(
-			st.cardBusy ? __("Checking the card...") : __("Scan card to start")
-		)}</button></div>
+			<input class="tcf-input tck-card-input" type="password" name="card" autocomplete="off" data-autofocus
+				aria-label="${this.esc(__("Employee card"))}" placeholder="${this.esc(
+			__("Hold the card to the reader...")
+		)}">
+			<button type="submit" class="tcf-btn tcf-btn-wide"${st.cardBusy ? " disabled" : ""}>${this.esc(
+			st.cardBusy ? __("Checking the card...") : __("Start")
+		)}</button>
+			${station}
 			${this.msgHtml(st.cardNotice)}</form>`;
 	}
 
@@ -860,14 +934,15 @@ class TcKsnkArea {
 		this.refresh();
 	}
 
+	// người giám sát của phiên thẻ: một dòng nhỏ, đổi người bằng liên kết
 	whoHtml() {
 		const session = this.card.session;
 		if (!session) return "";
-		return `<div class="tck-who"><span>${this.esc(__("Observer"))}: <b>${this.esc(
+		return `<p class="tck-who">${this.esc(__("Observer"))}: <b>${this.esc(
 			[session.employee_name, session.employee].filter(Boolean).join(" · ")
-		)}</b></span><button type="button" class="tcf-btn tcf-btn-secondary" data-k="card-logout">${this.esc(
+		)}</b> <button type="button" class="tck-link" data-k="card-logout">${this.esc(
 			__("Change observer")
-		)}</button></div>`;
+		)}</button></p>`;
 	}
 }
 
