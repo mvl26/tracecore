@@ -21,7 +21,7 @@
 
 > **Amendment A-172 (2026-12-02):** khu Chất thải y tế trên Page `tc-flow` cho R07 (thẻ vai trò, rail ba bước + Theo dõi túi bị giữ / chờ chứng từ CTNH, thẻ giao nhận, việc đang chờ; thân là màn trạm chất thải hiện có; RPC chỉ đọc `tracecore.v1.waste_board.today`) → **FEAT-115** (module Waste + UI, ngoài sprint), FR-M9-47, SCR-82.
 
-> **Amendment A-173 (2026-12-02):** phần thao tác KSNK toàn viện chuyển sang trang home thành năm khu trên Page `tc-flow` (Việc hôm nay, mục làm việc, màn phẳng riêng; RPC chỉ đọc `tracecore.v1.ksnk.areas`), Page `tc-ksnk` chỉ xem → **FEAT-116..121** (UI, ngoài sprint, làm lần lượt), FR-M9-48, SCR-83, SCR-84.
+> **Amendment A-173 (2026-12-02):** phần thao tác KSNK toàn viện chuyển sang trang home thành năm khu trên Page `tc-flow` (Việc hôm nay, mục làm việc, màn phẳng riêng; RPC chỉ đọc `tracecore.v1.ksnk.areas`), Page `tc-ksnk` chỉ xem → **FEAT-116..121** (UI, ngoài sprint, làm lần lượt), FR-M9-48, SCR-83, SCR-84. Phần Page `tc-ksnk` chỉ xem (FEAT-121) đã rút ngày 03/12/2026 theo yêu cầu người dùng.
 
 > **Amendment A-174 (2026-12-03):** khu KSNK trên trang home không còn mở form / danh sách / báo cáo Desk: form, danh sách và báo cáo riêng trong khu, ghi qua RPC form chung `tracecore.v1.ksnk_form.*`; nội dung khu trải hết chiều rộng → **FEAT-122** (UI + RPC, ngoài sprint), FR-M9-48.5.
 > Thuật ngữ kỹ thuật giữ tiếng Anh (DocType, RPC, hook, Page, PWA…); nội dung tiếng Việt.
@@ -442,7 +442,7 @@ Mỗi FEAT một nhánh `feat/FEAT-NNN-<slug>`, TDD, merge `--no-ff` vào develo
 | FEAT-118 | Khu **Giám sát NKBV**: Ca NKBV, Mẫu số ngày (nhập file), Giám sát NKVM, Báo cáo NKBV & điều tra cắt ngang | FR-M9-48.2 | SCR-83 |
 | FEAT-119 | Khu **Vi sinh – Cách ly**: Vi sinh & đa kháng, Lệnh cách ly & phòng, Ổ dịch & khai báo | FR-M9-48.2 | SCR-83 |
 | FEAT-120 | Khu **Môi trường – Nghề nghiệp**: Phơi nhiễm & tiêm chủng, Vệ sinh môi trường, Nước thải y tế (A-153), ATTP & truyền thông | FR-M9-48.2 | SCR-83 |
-| FEAT-121 | Page `tc-ksnk` thành dashboard chỉ xem: bỏ nút ghi trên các màn SCR-47..67, thêm nút "Làm việc ở trang home" mở đúng khu và mục | FR-M9-48.4 | SCR-84 |
+| ~~FEAT-121~~ | Page `tc-ksnk` thành dashboard chỉ xem: bỏ nút ghi trên các màn SCR-47..67, thêm nút "Làm việc ở trang home" mở đúng khu và mục | FR-M9-48.4 | SCR-84 **[rút lại 03/12/2026 — người dùng: "phần khoa KSNK này không sửa gì, trả về lại như cũ"; revert FEAT-121 (merge e39c97d4), Page `tc-ksnk` giữ đủ thao tác như trước A-173]** |
 
 #### Acceptance criteria FEAT-116 [A-173] (EARS)
 
@@ -462,7 +462,7 @@ Mỗi FEAT một nhánh `feat/FEAT-NNN-<slug>`, TDD, merge `--no-ff` vào develo
 
 - AC-117..120-1: Mỗi mục của khu giữ đủ chức năng, quyền và quy tắc của màn SCR tương ứng (SCR-47, 48, 49, 56, 57, 58, 59, 60, 61, 62, 64, 65, 66 phần tự đánh giá và gói hồ sơ, 67), dựng lại theo mẫu duyệt như AC-116-2, AC-116-3, AC-116-10; mã người bệnh luôn che, xem đầy đủ chỉ R01/R11 có lý do + Audit Log.
 - AC-117..120-2 [bổ sung 03/12/2026, người dùng duyệt demo v2 5 khu `docs/design-refs/A-173/demo-ksnk-v2-5khu.html`]: mỗi khu theo khuôn AC-116-11 (tab trên cùng, Hôm nay, mỗi màn một việc, việc ít làm ở Thiết lập); màn tạo/sửa chưa có RPC ghi riêng thì mở form riêng ngay trong khu theo FEAT-122 [sửa theo A-174, 03/12/2026; trước đó mở form Desk trong tab mới].
-- AC-121-1: Page `tc-ksnk` không còn nút ghi; mọi số liệu, danh sách, bộ lọc và xuất báo cáo giữ nguyên; mỗi màn có nút "Làm việc ở trang home" mở `/app/tracecore/home?ksnk=<khu>&item=<mục>`.
+- ~~AC-121-1~~: Page `tc-ksnk` không còn nút ghi; mọi số liệu, danh sách, bộ lọc và xuất báo cáo giữ nguyên; mỗi màn có nút "Làm việc ở trang home" mở `/app/tracecore/home?ksnk=<khu>&item=<mục>`. **[rút lại 03/12/2026 — người dùng: "phần khoa KSNK này không sửa gì, trả về lại như cũ"; revert FEAT-121 (merge e39c97d4), Page `tc-ksnk` giữ đủ thao tác như trước A-173]**
 
 ### FEAT-122 Form riêng trong khu KSNK [A-174]
 
