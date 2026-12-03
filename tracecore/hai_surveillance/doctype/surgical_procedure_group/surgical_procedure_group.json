@@ -84,7 +84,7 @@
    "label": "Standard Sets",
    "options": "Surgical Procedure Standard Set",
    "permlevel": 1,
-   "description": "Instrument set types and quantities usually needed for this procedure type (A-167, FR-M9-35). Suggested on issue requests and at T8."
+   "description": "Instrument set types and quantities usually needed for this procedure type. Suggested on issue requests and at T8."
   }
  ],
  "index_web_pages_for_search": 0,

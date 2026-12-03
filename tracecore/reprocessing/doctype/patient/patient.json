@@ -2,7 +2,7 @@
  "actions": [],
  "autoname": "BN-.#####",
  "creation": "2026-12-01 12:00:00.000000",
- "description": "Patient of the usage scans at T8 (A-167, FR-M9-37). The code is stored encrypted and always shown hidden.",
+ "description": "Patient of the usage scans at T8. The code is stored encrypted and always shown hidden.",
  "doctype": "DocType",
  "engine": "InnoDB",
  "field_order": [
@@ -15,6 +15,7 @@
   "birth_year",
   "sex",
   "department",
+  "department_name",
   "admitted_on",
   "disabled"
  ],
@@ -80,6 +81,14 @@
    "options": "Department"
   },
   {
+   "fetch_from": "department.department_name",
+   "fieldname": "department_name",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Department Name",
+   "read_only": 1
+  },
+  {
    "fieldname": "admitted_on",
    "fieldtype": "Date",
    "label": "Admitted On"
@@ -92,7 +101,7 @@
   }
  ],
  "links": [],
- "modified": "2026-12-01 12:00:00.000000",
+ "modified": "2026-12-03 15:00:00.000000",
  "modified_by": "Administrator",
  "module": "Reprocessing",
  "name": "Patient",

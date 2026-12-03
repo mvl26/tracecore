@@ -12222,8 +12222,8 @@ Care Unit,Khoa / buồng / phòng,Label Template
 "Choose a procedure type from the list, then send the request again.",Chọn loại hình phẫu thuật trong danh sách rồi gửi lại đề nghị.
 "Choose a room from the list, or leave the room empty.","Chọn phòng trong danh sách, hoặc để trống ô phòng."
 Choose the unit type (ward or room) of {0}.,Chọn loại đơn vị (buồng hoặc phòng) cho {0}.
-"Clinical specialty of this set type (A-167, FR-M1-03.11); the list of set types can be filtered by it.",Chuyên khoa của loại bộ; danh sách loại bộ lọc được theo chuyên khoa.,Instrument Set Type
-"Instrument set types and quantities usually needed for this procedure type (A-167, FR-M9-35). Suggested on issue requests and at T8.",Các loại bộ và số lượng thường cần cho loại hình phẫu thuật này; được gợi ý khi lập đề nghị cấp và tại T8.,Surgical Procedure Group
+"Clinical specialty of this set type; the list of set types can be filtered by it.",Chuyên khoa của loại bộ; danh sách loại bộ lọc được theo chuyên khoa.,Instrument Set Type
+"Instrument set types and quantities usually needed for this procedure type. Suggested on issue requests and at T8.",Các loại bộ và số lượng thường cần cho loại hình phẫu thuật này; được gợi ý khi lập đề nghị cấp và tại T8.,Surgical Procedure Group
 Not chosen,Không chọn
 Not chosen: request set types one by one,Không chọn: đề nghị từng loại bộ
 Operating Room,Phòng mổ,Department
@@ -12251,7 +12251,7 @@ Still missing for {0}: {1}.,Còn thiếu theo {0}: {1}.
 Surgical Procedure Standard Set,Bộ tiêu chuẩn của loại hình phẫu thuật
 Unit Code,Mã đơn vị,Department
 Unit Type,Loại đơn vị,Department
-"Department, ward or room in the department tree (A-167). A department used by TraceCore gets Hospital Department automatically.","Khoa, buồng hoặc phòng trong cây khoa. Khoa dùng TraceCore tự nhận loại Khoa.",Department
+"Department, ward or room in the department tree. A department used by TraceCore gets Hospital Department automatically.","Khoa, buồng hoặc phòng trong cây khoa. Khoa dùng TraceCore tự nhận loại Khoa.",Department
 QR code KP-#### issued by TraceCore; it is never reused.,Mã QR KP-#### do TraceCore cấp; không cấp lại.,Department
 Unit type {0} is not valid.,Loại đơn vị {0} không hợp lệ.
 a department without a unit type,khoa chưa có loại đơn vị
@@ -12262,7 +12262,7 @@ packs at the department: {0},gói đang ở khoa: {0}
 {0} is not an active room of {1}.,{0} không phải phòng đang dùng của {1}.
 {0} requests were sent for the standard sets.,Đã gửi {0} đề nghị cho các bộ tiêu chuẩn.
 Hospital Department,Khoa,Department
-"Instrument set types and quantities usually needed for this procedure type (A-167, FR-M9-35). Suggested on issue requests and at T8.",Các loại bộ và số lượng thường cần cho loại hình phẫu thuật này; được gợi ý khi lập đề nghị cấp và tại T8.
+"Instrument set types and quantities usually needed for this procedure type. Suggested on issue requests and at T8.",Các loại bộ và số lượng thường cần cho loại hình phẫu thuật này; được gợi ý khi lập đề nghị cấp và tại T8.
 Academic Title,"Học hàm, học vị",Employee
 Admitted On,Ngày vào viện,Patient
 "Choose a surgeon from the list, or scan the surgeon's staff card.","Chọn bác sĩ trong danh sách, hoặc quét thẻ nhân viên của bác sĩ."
@@ -12271,7 +12271,7 @@ Full patient code,Mã bệnh nhân đầy đủ
 Full patient name,Họ tên bệnh nhân đầy đủ
 Kept only when the hospital turns on Store patient names in TraceCore Settings (off by default). Stored encrypted and always shown hidden.,"Chỉ lưu khi bệnh viện bật Lưu họ tên người bệnh trong Cài đặt TraceCore (mặc định tắt). Lưu mã hóa, luôn hiển thị dạng che.",Patient
 Not a surgeon,Không phải bác sĩ phẫu thuật
-"Off by default (A-167 Q1). When on, the Patient list can keep the patient name, stored encrypted and always shown hidden; only R01/R11 can view it with a reason. Decided by the hospital and its legal team.","Mặc định tắt. Khi bật, danh mục Bệnh nhân được lưu họ tên (mã hóa, luôn che); chỉ R01/R11 xem đầy đủ khi có lý do. Bệnh viện và bộ phận pháp chế quyết định.",TraceCore Settings
+"Off by default. When on, the Patient list can keep the patient name, stored encrypted and always shown hidden; only R01/R11 can view it with a reason. Decided by the hospital and its legal team.","Mặc định tắt. Khi bật, danh mục Bệnh nhân được lưu họ tên (mã hóa, luôn che); chỉ R01/R11 xem đầy đủ khi có lý do. Bệnh viện và bộ phận pháp chế quyết định.",TraceCore Settings
 Only infection control staff can view the full patient name.,Chỉ nhân viên kiểm soát nhiễm khuẩn được xem đầy đủ họ tên bệnh nhân.
 Patient Code (hidden),Mã bệnh nhân (che),Patient
 Patient Name (hidden),Họ tên bệnh nhân (che),Patient
@@ -12293,8 +12293,8 @@ View Patient Name,Xem họ tên bệnh nhân,Audit Log
 View full patient name,Xem họ tên đầy đủ
 Year of Birth,Năm sinh,Patient
 {0} is not an active surgeon or practitioner.,{0} không phải bác sĩ / phẫu thuật viên đang làm việc.
-"Tick for doctors and surgeons chosen or scanned at T8 (A-167, FR-M9-36).","Đánh dấu bác sĩ, phẫu thuật viên để chọn hoặc quét thẻ tại T8.",Employee
-"Patient of the usage scans at T8 (A-167, FR-M9-37). The code is stored encrypted and always shown hidden.","Bệnh nhân của các lần quét sử dụng tại T8. Mã lưu mã hóa, luôn hiển thị dạng che.",Patient
+"Tick for doctors and surgeons chosen or scanned at T8.","Đánh dấu bác sĩ, phẫu thuật viên để chọn hoặc quét thẻ tại T8.",Employee
+"Patient of the usage scans at T8. The code is stored encrypted and always shown hidden.","Bệnh nhân của các lần quét sử dụng tại T8. Mã lưu mã hóa, luôn hiển thị dạng che.",Patient
 Patient Code (hidden),Mã bệnh nhân (che)
 Patient Name (hidden),Họ tên bệnh nhân (che)
 Treating Department,Khoa điều trị
@@ -13868,3 +13868,5 @@ Code,Mã,Document status
 Due soon,Sắp đến hạn
 Handed over by,Người bàn giao
 Recorded,Đã ghi nhận
+Set Type Name,Tên loại bộ,Surgical Procedure Standard Set
+Department Name,Tên khoa,Patient
