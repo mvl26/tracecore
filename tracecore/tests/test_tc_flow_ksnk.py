@@ -16,6 +16,14 @@ from tracecore.tests.js_harness import run_js
 SHELL = "public/js/tc_flow_shell.js"
 KSNK = "public/js/tc_flow_ksnk.js"
 COMPLIANCE = "public/js/tc_flow_ksnk_compliance.js"
+# FEAT-117..120: màn của 4 khu còn lại
+AREA_FILES = [
+	COMPLIANCE,
+	"public/js/tc_flow_ksnk_program.js",
+	"public/js/tc_flow_ksnk_hai.js",
+	"public/js/tc_flow_ksnk_micro.js",
+	"public/js/tc_flow_ksnk_env.js",
+]
 APP = Path(frappe.get_app_path("tracecore"))
 PAGE = APP / "ui" / "page" / "tc_flow"
 
@@ -218,8 +226,22 @@ class TestKsnkPageAssets(FrappeTestCase):
 		for slug in ("ghi-phieu", "ve-sinh-tay", "mau-phieu", "tuan-thu", "hoa-chat"):
 			self.assertIn(f'window.TcKsnkPanels["{slug}"]', source)
 
+	def test_every_work_item_has_a_panel(self):  # AC-117..120-1
+		from tracecore.ui import ksnk_work
+
+		scripts = frappe.get_hooks("page_js")["tc-flow"]
+		source = ""
+		for path in AREA_FILES:
+			self.assertIn(path, scripts)
+			self.assertGreater(scripts.index(path), scripts.index(KSNK))
+			source += (APP / path).read_text(encoding="utf-8")
+		for item in ksnk_work.ITEMS:
+			self.assertIn(f'window.TcKsnkPanels["{item["slug"]}"]', source, item["slug"])
+
 	def test_panels_call_only_existing_rpcs(self):  # AC-116-5..9: không RPC ghi mới
-		source = (APP / COMPLIANCE).read_text(encoding="utf-8") + (APP / KSNK).read_text(encoding="utf-8")
+		source = (APP / KSNK).read_text(encoding="utf-8") + "".join(
+			(APP / path).read_text(encoding="utf-8") for path in AREA_FILES
+		)
 		for method in set(re.findall(r'"(tracecore\.v1\.[a-z_]+\.[a-z_]+)"', source)):
 			module, name = method.rsplit(".", 1)
 			fn = frappe.get_attr(method)
@@ -265,7 +287,7 @@ class TestKsnkPageAssets(FrappeTestCase):
 					known.add((row[0], row[2] if len(row) > 2 else ""))
 		plain = {source for source, context in known}
 		missing = []
-		for path in (KSNK, COMPLIANCE):
+		for path in (KSNK, *AREA_FILES):
 			source = (APP / path).read_text(encoding="utf-8")
 			for match in re.finditer(
 				r'__\(\s*"((?:[^"\\]|\\.)*)"(?:\s*,\s*(?:null|\[[^\]]*\]))?(?:\s*,\s*"([^"]*)")?', source

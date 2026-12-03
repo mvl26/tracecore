@@ -159,6 +159,11 @@ page_js = {
 		# FEAT-116 (A-173): khu KSNK trên trang home — khung (Việc hôm nay, rail, phiên thẻ AUDIT) và khu Giám sát tuân thủ
 		"public/js/tc_flow_ksnk.js",
 		"public/js/tc_flow_ksnk_compliance.js",
+		# FEAT-117..120 (A-173): khu KSNK toàn viện, Giám sát NKBV, Vi sinh - Cách ly, Môi trường - Nghề nghiệp
+		"public/js/tc_flow_ksnk_program.js",
+		"public/js/tc_flow_ksnk_hai.js",
+		"public/js/tc_flow_ksnk_micro.js",
+		"public/js/tc_flow_ksnk_env.js",
 	],
 }
 

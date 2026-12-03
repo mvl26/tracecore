@@ -2481,3 +2481,23 @@ output.tcf-input {
 		grid-template-columns: 1fr;
 	}
 }
+
+/* FEAT-117..120: vạch chỉ tiêu trên thanh tỷ lệ, thanh dưới chỉ tiêu, ô lưới điểm × kỳ */
+.tck-track i {
+	position: absolute;
+	top: 0;
+	bottom: 0;
+	width: var(--tc-bw-thick);
+	background: var(--tc-text-2);
+}
+
+.tck-track span.low {
+	background: var(--tc-warn);
+}
+
+.tck-grid {
+	display: grid;
+	grid-template-columns: calc(var(--tc-sp-12) * 4) repeat(auto-fit, minmax(calc(var(--tc-sp-12) * 1.5), 1fr));
+	gap: var(--tc-sp-2);
+	align-items: center;
+}
