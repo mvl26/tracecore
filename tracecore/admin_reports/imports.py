@@ -66,16 +66,23 @@ def _validate_department(unit):
 
 
 def _write_department(unit):
+	from tracecore.core.care_units import DEPARTMENT, WARD
+
 	values = unit[0].values
+	parent = department_ref(values.get("parent_department"))
+	is_ward = 1 if values.get("is_ward") else 0  # ô trống theo mặc định của trường (0)
 	doc = frappe.get_doc(
 		{
 			"doctype": "Department",
 			"department_name": values["department_name"],
-			"parent_department": department_ref(values.get("parent_department")),
+			"parent_department": parent,
 			"company": _company(),
-			"tc_is_ward": 1 if values.get("is_ward") else 0,  # ô trống theo mặc định của trường (0)
+			"tc_is_ward": is_ward,
 		}
 	)
+	# FEAT-103: dưới một khoa dùng TraceCore phải có loại đơn vị; dòng đánh dấu Ward thành Buồng của khoa cha
+	if is_ward and parent and frappe.db.get_value("Department", parent, "tc_unit_type") == DEPARTMENT:
+		doc.tc_unit_type = WARD
 	return doc.insert().name
 
 

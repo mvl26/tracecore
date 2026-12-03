@@ -130,6 +130,9 @@ if [ "$(bench_exec frappe.is_setup_complete)" != "true" ]; then
 	echo "setup wizard completed on $SITE"
 fi
 bench_exec tracecore.setup.install.apply_system_settings > /dev/null
+# A-163 đặt OTP qua email; trình duyệt e2e hoàn tất 2FA thật bằng mã TOTP (pyotp) và site e2e không có Email Account
+# gửi đi, nên site e2e dùng phương thức OTP App (vẫn bắt 2FA, không bỏ qua)
+bench_exec tracecore.setup.devdata.use_totp_two_factor > /dev/null
 
 umask 077
 random_password() { echo "Tc-$(head -c 24 /dev/urandom | base64 | tr -dc 'A-Za-z0-9' | head -c 16)-9!"; }

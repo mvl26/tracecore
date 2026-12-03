@@ -27,6 +27,11 @@ class TestStationAuthModels(FrappeTestCase):
 			# FEAT-094 (A-138): trình độ chuyên môn để kiểm đủ điều kiện nhân sự KSNK
 			"tc_education_level",
 			"tc_health_field",
+			# FEAT-104 (A-167): bác sĩ / phẫu thuật viên chọn ở T8
+			"tc_is_practitioner",
+			"tc_practice_license_no",
+			"tc_academic_title",
+			"tc_specialty",
 		}
 		self.assertEqual(set(fields), auth | staff)
 		self.assertEqual(fields["tc_pin_reset_required"]["fieldtype"], "Check")
