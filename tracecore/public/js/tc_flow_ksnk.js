@@ -814,6 +814,9 @@ class TcKsnkArea {
 		}
 		const button = event.target.closest("[data-k]");
 		if (!button || button.disabled || !this.pane.contains(button)) return;
+		// bấm vào ô trong <form data-k>: phần tử data-k gần nhất là chính form; form chỉ chạy qua sự kiện submit,
+		// nếu không bấm vào một ô là đã lưu (vừa mở form đã báo "Còn ô bắt buộc chưa điền", chữ gõ bị mất)
+		if (button.tagName === "FORM") return;
 		this.dispatch(button.dataset.k, button);
 	}
 
