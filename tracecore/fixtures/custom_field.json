@@ -612,7 +612,7 @@
   "in_standard_filter": 1,
   "in_list_view": 1,
   "insert_after": "parent_department",
-  "description": "Department, ward or room in the department tree (A-167). A department used by TraceCore gets Hospital Department automatically."
+  "description": "Department, ward or room in the department tree. A department used by TraceCore gets Hospital Department automatically."
  },
  {
   "doctype": "Custom Field",
@@ -638,7 +638,7 @@
   "insert_after": "tc_health_field",
   "default": "0",
   "in_standard_filter": 1,
-  "description": "Tick for doctors and surgeons chosen or scanned at T8 (A-167, FR-M9-36)."
+  "description": "Tick for doctors and surgeons chosen or scanned at T8."
  },
  {
   "doctype": "Custom Field",

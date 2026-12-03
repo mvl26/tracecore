@@ -313,7 +313,7 @@
    "fieldname": "store_patient_name",
    "fieldtype": "Check",
    "label": "Store patient names",
-   "description": "Off by default (A-167 Q1). When on, the Patient list can keep the patient name, stored encrypted and always shown hidden; only R01/R11 can view it with a reason. Decided by the hospital and its legal team."
+   "description": "Off by default. When on, the Patient list can keep the patient name, stored encrypted and always shown hidden; only R01/R11 can view it with a reason. Decided by the hospital and its legal team."
   },
   {
    "fieldname": "section_laundry",

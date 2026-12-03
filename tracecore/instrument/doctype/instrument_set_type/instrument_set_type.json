@@ -88,7 +88,7 @@
    "label": "Specialty",
    "options": "Department",
    "in_standard_filter": 1,
-   "description": "Clinical specialty of this set type (A-167, FR-M1-03.11); the list of set types can be filtered by it."
+   "description": "Clinical specialty of this set type; the list of set types can be filtered by it."
   },
   {
    "fieldname": "column_break_header",

@@ -52,7 +52,7 @@ class TestStockAlertsApi(AlertCase):
 		self.assertTrue(result["ok"])
 		self.assertIn(ITEM, [row["item"] for row in result["below_minimum"]])
 		self.assertIn(self.near, [row["batch"] for row in result["expiring"]])
-		self.assertEqual(sorted(result), ["below_minimum", "expiring", "ok", "unconfigured"])
+		self.assertEqual(sorted(result), ["above_maximum", "below_minimum", "expiring", "ok", "unconfigured"])
 
 	def test_who_may_read_the_alerts(self):
 		for role in ("TC R09", "TC R02", "TC R01", "TC R06"):
