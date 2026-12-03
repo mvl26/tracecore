@@ -623,7 +623,7 @@ window.TcKsnkPanels["phoi-nhiem"] = {
 		}<span class="tck-sp"></span><button type="button" class="tcf-btn" data-k="handling"${
 			st.busy ? " disabled" : ""
 		}>${area.esc(
-			st.busy ? __("Saving...") : __("Record first aid and prophylaxis")
+			st.busy ? __("Saving...", null, "KSNK") : __("Record first aid and prophylaxis")
 		)}</button></div></div>`;
 	},
 
@@ -643,7 +643,9 @@ window.TcKsnkPanels["phoi-nhiem"] = {
 		return `<div class="tck-tasks"><div class="tck-task"><div class="tck-task-t"><b>${area.esc(
 			__("First aid")
 		)}</b><small>${area.esc(firstAid)}</small></div>${
-			d.first_aid_done ? area.dot("pass", __("Done")) : area.dot("warn", __("Not recorded"))
+			d.first_aid_done
+				? area.dot("pass", __("Done", null, "KSNK"))
+				: area.dot("warn", __("Not recorded"))
 		}</div><div class="tck-task"><div class="tck-task-t"><b>${area.esc(
 			__("Post-exposure prophylaxis")
 		)}</b><small>${area.esc(pep)}</small></div>${
@@ -775,7 +777,7 @@ window.TcKsnkPanels["phoi-nhiem"] = {
 		if (row.state === "Due Soon")
 			return area.dot("warn", __("{0} days left", [row.days_left]));
 		if (row.state === "Complete") return area.dot("pass", __("All doses"));
-		return area.dot("neutral", __("Scheduled"));
+		return area.dot("neutral", __("Scheduled", null, "KSNK"));
 	},
 
 	immHtml(area, st) {
@@ -783,10 +785,10 @@ window.TcKsnkPanels["phoi-nhiem"] = {
 		const rows = data.immunizations || [];
 		const filter = (st.form || {}).imm_state || "";
 		const states = [
-			["", __("All")],
+			["", __("All", null, "KSNK")],
 			["Overdue", __("Overdue")],
 			["Due Soon", __("Due soon")],
-			["Scheduled", __("Scheduled")],
+			["Scheduled", __("Scheduled", null, "KSNK")],
 			["Complete", __("All doses")],
 		];
 		const chips = states
@@ -1204,7 +1206,7 @@ window.TcKsnkPanels["moi-truong"] = {
 				: area.dot("pass", __("In date"));
 		const infra = TcKsnkEnv.table(
 			area,
-			[__("Item"), __("Location"), __("Last"), __("Next Due"), __("Status")],
+			[__("Item"), __("Location"), __("Last", null, "KSNK"), __("Next Due"), __("Status")],
 			(data.infrastructure || []).map((row) => [
 				esc(row.title || row.template_code || ""),
 				esc(row.area_name || row.zone || ""),
@@ -1851,10 +1853,10 @@ window.TcKsnkPanels["nuoc-thai"] = {
 				"Parameters and limits load from the permit in effect on the sampling date. Each result keeps a snapshot of the limit."
 			)
 		)}</p></div><div class="tck-bottom"><button type="button" class="tcf-btn tcf-btn-secondary" data-k="rec-close">${area.esc(
-			__("Cancel")
+			__("Cancel", null, "KSNK")
 		)}</button><span class="tck-sp"></span><button type="button" class="tcf-btn" data-k="rec-params"${
 			rec.point && !st.busy ? "" : " disabled"
-		}>${area.esc(st.busy ? __("Loading...") : __("Next"))} ›</button></div>`;
+		}>${area.esc(st.busy ? __("Loading...") : __("Next", null, "KSNK"))} ›</button></div>`;
 	},
 
 	verdict(st, index) {
@@ -1965,7 +1967,7 @@ window.TcKsnkPanels["nuoc-thai"] = {
 		)}</p><div class="tck-bottom"><button type="button" class="tcf-btn tcf-btn-secondary" data-k="rec-step" data-step="1">‹ ${area.esc(
 			__("Back")
 		)}</button><span class="tck-sp"></span><button type="button" class="tcf-btn" data-k="rec-step" data-step="3">${area.esc(
-			__("Next")
+			__("Next", null, "KSNK")
 		)} ›</button></div>`;
 	},
 
@@ -2023,7 +2025,7 @@ window.TcKsnkPanels["nuoc-thai"] = {
 			__("Save draft")
 		)}</button><span class="tck-sp"></span><button type="button" class="tcf-btn" data-k="rec-save" data-submit="1"${
 			st.busy || rec.uploading ? " disabled" : ""
-		}>${area.esc(st.busy ? __("Saving...") : __("Post round"))}</button></div>`;
+		}>${area.esc(st.busy ? __("Saving...", null, "KSNK") : __("Post round"))}</button></div>`;
 	},
 
 	exportHtml(area, st) {
@@ -2061,7 +2063,7 @@ window.TcKsnkPanels["nuoc-thai"] = {
 		)
 			.map((row) => chip("ex_point", row.point, row.point, point))
 			.join("")}</div></div><div class="tlw-field"><span>${area.esc(
-			__("Format")
+			__("Format", null, "KSNK")
 		)}</span><div class="tck-chips">${chip("ex_fmt", "xlsx", __("Excel (.xlsx)"), fmt)}${chip(
 			"ex_fmt",
 			"pdf",
@@ -2496,7 +2498,7 @@ window.TcKsnkPanels["attp"] = {
 		const rows = data.handlers || [];
 		const filter = (st.form || {}).h_state || "";
 		const states = [
-			["", __("All")],
+			["", __("All", null, "KSNK")],
 			["Overdue", __("Overdue")],
 			["Due Soon", __("Due soon")],
 			["Valid", __("Valid", null, "Food Handler Health Check")],
@@ -2568,7 +2570,7 @@ window.TcKsnkPanels["attp"] = {
 			[
 				__("Audience"),
 				__("Topic"),
-				[__("Sessions"), true],
+				[__("Sessions", null, "KSNK"), true],
 				[__("Attendees", null, "IC Education Session"), true],
 			],
 			(q.rows || []).map((row) => [

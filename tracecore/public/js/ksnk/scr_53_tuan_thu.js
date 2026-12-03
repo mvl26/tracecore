@@ -157,7 +157,7 @@ const TcKsnkScr53 = {
 			`<th scope="col" class="is-num">${esc(
 				__("Average Score")
 			)}</th><th scope="col" class="is-num">${esc(__("Critical Failed"))}</th>` +
-			`<th scope="col">${esc(__("Note"))}</th></tr></thead><tbody>${
+			`<th scope="col">${esc(__("Note", null, "KSNK"))}</th></tr></thead><tbody>${
 				body ||
 				`<tr><td colspan="8">${esc(__("No posted audit in this period."))}</td></tr>`
 			}</tbody></table>` +
@@ -324,7 +324,7 @@ const TcKsnkScr53 = {
 			`<label>${esc(
 				label
 			)}<select class="form-control" data-filter="${key}"><option value="">${esc(
-				__("All")
+				__("All", null, "KSNK")
 			)}</option>` +
 			values
 				.map(
@@ -342,7 +342,7 @@ const TcKsnkScr53 = {
 				__("Audit Type")
 			)}` +
 			`<label>${esc(
-				__("Period")
+				__("Period", null, "KSNK")
 			)}<select class="form-control" data-filter="period">${TcKsnkScr53.periodOptions(
 				TcKsnkScr53.month(filters),
 				esc

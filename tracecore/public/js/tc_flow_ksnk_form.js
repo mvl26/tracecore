@@ -420,7 +420,7 @@ class TcKsnkSheet {
 			? meta.issingle
 				? meta.label
 				: `${meta.label}: ${entry.title || entry.name}`
-			: __("New {0}", [meta.label]);
+			: __("New {0}", [meta.label], "KSNK");
 		const sections = TcKsnkFormKit.sections(meta.fields)
 			.filter((group) => TcKsnkFormKit.visible(group.depends_on, doc))
 			.map((group) => {
@@ -452,7 +452,7 @@ class TcKsnkSheet {
 		if (this.canEdit(entry) && entry.docstatus !== 1)
 			parts.push(
 				`<button type="submit" class="tcf-btn"${busy}>${area.esc(
-					entry.busy ? __("Saving...") : __("Save")
+					entry.busy ? __("Saving...", null, "KSNK") : __("Save")
 				)}</button>`
 			);
 		if (
@@ -525,7 +525,7 @@ class TcKsnkSheet {
 		if (field.fieldtype === "Password")
 			return (entry.passwords || []).includes(path) ? __("Saved (hidden)") : "—";
 		if (TcKsnkFormKit.empty(value)) return "—";
-		if (field.fieldtype === "Check") return Number(value) ? __("Yes") : __("No");
+		if (field.fieldtype === "Check") return Number(value) ? __("Yes", null, "KSNK") : __("No");
 		if (field.fieldtype === "Date") return area.day(value);
 		if (field.fieldtype === "Datetime")
 			return frappe.datetime.str_to_user
@@ -699,7 +699,7 @@ class TcKsnkSheet {
 		const create =
 			entry.perms && entry.perms.create && !area.readOnly()
 				? `<button type="button" class="tcf-btn" data-k="sf-new">+ ${area.esc(
-						__("New {0}", [meta.label])
+						__("New {0}", [meta.label], "KSNK")
 				  )}</button>`
 				: "";
 		const columns = entry.columns || [];
@@ -741,9 +741,9 @@ class TcKsnkSheet {
 			<form class="tlw-row" data-k="sf-search"><input class="tcf-input" data-sf-q="1" value="${area.esc(
 				entry.q || ""
 			)}" placeholder="${area.esc(__("Search by code or title"))}" aria-label="${area.esc(
-			__("Search")
+			__("Search", null, "KSNK")
 		)}"><button type="submit" class="tcf-btn tcf-btn-secondary">${area.esc(
-			__("Search")
+			__("Search", null, "KSNK")
 		)}</button></form>
 			${
 				rows

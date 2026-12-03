@@ -551,12 +551,14 @@ window.TcKsnkPanels["co-cau"] = {
 				? area.seg(
 						"set:has_inpatient",
 						[
-							["1", __("Yes")],
+							["1", __("Yes", null, "KSNK")],
 							["0", __("No")],
 						],
 						inpatient
 				  )
-				: `<span>${area.esc(inpatient === "1" ? __("Yes") : __("No"))}</span>`
+				: `<span>${area.esc(
+						inpatient === "1" ? __("Yes", null, "KSNK") : __("No")
+				  )}</span>`
 		)}</div>
 		<h3 class="tck-h">${area.esc(__("Edited in the settings form"))}</h3>
 		<div class="tck-tasks">${facts}</div>
@@ -567,7 +569,9 @@ window.TcKsnkPanels["co-cau"] = {
 			editable
 				? `<button type="button" class="tcf-btn" data-k="save-settings"${
 						st.busy ? " disabled" : ""
-				  }>${area.esc(st.busy ? __("Saving...") : __("Save settings"))}</button>`
+				  }>${area.esc(
+						st.busy ? __("Saving...", null, "KSNK") : __("Save settings")
+				  )}</button>`
 				: ""
 		}</div>`;
 	},
@@ -920,7 +924,7 @@ window.TcKsnkPanels["ke-hoach"] = {
 				)}</div>
 				<div class="tck-bottom"><span class="tck-sp"></span><button type="button" class="tcf-btn" data-k="save-activity"${
 					st.busy ? " disabled" : ""
-				}>${area.esc(st.busy ? __("Saving...") : __("Save"))}</button></div>`
+				}>${area.esc(st.busy ? __("Saving...", null, "KSNK") : __("Save"))}</button></div>`
 			: `${TcKsnkProgram.line(
 					area,
 					row.evidence || "—",
@@ -1815,9 +1819,9 @@ window.TcKsnkPanels["tu-danh-gia"] = {
 					.filter(Boolean)
 					.join(" · "),
 			],
-			[__("Reference"), row.source_ref],
+			[__("Reference", null, "KSNK"), row.source_ref],
 			[__("Evidence"), editable ? "" : row.evidence],
-			[__("Note"), row.note],
+			[__("Note", null, "KSNK"), row.note],
 		]
 			.filter(([, value]) => value)
 			.map(([label, value]) => TcKsnkProgram.line(area, value, label))
@@ -1845,7 +1849,7 @@ window.TcKsnkPanels["tu-danh-gia"] = {
 				)}</div>
 				<div class="tck-bottom"><span class="tck-sp"></span><button type="button" class="tcf-btn" data-k="save"${
 					st.busy ? " disabled" : ""
-				}>${area.esc(st.busy ? __("Saving...") : __("Save"))}</button></div>`
+				}>${area.esc(st.busy ? __("Saving...", null, "KSNK") : __("Save"))}</button></div>`
 			: "";
 		return `${TcKsnkProgram.back(
 			area,

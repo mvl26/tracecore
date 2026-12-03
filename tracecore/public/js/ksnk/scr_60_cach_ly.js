@@ -46,7 +46,7 @@ const TcKsnkScr60 = {
 	},
 
 	yesNo(value) {
-		return value ? __("Yes") : __("No");
+		return value ? __("Yes", null, "KSNK") : __("No");
 	},
 
 	// POST @idempotent: khóa giữ nguyên khi bấm lại cùng dữ liệu (thử lại sau lỗi mạng)
@@ -158,7 +158,7 @@ const TcKsnkScr60 = {
 			esc,
 			true
 		)}</label>
-				<label>${esc(__("Reason"))} *${self.selectHtml(
+				<label>${esc(__("Reason", null, "KSNK"))} *${self.selectHtml(
 			"reason",
 			data.reasons,
 			p.reason,
@@ -184,7 +184,9 @@ const TcKsnkScr60 = {
 				<button type="button" class="btn btn-primary" data-action="create">${esc(
 					__("Create isolation order")
 				)}</button>
-				<button type="button" class="btn btn-default" data-action="reset">${esc(__("Cancel"))}</button>
+				<button type="button" class="btn btn-default" data-action="reset">${esc(
+					__("Cancel", null, "KSNK")
+				)}</button>
 			</div>
 		</section>`;
 	},
@@ -430,7 +432,7 @@ const TcKsnkScr60 = {
 					const cancel = button.dataset.action === "cancel";
 					self.askReason(
 						cancel ? __("Cancel this isolation order") : __("End isolation"),
-						cancel ? __("Reason") : __("End Reason"),
+						cancel ? __("Reason", null, "KSNK") : __("End Reason"),
 						(reason) =>
 							self.post(
 								cancel ? TC_ISO_CANCEL : TC_ISO_CLOSE,

@@ -459,7 +459,7 @@ const TcKsnkScr66 = {
 			  `<th scope="col">${esc(__("Status"))}</th><th scope="col">${esc(
 					__("SHA-256")
 			  )}</th><th scope="col">${esc(
-					__("File")
+					__("File", null, "KSNK")
 			  )}</th></tr></thead><tbody>${rows}</tbody></table></div>`
 			: `<p class="tc-ksnk-note">${esc(__("No dossier exported yet."))}</p>`;
 		return (
@@ -582,7 +582,7 @@ const TcKsnkScr66 = {
 				__("Plan year")
 			)}<select class="form-control" data-filter="year">${yearOptions}</select></label>` +
 			`<label>${esc(
-				__("Period")
+				__("Period", null, "KSNK")
 			)}<select class="form-control" data-filter="period">${periodOptions}</select></label>` +
 			`<label>${esc(
 				__("Department")

@@ -107,7 +107,7 @@ const TcKsnkScr61 = {
 
 	actionBadge(state, esc) {
 		const map = {
-			Done: ["is-pass", __("Done")],
+			Done: ["is-pass", __("Done", null, "KSNK")],
 			Open: ["is-info", __("In progress")],
 			Overdue: ["is-fail", __("Overdue")],
 		};
@@ -134,7 +134,7 @@ const TcKsnkScr61 = {
 			case "Reported late":
 				return self.badge("is-fail", __("Reported late"), esc);
 			case "Cancelled":
-				return self.badge("is-neutral", __("Cancelled"), esc);
+				return self.badge("is-neutral", __("Cancelled", null, "KSNK"), esc);
 			default:
 				return self.badge("is-neutral", __("No deadline configured"), esc);
 		}
@@ -364,7 +364,7 @@ const TcKsnkScr61 = {
 					active && data.can_work
 						? `<button type="button" class="btn btn-link" data-action="remove-case" data-name="${esc(
 								c.row
-						  )}">${esc(__("Remove"))}</button>`
+						  )}">${esc(__("Remove", null, "KSNK"))}</button>`
 						: ""
 				}</td></tr>`
 			)
@@ -407,8 +407,8 @@ const TcKsnkScr61 = {
 			)
 			.join("");
 		const table = `<table class="tc-ksnk-table"><thead><tr><th>${esc(
-			__("Action")
-		)}</th><th>${esc(__("Responsible"))}</th><th>${esc(__("Due"))}</th><th>${esc(
+			__("Action", null, "KSNK")
+		)}</th><th>${esc(__("Responsible", null, "KSNK"))}</th><th>${esc(__("Due"))}</th><th>${esc(
 			__("Status")
 		)}</th><th>${esc(__("Incident"))}</th></tr></thead><tbody>${
 			rows ||
@@ -610,11 +610,13 @@ const TcKsnkScr61 = {
 			.join("");
 		const table = `<table class="tc-ksnk-table"><thead><tr><th>${esc(
 			__("Code")
-		)}</th><th>${esc(__("Patient Code"))}</th><th>${esc(__("Disease"))}</th><th>${esc(
-			__("Group")
-		)}</th><th>${esc(__("Department"))}</th><th>${esc(__("Diagnosed On"))}</th><th>${esc(
-			__("Due By")
-		)}</th><th>${esc(__("Status"))}</th><th></th></tr></thead><tbody>${
+		)}</th><th>${esc(__("Patient Code"))}</th><th>${esc(
+			__("Disease", null, "KSNK")
+		)}</th><th>${esc(__("Group"))}</th><th>${esc(__("Department"))}</th><th>${esc(
+			__("Diagnosed On")
+		)}</th><th>${esc(__("Due By"))}</th><th>${esc(
+			__("Status")
+		)}</th><th></th></tr></thead><tbody>${
 			rows || `<tr><td colspan="9" class="tc-ksnk-state">${esc(__("No report."))}</td></tr>`
 		}</tbody></table>`;
 		const diseases = (data.diseases || [])
@@ -638,7 +640,7 @@ const TcKsnkScr61 = {
 				__("Patient Code")
 			)} *<input type="text" class="form-control" data-field="patient_code" autocomplete="off" maxlength="64"></label>
 			<label>${esc(
-				__("Disease")
+				__("Disease", null, "KSNK")
 			)} *<select class="form-control" data-field="disease"><option value="">${esc(
 			__("— Choose —")
 		)}</option>${diseases}</select></label>
@@ -773,7 +775,14 @@ const TcKsnkScr61 = {
 		);
 		on('[data-action="dismiss"]', (event) =>
 			self.prompt(
-				[{ fieldname: "reason", fieldtype: "Small Text", label: __("Reason"), reqd: 1 }],
+				[
+					{
+						fieldname: "reason",
+						fieldtype: "Small Text",
+						label: __("Reason", null, "KSNK"),
+						reqd: 1,
+					},
+				],
 				__("Mark as reviewed (no investigation)"),
 				(v) =>
 					self.act(
@@ -843,7 +852,14 @@ const TcKsnkScr61 = {
 		);
 		on('[data-action="remove-case"]', (event) =>
 			self.prompt(
-				[{ fieldname: "reason", fieldtype: "Small Text", label: __("Reason"), reqd: 1 }],
+				[
+					{
+						fieldname: "reason",
+						fieldtype: "Small Text",
+						label: __("Reason", null, "KSNK"),
+						reqd: 1,
+					},
+				],
 				__("Remove case from the outbreak"),
 				(v) =>
 					self.act(
@@ -861,17 +877,22 @@ const TcKsnkScr61 = {
 					{
 						fieldname: "description",
 						fieldtype: "Small Text",
-						label: __("Action"),
+						label: __("Action", null, "KSNK"),
 						reqd: 1,
 					},
 					{
 						fieldname: "responsible",
 						fieldtype: "Link",
 						options: "User",
-						label: __("Responsible"),
+						label: __("Responsible", null, "KSNK"),
 						reqd: 1,
 					},
-					{ fieldname: "due_date", fieldtype: "Date", label: __("Due Date"), reqd: 1 },
+					{
+						fieldname: "due_date",
+						fieldtype: "Date",
+						label: __("Due Date", null, "KSNK"),
+						reqd: 1,
+					},
 				],
 				__("Add control action"),
 				(v) =>
@@ -912,7 +933,12 @@ const TcKsnkScr61 = {
 		on('[data-action="end"]', () => {
 			const open = ((data.current && data.current.incidents) || []).filter((i) => !i.closed);
 			const fields = [
-				{ fieldname: "summary", fieldtype: "Text", label: __("Summary"), reqd: 1 },
+				{
+					fieldname: "summary",
+					fieldtype: "Text",
+					label: __("Summary", null, "KSNK"),
+					reqd: 1,
+				},
 				{ fieldname: "end_date", fieldtype: "Date", label: __("End Date"), reqd: 1 },
 				{
 					fieldname: "external_report_ref",
@@ -947,7 +973,14 @@ const TcKsnkScr61 = {
 		});
 		on('[data-action="cancel-outbreak"]', () =>
 			self.prompt(
-				[{ fieldname: "reason", fieldtype: "Small Text", label: __("Reason"), reqd: 1 }],
+				[
+					{
+						fieldname: "reason",
+						fieldtype: "Small Text",
+						label: __("Reason", null, "KSNK"),
+						reqd: 1,
+					},
+				],
 				__("Cancel this outbreak investigation"),
 				(v) =>
 					self.act(
@@ -988,7 +1021,14 @@ const TcKsnkScr61 = {
 		);
 		on('[data-action="cancel-report"]', (event) =>
 			self.prompt(
-				[{ fieldname: "reason", fieldtype: "Small Text", label: __("Reason"), reqd: 1 }],
+				[
+					{
+						fieldname: "reason",
+						fieldtype: "Small Text",
+						label: __("Reason", null, "KSNK"),
+						reqd: 1,
+					},
+				],
 				__("Cancel this report"),
 				(v) =>
 					self.act(
