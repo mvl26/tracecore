@@ -84,9 +84,9 @@ const TcKsnkProgram = {
 	linkLine(area, href, title, small, badge = "") {
 		return `<a class="tck-rowbtn" href="${area.esc(
 			href
-		)}" target="_blank" rel="noopener"><span class="tck-task-t"><b>${area.esc(title)}</b>${
+		)}"><span class="tck-task-t"><b>${area.esc(title)}</b>${
 			small ? `<small>${area.esc(small)}</small>` : ""
-		}</span>${badge}<span aria-hidden="true">↗</span></a>`;
+		}</span>${badge}<span aria-hidden="true">›</span></a>`;
 	},
 
 	// thanh tỷ lệ: rate (0..100), mark = vạch chỉ tiêu, low = dưới chỉ tiêu
@@ -795,9 +795,7 @@ window.TcKsnkPanels["ke-hoach"] = {
 					__("Amendment waiting for approval")
 			  )}: <a class="tck-link" href="/app/ic-annual-plan/${encodeURIComponent(
 					plan.pending_amendment
-			  )}" target="_blank" rel="noopener"><span class="tcf-mono">${area.esc(
-					plan.pending_amendment
-			  )}</span> ↗</a></p>`
+			  )}"><span class="tcf-mono">${area.esc(plan.pending_amendment)}</span> ›</a></p>`
 			: "";
 		const indicators = (plan.indicators || [])
 			.map((row) => {
@@ -1227,20 +1225,16 @@ window.TcKsnkPanels["ke-hoach"] = {
 	async amend(area, st) {
 		const plan = st.data && st.data.plan;
 		if (!plan) return;
-		// mở tab trước khi chờ RPC để trình duyệt không chặn cửa sổ bật lên
-		const tab = window.open("", "_blank");
 		st.busy = true;
 		st.notice = null;
 		area.refresh();
 		const outcome = await area.desk(TCK_PLAN.amend, { name: plan.name }, true);
 		if (!outcome.ok) {
-			if (tab) tab.close();
 			TcKsnkProgram.failed(st, outcome);
 			return area.refresh();
 		}
 		st.busy = false;
 		const href = `/app/ic-annual-plan/${encodeURIComponent(outcome.data.name)}`;
-		if (tab) tab.location.href = href;
 		await this.load(area, st);
 		st.notice = {
 			tone: "pass",
@@ -1248,7 +1242,7 @@ window.TcKsnkPanels["ke-hoach"] = {
 				outcome.data.name,
 			]),
 		};
-		area.refresh();
+		area.openDesk(href);
 	},
 };
 

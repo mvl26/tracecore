@@ -22,6 +22,8 @@
 > **Amendment A-172 (2026-12-02):** khu Chất thải y tế trên Page `tc-flow` cho R07 (thẻ vai trò, rail ba bước + Theo dõi túi bị giữ / chờ chứng từ CTNH, thẻ giao nhận, việc đang chờ; thân là màn trạm chất thải hiện có; RPC chỉ đọc `tracecore.v1.waste_board.today`) → **FEAT-115** (module Waste + UI, ngoài sprint), FR-M9-47, SCR-82.
 
 > **Amendment A-173 (2026-12-02):** phần thao tác KSNK toàn viện chuyển sang trang home thành năm khu trên Page `tc-flow` (Việc hôm nay, mục làm việc, màn phẳng riêng; RPC chỉ đọc `tracecore.v1.ksnk.areas`), Page `tc-ksnk` chỉ xem → **FEAT-116..121** (UI, ngoài sprint, làm lần lượt), FR-M9-48, SCR-83, SCR-84.
+
+> **Amendment A-174 (2026-12-03):** khu KSNK trên trang home không còn mở form / danh sách / báo cáo Desk: form, danh sách và báo cáo riêng trong khu, ghi qua RPC form chung `tracecore.v1.ksnk_form.*`; nội dung khu trải hết chiều rộng → **FEAT-122** (UI + RPC, ngoài sprint), FR-M9-48.5.
 > Thuật ngữ kỹ thuật giữ tiếng Anh (DocType, RPC, hook, Page, PWA…); nội dung tiếng Việt.
 
 ## 1. Overview
@@ -459,8 +461,21 @@ Mỗi FEAT một nhánh `feat/FEAT-NNN-<slug>`, TDD, merge `--no-ff` vào develo
 #### Acceptance criteria FEAT-117..121 [A-173] (EARS)
 
 - AC-117..120-1: Mỗi mục của khu giữ đủ chức năng, quyền và quy tắc của màn SCR tương ứng (SCR-47, 48, 49, 56, 57, 58, 59, 60, 61, 62, 64, 65, 66 phần tự đánh giá và gói hồ sơ, 67), dựng lại theo mẫu duyệt như AC-116-2, AC-116-3, AC-116-10; mã người bệnh luôn che, xem đầy đủ chỉ R01/R11 có lý do + Audit Log.
-- AC-117..120-2 [bổ sung 03/12/2026, người dùng duyệt demo v2 5 khu `docs/design-refs/A-173/demo-ksnk-v2-5khu.html`]: mỗi khu theo khuôn AC-116-11 (tab trên cùng, Hôm nay, mỗi màn một việc, việc ít làm ở Thiết lập); màn tạo/sửa chưa có RPC ghi thì mở form Desk hiện có trong tab mới (giữ chức năng, không thêm RPC ghi).
+- AC-117..120-2 [bổ sung 03/12/2026, người dùng duyệt demo v2 5 khu `docs/design-refs/A-173/demo-ksnk-v2-5khu.html`]: mỗi khu theo khuôn AC-116-11 (tab trên cùng, Hôm nay, mỗi màn một việc, việc ít làm ở Thiết lập); màn tạo/sửa chưa có RPC ghi riêng thì mở form riêng ngay trong khu theo FEAT-122 [sửa theo A-174, 03/12/2026; trước đó mở form Desk trong tab mới].
 - AC-121-1: Page `tc-ksnk` không còn nút ghi; mọi số liệu, danh sách, bộ lọc và xuất báo cáo giữ nguyên; mỗi màn có nút "Làm việc ở trang home" mở `/app/tracecore/home?ksnk=<khu>&item=<mục>`.
+
+### FEAT-122 Form riêng trong khu KSNK [A-174]
+
+Thay mọi chỗ năm khu KSNK (FEAT-116..120) mở form / danh sách / báo cáo Desk bằng màn riêng trong khu. Registry `tracecore/ui/ksnk_forms.py` (DocType được mở, `write` = được ghi); RPC `tracecore/v1/ksnk_form.py`: `meta` (GET, cấu trúc form theo DocPerm và permlevel), `get` (GET, chứng từ không kèm giá trị Password), `list_rows` (GET), `save` (POST, @idempotent, `action` = save / submit / cancel, savepoint, lỗi validate trả `ok: false` có lý do). Engine `public/js/tc_flow_ksnk_form.js` (`TcKsnkSheet`): khung `TcKsnkArea` chặn mọi liên kết `/app/…` trong khu và mở form / danh sách / báo cáo (query report chạy `frappe.desk.query_report.run`, tải Excel bằng `export_query`); gợi ý ô Link bằng `frappe.desk.search.search_link`; file đính kèm tải lên `upload_file` (private). `.tcf-ksnk-body` bỏ `max-width`. FR-M9-48.5. Cỡ M.
+
+#### Acceptance criteria FEAT-122 [A-174] (EARS)
+
+- AC-122-1: Khi người dùng bấm một nút / liên kết tới `/app/<doctype>/new`, `/app/<doctype>/<mã>`, `/app/<doctype>` hoặc `/app/query-report/<tên>` trong năm khu, hệ thống phải mở màn tương ứng ngay trong khu (không tab mới, không trang Desk), có nút Quay lại về màn mục; mọi DocType mà file khu trỏ tới đều có trong `ksnk_forms.FORMS`. Tải file (xuất ZIP, mẫu nhập, in QR) và trang trạm giữ nguyên.
+- AC-122-2: Form hiện trường theo DocType: nhóm theo Section Break, dấu * cho ô bắt buộc, `depends_on` / `mandatory_depends_on` / `read_only_depends_on`, bảng con thêm / xóa dòng, ô Link có gợi ý, ô ngày giờ; trường ngoài permlevel của người dùng chỉ xem hoặc ẩn. Ô bắt buộc trống thì lỗi chặn inline trước khi gửi.
+- AC-122-3: Lưu / Lưu và ghi sổ / Hủy chứng từ gọi `tracecore.v1.ksnk_form.save` (@idempotent, `client_ts`); quyền theo DocPerm thật (R13 chỉ xem); lỗi validate của DocType hiện inline theo thứ tự kết quả → lý do → hành động; ghi sổ và hủy có bước xác nhận.
+- AC-122-4: Trường Password (mã người bệnh) không bao giờ có giá trị trong phản hồi `get`; ô nhập để trống khi lưu thì giữ mã cũ (NFR-PRIV-01).
+- AC-122-5: Danh sách trong khu: 50 bản mới sửa nhất, tìm theo mã / tiêu đề, cột `in_list_view`, trạng thái chữ, nút Tạo mới khi có quyền; báo cáo có bộ lọc theo định nghĩa của report, bảng (tối đa 300 dòng) và nút Tải Excel.
+- AC-122-6: Nội dung khu KSNK trải hết chiều rộng khung ở 1366 px và 1920 px như khu đồ vải, chất thải; chỉ token `--tc-*`, chuỗi qua `__()` có bản dịch `vi.csv`.
 
 ### Đợt A-167 — Đáp ứng hồ sơ thầu "Phần số 2" (SRS v1.13) [A-167]
 

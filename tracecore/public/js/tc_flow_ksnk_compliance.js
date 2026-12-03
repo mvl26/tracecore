@@ -1242,7 +1242,7 @@ window.TcKsnkPanels["tuan-thu"] = {
 			__("Only posted audits count.")
 		)}</p></div><div class="tck-chips">${chips}<a class="tcf-btn tcf-btn-secondary" href="/app/query-report/${encodeURIComponent(
 			TCK_COMPLIANCE_REPORT
-		)}" target="_blank" rel="noopener">${area.esc(__("Export Excel"))}</a></div></div>
+		)}">${area.esc(__("Export Excel"))}</a></div></div>
 		<div class="tck-kpi3">
 			<div class="tck-kpi"><b>${area.esc(TcFlowKsnk.percent(cards.pass_rate))}</b><span>${area.esc(
 			__("hospital pass rate ({0}/{1} audits)", [cards.passed || 0, cards.scored || 0])
@@ -2116,7 +2116,7 @@ window.TcKsnkPanels["hoa-chat"] = {
 						data.summary || {}
 				  )}<div class="tlw-actions"><a class="tcf-btn tcf-btn-secondary" href="${area.esc(
 						data.report
-				  )}" target="_blank" rel="noopener">${area.esc(__("Export Excel"))}</a></div>`;
+				  )}">${area.esc(__("Export Excel"))}</a></div>`;
 		return `<div class="tck-headrow"><div><h2 class="tck-h2">${area.esc(
 			__("Chemicals and outsourcing")
 		)}</h2></div><div class="tck-chips">${tabs}</div></div>${area.msgHtml(st.notice)}${body}`;

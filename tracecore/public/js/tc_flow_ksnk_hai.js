@@ -2883,7 +2883,7 @@ window.TcKsnkPanels["bao-cao-nkbv"] = {
 			return;
 		}
 		if (action === "alert-open") {
-			window.location.assign(
+			area.openDesk(
 				`${TcFlowKsnk.path("micro", "o-dich")}&alert=${encodeURIComponent(
 					el.dataset.name
 				)}`
