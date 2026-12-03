@@ -41,3 +41,25 @@ class TestKsnkImplicitSubmit(FrappeTestCase):
 		self.assertEqual(got["calls"].count("sf-save"), 1)  # chỉ lần bấm nút Lưu
 		# ô tìm kiếm danh sách vẫn tìm khi nhấn Enter
 		self.assertIn("sf-search", got["calls"])
+
+
+CLICK = """
+const calls = [];
+const area = { pane: { contains: () => true }, dispatch: (k) => calls.push(k), openDesk: () => false };
+const form = { tagName: "FORM", dataset: { k: "sf-save" }, disabled: false };
+const button = { tagName: "BUTTON", dataset: { k: "sf-back" }, disabled: false };
+const click = (hit) =>
+	TcKsnkArea.prototype.onClick.call(area, {
+		target: { closest: (sel) => (sel === "a[href]" ? null : hit) },
+		preventDefault() {},
+	});
+click(form); // bấm vào một ô nằm trong form: phần tử data-k gần nhất là chính form
+click(button);
+emit(calls);
+"""
+
+
+class TestKsnkClickInsideForm(FrappeTestCase):
+	def test_clicking_a_field_does_not_dispatch_the_form_action(self):
+		got = run_js(self, [SHELL, KSNK], [["TcFlow"], ["TcKsnkArea"]], CLICK)
+		self.assertEqual(got, ["sf-back"])
