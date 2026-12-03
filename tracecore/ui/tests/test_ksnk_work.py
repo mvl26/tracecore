@@ -33,7 +33,7 @@ class TestKsnkWorkRegistry(IsolatedTestCase):
 
 	def test_rare_items_go_to_the_setup_tab_and_every_item_has_a_hint(self):  # demo v2
 		setup = [item["slug"] for item in ksnk_work.ITEMS if item.get("setup")]
-		self.assertEqual(setup, ["mau-phieu", "hoa-chat"])
+		self.assertEqual(setup, ["mau-phieu", "hoa-chat", "tu-danh-gia", "ho-so", "mau-so"])
 		for item in ksnk_work.ITEMS:
 			self.assertTrue(item.get("hint"), item["slug"])
 			self.assertTrue(item.get("setup") or item.get("tab"), item["slug"])
@@ -93,6 +93,25 @@ class TestKsnkWorkAreas(IsolatedTestCase):
 		result = ksnk_work.areas(self.users["R13"])
 		self.assertEqual(_items(result, "compliance"), ["tuan-thu", "mau-phieu", "hoa-chat"])
 		self.assertTrue(result["read_only"])
+
+	def test_head_of_ic_has_all_five_areas_in_order(self):  # FEAT-117..120
+		result = ksnk_work.areas(self.users["R01"])
+		self.assertEqual(
+			[row["key"] for row in result["areas"]], ["program", "compliance", "hai", "micro", "env"]
+		)
+		self.assertEqual(_items(result, "program"), ["co-cau", "ke-hoach", "dao-tao", "tu-danh-gia", "ho-so"])
+		self.assertEqual(_items(result, "hai"), ["ca-nkbv", "nkvm", "bao-cao-nkbv", "mau-so"])
+		self.assertEqual(_items(result, "micro"), ["vi-sinh", "cach-ly", "o-dich"])
+		self.assertEqual(_items(result, "env"), ["phoi-nhiem", "moi-truong", "nuoc-thai", "attp"])
+
+	def test_board_member_gets_report_screens_but_not_case_work(self):  # vai trò theo màn SCR
+		result = ksnk_work.areas(self.users["R13"])
+		self.assertEqual(_items(result, "program"), ["co-cau", "ke-hoach", "dao-tao", "tu-danh-gia"])
+		self.assertEqual(_items(result, "hai"), ["bao-cao-nkbv"])
+
+	def test_cssd_supervisor_sees_environment_and_wastewater(self):
+		result = ksnk_work.areas(self.users["R02"])
+		self.assertEqual(_items(result, "env"), ["moi-truong", "nuoc-thai"])
 
 	def test_cssd_staff_has_no_area(self):
 		self.assertEqual(

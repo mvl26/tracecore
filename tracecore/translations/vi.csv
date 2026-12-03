@@ -13136,3 +13136,673 @@ Superseded,Đã thay thế,Audit Template
 Cancelled,Đã hủy,Audit Template
 "Answer questions",Chấm điểm
 "Show {0} more",Xem thêm {0}
+The server refused the request.,Máy chủ từ chối yêu cầu.
+"Check the data or your permissions, then try again.",Kiểm tra dữ liệu hoặc quyền của bạn rồi thử lại.
+Planned beds {0} · {1},Giường kế hoạch {0} · {1}
+Structure criteria {0} · version {1} · effective from {2},Bộ tiêu chí cơ cấu {0} · phiên bản {1} · hiệu lực từ {2}
+IC structure,Cơ cấu KSNK
+Required components under Circular 16/2018. Open a line that is missing to complete it.,Thành phần bắt buộc theo Thông tư 16/2018. Bấm dòng còn thiếu để bổ sung.
+components sufficient,thành phần đủ
+departments with a full IC network,khoa có đủ mạng lưới viên KSNK
+committee term,nhiệm kỳ Hội đồng
+no committee in force,chưa có Hội đồng hiệu lực
+Doctors: {0} · Nurses / midwives / technicians: {1},Bác sĩ: {0} · Điều dưỡng / hộ sinh / KTV: {1}
+{0} departments are missing network members.,{0} khoa còn thiếu mạng lưới viên.
+Every department has its network members.,Mọi khoa đã có đủ mạng lưới viên.
+Submit committee composition {0},Ghi sổ thành phần Hội đồng {0}
+Open draft {0},Mở bản nháp {0}
+Committee composition needs attention,Thành phần Hội đồng cần xem lại
+Decision {0} · valid {1} – {2} · {3} members,Quyết định {0} · hiệu lực {1} – {2} · {3} thành viên
+No member recorded.,Chưa ghi thành viên nào.
+A recorded committee is changed by Cancel and Amend on the form; a new term is a new committee.,Hội đồng đã ghi sổ thì sửa bằng Hủy rồi Sửa đổi trên form; nhiệm kỳ mới thì lập Hội đồng mới.
+Not qualified,Chưa đạt
+Open program settings,Mở cài đặt chương trình
+Head of the facility,Người đứng đầu cơ sở
+Infection control department,Khoa KSNK
+Rounding of surveillance staff,Cách làm tròn số giám sát viên
+Document review cycle,Chu kỳ rà soát văn bản
+{0} months,{0} tháng
+Planned beds and facility level decide how many surveillance staff and which components are required.,Số giường kế hoạch và tuyến chuyên môn quyết định số giám sát viên và các thành phần bắt buộc.
+Edited in the settings form,Sửa trên form cài đặt
+Open settings form,Mở form cài đặt
+Planned beds required,Cần nhập số giường kế hoạch
+The number of planned beds is empty or not a number.,Số giường kế hoạch đang trống hoặc không phải số.
+"Enter the planned beds (0 or more), then save.",Nhập số giường kế hoạch (từ 0 trở lên) rồi lưu.
+Beds per surveillance officer not valid,Số giường cho mỗi giám sát viên không hợp lệ
+The number of beds per surveillance officer must be 1 or more.,Số giường cho mỗi giám sát viên phải từ 1 trở lên.
+"Correct the number, then save.",Sửa lại số rồi lưu.
+Committee {0} recorded with warnings,"Đã ghi sổ Hội đồng {0}, còn cảnh báo"
+The warning is kept in the Audit Log; add the missing members later.,Cảnh báo được lưu trong nhật ký; bổ sung thành viên còn thiếu sau.
+No plan for this year yet.,Năm này chưa có kế hoạch.
+Approved on {0} by {1},Đã duyệt ngày {0} bởi {1}
+Internal document register ({0} due for review),Sổ văn bản nội bộ ({0} đến hạn rà soát)
+Committee meetings ({0} open conclusions),Họp Hội đồng ({0} kết luận còn mở)
+Year-end summary,Tổng kết năm
+Responsible: {0},Phụ trách: {0}
+due {0},hạn {0}
+no evidence yet,chưa có minh chứng
+Plan {0} is waiting for your approval,Kế hoạch {0} đang chờ bạn duyệt
+Approving records the plan; later changes go through an amendment.,Duyệt sẽ ghi sổ kế hoạch; thay đổi sau đó phải lập bản sửa đổi.
+activities completed,hoạt động đã hoàn thành
+activities overdue,hoạt động quá hạn
+documents due for review,văn bản đến hạn rà soát
+Indicator values are provisional until the period is locked.,Giá trị chỉ số là tạm tính cho đến khi khóa kỳ.
+Activities to update,Hoạt động cần cập nhật
+Every activity of this plan is completed.,Mọi hoạt động của kế hoạch đã hoàn thành.
+Completed activities ({0}),Hoạt động đã hoàn thành ({0})
+Open plan,Mở kế hoạch
+Update progress,Cập nhật tiến độ
+"Minutes, attendance list, report number...","Biên bản, danh sách tham dự, số báo cáo..."
+Only the responsible person or R01 updates this activity.,Chỉ người phụ trách hoặc R01 cập nhật hoạt động này.
+review by {0},rà soát trước {0}
+Open document list,Mở danh sách văn bản
+Latest meeting {0} · {1},Cuộc họp gần nhất {0} · {1}
+No conclusion recorded in this meeting.,Cuộc họp này chưa ghi kết luận.
+Open meeting minutes,Mở biên bản họp
+Year-end summary {0},Tổng kết năm {0}
+"Activities, budget and indicators of plan {0} against their targets.","Hoạt động, kinh phí và chỉ số của kế hoạch {0} so với chỉ tiêu."
+planned budget,kinh phí kế hoạch
+indicators meeting the target,chỉ số đạt chỉ tiêu
+Print year-end summary,In tổng kết năm
+Status required,Cần chọn trạng thái
+No progress status was chosen.,Chưa chọn trạng thái tiến độ.
+"Choose Planned, In Progress or Completed, then save.","Chọn Kế hoạch, Đang làm hoặc Hoàn thành rồi lưu."
+Progress saved,Đã lưu tiến độ
+Plan {0} approved,Đã duyệt kế hoạch {0}
+"Amendment {0} created; edit it on the form, then send it for approval",Đã tạo bản sửa đổi {0}; sửa trên form rồi trình duyệt
+All trained,Đã đào tạo đủ
+Filter by department,Lọc theo khoa
+IC training {0},Đào tạo KSNK {0}
+Share of staff trained by department · the vertical mark is the target {0} %,Tỷ lệ nhân viên đã đào tạo theo khoa · vạch đứng là chỉ tiêu {0} %
+Share of staff trained by department,Tỷ lệ nhân viên đã đào tạo theo khoa
+staff trained in basic infection control ({0}/{1}),nhân viên đã đào tạo KSNK cơ bản ({0}/{1})
+"full-time staff, committee and network trained ({0}/{1})","chuyên trách, Hội đồng và mạng lưới đã đào tạo ({0}/{1})"
+trainees not trained before the start date,sinh viên chưa đào tạo trước ngày bắt đầu
+Core staff not yet trained ({0}),Nhân sự nòng cốt chưa đạt ({0})
+Student interns ({0} not trained before start),Sinh viên thực tập ({0} chưa đào tạo trước khi bắt đầu)
+Quality improvement ({0} projects),Cải tiến chất lượng ({0} dự án)
+starts {0},bắt đầu {0}
+no IC training yet,chưa đào tạo KSNK
+Open trainee list,Mở danh sách sinh viên
+score {0},điểm {0}
+items changed,mục thay đổi
+Open quality self-assessment form,Mở phiếu tự đánh giá chất lượng
+{0}: reminder sent to {1} people,{0}: đã nhắc {1} người
+{0} people have no user account and were not reminded.,{0} người chưa có tài khoản nên chưa được nhắc.
+Not prepared,Chưa lập
+Submit the self-assessment {0}?,Nộp tự đánh giá năm {0}?
+{0} criteria are not assessed or need R01 confirmation. A submitted self-assessment is locked.,{0} tiêu chí chưa đánh giá hoặc cần R01 xác nhận. Tự đánh giá đã nộp sẽ bị khóa.
+A submitted self-assessment is locked.,Tự đánh giá đã nộp sẽ bị khóa.
+Self-assessment Decision 38/QD-BYT — {0},Tự đánh giá theo QĐ 38/QĐ-BYT — {0}
+"2025–2030 criteria: automatic rows read the data, manual rows are assessed here.","Tiêu chí 2025–2030: dòng tự động lấy từ số liệu, dòng nhập tay đánh giá tại đây."
+criteria met,tiêu chí đạt
+criteria not met,tiêu chí không đạt
+not assessed or waiting for R01 confirmation,chưa đánh giá hoặc chờ R01 xác nhận
+Only R01 assesses manual criteria and submits the self-assessment.,Chỉ R01 đánh giá tiêu chí nhập tay và nộp tự đánh giá.
+You can view the self-assessment; only R01 changes it.,Bạn được xem tự đánh giá; chỉ R01 được sửa.
+Reference,Tham chiếu
+"Document number, minutes, report...","Số văn bản, biên bản, báo cáo..."
+Automatic rows refreshed,Đã làm mới dòng tự động
+Self-assessment prepared,Đã lập tự đánh giá
+Self-assessment submitted,Đã nộp tự đánh giá
+No assessment was chosen for this criterion.,Chưa chọn kết quả đánh giá cho tiêu chí này.
+"Choose an assessment, then save.",Chọn kết quả đánh giá rồi lưu.
+Criterion saved,Đã lưu tiêu chí
+Sections ({0} of {1} chosen),Các phần (đã chọn {0}/{1})
+Creating...,Đang tạo...
+Latest dossiers,Gói hồ sơ gần đây
+A dossier is being prepared; press Refresh to see when it is ready.,Đang chuẩn bị gói hồ sơ; bấm Làm mới để xem khi xong.
+Months required,Cần chọn tháng
+The from month or the to month is empty.,Chưa chọn tháng bắt đầu hoặc tháng kết thúc.
+"Choose both months, then create the dossier.",Chọn đủ hai tháng rồi tạo gói.
+Month range not valid,Khoảng tháng không hợp lệ
+Choose a from month before or equal to the to month.,Chọn tháng bắt đầu trước hoặc bằng tháng kết thúc.
+No section chosen,Chưa chọn phần nào
+The dossier has no section to export.,Gói hồ sơ không có phần nào để xuất.
+"Choose at least one section, then create the dossier.",Chọn ít nhất một phần rồi tạo gói.
+Dossier {0} is being prepared; press Refresh to download it when it is completed,Đang chuẩn bị gói hồ sơ {0}; bấm Làm mới để tải khi hoàn thành
+Shown only on this screen; the view is recorded in the audit log.,Chỉ hiện trên màn này; lần xem được ghi vào nhật ký.
+R01 and R11 only; the reason is recorded in the audit log.,Chỉ R01 và R11; lý do được ghi vào nhật ký.
+Show the code,Xem mã
+No reason was given for viewing the full patient code.,Chưa nhập lý do xem mã người bệnh đầy đủ.
+"Enter why you need the full code, then choose Show the code.","Nhập lý do cần xem mã đầy đủ, rồi bấm Xem mã."
+"already in the system, will be updated","đã có, sẽ được cập nhật"
+Column,Cột
+Only the first 50 errors are shown.,Chỉ hiện 50 lỗi đầu tiên.
+Import {0} is still running,Lô nhập {0} đang chạy
+More than 200 rows are saved in the background.,File trên 200 dòng được lưu ở chế độ nền.
+Check again,Kiểm lại
+Excel template (no mapping profile),File mẫu Excel (không dùng hồ sơ ánh xạ)
+File,Tệp
+Download the template file,Tải file mẫu
+Choose another file,Chọn file khác
+"Import {0}: {1} saved, {2} updated, {3} already existed, {4} errors.","Lô nhập {0}: lưu {1}, cập nhật {2}, đã có {3}, lỗi {4}."
+Import {0} failed,Lô nhập {0} không thành công
+The server could not save the rows.,Máy chủ không lưu được các dòng.
+"Check the file, then import it again.","Kiểm tra file, rồi nhập lại."
+Import {0} is running in the background; check again in a moment.,Lô nhập {0} đang chạy nền; lát nữa kiểm lại.
+All,Tất cả
+onset {0},khởi phát {0}
+The patient code is always masked.,Mã người bệnh luôn được che.
+waiting for a decision,chờ xác định
+confirmed,đã xác định
+excluded,đã loại trừ
+"Filter: reporting period, department","Lọc: kỳ báo cáo, khoa"
+Reporting period,Kỳ báo cáo
+All periods,Mọi kỳ
+Lock period {0},Khóa kỳ {0}
+Case information,Thông tin ca
+Time check,Kiểm thời gian
+inserted {0},đặt ngày {0}
+{0} device days,{0} ngày thiết bị
+Birth year · Sex,Năm sinh · Giới
+Admitted at,Vào viện lúc
+Onset date,Ngày khởi phát
+Infection site,Vị trí nhiễm khuẩn
+Case definition (version used),Định nghĩa ca (phiên bản áp dụng)
+Related isolates,Chủng vi sinh liên quan
+View case definition criteria,Xem tiêu chí định nghĩa ca
+Open the case form,Mở phiếu ca
+Onset at least {0} hours after admission,Khởi phát sau vào viện ít nhất {0} giờ
+Device in place at least {0} days before onset,Đặt thiết bị ít nhất {0} ngày trước khởi phát
+Time check not applicable,Không áp dụng kiểm thời gian
+Thresholds of the case definition,Ngưỡng thời gian của định nghĩa ca
+This case definition has no time threshold.,Định nghĩa ca này không có ngưỡng thời gian.
+Device days of the episode,Số ngày thiết bị của đợt
+Reporting period {0} is locked,Kỳ báo cáo {0} đã khóa
+The case cannot be changed until R01 unlocks the period.,Không sửa được ca cho đến khi R01 mở khóa kỳ.
+Confirmed by {0} on {1},{0} xác định lúc {1}
+Exclusion reason,Lý do loại trừ
+Current status,Trạng thái hiện tại
+The reporting period is locked.,Kỳ báo cáo đã khóa.
+The case has already been decided.,Ca đã được quyết định.
+Only R11 and R01 can confirm or exclude a case.,Chỉ R11 và R01 được xác định hoặc loại trừ ca.
+Exclude case {0},Loại trừ ca {0}
+The reason is kept with the case and in the audit log.,Lý do được lưu cùng ca và trong nhật ký.
+Exclusion reason (required),Lý do loại trừ (bắt buộc)
+Confirm exclusion,Xác nhận loại trừ
+Your decision,Quyết định của bạn
+"Read the case definition criteria on the Desk form, then decide.","Đọc tiêu chí định nghĩa ca trên Desk, rồi quyết định."
+Exception reason (required: the time check is not met),Lý do ngoại lệ (bắt buộc: chưa đạt kiểm thời gian)
+Confirm HAI case,Xác định ca NKBV
+Exclude…,Loại trừ…
+No isolate linked to this case yet.,Ca chưa gắn chủng vi sinh nào.
+Linked isolates,Chủng đã gắn
+Isolates of the same patient,Chủng của cùng người bệnh
+Previous step,Bước trước
+Next: time check,Tiếp: kiểm thời gian
+Next: decision,Tiếp: quyết định
+Next: link isolate,Tiếp: gắn chủng
+Link isolate {0},Gắn chủng {0}
+Choose an isolate,Chọn một chủng
+Locked by {0} on {1},{0} khóa lúc {1}
+Indicators saved for the month,Đã lưu chỉ số của tháng
+Lock period {0}?,Khóa kỳ {0}?
+Census and cases of the month can no longer change; the month's indicators are calculated and saved.,Mẫu số và ca của tháng sẽ không sửa được nữa; chỉ số của tháng được tính và lưu.
+Confirm lock,Xác nhận khóa
+Unlock period {0},Mở khóa kỳ {0}
+The reason is recorded in the audit log; locking again recalculates the indicators.,Lý do được ghi vào nhật ký; khóa lại sẽ tính lại chỉ số.
+Confirm unlock,Xác nhận mở khóa
+Unlock…,Mở khóa…
+Lock a month when its census and cases are final; only R01 locks and unlocks.,Khóa tháng khi mẫu số và ca đã chốt; chỉ R01 khóa và mở khóa.
+Only R01 locks and unlocks reporting periods.,Chỉ R01 khóa và mở khóa kỳ báo cáo.
+Exclusion reason required,Cần lý do loại trừ
+No reason was given for excluding the case.,Chưa nhập lý do loại trừ ca.
+"Enter why the case is excluded, then confirm.","Nhập lý do loại trừ ca, rồi xác nhận."
+Exception reason required,Cần lý do ngoại lệ
+The time check of the case definition is not met.,Ca chưa đạt kiểm thời gian theo định nghĩa ca.
+"Enter why the case is confirmed anyway, or exclude the case.","Nhập lý do vẫn xác định ca, hoặc loại trừ ca."
+Case {0} excluded; the reason is in the audit log,Đã loại trừ ca {0}; lý do đã ghi vào nhật ký
+Case {0} confirmed,Đã xác định ca {0}
+Isolate {0} linked to case {1},Đã gắn chủng {0} vào ca {1}
+No reason was given for unlocking the period.,Chưa nhập lý do mở khóa kỳ.
+"Enter why the period is unlocked, then confirm.","Nhập lý do mở khóa kỳ, rồi xác nhận."
+Period {0} locked; the indicators of the month are saved,Đã khóa kỳ {0}; đã lưu chỉ số của tháng
+Period {0} unlocked; the reason is in the audit log,Đã mở khóa kỳ {0}; lý do đã ghi vào nhật ký
+surgery {0},mổ ngày {0}
+NNIS {0},NNIS {0}
+Register a surgery,Đăng ký ca mổ
+SSI follow-up after discharge,Theo dõi NKVM sau ra viện
+Tap a surgery that is due to record the result of the follow-up.,Bấm một ca mổ đến hạn để ghi kết quả theo dõi.
+follow-ups due today,lần theo dõi đến hạn hôm nay
+surgeries under surveillance,ca mổ đang giám sát
+"SSI rate, month {0}","tỷ lệ NKVM, tháng {0}"
+prophylaxis on time,KSDP đúng thời điểm
+Due now,Đến hạn
+Recent surgeries under surveillance ({0}),Ca mổ giám sát gần đây ({0})
+This follow-up is no longer open.,Lần theo dõi này không còn mở.
+Result of the follow-up,Kết quả theo dõi
+Note,Ghi chú
+"For example: wound dry, no fever","Ví dụ: vết mổ khô, không sốt"
+"After saving, create the suspected HAI case on the next screen.","Sau khi lưu, tạo ca NKBV nghi ngờ ở màn kế tiếp."
+Save result,Lưu kết quả
+Choose a result first,Chọn kết quả trước
+Create suspected HAI case,Tạo ca NKBV nghi ngờ
+Case definition,Định nghĩa ca
+"Patient code, birth year, sex and department are copied from the surgery; R11 or R01 then confirms the case under HAI cases.","Mã người bệnh, năm sinh, giới và khoa chép từ ca mổ; sau đó R11 hoặc R01 xác định ca ở mục Ca NKBV."
+This surgery was not found.,Không tìm thấy ca mổ này.
+done {0},đã làm {0}
+not done yet,chưa làm
+The follow-up schedule is created when the discharge date is entered.,Lịch theo dõi được tạo khi nhập ngày ra viện.
+Edit surgery,Sửa ca mổ
+Open the form,Mở phiếu
+The reporting period of this surgery is locked,Kỳ báo cáo của ca mổ này đã khóa
+Only the discharge date and the follow-ups can change.,Chỉ sửa được ngày ra viện và các lần theo dõi.
+NNIS index not calculated,Chưa tính được chỉ số NNIS
+"ASA score, wound class or duration is missing.","Thiếu điểm ASA, loại vết mổ hoặc thời gian mổ."
+Edit the surgery and complete them.,Sửa ca mổ và nhập đủ các mục này.
+NNIS index,Chỉ số NNIS
+ASA score,Điểm ASA
+Wound class,Loại vết mổ
+Duration,Thời gian mổ
+Discharge date,Ngày ra viện
+HAI case,Ca NKBV
+Created from this surgery,Tạo từ ca mổ này
+Edit surgery {0},Sửa ca mổ {0}
+Register a surgery under surveillance,Đăng ký ca mổ giám sát
+"NNIS index, surveillance window and prophylaxis timing are calculated when saved.","Chỉ số NNIS, cửa sổ giám sát và thời điểm KSDP được tính khi lưu."
+Patient,Người bệnh
+Patient code (required),Mã người bệnh (bắt buộc)
+Birth year,Năm sinh
+Department (required),Khoa (bắt buộc)
+Procedure group (required),Nhóm phẫu thuật (bắt buộc)
+Surgery date (required),Ngày mổ (bắt buộc)
+Antibiotic prophylaxis,Kháng sinh dự phòng
+Prophylaxis given,Có dùng KSDP
+Minutes before incision,Số phút trước rạch da
+Import surgery list,Nhập danh sách mổ
+Surgery lists from HIS come in only as files through a column mapping profile.,Danh sách mổ từ HIS chỉ nhập bằng file qua hồ sơ ánh xạ cột.
+Result required,Cần chọn kết quả
+No result was chosen for the follow-up.,Chưa chọn kết quả theo dõi.
+"Choose Negative, SSI suspected or Unreachable, then save.","Chọn Âm tính, Nghi ngờ NKVM hoặc Không liên lạc được, rồi lưu."
+Date required,Cần nhập ngày
+The date of the follow-up is empty.,Chưa nhập ngày theo dõi.
+"Enter the day the follow-up was done, then save.","Nhập ngày đã theo dõi, rồi lưu."
+Result saved: SSI suspected,Đã lưu kết quả: nghi ngờ NKVM
+Create the suspected HAI case now so that it is confirmed under HAI cases.,Tạo ngay ca NKBV nghi ngờ để xác định ở mục Ca NKBV.
+Result saved for {0}: {1},Đã lưu kết quả cho {0}: {1}
+Case definition and onset date required,Cần định nghĩa ca và ngày khởi phát
+The case has no case definition or no onset date.,Ca chưa có định nghĩa ca hoặc ngày khởi phát.
+"Choose the case definition and enter the onset date, then create the case.","Chọn định nghĩa ca và nhập ngày khởi phát, rồi tạo ca."
+Suspected HAI case {0} created,Đã tạo ca NKBV nghi ngờ {0}
+Confirm or exclude it under HAI cases.,Xác định hoặc loại trừ ca ở mục Ca NKBV.
+Surveillance of {0} closed: {1},Đã đóng giám sát {0}: {1}
+Procedure group,Nhóm phẫu thuật
+Surgery date,Ngày mổ
+Required fields missing,Thiếu mục bắt buộc
+{0} empty.,{0} còn trống.
+"Fill them in, then save the surgery.","Nhập đủ, rồi lưu ca mổ."
+Surgery {0} saved,Đã lưu ca mổ {0}
+No cluster alert threshold is configured,Chưa cài ngưỡng cảnh báo cụm ca
+No cluster of cases can be detected until thresholds are set.,Chưa phát hiện được cụm ca cho đến khi cài ngưỡng.
+Mark as reviewed…,Đánh dấu đã xem xét…
+Why no investigation is needed (required),Lý do không cần điều tra (bắt buộc)
+{0} cases,{0} ca
+Day {0} · {1} patients surveyed · {2} with HAI,Ngày {0} · {1} người bệnh được khảo sát · {2} có NKBV
+No survey recorded yet,Chưa có đợt điều tra nào
+HAI report: month {0},Báo cáo NKBV tháng {0}
+"Rates per 1,000 patient days or device days; only confirmed cases count.",Tỷ suất trên 1.000 ngày nằm viện hoặc ngày thiết bị; chỉ tính ca đã xác định.
+Period,Kỳ
+HAI rate by department (‰),Tỷ suất NKBV theo khoa (‰)
+"Details: table by department, SSI by NNIS risk index","Chi tiết: bảng theo khoa, NKVM theo chỉ số nguy cơ NNIS"
+{0}/{1} surgeries,{0}/{1} ca mổ
+SSI by procedure group and NNIS risk index,NKVM theo nhóm phẫu thuật và chỉ số nguy cơ NNIS
+SSI cases,Ca NKVM
+SSI rate,Tỷ lệ NKVM
+HAI report,Báo cáo NKBV
+The survey data could not be read.,Không đọc được số liệu điều tra.
+No approved point prevalence survey template is in effect on this day.,Ngày này không có mẫu điều tra cắt ngang đã duyệt đang hiệu lực.
+Approve the template under compliance audit templates before recording.,Duyệt mẫu ở mục Mẫu phiếu giám sát trước khi ghi.
+Day {0}. Prevalence = patients with HAI / patients surveyed.,Ngày {0}. Tỷ lệ hiện mắc = người bệnh có NKBV / người bệnh được khảo sát.
+patients surveyed,người bệnh được khảo sát
+with HAI ({0} patients),có NKBV ({0} người bệnh)
+receiving antibiotics,đang dùng kháng sinh
+Prevalence by department,Tỷ lệ hiện mắc theo khoa
+{0}/{1} patients,{0}/{1} người bệnh
+Table by department,Bảng theo khoa
+"Each patient is recorded by an encrypted patient code, never by name.","Mỗi người bệnh ghi bằng mã người bệnh đã mã hóa, không ghi họ tên."
+Record a patient — day {0},Ghi người bệnh — ngày {0}
+Which department?,Khoa nào?
+No department.,Không có khoa.
+"Patients with an open device episode, not yet surveyed","Người bệnh có đợt thiết bị đang đặt, chưa khảo sát"
+Or enter the patient code (no name),Hoặc nhập mã người bệnh (không ghi họ tên)
+Healthcare-associated infection?,Có nhiễm khuẩn bệnh viện?
+Receiving antibiotics?,Đang dùng kháng sinh?
+Change patient,Đổi người bệnh
+Save patient,Lưu người bệnh
+No patient was chosen and no patient code was entered.,Chưa chọn người bệnh và chưa nhập mã người bệnh.
+"Choose a patient with a device episode, or enter the patient code.","Chọn người bệnh có đợt thiết bị, hoặc nhập mã người bệnh."
+No reason was given for not opening an outbreak investigation.,Chưa nhập lý do không mở điều tra ổ dịch.
+"Enter why no investigation is needed, then confirm.","Nhập lý do không cần điều tra, rồi xác nhận."
+Cluster alert {0} marked as reviewed; the reason is in the audit log,Đã đánh dấu xem xét cảnh báo cụm ca {0}; lý do đã ghi vào nhật ký
+Answer required,Cần trả lời
+The question about healthcare-associated infection has no answer.,Câu hỏi có nhiễm khuẩn bệnh viện chưa được trả lời.
+"Choose Yes or No, then save the patient.","Chọn Có hoặc Không, rồi lưu người bệnh."
+Patient {0} recorded for day {1},Đã ghi người bệnh {0} cho ngày {1}
+Choose the next patient of the department.,Chọn người bệnh tiếp theo của khoa.
+Other ways,Cách khác
+Department portal: enter by hand,Cổng khoa: nhập tay
+Daily census list,Danh sách mẫu số ngày
+Device episodes,Đợt thiết bị
+Departments enter the daily census and open or close device episodes on the department portal; the file import is for data exported from HIS.,Khoa nhập mẫu số ngày và mở / đóng đợt thiết bị trên cổng khoa; nhập file dùng cho số liệu xuất từ HIS.
+Patient-day census,Mẫu số ngày nằm viện
+"Import the daily census of the wards: choose the file, check each row, then save.","Nhập mẫu số ngày của các khoa: chọn file, kiểm từng dòng, rồi lưu."
+"Check the data, then try again.",Kiểm tra lại dữ liệu rồi thử lại.
+Hide,Ẩn
+Show,Hiện
+Reason for viewing the full patient code,Lý do xem mã người bệnh đầy đủ
+View full patient code…,Xem mã người bệnh đầy đủ…
+Viewing the full patient code needs a reason; it is written to the audit log.,Xem mã người bệnh đầy đủ phải có lý do; lý do được ghi vào nhật ký.
+"Type the reason, then choose Show.",Nhập lý do rồi bấm Hiện.
+Microbiology and multidrug resistance,Vi sinh và đa kháng
+Statistics use only the first isolate of each patient and organism in the quarter.,Thống kê chỉ dùng chủng phân lập lần đầu của mỗi người bệnh và mỗi vi khuẩn trong quý.
+New multidrug-resistant isolates — action needed,Chủng đa kháng mới — cần xử lý
+no isolation order yet,chưa có lệnh cách ly
+Not handled,Chưa xử lý
+Open isolate,Mở chủng phân lập
+Import WHONET / CSV file,Nhập file WHONET / CSV
+Choose the file → check each row → save.,Chọn file → kiểm từng dòng → lưu.
+Enter one result by hand,Nhập tay một kết quả
+Fill in → review with the multidrug-resistant label → confirm.,Điền → xem lại có nhãn đa kháng → xác nhận.
+Repeat isolate,Chủng lặp lại
+Isolates in the last 7 days,Chủng phân lập 7 ngày qua
+"Antibiogram table: S, I, R and isolates tested","Bảng kháng sinh đồ: S, I, R và số chủng làm kháng sinh đồ"
+Antibiogram {0} · resistance rate (R),Kháng sinh đồ {0} · tỷ lệ kháng (R)
+Multidrug resistance rules,Quy tắc đa kháng
+A mapping profile tells which file column is which field.,Hồ sơ ánh xạ cho biết cột nào trong file là trường nào.
+"Create the profile, then come back to import.",Tạo hồ sơ ánh xạ rồi quay lại nhập file.
+"duplicates (lab sample ID, organism) — skipped","dòng trùng (mã mẫu xét nghiệm, vi khuẩn) — bỏ qua"
+Fill in the result,Điền kết quả
+Review,Xem lại
+No antibiotic result,Chưa có kết quả kháng sinh
+"Multidrug-resistant label from the approved rules: {0}. On saving, infection control, the department and its network members are notified.","Nhãn đa kháng theo quy tắc đã duyệt: {0}. Khi lưu, hệ thống báo cho KSNK, khoa và mạng lưới viên KSNK của khoa."
+Add antibiotic,Thêm kháng sinh
+Result not complete,Kết quả chưa đủ
+Not filled in: {0}.,Chưa điền: {0}.
+"Fill in the fields marked *, then check again.",Điền các ô có dấu * rồi kiểm tra lại.
+Multidrug resistant: {0}. Create the isolation order from the card below.,Đa kháng: {0}. Lập lệnh cách ly từ thẻ bên dưới.
+Isolate not filled in,Chưa điền sẵn được chủng
+Isolate {0} could not be read for the isolation order.,Không đọc được chủng {0} để lập lệnh cách ly.
+Enter the patient code instead.,Hãy nhập mã người bệnh.
+patients in isolation,người bệnh đang cách ly
+multidrug-resistant isolates (7 days) without an isolation order,chủng đa kháng (7 ngày) chưa có lệnh cách ly
+clinical departments with an isolation room meeting the standard,khoa lâm sàng có phòng cách ly đạt chuẩn
+Patients in isolation in the hospital.,Người bệnh đang cách ly trong viện.
+MDRO: {0},Đa kháng: {0}
+room {0},phòng {0}
+bedside isolation,cách ly tại giường
+"For example: three negative cultures, patient discharged","Ví dụ: ba lần cấy âm tính, người bệnh ra viện"
+Only infection control ends an isolation for a multidrug-resistant organism.,Chỉ khoa KSNK kết thúc cách ly do vi khuẩn đa kháng.
+Use only for an order entered by mistake.,Chỉ dùng cho lệnh nhập nhầm.
+Confirm cancel,Xác nhận hủy
+Cancel entry (entered by mistake)…,Hủy (nhập nhầm)…
+Patient code entered,Đã nhập mã người bệnh
+Patient / isolate,Người bệnh / chủng
+From isolate {0},Từ chủng {0}
+Enter another patient code,Nhập mã người bệnh khác
+Next,Tiếp
+Start time empty = now.,Để trống thời điểm bắt đầu = bây giờ.
+own hand-wash sink,bồn rửa tay riêng
+anteroom,phòng đệm
+negative pressure,áp lực âm
+Does not meet standard,Chưa đạt chuẩn
+Isolate at the patient's bed.,Cách ly tại giường người bệnh.
+This department has no isolation room.,Khoa này chưa có phòng cách ly.
+{0} beds,{0} giường
+in use ({0}/{1}),đang dùng ({0}/{1})
+room free,phòng trống
+checked {0},kiểm tra {0}
+clinical departments with at least 1 isolation room meeting the standard ({0}),khoa lâm sàng có ít nhất 1 phòng cách ly đạt chuẩn ({0})
+Departments without a room meeting the standard,Khoa chưa có phòng cách ly đạt chuẩn
+An isolation order needs the department and the patient code.,Lệnh cách ly cần khoa và mã người bệnh.
+Choose the department and enter the patient code (not the patient name).,Chọn khoa và nhập mã người bệnh (không nhập họ tên).
+The precaution type and the reason for isolation are required.,Bắt buộc chọn loại phòng ngừa và lý do cách ly.
+"Choose the precaution type and the reason, then continue.",Chọn loại phòng ngừa và lý do rồi tiếp tục.
+No reason was given for ending the isolation.,Chưa nhập lý do kết thúc cách ly.
+No reason was given for cancelling the order.,Chưa nhập lý do hủy lệnh.
+"Type the reason, then confirm again.",Nhập lý do rồi xác nhận lại.
+Isolation {0} ended.,Đã kết thúc cách ly {0}.
+Isolation order {0} cancelled.,Đã hủy lệnh cách ly {0}.
+Contact,Tiếp xúc,Isolation Order
+Male,Nam
+Female,Nữ
+Cancelled,Đã hủy
+Outbreaks and notifications,Ổ dịch và khai báo
+Outbreaks,Ổ dịch
+Summary figures only.,Chỉ số liệu tổng hợp.
+outbreaks under investigation or control,ổ dịch đang điều tra hoặc đang kiểm soát
+cases in open outbreaks,ca trong các ổ dịch đang mở
+notifiable cases overdue for reporting,ca bệnh phải khai báo đã quá hạn báo
+since {0},từ {0}
+Cluster alert thresholds,Ngưỡng cảnh báo cụm ca
+Set the thresholds in Cluster alert thresholds.,Thiết lập ngưỡng ở mục Ngưỡng cảnh báo cụm ca.
+Cluster alerts,Cảnh báo cụm ca
+{0} cases in {1} days,{0} ca trong {1} ngày
+Threshold {0} cases / {1} days,Ngưỡng {0} ca / {1} ngày
+Why no investigation is needed,Lý do không cần điều tra
+Open outbreaks,Ổ dịch đang mở
+No open outbreak.,Không có ổ dịch đang mở.
+Ended outbreaks ({0}),Ổ dịch đã kết thúc ({0})
+diagnosed {0},chẩn đoán {0}
+report by {0},hạn báo {0}
+Ask the head of infection control to open the investigation.,Đề nghị trưởng khoa KSNK mở điều tra.
+From cluster alert {0} · {1},Từ cảnh báo cụm ca {0} · {1}
+✓ confirmed · ? suspected · × excluded — one mark = one case. Onset date axis {0} – {1}.,✓ xác định · ? nghi ngờ · × loại trừ — mỗi ký hiệu = một ca. Trục ngày khởi phát {0} – {1}.
+Reason for removing the case,Lý do bỏ ca
+Remove,Bỏ
+Remove…,Bỏ…
+External report: {0},Báo cáo gửi ngoài: {0}
+"Opened by {0}, {1}","Mở bởi {0}, {1}"
+Detected by: {0},Phát hiện qua: {0}
+Cases ({0}),Ca ({0})
+Link cases from HAI surveillance / microbiology,Gắn ca từ giám sát NKBV / vi sinh
+Linked incidents,Sự cố đã gắn
+Cancel entry…,Hủy (nhập nhầm)…
+Link cases,Gắn ca
+Link,Gắn
+"Cases and isolates of the outbreak departments from 60 days before the start, not linked yet.","Ca NKBV và chủng của các khoa liên quan từ 60 ngày trước ngày bắt đầu, chưa gắn vào ổ dịch."
+Add case,Thêm ca
+Action,Biện pháp
+Responsible,Người phụ trách
+Due Date,Hạn
+User ID (email),Tài khoản người dùng (email)
+The action is added to the outbreak's incident (CAPA) and followed there.,Biện pháp được thêm vào sự cố (CAPA) của ổ dịch và theo dõi tại đó.
+Add action,Thêm biện pháp
+Incident CAPA code,Mã sự cố (CAPA)
+Find in the incident list,Tìm trong danh sách sự cố
+Link incident,Gắn sự cố
+Summary,Tổng kết
+Use only for an investigation opened by mistake.,Chỉ dùng cho ổ dịch mở nhầm.
+Disease,Bệnh
+group {0},nhóm {0}
+Print report form,In phiếu khai báo
+Not complete,Chưa đủ thông tin
+"Fill in the fields marked *, then try again.",Điền các ô có dấu * rồi thử lại.
+No reason was given for not opening an investigation.,Chưa nhập lý do không mở điều tra.
+"Type why no investigation is needed, then confirm.",Nhập lý do không cần điều tra rồi xác nhận.
+Alert {0} marked as reviewed; the reason is in the audit log.,Đã đánh dấu đã xem cảnh báo {0}; lý do đã ghi vào nhật ký.
+Outbreak investigation {0} opened.,Đã mở điều tra ổ dịch {0}.
+{0} linked to the outbreak.,Đã gắn {0} vào ổ dịch.
+Case added to the outbreak.,Đã thêm ca vào ổ dịch.
+No reason was given for removing the case.,Chưa nhập lý do bỏ ca.
+"Type the reason, then remove again.",Nhập lý do rồi bấm Bỏ lại.
+Case removed from the outbreak; the reason is in the audit log.,Đã bỏ ca khỏi ổ dịch; lý do đã ghi vào nhật ký.
+Control action added.,Đã thêm biện pháp kiểm soát.
+Incident {0} linked.,Đã gắn sự cố {0}.
+Outbreak marked as controlled.,Đã chuyển ổ dịch sang Đã kiểm soát.
+Outbreak {0} ended.,Đã kết thúc ổ dịch {0}.
+Outbreak investigation {0} cancelled.,Đã hủy điều tra ổ dịch {0}.
+Notifiable case {0} recorded.,Đã ghi ca phải khai báo {0}.
+Report {0} recorded as reported.,Đã ghi khai báo {0} là đã báo cáo.
+Report {0} cancelled.,Đã hủy khai báo {0}.
+"Type the reason in the box on the card, then confirm.",Nhập lý do vào ô trên thẻ rồi bấm Xác nhận.
+exposures in {0},ca phơi nhiễm năm {0}
+reported or treated late,báo hoặc xử trí trễ hạn
+being followed up,đang theo dõi
+staff with all required vaccines,nhân viên đủ mũi tiêm bắt buộc
+Occupational exposure,Phơi nhiễm nghề nghiệp
+Totals only; records without names.,Chỉ số liệu tổng hợp; không hiện tên.
+reported after {0},báo sau {0}
+Tap a record to see its handling and follow-up steps.,Bấm một hồ sơ để xem xử trí và các bước theo dõi.
+"Vaccines, doses and next due dates","Vắc xin, mũi tiêm và hạn mũi tiếp"
+First aid,Sơ cứu
+Post-exposure prophylaxis,Dự phòng sau phơi nhiễm
+The record is kept and marked cancelled; the reason is in the audit log.,Hồ sơ được giữ lại và đánh dấu đã hủy; lý do ghi vào nhật ký.
+Why is this record cancelled?,Vì sao hủy hồ sơ này?
+Open in Desk,Mở trên Desk
+First aid and prophylaxis,Sơ cứu và dự phòng
+after {0},sau {0}
+Decided,Đã quyết định
+Edit first aid and prophylaxis,Sửa sơ cứu và dự phòng
+No follow-up template,Chưa có mẫu theo dõi
+Done {0},Đã làm {0}
+Date done,Ngày thực hiện
+Due {0},Hạn {0}
+View the full source patient code,Xem đầy đủ mã người bệnh nguồn
+"The full code is shown here only, not saved; the view is written to the audit log.","Mã đầy đủ chỉ hiện tại đây, không lưu; lần xem được ghi vào nhật ký."
+"Record details: time, activity, source patient","Chi tiết hồ sơ: thời gian, thao tác, người bệnh nguồn"
+Scheduled,Đã lên lịch
+{0} of staff have all required vaccines.,{0} nhân viên đủ mũi tiêm bắt buộc.
+dose {0}/{1},mũi {0}/{1}
+next due {0},hạn tiếp {0}
+First aid is not ticked and no prophylaxis decision is chosen.,Chưa đánh dấu sơ cứu và chưa chọn quyết định dự phòng.
+"Tick first aid or choose the prophylaxis decision, then record.",Đánh dấu sơ cứu hoặc chọn quyết định dự phòng rồi ghi lại.
+First aid and prophylaxis recorded for {0},Đã ghi sơ cứu và dự phòng cho {0}
+Step marked done on {0},Đã đánh dấu bước làm xong ngày {0}
+No reason was given for cancelling the record.,Chưa nhập lý do hủy hồ sơ.
+Record {0} cancelled; the reason is in the audit log,Đã hủy hồ sơ {0}; lý do ghi vào nhật ký
+Environmental hygiene {0},Vệ sinh môi trường {0}
+Totals only.,Chỉ số liệu tổng hợp.
+high-risk surfaces passed ({0}/{1}),bề mặt nguy cơ cao đạt ({0}/{1})
+environmental samples failed,mẫu môi trường không đạt
+samples behind plan,mẫu trễ kế hoạch
+{0}/{1} audits,{0}/{1} phiếu
+Failed samples — your decision is needed,Mẫu không đạt — cần anh/chị quyết định
+Result {0} {1} · limit {2},Kết quả {0} {1} · giới hạn {2}
+Resample {0} passed; the zone flag was cleared.,Mẫu lấy lại {0} đạt; đã gỡ cờ khu vực.
+The zone stays flagged until a resample passes.,Khu vực giữ cờ đến khi mẫu lấy lại đạt.
+No NC needed…,Không cần NC…
+Test results — month {0},Kết quả xét nghiệm — tháng {0}
+Last,Lần gần nhất
+No sample behind plan.,Không có mẫu trễ kế hoạch.
+"Cleaning zones: {0} zones, {1} short of audits","Khu vực vệ sinh: {0} khu vực, {1} khu vực thiếu phiếu"
+"Infrastructure inspections: {0} due within 7 days, {1} overdue","Kiểm tra hạ tầng: {0} đến hạn trong 7 ngày, {1} quá hạn"
+Environmental limits in effect: {0},Giới hạn môi trường đang hiệu lực: {0}
+Sampling plans: {0},Kế hoạch lấy mẫu: {0}
+Samples behind plan: {0},Mẫu trễ kế hoạch: {0}
+Non-conformance {0} opened for sample {1},Đã mở NC {0} cho mẫu {1}
+No non-conformance for sample {0}; the reason is in the audit log,Không mở NC cho mẫu {0}; lý do ghi vào nhật ký
+periods monitored on time ({0}/{1}),kỳ quan trắc đúng hạn ({0}/{1})
+periods overdue,kỳ quá hạn
+points exceeded – awaiting re-monitoring,điểm vượt chuẩn – chờ quan trắc lại
+days left in the current period,ngày còn lại của kỳ hiện tại
+Medical wastewater {0},Nước thải y tế {0}
+{0} periodic monitoring points,{0} điểm quan trắc định kỳ
+Round {0} failed,Đợt {0} không đạt
+"Exceeded: {0}. The point is flagged as exceeded – awaiting re-monitoring; R01, R11 and the responsible person were notified.","Vượt: {0}. Điểm được gắn cờ vượt chuẩn – chờ quan trắc lại; đã báo R01, R11 và người phụ trách."
+Round {0} sampled {1},Đợt {0} lấy mẫu {1}
+exceeded: {0},vượt: {0}
+A non-conformance is suggested.,Đề xuất mở NC.
+"Each cell is one monitoring period; the status always has text, not only colour.","Mỗi ô là một kỳ quan trắc; trạng thái luôn có chữ, không chỉ bằng màu."
+valid until {0},hiệu lực đến {0}
+Declare the permit,Khai báo giấy phép
+NC {0},NC {0}
+Values by parameter of the latest rounds,Giá trị theo thông số của các đợt gần nhất
+Monitoring laboratories,Đơn vị quan trắc
+An expired laboratory cannot be chosen for samples taken after its expiry date.,Đơn vị quan trắc hết hạn không chọn được cho mẫu lấy sau ngày hết hạn.
+Point and date,Điểm và ngày
+Enter parameters,Nhập thông số
+Laboratory and report,Đơn vị quan trắc và phiếu kết quả
+Monitoring point,Điểm quan trắc
+"The round will fail: the point is flagged, people are notified and a non-conformance is suggested.","Đợt sẽ không đạt: điểm bị gắn cờ, hệ thống báo người liên quan và đề xuất mở NC."
+The round passes.,Đợt đạt.
+period {0},kỳ {0}
+The permit has no periodic parameter for this point.,Giấy phép không có thông số định kỳ cho điểm này.
+"Type values with a decimal comma, for example 12,5.","Nhập số với dấu phẩy thập phân, ví dụ 12,5."
+File attached,Đã đính kèm file
+Required to post; a draft can be saved without it.,Bắt buộc khi ghi sổ; lưu nháp thì chưa cần.
+Format,Định dạng
+Excel (.xlsx),Excel (.xlsx)
+Non-conformance {0} opened for round {1},Đã mở NC {0} cho đợt {1}
+No non-conformance for round {0}; the reason is in the audit log,Không mở NC cho đợt {0}; lý do ghi vào nhật ký
+Laboratory and report number required,Cần đơn vị quan trắc và số phiếu kết quả
+The round has no monitoring unit or no result report number.,Đợt chưa có đơn vị quan trắc hoặc số phiếu kết quả.
+"Choose the monitoring unit and type the report number, then post.","Chọn đơn vị quan trắc, nhập số phiếu rồi ghi sổ."
+Result report file required,Cần file phiếu kết quả
+A round is posted only with the result report file attached.,Chỉ ghi sổ được đợt khi đã đính kèm file phiếu kết quả.
+"Attach the result report (PDF or image), then post the round.",Đính kèm phiếu kết quả (PDF hoặc ảnh) rồi ghi sổ đợt.
+Round {0} posted: {1},Đã ghi sổ đợt {0}: {1}
+Draft round {0} saved,Đã lưu nháp đợt {0}
+Permit draft {0} is ready to edit,Bản nháp giấy phép {0} đã sẵn sàng để sửa
+"Edit the draft in the permit form, then post it to approve; the current version stays in effect until then.",Sửa bản nháp trên form giấy phép rồi ghi sổ để duyệt; đến lúc đó phiên bản hiện hành vẫn hiệu lực.
+food handlers overdue for a health check,người chế biến quá hạn khám sức khỏe
+food poisoning events to decide,sự cố ngộ độc chờ quyết định
+education sessions in {0} · {1} attendees,buổi truyền thông {0} · {1} người dự
+Food safety and communication,An toàn thực phẩm và truyền thông
+No investigation needed…,Không cần điều tra…
+{0} · {1} people · {2},{0} · {1} người · {2}
+Suspected food poisoning on {0},Nghi ngộ độc thực phẩm ngày {0}
+suspected food: {0},thực phẩm nghi ngờ: {0}
+Reason for not opening an outbreak investigation,Lý do không mở điều tra ổ dịch
+Suspected food poisoning — your decision is needed,Nghi ngộ độc thực phẩm — cần anh/chị quyết định
+last check {0},khám gần nhất {0}
+Sessions,Số buổi
+Sessions this quarter ({0}),Các buổi trong quý ({0})
+Withdraw {0},Thu hồi {0}
+Why is the document withdrawn?,Vì sao thu hồi tài liệu?
+Withdraw…,Thu hồi…
+"Kitchen audits and food samples: {0} audits failed, {1} samples failed","Giám sát bếp ăn và mẫu thực phẩm: {0} phiếu không đạt, {1} mẫu không đạt"
+Print window blocked,Cửa sổ in bị chặn
+The browser blocked the new window for printing.,Trình duyệt đã chặn cửa sổ mới để in.
+"Allow pop-ups for this site, then choose Print QR again.",Cho phép cửa sổ bật lên với trang này rồi bấm In QR lại.
+No non-conformance for event {0}; the reason is in the audit log,Không mở NC cho sự cố {0}; lý do ghi vào nhật ký
+No outbreak investigation for event {0}; the reason is in the audit log,Không điều tra ổ dịch cho sự cố {0}; lý do ghi vào nhật ký
+Document {0} withdrawn,Đã thu hồi tài liệu {0}
+Non-conformance {0} opened for event {1},Đã mở NC {0} cho sự cố {1}
+Document {0} issued; its QR code is active,Đã ban hành tài liệu {0}; mã QR đã hoạt động
+Pass,Đạt,Wastewater period
+Exceeded,Vượt,Wastewater period
+Missing,Thiếu,Wastewater period
+Due,Đến hạn,Wastewater period
+Overdue,Quá hạn,Wastewater period
+Not yet due,Chưa tới,Wastewater period
+Automatic,Tự động,Wastewater period
+No permit,Chưa có giấy phép,Wastewater period
+Cancel,Hủy
+Yes,Có
+Download,Tải xuống
+IC training,Đào tạo KSNK
+Dossier for an inspection team,Gói hồ sơ cho đoàn kiểm tra
+Environmental hygiene,Vệ sinh môi trường
+"Council, network by department, surveillance staff.","Hội đồng, mạng lưới theo khoa, nhân sự giám sát."
+"Activities, targets, documents, council meetings.","Hoạt động, chỉ tiêu, văn bản, họp Hội đồng."
+"Share trained by department, trainees, improvement.","Tỷ lệ đã đào tạo theo khoa, sinh viên, cải tiến."
+"2025–2030 criteria: automatic and manual rows, submit the self-assessment.","Tiêu chí 2025–2030: dòng tự động và nhập tay, nộp tự đánh giá."
+"Build a package by month, download the ZIP with its SHA-256 code.","Tạo gói theo tháng, tải ZIP kèm mã SHA-256."
+"Read the case definition, check the criteria, decide.","Đọc định nghĩa ca, kiểm tiêu chí, quyết định."
+"Call patients due after surgery, record the result.","Gọi người bệnh đến hạn sau mổ, ghi kết quả."
+"HAI rates by department, point-prevalence survey.","Tỷ lệ NKBV theo khoa, điều tra cắt ngang."
+"Import the census file: choose file, check each row, save.","Nhập file mẫu số: chọn file, kiểm từng dòng, lưu."
+Import WHONET / CSV or enter one result by hand.,Nhập file WHONET / CSV hoặc nhập tay một kết quả.
+"Choose the patient, the precaution, then the room.","Chọn người bệnh, phòng ngừa rồi chọn phòng."
+"Cluster alerts, investigations, notifiable diseases.","Cảnh báo cụm ca, điều tra ổ dịch, bệnh phải khai báo."
+"First aid, prophylaxis, follow-up schedule step by step.","Sơ cứu, dự phòng, lịch theo dõi theo từng bước."
+Test results and non-conformance decisions.,Kết quả xét nghiệm và quyết định NC.
+"Monitoring by point and period, permit.","Quan trắc theo điểm và kỳ, giấy phép."
+"Food poisoning events, handler health checks, communication.","Sự cố ngộ độc, khám sức khỏe người chế biến, truyền thông."
+Structure,Cơ cấu,KSNK tab
+Plan,Kế hoạch,KSNK tab
+Training,Đào tạo,KSNK tab
+HAI cases,Ca NKBV,KSNK tab
+SSI follow-up,Theo dõi NKVM,KSNK tab
+Report,Báo cáo,KSNK tab
+Microbiology,Vi sinh,KSNK tab
+Isolation,Cách ly,KSNK tab
+Outbreaks,Ổ dịch,KSNK tab
+Exposure,Phơi nhiễm,KSNK tab
+Environment,Môi trường,KSNK tab
+Wastewater,Nước thải,KSNK tab
+Food safety,ATTP,KSNK tab
+"Not multidrug resistant by the approved rules.",Không đa kháng theo quy tắc đã duyệt.
+"Set the deadline in IC Program Settings.",Cài thời hạn trong Cài đặt chương trình KSNK.
+"2025-2030 criteria: automatic and manual rows, submit the self-assessment.",Tiêu chí 2025-2030: dòng tự động và nhập tay, nộp tự đánh giá.
