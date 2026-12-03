@@ -662,7 +662,9 @@ const TcKsnkScr67 = {
 					)} *<input type="date" class="form-control" data-f="date" value="${esc(
 						today
 					)}" max="${esc(today)}"></label>
-					<label>${esc(__("Period"))}<input class="form-control" data-f="period" readonly></label>
+					<label>${esc(
+						__("Period", null, "KSNK")
+					)}<input class="form-control" data-f="period" readonly></label>
 					<label>${esc(
 						__("Monitoring unit (VIMCERTS)")
 					)} *<select class="form-control" data-f="lab"></select></label>
@@ -924,7 +926,7 @@ const TcKsnkScr67 = {
 				{
 					fieldname: "fmt",
 					fieldtype: "Select",
-					label: __("Format"),
+					label: __("Format", null, "KSNK"),
 					options: [
 						{ value: "xlsx", label: "Excel (.xlsx)" },
 						{ value: "pdf", label: "PDF" },
@@ -1098,7 +1100,7 @@ const TcKsnkScr67 = {
 						{
 							fieldname: "reason",
 							fieldtype: "Small Text",
-							label: __("Reason"),
+							label: __("Reason", null, "KSNK"),
 							reqd: 1,
 						},
 					],

@@ -177,7 +177,7 @@ const TcKsnkMicro = {
 			)}: <b class="tcf-mono">${area.esc(
 				st.revealed.code
 			)}</b> <button type="button" class="tck-link" data-k="reveal-hide">${area.esc(
-				__("Hide")
+				__("Hide", null, "KSNK")
 			)}</button></p>`;
 		if (st.revealAsk === name)
 			return `<div class="tlw-row">${area.input(
@@ -190,7 +190,7 @@ const TcKsnkMicro = {
 				__("Back")
 			)}</button><button type="button" class="tcf-btn tcf-btn-secondary" data-k="reveal" data-name="${area.esc(
 				name
-			)}">${area.esc(__("Show"))}</button></div>`;
+			)}">${area.esc(__("Show", null, "KSNK"))}</button></div>`;
 		return `<button type="button" class="tck-link" data-k="reveal-ask" data-name="${area.esc(
 			name
 		)}">${area.esc(__("View full patient code…"))}</button>`;
@@ -578,9 +578,9 @@ window.TcKsnkPanels["vi-sinh"] = {
 			  )}${
 					issues.length
 						? `<table class="tlw-table"><thead><tr><th class="tck-num">${area.esc(
-								__("Row")
-						  )}</th><th>${area.esc(__("Column"))}</th><th>${area.esc(
-								__("Reason")
+								__("Row", null, "KSNK")
+						  )}</th><th>${area.esc(__("Column", null, "KSNK"))}</th><th>${area.esc(
+								__("Reason", null, "KSNK")
 						  )}</th></tr></thead><tbody>${issues
 								.slice(0, TCK_MICRO_ISSUES)
 								.map(
@@ -623,7 +623,7 @@ window.TcKsnkPanels["vi-sinh"] = {
 					""
 				)
 			)}${area.field(
-			__("File"),
+			__("File", null, "KSNK"),
 			`<input class="tcf-input" type="file" data-k-file="import" accept="${accept}"${
 				profile ? "" : " disabled"
 			}>${imp.file_name ? `<small class="tcf-mono">${area.esc(imp.file_name)}</small>` : ""}`
@@ -676,7 +676,7 @@ window.TcKsnkPanels["vi-sinh"] = {
 		const head = `${TcKsnkMicro.back(area, "view", __("Microbiology"), ' data-view=""')}
 			<h2 class="tck-h2">${area.esc(__("Enter one result by hand"))}</h2>${TcKsnkMicro.stepsHtml(
 			area,
-			[__("Fill in the result"), __("Review"), __("Confirm")],
+			[__("Fill in the result"), __("Review", null, "KSNK"), __("Confirm")],
 			preview ? 2 : 1
 		)}${area.msgHtml(st.notice)}`;
 		if (preview) {
@@ -712,7 +712,7 @@ window.TcKsnkPanels["vi-sinh"] = {
 					: __("Not multidrug resistant by the approved rules.")
 			)}</p></div>
 			<div class="tck-bottom"><span class="tck-sp"></span><button type="button" class="tcf-btn tcf-btn-secondary" data-k="m-edit">${area.esc(
-				__("Edit")
+				__("Edit", null, "KSNK")
 			)}</button><button type="button" class="tcf-btn" data-k="m-save"${TcKsnkMicro.off(
 				st
 			)}>${area.esc(__("Confirm and save"))}</button></div>`;
@@ -1206,7 +1206,7 @@ window.TcKsnkPanels["cach-ly"] = {
 				],
 				[__("From"), area.esc(TcKsnkMicro.dateTime(area, row.start_at))],
 				[
-					__("Reason"),
+					__("Reason", null, "KSNK"),
 					area.esc(
 						[
 							row.reason ? __(row.reason, null, TCK_ISO_CONTEXT) : "",
@@ -1304,7 +1304,7 @@ window.TcKsnkPanels["cach-ly"] = {
 						)
 				  )}</p></div>`;
 			return `${head}${body}<div class="tck-bottom"><span class="tck-sp"></span><button type="button" class="tcf-btn" data-k="step" data-step="2">${area.esc(
-				__("Next")
+				__("Next", null, "KSNK")
 			)}</button></div>`;
 		}
 		if (step === 2)
@@ -1320,7 +1320,7 @@ window.TcKsnkPanels["cach-ly"] = {
 				),
 				true
 			)}${area.field(
-				`${__("Reason")} *`,
+				`${__("Reason", null, "KSNK")} *`,
 				area.seg(
 					"n_reason",
 					(data.reasons || []).map((value) => [value, __(value, null, TCK_ISO_CONTEXT)]),
@@ -1338,7 +1338,7 @@ window.TcKsnkPanels["cach-ly"] = {
 			)}</p></div><div class="tck-bottom"><button type="button" class="tcf-btn tcf-btn-secondary" data-k="step" data-step="1">${area.esc(
 				__("Back")
 			)}</button><span class="tck-sp"></span><button type="button" class="tcf-btn" data-k="step" data-step="3">${area.esc(
-				__("Next")
+				__("Next", null, "KSNK")
 			)}</button></div>`;
 		const department = this.department(st);
 		const rooms = (data.rooms || []).filter((row) => row.department === department);
@@ -1725,7 +1725,7 @@ window.TcKsnkPanels["o-dich"] = {
 	},
 
 	actionDot(area, state) {
-		if (state === "Done") return area.dot("pass", __("Done"));
+		if (state === "Done") return area.dot("pass", __("Done", null, "KSNK"));
 		if (state === "Overdue") return area.dot("fail", __("Overdue"));
 		return area.dot("info", __("In progress"));
 	},
@@ -1748,7 +1748,7 @@ window.TcKsnkPanels["o-dich"] = {
 			case "Reported late":
 				return area.dot("fail", __("Reported late"));
 			case "Cancelled":
-				return area.dot("neutral", __("Cancelled"));
+				return area.dot("neutral", __("Cancelled", null, "KSNK"));
 			default:
 				return area.dot("neutral", __("No deadline configured"));
 		}
@@ -2115,7 +2115,9 @@ window.TcKsnkPanels["o-dich"] = {
 								__("Back")
 						  )}</button><button type="button" class="tcf-btn tcf-btn-secondary" data-k="case-remove" data-row="${area.esc(
 								row.row
-						  )}"${TcKsnkMicro.off(st)}>${area.esc(__("Remove"))}</button></span>`
+						  )}"${TcKsnkMicro.off(st)}>${area.esc(
+								__("Remove", null, "KSNK")
+						  )}</button></span>`
 						: ""
 				}</span>${this.caseDot(area, row.state)}${
 					work && !asking
@@ -2307,7 +2309,7 @@ window.TcKsnkPanels["o-dich"] = {
 										type
 									)}" data-ref="${area.esc(row.name)}"${TcKsnkMicro.off(
 										st
-									)}>${area.esc(__("Link"))}</button></div>`
+									)}>${area.esc(__("Link", null, "KSNK"))}</button></div>`
 							)
 							.join("")}</div>`
 					: "";
@@ -2357,11 +2359,11 @@ window.TcKsnkPanels["o-dich"] = {
 			)}</p></div>${bottom("case-manual", __("Add case"))}`;
 		if (st.sub === "add-action")
 			return `${head(__("Add control action"))}<div class="tck-box">${area.field(
-				`${__("Action")} *`,
+				`${__("Action", null, "KSNK")} *`,
 				TcKsnkMicro.textarea(area, "x_desc", form.x_desc),
 				true
 			)}<div class="tlw-row">${area.field(
-				`${__("Responsible")} *`,
+				`${__("Responsible", null, "KSNK")} *`,
 				area.input(
 					"x_user",
 					form.x_user,
@@ -2370,7 +2372,7 @@ window.TcKsnkPanels["o-dich"] = {
 					)}"`
 				)
 			)}${area.field(
-				`${__("Due Date")} *`,
+				`${__("Due Date", null, "KSNK")} *`,
 				area.input("x_due", form.x_due, 'type="date"')
 			)}</div><p class="tlw-hint">${area.esc(
 				__("The action is added to the outbreak's incident (CAPA) and followed there.")
@@ -2393,7 +2395,7 @@ window.TcKsnkPanels["o-dich"] = {
 		if (st.sub === "end") {
 			const open = (d.incidents || []).filter((row) => !row.closed);
 			return `${head(__("End outbreak"), d.title)}<div class="tck-box">${area.field(
-				`${__("Summary")} *`,
+				`${__("Summary", null, "KSNK")} *`,
 				TcKsnkMicro.textarea(area, "e_summary", form.e_summary),
 				true
 			)}<div class="tlw-row">${area.field(
@@ -2417,7 +2419,7 @@ window.TcKsnkPanels["o-dich"] = {
 				__("Cancel this outbreak investigation"),
 				__("Use only for an investigation opened by mistake.")
 			)}<div class="tck-box">${area.field(
-				`${__("Reason")} *`,
+				`${__("Reason", null, "KSNK")} *`,
 				area.input(
 					"k_reason",
 					form.k_reason,
@@ -2451,7 +2453,7 @@ window.TcKsnkPanels["o-dich"] = {
 				"tcf-mono"
 			)
 		)}</div><div class="tlw-row">${area.field(
-			`${__("Disease")} *`,
+			`${__("Disease", null, "KSNK")} *`,
 			area.select(
 				"r_disease",
 				(data.diseases || []).map((row) => [
@@ -2806,9 +2808,9 @@ window.TcKsnkPanels["o-dich"] = {
 		}
 		if (action === "action-add") {
 			const labels = [
-				["x_desc", __("Action")],
-				["x_user", __("Responsible")],
-				["x_due", __("Due Date")],
+				["x_desc", __("Action", null, "KSNK")],
+				["x_user", __("Responsible", null, "KSNK")],
+				["x_due", __("Due Date", null, "KSNK")],
 			]
 				.filter(([key]) => !text(key))
 				.map(([, label]) => label);
@@ -2849,7 +2851,7 @@ window.TcKsnkPanels["o-dich"] = {
 			const open = (d.incidents || []).filter((row) => !row.closed);
 			const endDate = text("e_date") || TcKsnkMicro.today();
 			const labels = [];
-			if (!text("e_summary")) labels.push(__("Summary"));
+			if (!text("e_summary")) labels.push(__("Summary", null, "KSNK"));
 			open.forEach((row) => {
 				if (!text(`e_open:${row.row}`))
 					labels.push(__("Why incident {0} stays open", [row.incident]));
@@ -2875,7 +2877,7 @@ window.TcKsnkPanels["o-dich"] = {
 		if (action === "cancel-outbreak") {
 			const d = st.data.current;
 			const reason = text("k_reason");
-			if (!reason) return this.missingNotice(area, st, [__("Reason")]);
+			if (!reason) return this.missingNotice(area, st, [__("Reason", null, "KSNK")]);
 			const data = await TcKsnkMicro.write(area, st, TCK_OB.cancel, {
 				outbreak: d.name,
 				reason,
@@ -2897,7 +2899,7 @@ window.TcKsnkPanels["o-dich"] = {
 			const labels = [
 				["r_dept", __("Department")],
 				["r_patient", __("Patient Code")],
-				["r_disease", __("Disease")],
+				["r_disease", __("Disease", null, "KSNK")],
 				["r_diag", __("Diagnosed On")],
 			]
 				.filter(([key]) => !text(key))
@@ -2937,7 +2939,7 @@ window.TcKsnkPanels["o-dich"] = {
 				done = __("Report {0} recorded as reported.", [name]);
 			} else {
 				const reason = text(`r_cancel:${name}`);
-				if (!reason) return this.missingNotice(area, st, [__("Reason")]);
+				if (!reason) return this.missingNotice(area, st, [__("Reason", null, "KSNK")]);
 				method = TCK_OB.cancelReport;
 				args = { report: name, reason };
 				done = __("Report {0} cancelled.", [name]);

@@ -92,7 +92,7 @@ const TcFlowKsnk = {
 	},
 
 	severityLabel(severity) {
-		if (severity === "error") return __("Urgent");
+		if (severity === "error") return __("Urgent", null, "KSNK");
 		if (severity === "warn") return __("Needs attention");
 		return __("For information");
 	},
@@ -668,7 +668,8 @@ class TcKsnkArea {
 		const items = (area && area.items) || [];
 		const tabs = [[TcFlowKsnk.TODAY, __("Today"), TcFlowKsnk.todoCount(area)]];
 		items.filter((row) => !row.setup).forEach((row) => tabs.push([row.slug, row.tab, 0]));
-		if (items.some((row) => row.setup)) tabs.push([TcFlowKsnk.SETUP, __("Setup"), 0]);
+		if (items.some((row) => row.setup))
+			tabs.push([TcFlowKsnk.SETUP, __("Setup", null, "KSNK"), 0]);
 		const active = this.tabOf(this.item);
 		head.innerHTML = `<div class="tck-top-in"><button type="button" class="tck-back" data-k="home">‹ ${this.esc(
 			__("Home")
@@ -717,7 +718,7 @@ class TcKsnkArea {
 				this.tabOf(this.item) === TcFlowKsnk.SETUP
 					? `<button type="button" class="tck-link" data-k="item" data-item="${
 							TcFlowKsnk.SETUP
-					  }">‹ ${this.esc(__("Setup"))}</button>`
+					  }">‹ ${this.esc(__("Setup", null, "KSNK"))}</button>`
 					: "";
 			html =
 				back +
@@ -765,7 +766,7 @@ class TcKsnkArea {
 			)
 			.join("");
 		return `<div><h2 class="tck-h2">${this.esc(
-			__("Hello {0}", [frappe.session.user_fullname || ""])
+			__("Hello {0}", [frappe.session.user_fullname || ""], "KSNK")
 		)}</h2><p class="tck-lead">${this.esc(
 			rows.length
 				? __("{0} tasks are waiting for you today.", [rows.length])
@@ -785,7 +786,7 @@ class TcKsnkArea {
 	setupHtml(area) {
 		const rows = (area.items || []).filter((row) => row.setup);
 		return `<div><h2 class="tck-h2">${this.esc(
-			__("Setup")
+			__("Setup", null, "KSNK")
 		)}</h2><p class="tck-lead">${this.esc(
 			__("Work done now and then; each line opens its own screen.")
 		)}</p></div>

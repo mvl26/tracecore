@@ -42,7 +42,7 @@ const TcKsnkScr58 = {
 			.join("");
 		// Bố cục ảnh SCR-58: bộ lọc kỳ bên trái, nút xuất bên phải cùng một hàng; vùng cảnh báo cụm ca ngay dưới hàng này.
 		return `<div class="tc-ksnk-headrow"><div class="tc-ksnk-filters"><label>${esc(
-			__("Period")
+			__("Period", null, "KSNK")
 		)}
 			<select class="form-control" data-filter="period">${options}</select></label></div>
 			<div class="tc-ksnk-actions"><button type="button" class="btn btn-primary" data-action="goto-export">${esc(
@@ -434,7 +434,7 @@ const TcKsnkPps = {
 			.join("");
 		const yesNo = (name) =>
 			`<select class="form-control" data-pps="${name}"><option value="">—</option>` +
-			`<option value="Yes">${esc(__("Yes"))}</option><option value="No">${esc(
+			`<option value="Yes">${esc(__("Yes", null, "KSNK"))}</option><option value="No">${esc(
 				__("No")
 			)}</option></select>`;
 		return (
@@ -708,7 +708,7 @@ const TcKsnkClusterBanner = {
 							{
 								fieldname: "reason",
 								fieldtype: "Small Text",
-								label: __("Reason"),
+								label: __("Reason", null, "KSNK"),
 								reqd: 1,
 							},
 						],

@@ -296,7 +296,7 @@ const TcKsnkScr57 = {
 			  )
 			: __("The schedule is created when the discharge date is entered.");
 		const body = `<table class="tc-ksnk-table"><thead><tr><th>${esc(
-			__("Due Date")
+			__("Due Date", null, "KSNK")
 		)}</th><th>${esc(__("Method"))}</th><th>${esc(__("Done On"))}</th><th>${esc(
 			__("Result")
 		)}</th><th></th></tr></thead><tbody>${
@@ -367,9 +367,9 @@ const TcKsnkScr57 = {
 			: `<tr><td colspan="5">${esc(__("No follow-up due today."))}</td></tr>`;
 		return `<table class="tc-ksnk-table"><thead><tr><th>${esc(__("Surgery"))}</th><th>${esc(
 			__("Patient Code")
-		)}</th><th>${esc(__("Procedure Group"))}</th><th>${esc(__("Due Date"))}</th><th>${esc(
-			__("Method")
-		)}</th></tr></thead><tbody>${empty}${rows
+		)}</th><th>${esc(__("Procedure Group"))}</th><th>${esc(
+			__("Due Date", null, "KSNK")
+		)}</th><th>${esc(__("Method"))}</th></tr></thead><tbody>${empty}${rows
 			.map(
 				(r) =>
 					`<tr class="tc-ksnk-row" data-open="${esc(
@@ -535,7 +535,7 @@ const TcKsnkScr57 = {
 						label: value ? __(value, null, TC_SSI_CTX) : "",
 					})),
 				},
-				{ fieldname: "note", fieldtype: "Small Text", label: __("Note") },
+				{ fieldname: "note", fieldtype: "Small Text", label: __("Note", null, "KSNK") },
 			],
 			primary_action_label: __("Save"),
 			primary_action: (values) => {

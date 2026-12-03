@@ -257,7 +257,9 @@ const TcKsnkScr65 = {
 			__("Unit")
 		)}</th><th>${esc(__("Last check"))}</th><th>${esc(__("Next Check Due"))}</th><th>${esc(
 			__("Status")
-		)}</th><th>${esc(__("Action"))}</th></tr></thead><tbody>${body}</tbody></table>
+		)}</th><th>${esc(
+			__("Action", null, "KSNK")
+		)}</th></tr></thead><tbody>${body}</tbody></table>
 			${
 				overdue
 					? `<div class="tc-ksnk-alert is-warn" role="status"><strong>${esc(
@@ -300,7 +302,9 @@ const TcKsnkScr65 = {
 			__("Subject")
 		)}</th><th class="is-num">${esc(
 			__("Attendees", null, "IC Education Session")
-		)}</th><th>${esc(__("Action"))}</th></tr></thead><tbody>${body}</tbody></table>
+		)}</th><th>${esc(
+			__("Action", null, "KSNK")
+		)}</th></tr></thead><tbody>${body}</tbody></table>
 			<p class="tc-ksnk-note">${esc(
 				__("{0}: {1} sessions · {2} attendees", [
 					q.label || "",
@@ -338,7 +342,7 @@ const TcKsnkScr65 = {
 				? `<table class="tc-ksnk-table"><thead><tr><th>${esc(
 						__("Audience")
 				  )}</th><th>${esc(__("Topic"))}</th><th class="is-num">${esc(
-						__("Sessions")
+						__("Sessions", null, "KSNK")
 				  )}</th><th class="is-num">${esc(
 						__("Attendees", null, "IC Education Session")
 				  )}</th></tr></thead><tbody>${body}</tbody></table>`
@@ -385,7 +389,9 @@ const TcKsnkScr65 = {
 			__("Zone")
 		)}</th><th>${esc(__("Sampled On"))}</th><th class="is-num">${esc(
 			__("Result Value")
-		)}</th><th>${esc(__("Result"))}</th><th>${esc(__("Action"))}</th></tr></thead><tbody>${
+		)}</th><th>${esc(__("Result"))}</th><th>${esc(
+			__("Action", null, "KSNK")
+		)}</th></tr></thead><tbody>${
 			samples ||
 			`<tr class="is-empty"><td colspan="6" class="tc-ksnk-note">${esc(
 				__("No food samples yet.")
@@ -488,7 +494,14 @@ const TcKsnkScr65 = {
 
 	askReason(title, done) {
 		frappe.prompt(
-			[{ fieldname: "reason", fieldtype: "Small Text", label: __("Reason"), reqd: 1 }],
+			[
+				{
+					fieldname: "reason",
+					fieldtype: "Small Text",
+					label: __("Reason", null, "KSNK"),
+					reqd: 1,
+				},
+			],
 			(values) => done(values.reason),
 			title,
 			__("Confirm")

@@ -276,7 +276,7 @@ class TcFlowPage {
 					.join("")}</ul>
 				<button type="button" class="tcf-btn tcf-btn-wide" data-action="tcf-ksnk" data-area="${tcfEsc(
 					area.key
-				)}">${tcfEsc(__("Open {0}", [area.label]))}</button></article>`
+				)}">${tcfEsc(__("Open {0}", [area.label], "tc-flow"))}</button></article>`
 			)
 			.join("");
 	}
