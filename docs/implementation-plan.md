@@ -459,6 +459,7 @@ Mỗi FEAT một nhánh `feat/FEAT-NNN-<slug>`, TDD, merge `--no-ff` vào develo
 #### Acceptance criteria FEAT-117..121 [A-173] (EARS)
 
 - AC-117..120-1: Mỗi mục của khu giữ đủ chức năng, quyền và quy tắc của màn SCR tương ứng (SCR-47, 48, 49, 56, 57, 58, 59, 60, 61, 62, 64, 65, 66 phần tự đánh giá và gói hồ sơ, 67), dựng lại theo mẫu duyệt như AC-116-2, AC-116-3, AC-116-10; mã người bệnh luôn che, xem đầy đủ chỉ R01/R11 có lý do + Audit Log.
+- AC-117..120-2 [bổ sung 03/12/2026, người dùng duyệt demo v2 5 khu `docs/design-refs/A-173/demo-ksnk-v2-5khu.html`]: mỗi khu theo khuôn AC-116-11 (tab trên cùng, Hôm nay, mỗi màn một việc, việc ít làm ở Thiết lập); màn tạo/sửa chưa có RPC ghi thì mở form Desk hiện có trong tab mới (giữ chức năng, không thêm RPC ghi).
 - AC-121-1: Page `tc-ksnk` không còn nút ghi; mọi số liệu, danh sách, bộ lọc và xuất báo cáo giữ nguyên; mỗi màn có nút "Làm việc ở trang home" mở `/app/tracecore/home?ksnk=<khu>&item=<mục>`.
 
 ### Đợt A-167 — Đáp ứng hồ sơ thầu "Phần số 2" (SRS v1.13) [A-167]
