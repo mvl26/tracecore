@@ -42,7 +42,8 @@ SYSTEM_SETTINGS = {
 	"enable_password_policy": 1,
 	"minimum_password_score": 2,
 	"enable_two_factor_auth": 1,
-	"two_factor_method": "OTP App",
+	# A-163 b: mã OTP gửi thẳng về email người dùng, không bắt quét QR bằng ứng dụng OTP
+	"two_factor_method": "Email",
 	"bypass_2fa_for_retricted_ip_users": 0,
 	"logout_on_password_reset": 1,
 }

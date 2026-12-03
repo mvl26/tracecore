@@ -168,6 +168,56 @@ class TestAccount(IsolatedTestCase):
 		self.assertTrue(self.account.password_is_expired(self.user))
 		self.assert_safe_audit(self.user, "Password Reset", NEW_PASSWORD)
 
+	def new_account(self, email, send_welcome_email=0, password=OLD_PASSWORD):
+		frappe.set_user(self.r10)
+		user = frappe.get_doc(
+			{
+				"doctype": "User",
+				"email": email,
+				"first_name": email.split("@")[0],
+				"user_type": "System User",
+				"send_welcome_email": send_welcome_email,
+				"new_password": password,
+			}
+		).insert(ignore_permissions=True)
+		frappe.set_user("Administrator")
+		return user.name
+
+	def test_two_factor_sends_otp_by_email_without_qr_enrollment(self):
+		# A-163 b: OTP gửi thẳng về email, không bắt quét QR bằng ứng dụng OTP
+		from tracecore.setup.install import apply_system_settings
+
+		apply_system_settings()
+		self.assertEqual(frappe.db.get_single_value("System Settings", "two_factor_method"), "Email")
+
+	def test_new_account_temporary_password_must_be_changed_at_first_login(self):
+		# A-163 a: mật khẩu R10 đặt khi tạo tài khoản là mật khẩu tạm; Frappe chuyển sang trang đổi mật khẩu
+		user = self.new_account("account.newcomer@example.test")
+		self.assertEqual(check_password(user, OLD_PASSWORD), user)
+		self.assertTrue(self.account.password_is_expired(user))
+		manager = object.__new__(LoginManager)
+		manager.user = user
+		self.assertTrue(manager.force_user_to_reset_password())
+
+	def test_welcome_email_has_login_link_but_no_password_or_reset_key(self):
+		# A-163 a: không gửi mật khẩu dạng rõ (FR-M9-09.1), không gửi link đặt mật khẩu của Frappe
+		with patch("frappe.sendmail") as sendmail:
+			user = self.new_account("account.welcome@example.test", send_welcome_email=1)
+		self.assertEqual(sendmail.call_count, 1)
+		kwargs = sendmail.call_args.kwargs
+		self.assertEqual(kwargs["recipients"], [user])
+		body = kwargs["message"]
+		self.assertIn(frappe.utils.get_url("/login"), body)
+		self.assertIn(user, body)
+		self.assertNotIn(OLD_PASSWORD, body)
+		self.assertNotIn("update-password", body)
+		self.assertNotIn("key=", body)
+
+	def test_no_welcome_email_when_unchecked(self):
+		with patch("frappe.sendmail") as sendmail:
+			self.new_account("account.quiet@example.test")
+		sendmail.assert_not_called()
+
 	def test_r02_reset_requires_single_use_live_station_pin_proof(self):
 		session = self.make_session(self.supervisor)
 		frappe.set_user(self.r02)
@@ -311,16 +361,15 @@ class TestAccount(IsolatedTestCase):
 		self.assertEqual(frappe.db.count("Sessions", {"user": self.user}), before)
 
 	def test_recovery_keeps_guest_session_until_password_and_real_otp_login(self):
-		from frappe.twofactor import get_otpsecret_for_, set_default
+		from tracecore.setup.install import apply_system_settings
 
+		apply_system_settings()
 		original_response = frappe.local.response
 
 		frappe.set_user(self.r10)
 		self.account.reset_password(self.r02, OLD_PASSWORD)
 		url = frappe.get_doc("User", self.r02)._reset_password(send_email=False, password_expired=True)
 		key = url.split("key=", 1)[1].split("&", 1)[0]
-		set_default(self.r02 + "_otplogin", 1)
-		secret = get_otpsecret_for_(self.r02)
 		frappe.set_user("Guest")
 		previous_session = frappe.local.session
 		self.addCleanup(setattr, frappe.local, "session", previous_session)
@@ -342,6 +391,7 @@ class TestAccount(IsolatedTestCase):
 				session=frappe._dict(user="Guest", sid="Guest", data=frappe._dict()),
 			),
 			patch("frappe.database.database.Database.commit", return_value=None),
+			patch("frappe.sendmail") as sendmail,
 		):
 			before = frappe.db.count("Sessions", {"user": self.r02})
 			self.account.update_web_password(NEW_PASSWORD, key=key)
@@ -352,8 +402,17 @@ class TestAccount(IsolatedTestCase):
 			self.assertFalse(manager.login())
 			self.assertEqual(frappe.session.user, "Guest")
 			self.assertEqual(frappe.db.count("Sessions", {"user": self.r02}), before)
-			frappe.form_dict.otp = pyotp.TOTP(secret).now()
-			frappe.form_dict.tmp_id = frappe.local.response.tmp_id
+			# A-163 b: mã OTP đi qua email (HOTP theo tmp_id), không có mã QR
+			tmp_id = frappe.local.response.tmp_id
+			self.assertEqual(frappe.local.response["verification"]["method"], "Email")
+			self.assertNotIn("qrcode", str(frappe.local.response))
+			self.assertEqual(sendmail.call_args.kwargs["recipients"], self.r02)
+			otp = pyotp.HOTP(frappe.cache.get(tmp_id + "_otp_secret")).at(
+				int(frappe.cache.get(tmp_id + "_token"))
+			)
+			self.assertIn(otp, sendmail.call_args.kwargs["message"])
+			frappe.form_dict.otp = otp
+			frappe.form_dict.tmp_id = tmp_id
 			manager.login()
 			self.assertEqual(frappe.session.user, self.r02)
 			self.assertEqual(frappe.db.count("Sessions", {"user": self.r02}), before + 1)
