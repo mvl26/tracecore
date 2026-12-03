@@ -326,7 +326,7 @@ const TcKsnkScr62 = {
 				__("Result"),
 				__("Limit (snapshot)"),
 				__("Assessment"),
-				__("Action"),
+				__("Action", null, "KSNK"),
 			],
 			body,
 			__("No environmental sample posted this month."),
@@ -405,7 +405,7 @@ const TcKsnkScr62 = {
 		return `<section class="tc-ksnk-card"><h3>${esc(
 			__("Infrastructure inspections")
 		)}</h3>${self.tableHtml(
-			[__("Item"), __("Location"), __("Last"), __("Next Due"), __("Status")],
+			[__("Item"), __("Location"), __("Last", null, "KSNK"), __("Next Due"), __("Status")],
 			body,
 			__("No infrastructure inspection posted yet."),
 			esc
@@ -602,7 +602,14 @@ const TcKsnkScr62 = {
 
 	askReason(done) {
 		frappe.prompt(
-			[{ fieldname: "reason", fieldtype: "Small Text", label: __("Reason"), reqd: 1 }],
+			[
+				{
+					fieldname: "reason",
+					fieldtype: "Small Text",
+					label: __("Reason", null, "KSNK"),
+					reqd: 1,
+				},
+			],
 			(values) => done(values.reason),
 			__("No non-conformance needed"),
 			__("Confirm")

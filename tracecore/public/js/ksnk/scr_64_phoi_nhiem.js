@@ -133,7 +133,7 @@ const TcKsnkScr64 = {
 				<table class="tc-ksnk-table"><thead><tr><th>${esc(__("Step"))}</th><th>${esc(
 				__("Due")
 			)}</th><th>${esc(
-				__("Done")
+				__("Done", null, "KSNK")
 			)}</th></tr></thead><tbody><tr class="is-empty"><td colspan="3" class="tc-ksnk-note">${esc(
 				__("Choose a record to see its follow-up schedule.")
 			)}</td></tr></tbody></table></section>`;
@@ -141,7 +141,7 @@ const TcKsnkScr64 = {
 		const steps = (d.followups || [])
 			.map((row) => {
 				const done = row.done_on
-					? `<span class="tc-ksnk-badge is-pass">${esc(__("Done"))} ${esc(
+					? `<span class="tc-ksnk-badge is-pass">${esc(__("Done", null, "KSNK"))} ${esc(
 							self.date(row.done_on)
 					  )}</span>`
 					: open
@@ -160,7 +160,9 @@ const TcKsnkScr64 = {
 		const schedule = d.followups.length
 			? `<table class="tc-ksnk-table"><thead><tr><th>${esc(__("Step"))}</th><th>${esc(
 					__("Due")
-			  )}</th><th>${esc(__("Done"))}</th></tr></thead><tbody>${steps}</tbody></table>
+			  )}</th><th>${esc(
+					__("Done", null, "KSNK")
+			  )}</th></tr></thead><tbody>${steps}</tbody></table>
 			  <p class="tc-ksnk-note">${esc(
 					__(
 						"Steps come from the approved follow-up template; only the date done is recorded, never a result."
@@ -289,7 +291,7 @@ const TcKsnkScr64 = {
 				? __("{0} days left", [r.days_left])
 				: {
 						Overdue: __("Overdue"),
-						Scheduled: __("Scheduled"),
+						Scheduled: __("Scheduled", null, "KSNK"),
 						Complete: __("All doses"),
 				  }[r.state];
 		const body = rows.length
@@ -321,7 +323,7 @@ const TcKsnkScr64 = {
 		)}</th><th>${esc(__("Vaccine"))}</th><th>${esc(__("Dose"))}</th><th>${esc(
 			__("Due")
 		)}</th><th>${esc(__("Status"))}</th><th>${esc(
-			__("Action")
+			__("Action", null, "KSNK")
 		)}</th></tr></thead><tbody>${body}</tbody></table>
 			${TcKsnkScr64.createActions(data, "Staff Immunization", __("Record vaccination"))}
 			<p class="tc-ksnk-note"><a class="btn btn-default btn-sm" href="/app/staff-immunization">${esc(
@@ -448,7 +450,14 @@ const TcKsnkScr64 = {
 
 	askReason(title, done) {
 		frappe.prompt(
-			[{ fieldname: "reason", fieldtype: "Small Text", label: __("Reason"), reqd: 1 }],
+			[
+				{
+					fieldname: "reason",
+					fieldtype: "Small Text",
+					label: __("Reason", null, "KSNK"),
+					reqd: 1,
+				},
+			],
 			(values) => done(values.reason),
 			title,
 			__("Confirm")

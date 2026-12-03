@@ -274,9 +274,9 @@ const TcKsnkHaiImport = {
 			  )}</b><span>${area.esc(__("errors"))}</span></div></div>${
 					issues.length
 						? `<table class="tlw-table"><thead><tr><th class="tck-num">${area.esc(
-								__("Row")
-						  )}</th><th>${area.esc(__("Column"))}</th><th>${area.esc(
-								__("Reason")
+								__("Row", null, "KSNK")
+						  )}</th><th>${area.esc(__("Column", null, "KSNK"))}</th><th>${area.esc(
+								__("Reason", null, "KSNK")
 						  )}</th></tr></thead><tbody>${issues
 								.slice(0, 50)
 								.map(
@@ -316,7 +316,7 @@ const TcKsnkHaiImport = {
 					__("Excel template (no mapping profile)")
 				)
 			)}${area.field(
-			__("File"),
+			__("File", null, "KSNK"),
 			`<input class="tcf-input" type="file" data-k-file="import" accept=".csv,.xlsx">${
 				imp.file_name ? `<small class="tcf-mono">${area.esc(imp.file_name)}</small>` : ""
 			}`
@@ -545,7 +545,7 @@ window.TcKsnkPanels["ca-nkbv"] = {
 		const filter = st.status || "";
 		const shown = filter ? rows.filter((row) => row.status === filter) : rows;
 		const chips = [
-			["", __("All")],
+			["", __("All", null, "KSNK")],
 			["Suspected", __("Suspected", null, TCK_HAI_CASE)],
 			["Confirmed", __("Confirmed", null, TCK_HAI_CASE)],
 			["Excluded", __("Excluded", null, TCK_HAI_CASE)],
@@ -824,7 +824,7 @@ window.TcKsnkPanels["ca-nkbv"] = {
 		if (d.exception_reason) outcome.push(`${__("Exception reason")}: ${d.exception_reason}`);
 		if (d.exclusion_reason) outcome.push(`${__("Exclusion reason")}: ${d.exclusion_reason}`);
 		const current = `<div class="tck-box"><h3 class="tck-h">${area.esc(
-			__("Current status")
+			__("Current status", null, "KSNK")
 		)}</h3><p>${TcKsnkHai.statusDot(area, d.status)}</p>${outcome
 			.map((line) => `<p class="tlw-hint">${area.esc(line)}</p>`)
 			.join("")}</div>`;
@@ -1500,7 +1500,7 @@ window.TcKsnkPanels["nkvm"] = {
 					'type="date"'
 				)
 			)}${area.field(
-			__("Note"),
+			__("Note", null, "KSNK"),
 			area.input(
 				"f_note",
 				form.f_note,
@@ -1701,7 +1701,7 @@ window.TcKsnkPanels["nkvm"] = {
 			)}
 			${TcKsnkHai.fact(
 				area,
-				__("Duration"),
+				__("Duration", null, "KSNK"),
 				area.esc(d.duration_min ? __("{0} minutes", [d.duration_min]) : "—")
 			)}
 			${TcKsnkHai.fact(area, __("Discharge date"), area.esc(area.day(d.discharge_date) || "—"))}
@@ -1786,7 +1786,7 @@ window.TcKsnkPanels["nkvm"] = {
 			__("NNIS index, surveillance window and prophylaxis timing are calculated when saved.")
 		)}</p></div>${area.msgHtml(st.notice)}
 		<div class="tck-box"><h3 class="tck-h">${area.esc(
-			__("Patient")
+			__("Patient", null, "KSNK")
 		)}</h3><div class="tlw-row">${area.field(
 			d ? __("New patient code (leave empty to keep)") : __("Patient code (required)"),
 			code
@@ -1848,7 +1848,7 @@ window.TcKsnkPanels["nkvm"] = {
 		<div class="tck-bottom"><button type="button" class="tcf-btn tcf-btn-secondary" data-k="${
 			d ? "to-surgery" : "back"
 		}">${area.esc(
-			__("Cancel")
+			__("Cancel", null, "KSNK")
 		)}</button><span class="tck-sp"></span><button type="button" class="tcf-btn" data-k="save"${
 			st.busy ? " disabled" : ""
 		}>${area.esc(__("Save surgery"))}</button></div>`;
@@ -2365,7 +2365,7 @@ window.TcKsnkPanels["bao-cao-nkbv"] = {
 		)} ${area.esc(
 			__("Rates per 1,000 patient days or device days; only confirmed cases count.")
 		)}</p></div><div class="tlw-actions">${area.field(
-			__("Period"),
+			__("Period", null, "KSNK"),
 			area.select("period", months, data.period)
 		)}${
 			(st.kinds || []).length
@@ -2696,7 +2696,7 @@ window.TcKsnkPanels["bao-cao-nkbv"] = {
 		)}</button>`;
 		const steps = TcKsnkHai.stepsHtml(
 			area,
-			[__("Department"), __("Patient"), __("Answers")],
+			[__("Department"), __("Patient", null, "KSNK"), __("Answers")],
 			rec.step
 		);
 		const head = `<div><h2 class="tck-h2">${area.esc(
@@ -2777,14 +2777,14 @@ window.TcKsnkPanels["bao-cao-nkbv"] = {
 			bottom = `<button type="button" class="tcf-btn tcf-btn-secondary" data-k="pps-step" data-step="1">‹ ${area.esc(
 				__("Change department")
 			)}</button><span class="tck-sp"></span><button type="button" class="tcf-btn" data-k="pps-next">${area.esc(
-				__("Next")
+				__("Next", null, "KSNK")
 			)} ›</button>`;
 		} else {
 			const yesNo = (name) =>
 				area.seg(
 					name,
 					[
-						["Yes", __("Yes")],
+						["Yes", __("Yes", null, "KSNK")],
 						["No", __("No")],
 					],
 					form[name]
@@ -2794,7 +2794,7 @@ window.TcKsnkPanels["bao-cao-nkbv"] = {
 			)}</span>${yesNo("pps_hai")}</div><div class="tlw-field"><span>${area.esc(
 				__("Receiving antibiotics?")
 			)}</span>${yesNo("pps_abx")}</div>${area.field(
-				__("Note"),
+				__("Note", null, "KSNK"),
 				area.input("pps_note", form.pps_note, 'type="text"'),
 				true
 			)}</div>`;

@@ -100,7 +100,7 @@ const TcKsnkScr54 = {
 		].join(" ");
 		return (
 			`<div class="tc-ksnk-headrow"><div class="tc-ksnk-filters"><label>${esc(
-				__("Period")
+				__("Period", null, "KSNK")
 			)}` +
 			`<select class="form-control" data-input="quarter">${options}</select></label></div>` +
 			`<div class="tc-ksnk-actions tc-ksnk-headactions">${buttons}</div></div>` +
@@ -188,7 +188,7 @@ const TcKsnkScr54 = {
 							.map((s) => `<option value="${esc(s)}">${esc(__(s))}</option>`)
 							.join("") +
 					  `</select><input class="form-control" data-choose-reason="${index}" placeholder="${esc(
-							__("Reason")
+							__("Reason", null, "KSNK")
 					  )}">` +
 					  `<button type="button" class="btn btn-default" data-action="choose" data-index="${index}">${esc(
 							__("Keep this source")
@@ -223,7 +223,9 @@ const TcKsnkScr54 = {
 			`<th scope="col">${esc(__("Month"))}</th><th scope="col">${esc(
 				__("Item")
 			)}</th><th scope="col">${esc(__("Sources"))}</th>` +
-			`<th scope="col">${esc(__("Action"))}</th></tr></thead><tbody>${body}</tbody></table>`
+			`<th scope="col">${esc(
+				__("Action", null, "KSNK")
+			)}</th></tr></thead><tbody>${body}</tbody></table>`
 		);
 	},
 
@@ -420,7 +422,7 @@ const TcKsnkScr54 = {
 			`<div class="tc-ksnk-filters"><label>${esc(__("Mapping profile"))}` +
 			`<select class="form-control" data-input="profile"><option value=""></option>${options}</select></label>` +
 			`<label>${esc(
-				__("File")
+				__("File", null, "KSNK")
 			)}<span><button type="button" class="btn btn-default" data-action="choose-file">${esc(
 				__("Choose file")
 			)}</button> <span class="tc-ksnk-code">${esc(
@@ -455,9 +457,9 @@ const TcKsnkScr54 = {
 				__("Correct the file and check it again, or save only the valid rows.")
 			)}</div></div>` +
 			`<table class="tc-ksnk-table"><thead><tr><th scope="col" class="is-num">${esc(
-				__("Row")
-			)}</th><th scope="col">${esc(__("Column"))}</th><th scope="col">${esc(
-				__("Reason")
+				__("Row", null, "KSNK")
+			)}</th><th scope="col">${esc(__("Column", null, "KSNK"))}</th><th scope="col">${esc(
+				__("Reason", null, "KSNK")
 			)}</th></tr></thead><tbody>${rows}</tbody></table>`
 		);
 	},

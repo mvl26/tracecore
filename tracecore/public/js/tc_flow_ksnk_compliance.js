@@ -75,7 +75,12 @@ const TcKsnkCompliance = {
 
 	// thanh bước của Ghi phiếu: ✓ cho bước đã qua, chữ đậm cho bước đang làm
 	stepsHtml(area, current) {
-		const names = [__("Department"), __("Template"), __("Answer questions"), __("Done")];
+		const names = [
+			__("Department"),
+			__("Template"),
+			__("Answer questions"),
+			__("Done", null, "KSNK"),
+		];
 		return `<ol class="tck-steps">${names
 			.map((name, index) => {
 				const number = index + 1;
@@ -434,7 +439,9 @@ window.TcKsnkPanels["ghi-phieu"] = {
 							`note:${item.item_code}`,
 							note,
 							`type="text" placeholder="${area.esc(
-								value === "Fail" ? __("Why it failed (required)") : __("Note")
+								value === "Fail"
+									? __("Why it failed (required)")
+									: __("Note", null, "KSNK")
 							)}"`,
 							value === "Fail" ? "tck-note-fail" : ""
 					  )
@@ -793,7 +800,7 @@ window.TcKsnkPanels["ve-sinh-tay"] = {
 					row.state === "retry"
 						? ` · ${__("Not sent")}`
 						: row.state === "pending"
-						? ` · ${__("Sending")}`
+						? ` · ${__("Sending", null, "KSNK")}`
 						: "";
 				return `<span class="${row.action === "Missed" ? "m" : ""}${
 					row.state === "sent" ? "" : " w"
@@ -1366,7 +1373,7 @@ window.TcKsnkPanels["tuan-thu"] = {
 		];
 		const select = (name, rows) =>
 			`<select class="tcf-select" name="${name}"><option value="">${area.esc(
-				__("All")
+				__("All", null, "KSNK")
 			)}</option>${rows
 				.map(
 					([key, label]) =>
@@ -1395,7 +1402,7 @@ window.TcKsnkPanels["tuan-thu"] = {
 				)
 			)}
 			<div class="tlw-actions"><button type="submit" class="tcf-btn tcf-btn-secondary">${area.esc(
-				__("Apply")
+				__("Apply", null, "KSNK")
 			)}</button></div></form>`;
 	},
 
@@ -1684,7 +1691,7 @@ window.TcKsnkPanels["mau-phieu"] = {
 					</div></div>${
 						can
 							? `<button type="button" class="tck-link" data-k="it-remove" data-index="${index}">${area.esc(
-									__("Remove")
+									__("Remove", null, "KSNK")
 							  )}</button>`
 							: ""
 					}</div>`
@@ -1730,7 +1737,7 @@ window.TcKsnkPanels["mau-phieu"] = {
 			<div><h2 class="tck-h2">${area.esc(
 				creating ? __("New template") : detail.title
 			)}</h2><p class="tck-lead">${sub}</p></div>${locked}
-			<div class="tck-box"><h3 class="tck-h">${area.esc(__("General"))}</h3>
+			<div class="tck-box"><h3 class="tck-h">${area.esc(__("General", null, "KSNK"))}</h3>
 			<div class="tlw-row">${area.field(__("Template code"), inp("template_code", "text"))}${area.field(
 			__("Title"),
 			inp("title", "text")
@@ -1858,7 +1865,7 @@ window.TcKsnkPanels["mau-phieu"] = {
 			)
 			.join("")}</div></div></div>
 			<div class="tck-bottom"><span class="tck-sp"></span><button type="button" class="tcf-btn tcf-btn-secondary" data-k="sched-cancel">${area.esc(
-				__("Cancel")
+				__("Cancel", null, "KSNK")
 			)}</button><button type="button" class="tcf-btn" data-k="sched-save">${area.esc(
 			__("Save schedule")
 		)}</button></div>`;
@@ -2095,7 +2102,7 @@ window.TcKsnkPanels["hoa-chat"] = {
 				: ""
 		}</div>`;
 		const period = area.field(
-			__("Period"),
+			__("Period", null, "KSNK"),
 			`<select class="tcf-select" data-f="quarter">${this.quarters()
 				.map(
 					([key, label]) =>
@@ -2193,7 +2200,7 @@ window.TcKsnkPanels["hoa-chat"] = {
 								)
 								.join("")}</select>`
 					  )}${area.field(
-							__("Reason"),
+							__("Reason", null, "KSNK"),
 							area.input(
 								`why:${index}`,
 								(st.form || {})[`why:${index}`],
@@ -2288,7 +2295,7 @@ window.TcKsnkPanels["hoa-chat"] = {
 			<div class="tck-bottom"><span class="tck-sp"></span>${
 				preview
 					? `<button type="button" class="tcf-btn tcf-btn-secondary" data-k="m-edit">${area.esc(
-							__("Edit")
+							__("Edit", null, "KSNK")
 					  )}</button><button type="button" class="tcf-btn" data-k="m-save">${area.esc(
 							__("Confirm and save")
 					  )}</button>`
@@ -2328,9 +2335,9 @@ window.TcKsnkPanels["hoa-chat"] = {
 			  )}</b><span>${area.esc(__("errors"))}</span></div></div>${
 					issues.length
 						? `<table class="tlw-table"><thead><tr><th class="tck-num">${area.esc(
-								__("Row")
-						  )}</th><th>${area.esc(__("Column"))}</th><th>${area.esc(
-								__("Reason")
+								__("Row", null, "KSNK")
+						  )}</th><th>${area.esc(__("Column", null, "KSNK"))}</th><th>${area.esc(
+								__("Reason", null, "KSNK")
 						  )}</th></tr></thead><tbody>${issues
 								.slice(0, 50)
 								.map(
@@ -2358,7 +2365,7 @@ window.TcKsnkPanels["hoa-chat"] = {
 					""
 				)
 			)}${area.field(
-			__("File"),
+			__("File", null, "KSNK"),
 			`<input class="tcf-input" type="file" data-k-file="import" accept=".csv,.xlsx">${
 				imp.file_name ? `<small class="tcf-mono">${area.esc(imp.file_name)}</small>` : ""
 			}`
@@ -2390,7 +2397,7 @@ window.TcKsnkPanels["hoa-chat"] = {
 		const line = (row) =>
 			[
 				__(row.tc_ic_service_type || ""),
-				row.tc_license_no ? `${__("License")} ${row.tc_license_no}` : "",
+				row.tc_license_no ? `${__("License", null, "KSNK")} ${row.tc_license_no}` : "",
 				row.tc_contract_from || row.tc_contract_to
 					? `${__("Contract")} ${area.day(row.tc_contract_from)} – ${area.day(
 							row.tc_contract_to

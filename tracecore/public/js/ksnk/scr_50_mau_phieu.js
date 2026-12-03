@@ -148,7 +148,7 @@ const TcKsnkScr50 = {
 				const critical = `<label><input type="checkbox" data-item="${index}" data-item-field="is_critical"${
 					item.is_critical ? " checked" : ""
 				}${off ? " disabled" : ""}> ${esc(
-					item.is_critical ? __("Yes") : __("No")
+					item.is_critical ? __("Yes", null, "KSNK") : __("No")
 				)}</label>`;
 				return (
 					`<tr><td>${
@@ -165,7 +165,7 @@ const TcKsnkScr50 = {
 						off
 							? ""
 							: `<button type="button" class="btn btn-default btn-sm" data-action="remove-item" data-item="${index}">${esc(
-									__("Remove")
+									__("Remove", null, "KSNK")
 							  )}</button>`
 					}</td></tr>`
 				);

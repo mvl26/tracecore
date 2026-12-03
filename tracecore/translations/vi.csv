@@ -12891,10 +12891,10 @@ Scan each bag (CT-) or add the oldest bags of a type.,Quét từng túi (CT-) ho
 Oldest bags,Túi cũ nhất,
 No bag yet.,Chưa có túi nào.,
 Weight handed over,Kg bàn giao,
-Difference,Chênh lệch,
+Difference,Chênh lệch,KSNK
 Vendor representative signs here,Đại diện đơn vị xử lý ký vào đây,
 You sign for the hospital with the card of this station session.,Bạn ký thay bệnh viện bằng thẻ của phiên trạm này.,
-Urgent,Gấp
+Urgent,Gấp,KSNK
 For information,Để biết
 Could not load the data,Không tải được dữ liệu
 No connection,Mất kết nối
@@ -12947,7 +12947,7 @@ A critical item failed: the head of infection control decides on a non-conforman
 "Each opportunity: tap the profession, the moment, then the action; it is sent at once.","Mỗi cơ hội: chạm nghề nghiệp, thời điểm rồi hành động; cơ hội được gửi ngay."
 Hand hygiene template,Mẫu phiếu vệ sinh tay
 No approved hand hygiene template is in effect.,Chưa có mẫu vệ sinh tay đã duyệt đang hiệu lực.
-Sending,Đang gửi
+Sending,Đang gửi,KSNK
 opportunities,cơ hội
 compliance (hand rub + hand wash) / opportunities,tuân thủ (sát khuẩn + rửa tay) / cơ hội
 Profession (kept for the next opportunity),Nghề nghiệp (giữ cho cơ hội sau)
@@ -12982,7 +12982,7 @@ Answer type,Kiểu trả lời
 Add item,Thêm mục
 Only the head of infection control approves templates; one failed critical item fails the whole audit.,Chỉ Trưởng khoa KSNK duyệt mẫu; một mục trọng yếu Không đạt thì cả phiếu Không đạt.
 Audit schedules this period,Lịch giám sát kỳ này
-Edit,Sửa
+Edit,Sửa,KSNK
 Edit schedule {0},Sửa lịch {0}
 Approved template,Mẫu phiếu (đã duyệt)
 Target per department,Chỉ tiêu mỗi khoa
@@ -12991,7 +12991,7 @@ Draft saved,Đã lưu nháp
 Template approved and locked,Đã duyệt và khóa mẫu
 New draft version created,Đã tạo phiên bản Nháp mới
 Schedule saved,Đã lưu lịch
-Apply,Áp dụng
+Apply,Áp dụng,KSNK
 pass rate ({0}/{1} audits),tỷ lệ đạt ({0}/{1} phiếu)
 audits posted in {0} departments,phiếu đã ghi sổ ở {0} khoa
 audits with a failed critical item,phiếu có mục trọng yếu Không đạt
@@ -13027,12 +13027,12 @@ rows,dòng
 valid,hợp lệ
 "already imported, skipped","đã nhập, bỏ qua"
 errors,lỗi
-Row,Dòng
+Row,Dòng,KSNK
 Check the file,Kiểm tra file
 License expired,Giấy phép hết hạn
 Outsourced service vendors,Đơn vị thuê ngoài
 Service,Dịch vụ
-License,Giấy phép
+License,Giấy phép,KSNK
 Contract,Hợp đồng
 Last evaluation,Lần đánh giá gần nhất
 Not evaluated this quarter,Chưa đánh giá quý này
@@ -13057,19 +13057,19 @@ Templates and schedules,Mẫu phiếu & lịch giám sát
 Compliance report and NC,Báo cáo tuân thủ & NC
 Chemicals and outsourcing,Hóa chất & thuê ngoài
 {0} items waiting,{0} việc đang chờ
-Open {0},Vào khu {0}
+Open {0},Vào khu {0},tc-flow
 Waiting for a decision,Chờ quyết định
 Suggested non-conformances ({0}),Đề nghị mở NC ({0})
 {0} audits waiting for a non-conformance decision,{0} phiếu chờ quyết định mở NC
 {0} chemical items to choose a source for or vendor licenses expired,{0} mặt hàng hóa chất chờ chọn nguồn hoặc đơn vị thuê ngoài hết hạn giấy phép
-Reason,Lý do
+Reason,Lý do,KSNK
 Audit,Phiếu
 Pass,Đạt,Audit Session
 Fail,Không đạt,Audit Session
 Yes,Có,Hand Hygiene Opportunity
 No,Không,Hand Hygiene Opportunity
-Setup,Thiết lập
-Hello {0},Chào {0}
+Setup,Thiết lập,KSNK
+Hello {0},Chào {0},KSNK
 {0} tasks are waiting for you today.,Hôm nay còn {0} việc cần bạn xử lý.
 Work done now and then; each line opens its own screen.,Việc ít làm; mỗi dòng mở một màn riêng.
 Scan your employee card,Quét thẻ nhân viên
@@ -13121,7 +13121,7 @@ sample not complete ({0}),chưa đủ mẫu ({0})
 "Filter and details: audit type, template, profession, table by template, latest audits","Lọc và chi tiết: loại giám sát, mẫu, nghề nghiệp, bảng theo mẫu, phiếu gần đây"
 Do not open…,Không mở…
 Audit schedules,Lịch giám sát
-General,Thông tin chung
+General,Thông tin chung,KSNK
 Questions ({0}),Câu hỏi ({0})
 Add question,Thêm câu hỏi
 target {0} per department,chỉ tiêu {0} mỗi khoa
@@ -13132,7 +13132,7 @@ valid rows of {0},dòng hợp lệ trên {0}
 "Pass rate by department, non-conformance decisions.","Tỷ lệ đạt theo khoa, quyết định NC."
 "Audit templates, versions and approval; audit schedules and coverage.","Mẫu phiếu, phiên bản và duyệt; lịch giám sát và độ phủ."
 IC chemicals by department and quarter; outsourced service vendors.,Hóa chất KSNK theo khoa và quý; đơn vị thuê ngoài.
-Done,Xong
+Done,Xong,KSNK
 Audits,Ghi phiếu,KSNK tab
 Hand hygiene,Vệ sinh tay,KSNK tab
 Results,Báo cáo,KSNK tab
@@ -13247,7 +13247,7 @@ criteria not met,tiêu chí không đạt
 not assessed or waiting for R01 confirmation,chưa đánh giá hoặc chờ R01 xác nhận
 Only R01 assesses manual criteria and submits the self-assessment.,Chỉ R01 đánh giá tiêu chí nhập tay và nộp tự đánh giá.
 You can view the self-assessment; only R01 changes it.,Bạn được xem tự đánh giá; chỉ R01 được sửa.
-Reference,Tham chiếu
+Reference,Tham chiếu,KSNK
 "Document number, minutes, report...","Số văn bản, biên bản, báo cáo..."
 Automatic rows refreshed,Đã làm mới dòng tự động
 Self-assessment prepared,Đã lập tự đánh giá
@@ -13274,13 +13274,13 @@ Show the code,Xem mã
 No reason was given for viewing the full patient code.,Chưa nhập lý do xem mã người bệnh đầy đủ.
 "Enter why you need the full code, then choose Show the code.","Nhập lý do cần xem mã đầy đủ, rồi bấm Xem mã."
 "already in the system, will be updated","đã có, sẽ được cập nhật"
-Column,Cột
+Column,Cột,KSNK
 Only the first 50 errors are shown.,Chỉ hiện 50 lỗi đầu tiên.
 Import {0} is still running,Lô nhập {0} đang chạy
 More than 200 rows are saved in the background.,File trên 200 dòng được lưu ở chế độ nền.
 Check again,Kiểm lại
 Excel template (no mapping profile),File mẫu Excel (không dùng hồ sơ ánh xạ)
-File,Tệp
+File,Tệp,KSNK
 Download the template file,Tải file mẫu
 Choose another file,Chọn file khác
 "Import {0}: {1} saved, {2} updated, {3} already existed, {4} errors.","Lô nhập {0}: lưu {1}, cập nhật {2}, đã có {3}, lỗi {4}."
@@ -13288,7 +13288,7 @@ Import {0} failed,Lô nhập {0} không thành công
 The server could not save the rows.,Máy chủ không lưu được các dòng.
 "Check the file, then import it again.","Kiểm tra file, rồi nhập lại."
 Import {0} is running in the background; check again in a moment.,Lô nhập {0} đang chạy nền; lát nữa kiểm lại.
-All,Tất cả
+All,Tất cả,KSNK
 onset {0},khởi phát {0}
 The patient code is always masked.,Mã người bệnh luôn được che.
 waiting for a decision,chờ xác định
@@ -13320,7 +13320,7 @@ Reporting period {0} is locked,Kỳ báo cáo {0} đã khóa
 The case cannot be changed until R01 unlocks the period.,Không sửa được ca cho đến khi R01 mở khóa kỳ.
 Confirmed by {0} on {1},{0} xác định lúc {1}
 Exclusion reason,Lý do loại trừ
-Current status,Trạng thái hiện tại
+Current status,Trạng thái hiện tại,KSNK
 The reporting period is locked.,Kỳ báo cáo đã khóa.
 The case has already been decided.,Ca đã được quyết định.
 Only R11 and R01 can confirm or exclude a case.,Chỉ R11 và R01 được xác định hoặc loại trừ ca.
@@ -13379,7 +13379,7 @@ Due now,Đến hạn
 Recent surgeries under surveillance ({0}),Ca mổ giám sát gần đây ({0})
 This follow-up is no longer open.,Lần theo dõi này không còn mở.
 Result of the follow-up,Kết quả theo dõi
-Note,Ghi chú
+Note,Ghi chú,KSNK
 "For example: wound dry, no fever","Ví dụ: vết mổ khô, không sốt"
 "After saving, create the suspected HAI case on the next screen.","Sau khi lưu, tạo ca NKBV nghi ngờ ở màn kế tiếp."
 Save result,Lưu kết quả
@@ -13401,14 +13401,14 @@ Edit the surgery and complete them.,Sửa ca mổ và nhập đủ các mục n�
 NNIS index,Chỉ số NNIS
 ASA score,Điểm ASA
 Wound class,Loại vết mổ
-Duration,Thời gian mổ
+Duration,Thời gian mổ,KSNK
 Discharge date,Ngày ra viện
 HAI case,Ca NKBV
 Created from this surgery,Tạo từ ca mổ này
 Edit surgery {0},Sửa ca mổ {0}
 Register a surgery under surveillance,Đăng ký ca mổ giám sát
 "NNIS index, surveillance window and prophylaxis timing are calculated when saved.","Chỉ số NNIS, cửa sổ giám sát và thời điểm KSDP được tính khi lưu."
-Patient,Người bệnh
+Patient,Người bệnh,KSNK
 Patient code (required),Mã người bệnh (bắt buộc)
 Birth year,Năm sinh
 Department (required),Khoa (bắt buộc)
@@ -13449,7 +13449,7 @@ Day {0} · {1} patients surveyed · {2} with HAI,Ngày {0} · {1} người bện
 No survey recorded yet,Chưa có đợt điều tra nào
 HAI report: month {0},Báo cáo NKBV tháng {0}
 "Rates per 1,000 patient days or device days; only confirmed cases count.",Tỷ suất trên 1.000 ngày nằm viện hoặc ngày thiết bị; chỉ tính ca đã xác định.
-Period,Kỳ
+Period,Kỳ,KSNK
 HAI rate by department (‰),Tỷ suất NKBV theo khoa (‰)
 "Details: table by department, SSI by NNIS risk index","Chi tiết: bảng theo khoa, NKVM theo chỉ số nguy cơ NNIS"
 {0}/{1} surgeries,{0}/{1} ca mổ
@@ -13495,8 +13495,8 @@ Departments enter the daily census and open or close device episodes on the depa
 Patient-day census,Mẫu số ngày nằm viện
 "Import the daily census of the wards: choose the file, check each row, then save.","Nhập mẫu số ngày của các khoa: chọn file, kiểm từng dòng, rồi lưu."
 "Check the data, then try again.",Kiểm tra lại dữ liệu rồi thử lại.
-Hide,Ẩn
-Show,Hiện
+Hide,Ẩn,KSNK
+Show,Hiện,KSNK
 Reason for viewing the full patient code,Lý do xem mã người bệnh đầy đủ
 View full patient code…,Xem mã người bệnh đầy đủ…
 Viewing the full patient code needs a reason; it is written to the audit log.,Xem mã người bệnh đầy đủ phải có lý do; lý do được ghi vào nhật ký.
@@ -13520,7 +13520,7 @@ A mapping profile tells which file column is which field.,Hồ sơ ánh xạ cho
 "Create the profile, then come back to import.",Tạo hồ sơ ánh xạ rồi quay lại nhập file.
 "duplicates (lab sample ID, organism) — skipped","dòng trùng (mã mẫu xét nghiệm, vi khuẩn) — bỏ qua"
 Fill in the result,Điền kết quả
-Review,Xem lại
+Review,Xem lại,KSNK
 No antibiotic result,Chưa có kết quả kháng sinh
 "Multidrug-resistant label from the approved rules: {0}. On saving, infection control, the department and its network members are notified.","Nhãn đa kháng theo quy tắc đã duyệt: {0}. Khi lưu, hệ thống báo cho KSNK, khoa và mạng lưới viên KSNK của khoa."
 Add antibiotic,Thêm kháng sinh
@@ -13547,7 +13547,7 @@ Patient code entered,Đã nhập mã người bệnh
 Patient / isolate,Người bệnh / chủng
 From isolate {0},Từ chủng {0}
 Enter another patient code,Nhập mã người bệnh khác
-Next,Tiếp
+Next,Tiếp,KSNK
 Start time empty = now.,Để trống thời điểm bắt đầu = bây giờ.
 own hand-wash sink,bồn rửa tay riêng
 anteroom,phòng đệm
@@ -13573,7 +13573,7 @@ Isolation order {0} cancelled.,Đã hủy lệnh cách ly {0}.
 Contact,Tiếp xúc,Isolation Order
 Male,Nam
 Female,Nữ
-Cancelled,Đã hủy
+Cancelled,Đã hủy,KSNK
 Outbreaks and notifications,Ổ dịch và khai báo
 Outbreaks,Ổ dịch
 Summary figures only.,Chỉ số liệu tổng hợp.
@@ -13596,7 +13596,7 @@ Ask the head of infection control to open the investigation.,Đề nghị trư�
 From cluster alert {0} · {1},Từ cảnh báo cụm ca {0} · {1}
 ✓ confirmed · ? suspected · × excluded — one mark = one case. Onset date axis {0} – {1}.,✓ xác định · ? nghi ngờ · × loại trừ — mỗi ký hiệu = một ca. Trục ngày khởi phát {0} – {1}.
 Reason for removing the case,Lý do bỏ ca
-Remove,Bỏ
+Remove,Bỏ,KSNK
 Remove…,Bỏ…
 External report: {0},Báo cáo gửi ngoài: {0}
 "Opened by {0}, {1}","Mở bởi {0}, {1}"
@@ -13606,21 +13606,21 @@ Link cases from HAI surveillance / microbiology,Gắn ca từ giám sát NKBV / 
 Linked incidents,Sự cố đã gắn
 Cancel entry…,Hủy (nhập nhầm)…
 Link cases,Gắn ca
-Link,Gắn
+Link,Gắn,KSNK
 "Cases and isolates of the outbreak departments from 60 days before the start, not linked yet.","Ca NKBV và chủng của các khoa liên quan từ 60 ngày trước ngày bắt đầu, chưa gắn vào ổ dịch."
 Add case,Thêm ca
-Action,Biện pháp
-Responsible,Người phụ trách
-Due Date,Hạn
+Action,Biện pháp,KSNK
+Responsible,Người phụ trách,KSNK
+Due Date,Hạn,KSNK
 User ID (email),Tài khoản người dùng (email)
 The action is added to the outbreak's incident (CAPA) and followed there.,Biện pháp được thêm vào sự cố (CAPA) của ổ dịch và theo dõi tại đó.
 Add action,Thêm biện pháp
 Incident CAPA code,Mã sự cố (CAPA)
 Find in the incident list,Tìm trong danh sách sự cố
 Link incident,Gắn sự cố
-Summary,Tổng kết
+Summary,Tổng kết,KSNK
 Use only for an investigation opened by mistake.,Chỉ dùng cho ổ dịch mở nhầm.
-Disease,Bệnh
+Disease,Bệnh,KSNK
 group {0},nhóm {0}
 Print report form,In phiếu khai báo
 Not complete,Chưa đủ thông tin
@@ -13668,7 +13668,7 @@ Due {0},Hạn {0}
 View the full source patient code,Xem đầy đủ mã người bệnh nguồn
 "The full code is shown here only, not saved; the view is written to the audit log.","Mã đầy đủ chỉ hiện tại đây, không lưu; lần xem được ghi vào nhật ký."
 "Record details: time, activity, source patient","Chi tiết hồ sơ: thời gian, thao tác, người bệnh nguồn"
-Scheduled,Đã lên lịch
+Scheduled,Đã lên lịch,KSNK
 {0} of staff have all required vaccines.,{0} nhân viên đủ mũi tiêm bắt buộc.
 dose {0}/{1},mũi {0}/{1}
 next due {0},hạn tiếp {0}
@@ -13690,7 +13690,7 @@ Resample {0} passed; the zone flag was cleared.,Mẫu lấy lại {0} đạt; đ
 The zone stays flagged until a resample passes.,Khu vực giữ cờ đến khi mẫu lấy lại đạt.
 No NC needed…,Không cần NC…
 Test results — month {0},Kết quả xét nghiệm — tháng {0}
-Last,Lần gần nhất
+Last,Lần gần nhất,KSNK
 No sample behind plan.,Không có mẫu trễ kế hoạch.
 "Cleaning zones: {0} zones, {1} short of audits","Khu vực vệ sinh: {0} khu vực, {1} khu vực thiếu phiếu"
 "Infrastructure inspections: {0} due within 7 days, {1} overdue","Kiểm tra hạ tầng: {0} đến hạn trong 7 ngày, {1} quá hạn"
@@ -13728,7 +13728,7 @@ The permit has no periodic parameter for this point.,Giấy phép không có th�
 "Type values with a decimal comma, for example 12,5.","Nhập số với dấu phẩy thập phân, ví dụ 12,5."
 File attached,Đã đính kèm file
 Required to post; a draft can be saved without it.,Bắt buộc khi ghi sổ; lưu nháp thì chưa cần.
-Format,Định dạng
+Format,Định dạng,KSNK
 Excel (.xlsx),Excel (.xlsx)
 Non-conformance {0} opened for round {1},Đã mở NC {0} cho đợt {1}
 No non-conformance for round {0}; the reason is in the audit log,Không mở NC cho đợt {0}; lý do ghi vào nhật ký
@@ -13753,7 +13753,7 @@ suspected food: {0},thực phẩm nghi ngờ: {0}
 Reason for not opening an outbreak investigation,Lý do không mở điều tra ổ dịch
 Suspected food poisoning — your decision is needed,Nghi ngộ độc thực phẩm — cần anh/chị quyết định
 last check {0},khám gần nhất {0}
-Sessions,Số buổi
+Sessions,Số buổi,KSNK
 Sessions this quarter ({0}),Các buổi trong quý ({0})
 Withdraw {0},Thu hồi {0}
 Why is the document withdrawn?,Vì sao thu hồi tài liệu?
@@ -13775,8 +13775,8 @@ Overdue,Quá hạn,Wastewater period
 Not yet due,Chưa tới,Wastewater period
 Automatic,Tự động,Wastewater period
 No permit,Chưa có giấy phép,Wastewater period
-Cancel,Hủy
-Yes,Có
+Cancel,Hủy,KSNK
+Yes,Có,KSNK
 Download,Tải xuống
 IC training,Đào tạo KSNK
 Dossier for an inspection team,Gói hồ sơ cho đoàn kiểm tra
@@ -13828,7 +13828,7 @@ Download Excel,Tải Excel
 Form not available,Không mở được form
 Go back and use the work item screen.,Quay lại và dùng màn của mục làm việc.
 Go back to the list and choose another record.,Quay lại danh sách và chọn bản ghi khác.
-New {0},Tạo mới: {0}
+New {0},Tạo mới: {0},KSNK
 No data for these filters.,Không có dữ liệu với điều kiện lọc này.
 No file,Chưa có file
 No records yet.,Chưa có bản ghi nào.
@@ -13842,7 +13842,7 @@ Required: {0},Bắt buộc: {0}
 Save and submit,Lưu và ghi sổ
 Saved (hidden),Đã lưu (ẩn)
 Saved; leave empty to keep it,Đã lưu; để trống nếu giữ nguyên
-Search,Tìm
+Search,Tìm,KSNK
 Search by code or title,Tìm theo mã hoặc tên
 Showing the 50 most recent; search to find older ones.,Đang hiện 50 bản ghi mới nhất; tìm để thấy bản cũ hơn.
 Showing {0} of {1} rows; download Excel for all.,Đang hiện {0}/{1} dòng; tải Excel để xem đủ.
@@ -13858,10 +13858,13 @@ You can view this form; your roles do not allow changes.,Bạn xem được form
 Your roles do not allow this action on this form.,Vai trò của bạn không được làm thao tác này trên form.
 required,bắt buộc
 {0} {1} does not exist or was removed.,{0} {1} không tồn tại hoặc đã bị xóa.
-"Saving...","Đang lưu...",
+Saving...,Đang lưu...,KSNK
 Submitted,Đã ghi sổ,Document status
 Draft,Nháp,Document status
 Cancelled,Đã hủy,Document status
 Submit,Ghi sổ,Document status
 Code,Mã,Document status
 "The account was created but the notification email was not sent: no outgoing email account is set up.","Đã tạo tài khoản nhưng chưa gửi được thư thông báo: chưa cài tài khoản email gửi đi.",
+Due soon,Sắp đến hạn
+Handed over by,Người bàn giao
+Recorded,Đã ghi nhận
