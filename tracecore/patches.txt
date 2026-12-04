@@ -85,3 +85,7 @@ tracecore.patches.v0_1.feat105_stock_below_min_pda
 tracecore.patches.v0_1.a167_sterilize_request
 # A-175: user toàn viện (R01, R10, R11) bỏ User Permission Employee của HRMS và R12/khoa của mạng lưới viên
 tracecore.patches.v0_1.a175_wide_scope_permissions
+# A-176 (a, b): danh mục bệnh truyền nhiễm nháp + hồ sơ ánh xạ cột mẫu, nạp một lần khi còn trống
+tracecore.patches.v0_1.a176_ksnk_seed
+# A-176 (e): Wastewater Result.value_entered cho dòng cũ có giá trị khác 0
+tracecore.patches.v0_1.a176_wastewater_value_entered
