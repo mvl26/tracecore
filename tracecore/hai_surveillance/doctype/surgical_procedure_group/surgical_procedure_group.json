@@ -49,7 +49,8 @@
    "fieldname": "t_time_minutes",
    "fieldtype": "Int",
    "label": "T (minutes)",
-   "description": "Cut-off duration of the NNIS risk index. Empty = not configured: the NNIS index is not calculated."
+   "description": "Cut-off duration of the NNIS risk index. Empty = not configured: the NNIS index is not calculated.",
+   "non_negative": 1
   },
   {
    "fieldname": "has_implant",
@@ -89,7 +90,7 @@
  ],
  "index_web_pages_for_search": 0,
  "links": [],
- "modified": "2026-11-30 12:00:00.000000",
+ "modified": "2026-12-04 10:36:39.011301",
  "modified_by": "Administrator",
  "name": "Surgical Procedure Group",
  "owner": "Administrator",

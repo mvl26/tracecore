@@ -114,7 +114,8 @@
   {
    "fieldname": "birth_year",
    "fieldtype": "Int",
-   "label": "Birth Year"
+   "label": "Birth Year",
+   "non_negative": 1
   },
   {
    "fieldname": "sex",
@@ -301,7 +302,7 @@
  "index_web_pages_for_search": 0,
  "is_submittable": 1,
  "links": [],
- "modified": "2026-11-10 16:00:00.000000",
+ "modified": "2026-12-04 10:36:39.011301",
  "modified_by": "Administrator",
  "module": "HAI Surveillance",
  "name": "HAI Case",

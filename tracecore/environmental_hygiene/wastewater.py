@@ -404,6 +404,16 @@ def validate(doc):
 			_("Sampling date {0} is after today.").format(frappe.format(doc.sampled_on, "Date")),
 			_("Enter the day the sample was taken."),
 		)
+	negative = [
+		cstr(row.parameter) for row in doc.results if not cint(row.below_detection) and flt(row.value) < 0
+	]
+	if negative:
+		raise blocked(
+			"WW_VALUE_NEGATIVE",
+			_("Value cannot be negative"),
+			_("Negative value for: {0}.").format(", ".join(negative)),
+			_("Enter the value on the result report (0 or more), then save."),
+		)
 	point = _point(doc.wastewater_point)
 	doc.point_name, doc.point_type = point.point_name, point.point_type
 	_check_remonitor(doc)

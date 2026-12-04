@@ -62,8 +62,10 @@ const TcKsnkScr62 = {
 	},
 
 	resultBadge(result, esc) {
-		if (result === "Pass") return TcKsnkScr62.badge("pass", `✓ ${__("Pass")}`, esc);
-		if (result === "Fail") return TcKsnkScr62.badge("fail", `✕ ${__("Fail")}`, esc);
+		if (result === "Pass")
+			return TcKsnkScr62.badge("pass", `✓ ${__("Pass", null, "KSNK")}`, esc);
+		if (result === "Fail")
+			return TcKsnkScr62.badge("fail", `✕ ${__("Fail", null, "KSNK")}`, esc);
 		return TcKsnkScr62.badge("neutral", __("No result"), esc);
 	},
 
@@ -269,7 +271,7 @@ const TcKsnkScr62 = {
 								[r.resolved_by]
 						  )}`
 						: __(
-								"Infection control, R11 and the responsible party were notified; the zone stays flagged until a resample passes."
+								"Infection control, the infection control supervisors and the responsible party were notified; the zone stays flagged until a resample passes."
 						  )
 				)}</div>
 				${

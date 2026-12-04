@@ -15,6 +15,8 @@ from tracecore.compliance_audit import hand_hygiene, sessions, templates
 
 DOCTYPE = "Audit Session"
 NOT_CALCULATED, INSUFFICIENT = "Not calculated", "Insufficient sample"
+# đơn vị đếm của dòng: phiếu (Đạt / có kết quả) hay cơ hội vệ sinh tay (có hành động / tổng cơ hội, BRU-AUD-002)
+AUDIT_UNIT, OPPORTUNITY_UNIT = "audit", "opportunity"
 
 
 def _decimal(value):
@@ -66,7 +68,10 @@ def aggregate(filters):
 			Sum(Case().when(session.result == "Pass", 1).else_(0)).as_("passed"),
 			Sum(Case().when(session.result.isin(["Pass", "Fail"]), 1).else_(0)).as_("scored"),
 			Sum(session.critical_failed).as_("critical_failed"),
-			Avg(session.score_pct).as_("avg_score"),
+			# điểm trung bình chỉ có nghĩa với mẫu chấm theo trọng số; "Tất cả hoặc không" để trống, không hiện 0
+			Avg(Case().when(session.scoring_method == templates.WEIGHTED, session.score_pct)).as_(
+				"avg_score"
+			),
 		)
 	)
 	for field in ("audit_type", "template_code", "department"):
@@ -77,11 +82,11 @@ def aggregate(filters):
 	allowed = sessions.allowed_departments()
 	if allowed is not None:
 		query = query.where(session.department.isin(allowed or [""]))
-	rows = [frappe._dict(row) for row in query.run(as_dict=True)]
+	rows = [frappe._dict(row, unit=AUDIT_UNIT) for row in query.run(as_dict=True)]
 	if (
 		not filters.exclude_opportunity
 	):  # hàm chỉ số "phiếu Đạt" không gộp tỷ lệ theo cơ hội (HAND_HYGIENE_RATE riêng)
-		rows += hand_hygiene.rows(filters)
+		rows += [frappe._dict(row, unit=OPPORTUNITY_UNIT) for row in hand_hygiene.rows(filters)]
 	if not rows and filters.department and filters.template_code:
 		if allowed is None or filters.department in allowed:
 			rows = [
@@ -93,6 +98,7 @@ def aggregate(filters):
 					scored=0,
 					critical_failed=0,
 					avg_score=None,
+					unit=AUDIT_UNIT,
 				)
 			]
 	meta = _min_samples({row.template_code for row in rows})

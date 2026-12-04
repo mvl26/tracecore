@@ -83,7 +83,9 @@ class TestKsnkAddress(FrappeTestCase):
 		self.assertEqual(out["setup"], {"area": "compliance", "item": "setup"})
 		self.assertEqual(out["noSetup"], {"area": "compliance", "item": "today"})
 		self.assertEqual(out["known"], {"area": "hai", "item": "ca-nkbv"})
-		self.assertEqual(out["unknownItem"], {"area": "hai", "item": "today"})
+		# đợt sửa 04/12/2026: mục lạ vẫn về Hôm nay nhưng ghi `lost` để màn Hôm nay báo "khu này không có mục …"
+		# (trước đây đổi màn không báo gì)
+		self.assertEqual(out["unknownItem"], {"area": "hai", "item": "today", "lost": "tuan-thu"})
 		self.assertEqual(out["unknownArea"], {"area": "compliance", "item": "ghi-phieu"})
 		self.assertEqual(out["empty"], {"area": None, "item": "today"})
 

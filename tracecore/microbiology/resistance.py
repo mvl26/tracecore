@@ -33,6 +33,22 @@ def _pct(count, total):
 	return flt(100.0 * count / total, 1) if total else 0.0
 
 
+def antibiotic_names(codes) -> dict:
+	"""{mã WHONET: tên kháng sinh} từ danh mục quy tắc đa kháng, khi file vi sinh chỉ có mã kháng sinh."""
+	codes = [code for code in dict.fromkeys(codes or ()) if code]
+	if not codes:
+		return {}
+	names = {}
+	for row in frappe.get_all(
+		"MDRO Rule Criterion",
+		filters={"parenttype": "MDRO Rule", "antibiotic": ["in", codes], "antibiotic_name": ["is", "set"]},
+		fields=["antibiotic", "antibiotic_name"],
+		order_by="modified desc",
+	):
+		names.setdefault(row.antibiotic, row.antibiotic_name)
+	return names
+
+
 def compute(year, quarter, department=None, organism=None, by_department=False):
 	"""Dòng ``{organism, organism_name, antibiotic, antibiotic_name, [department, department_name], tested, s, i, r,
 	s_pct, i_pct, r_pct, small_sample}`` sắp theo tên vi khuẩn, mã kháng sinh."""
@@ -80,6 +96,11 @@ def compute(year, quarter, department=None, organism=None, by_department=False):
 			group.update(department=head.department, department_name=head.department_name)
 		group["antibiotic_name"] = group["antibiotic_name"] or row.antibiotic_name
 		group[row.result] += 1
+	known = antibiotic_names(
+		[group["antibiotic"] for group in groups.values() if not group["antibiotic_name"]]
+	)
+	for group in groups.values():
+		group["antibiotic_name"] = group["antibiotic_name"] or known.get(group["antibiotic"])
 	threshold = min_isolates()
 	out = []
 	for group in groups.values():

@@ -366,7 +366,9 @@ const TcKsnkScr59 = {
 		const r = data.rules || {};
 		const draft = r.draft
 			? ` <span class="tc-ksnk-badge is-warn">${esc(
-					__("{0} draft(s) — R01 approval needed", [r.draft])
+					__("{0} draft(s) awaiting approval by the head of infection control", [
+						r.draft,
+					])
 			  )}</span>`
 			: "";
 		return (

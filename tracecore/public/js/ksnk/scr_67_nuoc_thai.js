@@ -58,13 +58,16 @@ const TcKsnkScr67 = {
 		return Number(text);
 	},
 
-	// Cùng luật với server (BRU-ENV-005): pass / fail / none (chưa nhập)
+	// Cùng luật với server (BRU-ENV-005): pass / fail / none (chưa nhập); gõ sai báo tại chỗ: chữ → invalid, âm → negative
 	judge(limit, raw, kph) {
 		const low = Number(limit.min_value) || 0;
 		const high = Number(limit.max_value) || 0;
 		if (kph) return low ? "fail" : "pass";
+		if (!String(raw === null || raw === undefined ? "" : raw).trim()) return "none";
 		const value = TcKsnkScr67.parse(raw);
-		if (Number.isNaN(value) || value === 0) return "none";
+		if (!Number.isFinite(value)) return "invalid";
+		if (value < 0) return "negative";
+		if (value === 0) return "none";
 		if (limit.detect_only) return value > 0 ? "fail" : "pass";
 		if (high && value > high) return "fail";
 		if (low && value < low) return "fail";
@@ -158,7 +161,7 @@ const TcKsnkScr67 = {
 					? __(
 							"Use Update permit below to declare the permit, its points and parameters."
 					  )
-					: __("Ask the head of infection control (R01) to declare the permit.")
+					: __("Ask the head of infection control to declare the permit.")
 			)}</p></section>`;
 		return permits
 			.map((p) => {
@@ -224,7 +227,9 @@ const TcKsnkScr67 = {
 				)} ${esc(
 				f.nc_name
 					? __("Non-conformance {0} is open.", [f.nc_name])
-					: __("Infection control, R11 and the responsible person were notified.")
+					: __(
+							"Infection control, the infection control supervisors and the responsible person were notified."
+					  )
 			)}</div>${
 				decide
 					? `<div class="tc-ksnk-actions"><button type="button" class="btn btn-danger btn-sm" data-action="open-nc" data-name="${esc(
@@ -387,8 +392,8 @@ const TcKsnkScr67 = {
 		const self = TcKsnkScr67;
 		return (
 			{
-				Pass: self.badge("pass", __("Pass"), esc),
-				Fail: self.badge("fail", __("Fail"), esc),
+				Pass: self.badge("pass", __("Pass", null, "KSNK"), esc),
+				Fail: self.badge("fail", __("Fail", null, "KSNK"), esc),
 				Incomplete: self.badge("warn", __("Missing parameters"), esc),
 				"Reference Only": self.badge("neutral", __("Reference only"), esc),
 			}[result] || ""
@@ -512,7 +517,7 @@ const TcKsnkScr67 = {
 		if (!data.can_record && !data.can_permit) hint = __("This role can only view.");
 		else if (!hasPermit) hint = __("No approved permit yet — declare the permit first.");
 		else if (!data.can_permit)
-			hint = __("Only the head of infection control (R01) updates the permit.");
+			hint = __("Only the head of infection control updates the permit.");
 		const button = (action, cls, label, enabled) =>
 			`<button type="button" class="btn ${cls}" data-action="${action}"${
 				enabled ? "" : " disabled"
@@ -592,17 +597,13 @@ const TcKsnkScr67 = {
 				)}</td><td class="is-num">${esc(p.limit_text || "—")}</td>
 				<td><input class="form-control tc-ww-value" data-index="${i}" data-param="${esc(
 					p.parameter
-				)}" inputmode="decimal" aria-label="${esc(__("Value of {0}", [p.parameter]))}"${
-					p.detect_only ? " disabled" : ""
-				}></td>
+				)}" inputmode="decimal" aria-label="${esc(
+					__("Value of {0}", [p.parameter])
+				)}"></td>
 				<td><label class="tc-ww-kph"><input type="checkbox" data-index="${i}" data-kph="${esc(
 					p.parameter
-				)}"${p.detect_only ? " checked" : ""}> ${esc(__("Not detected"))}</label></td>
-				<td data-result="${i}">${
-					p.detect_only
-						? TcKsnkScr67.badge("pass", __("Pass"), esc)
-						: `<span class="tc-ww-missing">${esc(__("Not entered"))}</span>`
-				}</td></tr>`
+				)}"> ${esc(__("Not detected"))}</label></td>
+				<td data-result="${i}"><span class="tc-ww-missing">${esc(__("Not entered"))}</span></td></tr>`
 			)
 			.join("");
 	},
@@ -709,7 +710,16 @@ const TcKsnkScr67 = {
 					cell.innerHTML = self.badge("fail", `✕ ${__("Exceeded")}`, esc);
 				} else if (verdict === "pass") {
 					counts.pass += 1;
-					cell.innerHTML = self.badge("pass", __("Pass"), esc);
+					cell.innerHTML = self.badge("pass", __("Pass", null, "KSNK"), esc);
+				} else if (verdict === "negative" || verdict === "invalid") {
+					counts.missing += 1;
+					cell.innerHTML = self.badge(
+						"fail",
+						verdict === "negative"
+							? __("Value cannot be negative")
+							: __("Not a number"),
+						esc
+					);
 				} else {
 					counts.missing += 1;
 					cell.innerHTML = `<span class="tc-ww-missing">${esc(
@@ -825,7 +835,7 @@ const TcKsnkScr67 = {
 		const self = TcKsnkScr67;
 		const esc = ctx.esc;
 		const text = __(
-			"Posted. The point is flagged as exceeded – awaiting re-monitoring; R01, R11 and the responsible person were notified and a re-monitoring task was created."
+			"Posted. The point is flagged as exceeded – awaiting re-monitoring; the head of infection control, the infection control supervisors and the responsible person were notified and a re-monitoring task was created."
 		);
 		const dialog = new frappe.ui.Dialog({
 			title: __("Monitoring round failed"),
@@ -837,7 +847,7 @@ const TcKsnkScr67 = {
 						result.can_decide
 							? __("A non-conformance (Environment) is suggested.")
 							: __(
-									"Opening a non-conformance is decided by R01 — the suggestion was sent to the head of infection control."
+									"Opening a non-conformance is decided by the head of infection control; the suggestion was sent to them."
 							  )
 					)}</p>`,
 				},

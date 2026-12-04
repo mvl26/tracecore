@@ -8,6 +8,7 @@
 
 const TC_KSNK = {
 	areas: "tracecore.v1.ksnk.areas",
+	departments: "tracecore.v1.ksnk.departments",
 	login: "tracecore.v1.station.login",
 	logout: "tracecore.v1.station.logout",
 };
@@ -74,15 +75,23 @@ const TcFlowKsnk = {
 			: base;
 	},
 
-	// khu đang mở: khóa đúng thì giữ, sai thì khu đầu tiên; mục lạ thì về Việc hôm nay
+	// tên mục tiếng Việt của tab Thiết lập trong địa chỉ cũ / gõ tay
+	ALIASES: { "thiet-lap": "setup" },
+
+	// khu đang mở: khóa đúng thì giữ, sai thì khu đầu tiên; mục lạ thì về Việc hôm nay và ghi `lost` (mục đã xin)
+	// để màn Hôm nay báo "không có mục này", không lặng lẽ đổi màn
 	resolve(data, area, item) {
 		const areas = (data && data.areas) || [];
 		const found = areas.find((row) => row.key === area) || areas[0] || null;
 		if (!found) return { area: null, item: TcFlowKsnk.TODAY };
+		const wanted = TcFlowKsnk.ALIASES[item] || item;
 		const known =
-			(found.items || []).some((row) => row.slug === item) ||
-			(item === TcFlowKsnk.SETUP && (found.items || []).some((row) => row.setup));
-		return { area: found.key, item: known ? item : TcFlowKsnk.TODAY };
+			(found.items || []).some((row) => row.slug === wanted) ||
+			(wanted === TcFlowKsnk.SETUP && (found.items || []).some((row) => row.setup));
+		const place = { area: found.key, item: known ? wanted : TcFlowKsnk.TODAY };
+		if (!known && wanted && ![TcFlowKsnk.TODAY, TcFlowKsnk.SETUP].includes(wanted))
+			place.lost = item;
+		return place;
 	},
 
 	tone(severity) {
@@ -97,8 +106,12 @@ const TcFlowKsnk = {
 		return __("For information");
 	},
 
+	// tổng số việc chờ (cộng `count` của từng dòng; dòng không có số tính 1), không phải số nhóm việc
 	todoCount(area) {
-		return ((area && area.todos) || []).length;
+		return ((area && area.todos) || []).reduce(
+			(sum, row) => sum + (Number(row.count) > 0 ? Number(row.count) : 1),
+			0
+		);
 	},
 
 	// số có dấu phẩy thập phân, bỏ ",0"
@@ -113,6 +126,28 @@ const TcFlowKsnk = {
 	percent(value) {
 		const text = TcFlowKsnk.number(value);
 		return text === "" ? "—" : `${text} %`;
+	},
+
+	// thông báo server có HTML (<br>, <strong>, &nbsp;…) → chữ thường; <br> thành ". " để câu không dính nhau
+	plain(value) {
+		if (value === null || value === undefined) return "";
+		const entities = { "&nbsp;": " ", "&lt;": "<", "&gt;": ">", "&quot;": '"', "&#39;": "'" };
+		const parts = String(value)
+			.split(/<br\s*\/?>|<\/(?:p|div|li)>/i)
+			.map((part) =>
+				part
+					.replace(/<[^>]*>/g, "")
+					.replace(/&(nbsp|lt|gt|quot|#39);/g, (code) => entities[code])
+					.replace(/&amp;/g, "&")
+					.replace(/\s+/g, " ")
+					.trim()
+			)
+			.filter(Boolean);
+		return parts
+			.map((part, index) =>
+				index < parts.length - 1 && !/[.!?:;]$/.test(part) ? `${part}.` : part
+			)
+			.join(" ");
 	},
 
 	// ---- phiếu giám sát: tính tạm theo đúng luật server (compliance_audit/scoring.py) ----
@@ -419,6 +454,18 @@ class TcKsnkArea {
 		pane.addEventListener("input", (event) => this.onField(event, false));
 		pane.addEventListener("change", (event) => this.onField(event, true));
 		pane.addEventListener("submit", (event) => this.onSubmit(event));
+		pane.addEventListener("keydown", (event) => this.onKey(event));
+	}
+
+	// Enter trong một ô của form chung (kể cả ô mã người bệnh dạng password): trình duyệt gửi form "ngầm" kèm nút
+	// Lưu làm submitter, nên chặn ngay ở phím; ô nhiều dòng và nút vẫn nhận Enter như thường
+	onKey(event) {
+		if (event.key !== "Enter" || event.isComposing) return;
+		const el = event.target;
+		if (!el || el.tagName !== "INPUT" || ["button", "submit", "checkbox"].includes(el.type))
+			return;
+		const form = el.closest ? el.closest("form[data-k]") : null;
+		if (form && form.dataset.k === "sf-save") event.preventDefault();
 	}
 
 	// ---- tiện ích dùng chung cho màn mục ----
@@ -475,15 +522,66 @@ class TcKsnkArea {
 		)}" value="${this.esc(value || "")}" ${attrs}>`;
 	}
 
+	// Ô ngày / ngày giờ / giờ dùng chung cho màn mục: chữ dd/mm/yyyy (hh:mm 24 h) có mặt nạ, thay <input type=date|
+	// datetime-local|time> (trình duyệt hiện mm/dd/yyyy, AM/PM). `value` là giá trị server ("2026-12-03",
+	// "2026-12-03 10:20:00"); st.form[name] nhận lại giá trị server, hoặc chữ đã gõ khi chưa hợp lệ — kiểm bằng
+	// area.badDates(st) trước khi gửi.
+	dateInput(name, value, fieldtype = "Date", attrs = "") {
+		const kit = window.TcKsnkFormKit;
+		const lengths = { Date: 10, Datetime: 16, Time: 5 };
+		return `<input class="tcf-input" type="text" inputmode="numeric" maxlength="${
+			lengths[fieldtype] || 16
+		}" data-f="${this.esc(name)}" data-date="${this.esc(fieldtype)}" value="${this.esc(
+			kit ? kit.toUser(fieldtype, value) : value || ""
+		)}" placeholder="${this.esc(kit ? kit.placeholder(fieldtype) : "")}" ${attrs}>`;
+	}
+
+	// tên các ô ngày (dateInput) của màn mục đang có chữ không hợp lệ
+	badDates(st) {
+		return Object.keys((st && st.badDates) || {});
+	}
+
+	// khoa cho ô chọn Khoa của màn mục (A-175 đợt sửa 04/12): danh sách riêng của khu KSNK
+	// (tracecore.v1.ksnk.departments: mọi khoa dùng TraceCore, kể cả khoa có buồng/phòng con như Hồi sức tích cực);
+	// chưa nạp xong thì dùng danh sách của trang. Trả [{name, label}].
+	departments() {
+		return this.wards || this.page.departments || [];
+	}
+
+	async loadDepartments() {
+		if (this.wards || this.wardsLoading) return;
+		this.wardsLoading = true;
+		try {
+			const result = await this.page.get(TC_KSNK.departments);
+			if (result && Array.isArray(result.departments)) this.wards = result.departments;
+		} catch (error) {
+			// giữ danh sách của trang
+		}
+		this.wardsLoading = false;
+	}
+
+	// màn mục có form riêng: hỏi trước khi bỏ thay đổi chưa lưu (cùng hộp hỏi với form chung của khu)
+	confirmDiscard(dirty, go) {
+		if (!dirty) return go();
+		frappe.confirm(
+			__("This form has changes that are not saved. Leave and discard them?"),
+			() => go()
+		);
+		return null;
+	}
+
 	// thông báo của màn: lỗi chặn theo thứ tự kết quả → lý do → hành động; thành công / cảnh báo một dòng tiêu đề
+	// thông báo của server có thể chứa HTML (lỗi quyền của Frappe): bỏ thẻ rồi mới escape, không hiện HTML thô
 	msgHtml(notice) {
 		if (!notice) return "";
 		const tone = notice.tone || "error";
-		const lines = [notice.reason, notice.action].filter(Boolean);
+		const lines = [notice.reason, notice.action].map(TcFlowKsnk.plain).filter(Boolean);
 		return `<div class="tlw-msg" data-tone="${this.esc(tone)}" role="${
 			tone === "error" ? "alert" : "status"
 		}">
-			<p class="tlw-msg-title">${tone === "pass" ? "✓ " : ""}${this.esc(notice.title)}</p>
+			<p class="tlw-msg-title">${tone === "pass" ? "✓ " : ""}${this.esc(
+			TcFlowKsnk.plain(notice.title)
+		)}</p>
 			${lines.map((line) => `<p>${this.esc(line)}</p>`).join("")}</div>`;
 	}
 
@@ -494,10 +592,14 @@ class TcKsnkArea {
 	errorHtml(error, retry = "reload") {
 		const reason = error && error.reason ? error.reason : this.page.connectionReason(error);
 		return `<div class="tcf-alert" role="alert">
-			<p class="tcf-alert-title">${this.esc((error && error.title) || __("Could not load the data"))}</p>
-			<p class="tcf-alert-reason">${this.esc(reason)}</p>
+			<p class="tcf-alert-title">${this.esc(
+				TcFlowKsnk.plain((error && error.title) || __("Could not load the data"))
+			)}</p>
+			<p class="tcf-alert-reason">${this.esc(TcFlowKsnk.plain(reason))}</p>
 			<p class="tcf-alert-action">${this.esc(
-				(error && error.action) || __("Check the connection and try again.")
+				TcFlowKsnk.plain(
+					(error && error.action) || __("Check the connection and try again.")
+				)
 			)}</p>
 			<button type="button" class="tcf-btn tcf-btn-secondary" data-k="${this.esc(retry)}">${this.esc(
 			__("Retry")
@@ -559,6 +661,7 @@ class TcKsnkArea {
 		const place = TcFlowKsnk.resolve(this.data, this.area, this.item);
 		this.area = place.area;
 		this.item = place.item;
+		this.lost = place.lost || null;
 		this.page.ksnk = this.area;
 		this.page.setAddress(null);
 		this.page.render();
@@ -605,6 +708,7 @@ class TcKsnkArea {
 			const place = TcFlowKsnk.resolve(this.data, this.area, this.item);
 			this.area = place.area;
 			this.item = place.item;
+			this.lost = place.lost || null;
 			this.page.ksnk = this.area;
 			this.page.setAddress(null);
 			this.page.render();
@@ -635,17 +739,27 @@ class TcKsnkArea {
 	go(item) {
 		const sheet = this.sheet && this.sheet.active();
 		if (this.sheet) this.sheet.clear();
+		this.lost = null;
 		if (item === this.item && !sheet) return;
 		this.item = item;
 		this.animate = true;
 		this.page.setAddress(null);
 		this.page.render();
+		if (window.scrollTo) window.scrollTo(0, 0); // mục mới mở từ đầu trang, không giữ vị trí cuộn của mục cũ
 		this.openItem();
 	}
 
 	openItem() {
 		const panel = this.panel();
 		if (this.state === "ready" && panel && panel.load) panel.load(this, this.st());
+		if (this.state === "ready" && !this.wards)
+			this.loadDepartments().then(() => {
+				// vẽ lại để ô Khoa có đủ khoa; người dùng đang gõ trong một ô thì để lần vẽ sau
+				const focused = typeof document !== "undefined" ? document.activeElement : null;
+				const typing =
+					focused && this.body && this.body.contains && this.body.contains(focused);
+				if (this.wards && this.page.ksnk && !typing) this.refresh();
+			});
 	}
 
 	// ---- vẽ (demo v2): thanh trên (Trang chủ, tên khu, người dùng) + tab; rail trái của Page ẩn ở khu KSNK ----
@@ -674,7 +788,7 @@ class TcKsnkArea {
 		head.innerHTML = `<div class="tck-top-in"><button type="button" class="tck-back" data-k="home">‹ ${this.esc(
 			__("Home")
 		)}</button><h1>${this.esc(
-			area ? area.label : __("Infection control")
+			area ? area.label : this.state === "ready" ? __("Infection control") : ""
 		)}</h1><span class="tck-me">${this.esc(frappe.session.user_fullname || "")}</span></div>${
 			area
 				? `<nav class="tck-tabs" aria-label="${this.esc(area.label)}">${tabs
@@ -708,14 +822,18 @@ class TcKsnkArea {
 				__("No infection control work for your account")
 			)}</p><p class="tcf-alert-reason">${this.esc(
 				__("Your roles do not include any infection control work item.")
-			)}</p><p class="tcf-alert-action">${this.esc(__("Ask R10 for access."))}</p></div>`;
+			)}</p><p class="tcf-alert-action">${this.esc(
+				__("Ask the system administrator for access.")
+			)}</p></div>`;
 		} else if (this.sheet && this.sheet.active()) html = this.sheet.html();
 		else if (this.item === TcFlowKsnk.TODAY) html = this.todayHtml(area);
 		else if (this.item === TcFlowKsnk.SETUP) html = this.setupHtml(area);
 		else {
 			const panel = this.panel();
+			// màn mục tự có nút quay lại (panel.hasBack) thì không thêm "‹ Thiết lập" (hai link quay lại chồng nhau)
+			const own = Boolean(panel && panel.hasBack && panel.hasBack(this.st()));
 			const back =
-				this.tabOf(this.item) === TcFlowKsnk.SETUP
+				!own && this.tabOf(this.item) === TcFlowKsnk.SETUP
 					? `<button type="button" class="tck-link" data-k="item" data-item="${
 							TcFlowKsnk.SETUP
 					  }">‹ ${this.esc(__("Setup", null, "KSNK"))}</button>`
@@ -738,7 +856,7 @@ class TcKsnkArea {
 	// màn Hôm nay: lời chào, ô việc chính có hình, rồi việc cần xử lý (số to, một câu, một nút)
 	todayHtml(area) {
 		const rows = area.todos || [];
-		const main = (area.items || []).filter((row) => !row.setup).slice(0, 3);
+		const main = (area.items || []).filter((row) => !row.setup); // mọi mục chính (khu có 4 mục: đủ thẻ ATTP)
 		const tiles = main
 			.map(
 				(row) =>
@@ -769,9 +887,18 @@ class TcKsnkArea {
 			__("Hello {0}", [frappe.session.user_fullname || ""], "KSNK")
 		)}</h2><p class="tck-lead">${this.esc(
 			rows.length
-				? __("{0} tasks are waiting for you today.", [rows.length])
+				? __("{0} tasks are waiting for you today.", [TcFlowKsnk.todoCount(area)])
 				: __("No task to handle today.")
 		)}</p></div>
+			${
+				this.lost
+					? this.msgHtml({
+							tone: "warn",
+							title: __('Work item "{0}" does not exist in this area.', [this.lost]),
+							reason: __("Showing Today; choose a tab above."),
+					  })
+					: ""
+			}
 			${tiles ? `<div class="tck-acts3">${tiles}</div>` : ""}
 			${
 				rows.length
@@ -822,9 +949,13 @@ class TcKsnkArea {
 
 	// rail nằm ngoài pane của khu: Page chuyển nút data-k của rail vào đây
 	dispatch(action, button) {
-		if (action === "item") return this.go(button.dataset.item);
-		if (action === "home") return this.page.showLanding();
+		// rời form chung đang có thay đổi chưa lưu (đổi tab, về Trang chủ): hỏi trước
+		const leave = (go) => (this.sheet ? this.sheet.leave(go, true) : go());
+		if (action === "item") return leave(() => this.go(button.dataset.item));
+		if (action === "home") return leave(() => this.page.showLanding());
 		if (action === "reload") return this.load();
+		// nút mở form / danh sách / báo cáo trong khu (deskLink): không phải <a href>, nên không mở được Desk ở tab mới
+		if (action === "sf-link") return this.openDesk(button.dataset.href);
 		if (this.sheet && String(action).startsWith("sf-")) return this.sheet.act(action, button);
 		const panel = this.panel();
 		if (action === "seg") {
@@ -855,7 +986,22 @@ class TcKsnkArea {
 		if (!name) return;
 		const st = this.st();
 		st.form = st.form || {};
-		st.form[name] = el.type === "checkbox" ? el.checked : el.value;
+		if (el.dataset.date && window.TcKsnkFormKit) {
+			// ô ngày dùng chung (dateInput): mặt nạ khi gõ, st.form nhận giá trị server; chữ sai giữ nguyên + badDates
+			const kit = window.TcKsnkFormKit;
+			const type = el.dataset.date;
+			if (!committed) {
+				const masked = kit.mask(type, el.value);
+				if (masked !== el.value) el.value = masked;
+			}
+			const value = kit.fromUser(type, el.value);
+			st.badDates = st.badDates || {};
+			if (value === null) st.badDates[name] = true;
+			else delete st.badDates[name];
+			st.form[name] = value === null ? el.value : value;
+			if (el.setAttribute && (committed || value !== null))
+				el.setAttribute("aria-invalid", value === null ? "true" : "false");
+		} else st.form[name] = el.type === "checkbox" ? el.checked : el.value;
 		if (committed && panel && panel.field) panel.field(this, name, el, st);
 	}
 
@@ -921,22 +1067,22 @@ class TcKsnkArea {
 			ok: false,
 			error: {
 				title: response.status === 403 ? __("Not permitted") : __("Request refused"),
-				reason: frappe.utils.html2text
-					? frappe.utils.html2text(
-							reason ||
-								__("The server refused the request (HTTP {0}).", [response.status])
-					  )
-					: reason,
+				reason: TcFlowKsnk.plain(
+					reason || __("The server refused the request (HTTP {0}).", [response.status])
+				),
 				action: __("Check the data or your permissions, then try again."),
 			},
 		};
 	}
 
-	// nút mở form / danh sách / báo cáo: mở ngay trong khu (FEAT-122, A-174); địa chỉ khác (trang trạm) mở tab mới
+	// nút mở form / danh sách / báo cáo: mở ngay trong khu (FEAT-122, A-174) bằng nút (không có href: bấm chuột giữa /
+	// mở tab mới không nhảy sang Desk); địa chỉ khác (trang trạm) mở tab mới
 	deskLink(href, label, primary = false) {
 		const cls = `tcf-btn${primary ? "" : " tcf-btn-secondary"}`;
 		if (this.sheet && this.sheet.handles(href))
-			return `<a class="${cls}" href="${this.esc(href)}">${this.esc(label)}</a>`;
+			return `<button type="button" class="${cls}" data-k="sf-link" data-href="${this.esc(
+				href
+			)}">${this.esc(label)}</button>`;
 		return `<a class="${cls}" href="${this.esc(
 			href
 		)}" target="_blank" rel="noopener">${this.esc(label)} ↗</a>`;
@@ -979,7 +1125,7 @@ class TcKsnkArea {
 			)}</p><p class="tcf-alert-reason">${this.esc(
 				__("Audits are recorded on a station with the AUDIT function.")
 			)}</p><p class="tcf-alert-action">${this.esc(
-				__("Ask R10 to give your account an audit station.")
+				__("Ask the system administrator to give your account an audit station.")
 			)}</p></div>`;
 		const chosen = (st.form && st.form.cardStation) || st.cardStation || stations[0].name;
 		const station =

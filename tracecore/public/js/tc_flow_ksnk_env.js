@@ -13,10 +13,14 @@ const TCK_EXP = {
 	step: "tracecore.v1.exposure.followup_done",
 	cancel: "tracecore.v1.exposure.cancel",
 	reveal: "tracecore.v1.exposure.reveal_source_code",
+	templates: "tracecore.v1.exposure.followup_templates",
+	saveTemplate: "tracecore.v1.exposure.save_template",
+	newTemplate: "tracecore.v1.exposure.new_template_version",
+	approveTemplate: "tracecore.v1.exposure.approve_template",
+	approveRequirement: "tracecore.v1.exposure.approve_requirement",
 };
 const TCK_EXP_CONTEXT = "Occupational Exposure";
 const TCK_EXP_REPORT = "/app/query-report/Occupational Exposure by Period";
-const TCK_EXP_PORTAL = "/ksnk-khoa/bao-phoi-nhiem";
 const TCK_ENV = {
 	overview: "tracecore.v1.environment.overview",
 	openNc: "tracecore.v1.environment.open_nc",
@@ -40,7 +44,7 @@ const TCK_WW_CELL = {
 	over: ["fail", "Overdue"],
 	future: ["neutral", "Not yet due"],
 	na: ["neutral", "Automatic"],
-	none: ["neutral", "No permit"],
+	none: ["neutral", "Point not in a permit in effect"],
 };
 const TCK_WW_CELL_CONTEXT = "Wastewater period";
 const TCK_FS = {
@@ -114,12 +118,14 @@ const TcKsnkEnv = {
 		}
 		if (action === "ask") {
 			st.notice = null;
+			st.askNotice = null;
 			st.ask = el.dataset.key;
 			area.refresh();
 			return true;
 		}
 		if (action === "ask-back") {
 			st.ask = null;
+			st.askNotice = null;
 			area.refresh();
 			return true;
 		}
@@ -246,6 +252,7 @@ const TcKsnkEnv = {
 					st.busy ? " disabled" : ""
 			  }>${area.esc(__("Confirm"))}</button>`
 			: buttons;
+		// lý do trống khi bấm Xác nhận: báo ngay trong thẻ, cạnh ô lý do (thông báo đầu trang nằm ngoài tầm nhìn)
 		return `<div class="tck-decide"><div class="tck-task-t"><b>${area.esc(
 			title
 		)}</b><small>${area.esc(small || "")}</small>${extra}${
@@ -254,7 +261,7 @@ const TcKsnkEnv = {
 						`reason:${ask.key}`,
 						(st.form || {})[`reason:${ask.key}`],
 						`type="text" data-autofocus placeholder="${area.esc(ask.placeholder)}"`
-				  )}</div>`
+				  )}</div>${area.msgHtml(st.askNotice)}`
 				: ""
 		}</div>${tail}</div>`;
 	},
@@ -267,6 +274,73 @@ const TcKsnkEnv = {
 		st.form = st.form || {};
 		st.form[`reason:${key}`] = "";
 		st.ask = null;
+		st.askNotice = null;
+	},
+
+	// Xác nhận khi chưa có lý do: thông báo hiện trong thẻ đang hỏi
+	askMissing(area, st, reason) {
+		st.askNotice = TcKsnkEnv.reasonMissing(reason);
+		area.refresh();
+	},
+
+	// ---- ngày giờ người dùng gõ: dd/mm/yyyy, 24 giờ (không dùng ô date/datetime-local theo locale trình duyệt) ----
+	userDay(value) {
+		const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(value || ""));
+		return m ? `${m[3]}/${m[2]}/${m[1]}` : "";
+	},
+
+	isoDay(text) {
+		const m = /^\s*(\d{1,2})\/(\d{1,2})\/(\d{4})\s*$/.exec(String(text || ""));
+		if (!m) return null;
+		const [day, month, year] = [Number(m[1]), Number(m[2]), Number(m[3])];
+		const date = new Date(Date.UTC(year, month - 1, day));
+		if (
+			date.getUTCFullYear() !== year ||
+			date.getUTCMonth() !== month - 1 ||
+			date.getUTCDate() !== day
+		)
+			return null;
+		return `${year}-${String(month).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
+	},
+
+	userStamp(value) {
+		const text = String(value || "");
+		const day = TcKsnkEnv.userDay(text);
+		const time = text.replace("T", " ").slice(11, 16);
+		return day ? `${day}${/^\d{2}:\d{2}$/.test(time) ? ` ${time}` : ""}` : "";
+	},
+
+	isoStamp(text) {
+		const m = /^\s*(\S+)\s+(\d{1,2}):(\d{2})\s*$/.exec(String(text || ""));
+		if (!m || Number(m[2]) > 23 || Number(m[3]) > 59) return null;
+		const day = TcKsnkEnv.isoDay(m[1]);
+		return day ? `${day} ${String(m[2]).padStart(2, "0")}:${m[3]}:00` : null;
+	},
+
+	dayInput(area, name, value, label) {
+		return area.input(
+			name,
+			value,
+			`type="text" inputmode="numeric" maxlength="10" autocomplete="off" placeholder="dd/mm/yyyy"${
+				label ? ` aria-label="${area.esc(label)}"` : ""
+			}`
+		);
+	},
+
+	stampInput(area, name, value) {
+		return area.input(
+			name,
+			value,
+			'type="text" inputmode="numeric" maxlength="16" autocomplete="off" placeholder="dd/mm/yyyy hh:mm"'
+		);
+	},
+
+	badDate(label) {
+		return {
+			title: __("Date not valid"),
+			reason: __("{0} must be written as dd/mm/yyyy (24-hour time as hh:mm).", [label]),
+			action: __("Correct the date, then try again."),
+		};
 	},
 
 	reasonMissing(reason) {
@@ -323,18 +397,10 @@ const TcKsnkEnv = {
 		return hours ? __("{0} h {1} min", [hours, rest]) : __("{0} min", [rest]);
 	},
 
-	// "YYYY-MM-DD HH:MM:SS" của server ↔ giá trị ô datetime-local
-	local(value) {
-		return value ? String(value).replace(" ", "T").slice(0, 16) : "";
-	},
-
-	stamp(value) {
-		return value ? `${String(value).replace("T", " ").slice(0, 16)}:00` : "";
-	},
-
+	// "Đạt"/"Không đạt" theo context KSNK: bản dịch chung của "Pass" là "Vượt qua", dễ đọc thành "vượt ngưỡng"
 	resultDot(area, result) {
-		if (result === "Pass") return area.dot("pass", __("Pass"));
-		if (result === "Fail") return area.dot("fail", __("Fail"));
+		if (result === "Pass") return area.dot("pass", __("Pass", null, "KSNK"));
+		if (result === "Fail") return area.dot("fail", __("Fail", null, "KSNK"));
 		return area.dot("neutral", __("No result"));
 	},
 };
@@ -377,9 +443,9 @@ window.TcKsnkPanels["phoi-nhiem"] = {
 		st.form = {
 			...(st.form || {}),
 			h_fa: Boolean(detail.first_aid_done),
-			h_fa_at: TcKsnkEnv.local(detail.first_aid_at),
+			h_fa_at: TcKsnkEnv.userStamp(detail.first_aid_at),
 			h_pep: detail.prophylaxis || "",
-			h_pep_at: TcKsnkEnv.local(detail.prophylaxis_started_at),
+			h_pep_at: TcKsnkEnv.userStamp(detail.prophylaxis_started_at),
 		};
 	},
 
@@ -389,6 +455,7 @@ window.TcKsnkPanels["phoi-nhiem"] = {
 		if (!st.data.is_manager) return this.summaryHtml(area, st);
 		if (st.view === "detail") return this.detailHtml(area, st);
 		if (st.view === "imm") return this.immHtml(area, st);
+		if (st.view === "tpl") return this.tplHtml(area, st);
 		return this.listHtml(area, st);
 	},
 
@@ -422,11 +489,9 @@ window.TcKsnkPanels["phoi-nhiem"] = {
 		])}<p class="tlw-hint">${area.esc(__("Time limits in use"))}: ${area.esc(limits)}</p>`;
 	},
 
+	// báo cáo theo kỳ mở trong khu; trang khai báo của khoa (Cổng khoa) là surface khác, không đặt ở đây
 	links(area) {
-		return TcKsnkEnv.actions([
-			area.deskLink(TCK_EXP_REPORT, __("Exposure report by period")),
-			area.deskLink(TCK_EXP_PORTAL, __("Open the exposure report screen")),
-		]);
+		return TcKsnkEnv.actions([area.deskLink(TCK_EXP_REPORT, __("Exposure report by period"))]);
 	},
 
 	// R13 và người không quản lý: chỉ số liệu tổng hợp
@@ -517,7 +582,15 @@ window.TcKsnkPanels["phoi-nhiem"] = {
 			__("Staff vaccination")
 		)}</b><small>${area.esc(__("Vaccines, doses and next due dates"))}</small></span>${
 			overdue ? area.dot("fail", __("{0} overdue", [overdue])) : ""
-		}<span aria-hidden="true">›</span></button></div>${this.m16(area)}${this.links(area)}`;
+		}<span aria-hidden="true">›</span></button><button type="button" class="tck-rowbtn" data-k="tpl"><span class="tck-task-t"><b>${area.esc(
+			__("Follow-up templates")
+		)}</b><small>${area.esc(
+			__(
+				"Steps after an exposure, by exposure type; approved by the head of infection control"
+			)
+		)}</small></span><span aria-hidden="true">›</span></button></div>${this.m16(
+			area
+		)}${this.links(area)}`;
 	},
 
 	detailHtml(area, st) {
@@ -582,12 +655,7 @@ window.TcKsnkPanels["phoi-nhiem"] = {
 							__("Cancel record (reported by mistake)")
 					  )}</button>`
 				: ""
-		}${TcKsnkEnv.actions([
-			area.deskLink(
-				`/app/occupational-exposure/${encodeURIComponent(d.name)}`,
-				__("Open in Desk")
-			),
-		])}`;
+		}`;
 	},
 
 	handlingHtml(area, st) {
@@ -602,7 +670,7 @@ window.TcKsnkPanels["phoi-nhiem"] = {
 			form.h_fa ? " checked" : ""
 		}> ${area.esc(__("First aid done"))}</label>${area.field(
 			__("First aid at"),
-			area.input("h_fa_at", form.h_fa_at, 'type="datetime-local"')
+			TcKsnkEnv.stampInput(area, "h_fa_at", form.h_fa_at)
 		)}</div><div class="tlw-field"><span>${area.esc(__("Prophylaxis"))}</span>${area.seg(
 			"h_pep",
 			options,
@@ -611,7 +679,7 @@ window.TcKsnkPanels["phoi-nhiem"] = {
 			form.h_pep === "Given"
 				? area.field(
 						__("Prophylaxis started at"),
-						area.input("h_pep_at", form.h_pep_at, 'type="datetime-local"')
+						TcKsnkEnv.stampInput(area, "h_pep_at", form.h_pep_at)
 				  )
 				: ""
 		}<div class="tck-bottom">${
@@ -663,20 +731,35 @@ window.TcKsnkPanels["phoi-nhiem"] = {
 
 	followupsHtml(area, st, d, canWrite) {
 		const rows = d.followups || [];
-		if (!rows.length)
-			return d.has_template
-				? `<p class="tlw-hint">${area.esc(
-						__(
-							"Record first aid and the prophylaxis decision to create the follow-up schedule."
-						)
-				  )}</p>`
-				: area.msgHtml({
-						tone: "warn",
-						title: __("No follow-up template"),
-						reason: __(
+		if (!rows.length) {
+			if (d.has_template)
+				return `<p class="tlw-hint">${area.esc(
+					__(
+						"Record first aid and the prophylaxis decision to create the follow-up schedule."
+					)
+				)}</p>`;
+			// người duyệt mẫu (Trưởng khoa KSNK) mở màn duyệt mẫu ngay trong khu; người khác được nhắc đề nghị duyệt
+			const canApprove = Boolean((st.data || {}).can_approve);
+			return `${area.msgHtml({
+				tone: "warn",
+				title: __("No follow-up template"),
+				reason: canApprove
+					? __(
+							"No approved follow-up template for this exposure type. Approve one; the schedule of this record is created as soon as it is approved."
+					  )
+					: __(
 							"No approved follow-up template for this exposure type. Ask the head of infection control to approve one."
-						),
-				  });
+					  ),
+			})}${
+				canApprove
+					? TcKsnkEnv.actions([
+							`<button type="button" class="tcf-btn" data-k="tpl">${area.esc(
+								__("Follow-up templates")
+							)}</button>`,
+					  ])
+					: ""
+			}`;
+		}
 		const today = TcKsnkEnv.today();
 		const soon = frappe.datetime.add_days(today, 7);
 		const form = st.form || {};
@@ -690,12 +773,11 @@ window.TcKsnkPanels["phoi-nhiem"] = {
 				else state = area.dot("neutral", __("Not yet due"));
 				const control =
 					!row.done_on && canWrite
-						? `${area.input(
+						? `${TcKsnkEnv.dayInput(
+								area,
 								`done:${row.name}`,
-								form[`done:${row.name}`] || today,
-								`type="date" max="${area.esc(today)}" aria-label="${area.esc(
-									__("Date done")
-								)}"`
+								form[`done:${row.name}`] || TcKsnkEnv.userDay(today),
+								__("Date done")
 						  )}<button type="button" class="tcf-btn tcf-btn-secondary" data-k="step-done" data-row="${area.esc(
 								row.name
 						  )}"${st.busy ? " disabled" : ""}>${area.esc(__("Mark done"))}</button>`
@@ -777,6 +859,8 @@ window.TcKsnkPanels["phoi-nhiem"] = {
 		if (row.state === "Due Soon")
 			return area.dot("warn", __("{0} days left", [row.days_left]));
 		if (row.state === "Complete") return area.dot("pass", __("All doses"));
+		// vaccine chưa có yêu cầu đã duyệt (chưa biết số mũi): không kết luận đủ mũi
+		if (row.state === "No Requirement") return area.dot("warn", __("No approved requirement"));
 		return area.dot("neutral", __("Scheduled", null, "KSNK"));
 	},
 
@@ -789,6 +873,7 @@ window.TcKsnkPanels["phoi-nhiem"] = {
 			["Overdue", __("Overdue")],
 			["Due Soon", __("Due soon")],
 			["Scheduled", __("Scheduled", null, "KSNK")],
+			["No Requirement", __("No approved requirement")],
 			["Complete", __("All doses")],
 		];
 		const chips = states
@@ -811,7 +896,7 @@ window.TcKsnkPanels["phoi-nhiem"] = {
 			perm.create
 				? area.deskLink("/app/staff-immunization/new", __("Record vaccination"), true)
 				: ""
-		)}<div class="tck-chips">${chips}</div>${
+		)}${area.msgHtml(st.notice)}<div class="tck-chips">${chips}</div>${
 			shown.length
 				? `<div class="tck-rows">${shown
 						.map(
@@ -839,10 +924,313 @@ window.TcKsnkPanels["phoi-nhiem"] = {
 								)}<span aria-hidden="true">›</span></a>`
 						)
 						.join("")}</div>`
-				: area.emptyHtml(__("No vaccinations recorded yet."))
-		}${TcKsnkEnv.actions([
+				: area.emptyHtml(
+						filter
+							? __("No staff member in this group.")
+							: __("No vaccinations recorded yet.")
+				  )
+		}${this.requirementsHtml(area, st)}${TcKsnkEnv.actions([
 			area.deskLink("/app/staff-immunization", __("Open the vaccination list")),
 		])}`;
+	},
+
+	// yêu cầu tiêm chủng (số mũi, khoảng cách, nhóm nguy cơ): chỉ bản đã duyệt được dùng để chấm "Đủ mũi" và tỷ lệ
+	requirementsHtml(area, st) {
+		const rows = st.data.requirements || [];
+		if (!rows.length) return "";
+		const canApprove = Boolean(st.data.can_approve);
+		const list = rows
+			.map((row) => {
+				const approved = row.status === "Approved";
+				const rule = Number(row.doses_required)
+					? __("{0} doses", [row.doses_required])
+					: __("number of doses not set");
+				return `<div class="tck-task"><div class="tck-task-t"><b>${area.esc(
+					row.name
+				)}</b><small>${area.esc(rule)}</small></div>${
+					approved
+						? area.dot("pass", __("Approved"))
+						: area.dot("warn", __("Draft — not used yet"))
+				}${
+					canApprove && !approved
+						? `<button type="button" class="tcf-btn" data-k="req-approve" data-name="${area.esc(
+								row.name
+						  )}"${st.busy ? " disabled" : ""}>${area.esc(
+								__("Approve", null, "KSNK")
+						  )}</button>`
+						: ""
+				}${area.deskLink(
+					`/app/immunization-requirement/${encodeURIComponent(row.name)}`,
+					approved ? __("View") : __("Edit", null, "KSNK")
+				)}</div>`;
+			})
+			.join("");
+		return `${TcKsnkEnv.h3(
+			area,
+			__("Vaccine requirements")
+		)}<div class="tck-tasks">${list}</div><p class="tlw-hint">${area.esc(
+			__(
+				"Only approved requirements count for “all doses” and the coverage rate. Changing an approved requirement returns it to draft."
+			)
+		)}</p>`;
+	},
+
+	// ---- mẫu theo dõi sau phơi nhiễm (FR-M16-04, BRU-OCC-004): bản đang dùng, bản Nháp sửa được, R01 duyệt ----
+	async openTemplates(area, st) {
+		st.view = "tpl";
+		st.notice = null;
+		st.tstate = "loading";
+		area.animate = true;
+		area.refresh();
+		const outcome = await area.desk(TCK_EXP.templates, {});
+		if (!outcome.ok) {
+			st.tstate = "error";
+			st.terror = outcome.error;
+			return area.refresh();
+		}
+		st.tstate = "ready";
+		st.templates = outcome.data || {};
+		area.refresh();
+	},
+
+	stepsText(area, steps) {
+		return steps && steps.length
+			? steps.map((row) => __("{0} (day {1})", [row.step, row.days_after])).join(" · ")
+			: __("No step yet");
+	},
+
+	// bắt đầu sửa bản Nháp của một loại: chép các bước vào ô của form
+	editTemplate(st, type) {
+		const row = ((st.templates || {}).types || []).find((item) => item.exposure_type === type);
+		const steps = (row && row.draft && row.draft.steps) || [];
+		st.form = st.form || {};
+		Object.keys(st.form)
+			.filter((key) => /^t[sd]:\d+$/.test(key))
+			.forEach((key) => delete st.form[key]);
+		steps.forEach((step, index) => {
+			st.form[`ts:${index}`] = step.step;
+			st.form[`td:${index}`] = String(step.days_after);
+		});
+		st.tplType = type;
+		st.tplRows = steps.length;
+		st.notice = null;
+	},
+
+	tplStepsForm(area, st, draft) {
+		const form = st.form || {};
+		const rows = [];
+		for (let index = 0; index < (st.tplRows || 0); index++)
+			rows.push(
+				`<div class="tlw-row">${area.field(
+					__("Step {0}", [index + 1]),
+					area.input(`ts:${index}`, form[`ts:${index}`], 'type="text" maxlength="140"')
+				)}${area.field(
+					__("Days after exposure"),
+					area.input(
+						`td:${index}`,
+						form[`td:${index}`],
+						'type="text" inputmode="numeric" maxlength="4"'
+					)
+				)}<button type="button" class="tcf-btn tcf-btn-secondary" data-k="tpl-del" data-row="${index}">${area.esc(
+					__("Remove", null, "KSNK")
+				)}</button></div>`
+			);
+		return `<div class="tck-box"><h3 class="tck-h">${area.esc(
+			__("{0} · version {1} (draft)", [
+				TcKsnkEnv.opt(st.tplType, TCK_EXP_CONTEXT),
+				draft.version_no,
+			])
+		)}</h3>${
+			rows.join("") || area.emptyHtml(__("No step yet"))
+		}<button type="button" class="tck-link" data-k="tpl-add">＋ ${area.esc(
+			__("Add step")
+		)}</button><p class="tlw-hint">${area.esc(
+			__(
+				"Each step is a follow-up task due a number of days after the exposure; only the date done is recorded, never a result."
+			)
+		)}</p><div class="tck-bottom"><button type="button" class="tcf-btn tcf-btn-secondary" data-k="tpl-close">${area.esc(
+			__("Back")
+		)}</button><span class="tck-sp"></span><button type="button" class="tcf-btn tcf-btn-secondary" data-k="tpl-save" data-name="${area.esc(
+			draft.name
+		)}"${st.busy ? " disabled" : ""}>${area.esc(
+			__("Save draft")
+		)}</button><button type="button" class="tcf-btn" data-k="tpl-approve" data-name="${area.esc(
+			draft.name
+		)}"${st.busy ? " disabled" : ""}>${area.esc(__("Save and approve"))}</button></div></div>`;
+	},
+
+	tplHtml(area, st) {
+		const back = TcKsnkEnv.back(area, "list", __("Occupational exposure"));
+		const head = TcKsnkEnv.head(
+			area,
+			__("Follow-up templates"),
+			__(
+				"Steps to follow after an exposure, by exposure type. The hospital's version is approved by the head of infection control; an approved version is not changed — a new version is drafted instead."
+			)
+		);
+		if (st.tstate === "error") return back + head + area.errorHtml(st.terror, "tpl");
+		if (st.tstate !== "ready" || !st.templates) return back + head + area.loadingHtml();
+		const data = st.templates;
+		const canApprove = Boolean(data.can_approve);
+		const editing = ((data.types || []).find((row) => row.exposure_type === st.tplType) || {})
+			.draft;
+		const items = (data.types || [])
+			.map((row) => {
+				const current = row.approved;
+				const draft = row.draft;
+				const lines = [
+					current
+						? __("In use: version {0} — {1}", [
+								current.version_no,
+								this.stepsText(area, current.steps),
+						  ])
+						: __("No approved version"),
+					draft
+						? __("Draft version {0} — {1}", [
+								draft.version_no,
+								this.stepsText(area, draft.steps),
+						  ])
+						: "",
+					row.waiting
+						? __("{0} record(s) waiting for this template to create their schedule", [
+								row.waiting,
+						  ])
+						: "",
+				].filter(Boolean);
+				const button = !canApprove
+					? ""
+					: draft
+					? `<button type="button" class="tcf-btn tcf-btn-secondary" data-k="tpl-edit" data-type="${area.esc(
+							row.exposure_type
+					  )}">${area.esc(__("Edit draft"))}</button>`
+					: `<button type="button" class="tcf-btn tcf-btn-secondary" data-k="tpl-new" data-type="${area.esc(
+							row.exposure_type
+					  )}"${st.busy ? " disabled" : ""}>${area.esc(__("New version"))}</button>`;
+				return `<div class="tck-task"><div class="tck-task-t"><b>${area.esc(
+					TcKsnkEnv.opt(row.exposure_type, TCK_EXP_CONTEXT)
+				)}</b>${lines.map((line) => `<small>${area.esc(line)}</small>`).join("")}</div>${
+					current
+						? area.dot("pass", __("Approved"))
+						: area.dot("warn", __("Not approved"))
+				}${button}</div>`;
+			})
+			.join("");
+		return `${back}${head}${area.msgHtml(st.notice)}${
+			editing && canApprove ? this.tplStepsForm(area, st, editing) : ""
+		}<div class="tck-tasks">${items}</div>${
+			canApprove
+				? ""
+				: `<p class="tlw-hint">${area.esc(
+						__("Only the head of infection control approves follow-up templates.")
+				  )}</p>`
+		}`;
+	},
+
+	// đọc các bước trong form; lỗi → thông báo (kết quả → lý do → hành động), không gửi
+	tplSteps(st) {
+		const form = st.form || {};
+		const steps = [];
+		for (let index = 0; index < (st.tplRows || 0); index++) {
+			const step = String(form[`ts:${index}`] || "").trim();
+			const raw = String(
+				form[`td:${index}`] === undefined ? "" : form[`td:${index}`]
+			).trim();
+			if (!step && !raw) continue;
+			const days = Number(raw);
+			if (!step || !/^\d+$/.test(raw))
+				return {
+					error: {
+						title: __("Follow-up steps not saved"),
+						reason: !step
+							? __("Step {0} has no name.", [index + 1])
+							: __("Step {0}: days after exposure must be a whole number from 0.", [
+									index + 1,
+							  ]),
+						action: __("Correct the steps, then save again."),
+					},
+				};
+			steps.push({ step, days_after: days });
+		}
+		return { steps };
+	},
+
+	async tplAct(area, action, el, st) {
+		if (action === "tpl") return this.openTemplates(area, st);
+		if (action === "tpl-close") {
+			st.tplType = null;
+			st.notice = null;
+			return area.refresh();
+		}
+		if (action === "tpl-edit") {
+			this.editTemplate(st, el.dataset.type);
+			return area.refresh();
+		}
+		if (action === "tpl-add" || action === "tpl-del") {
+			const form = st.form || {};
+			if (action === "tpl-add") {
+				form[`ts:${st.tplRows || 0}`] = "";
+				form[`td:${st.tplRows || 0}`] = "";
+				st.tplRows = (st.tplRows || 0) + 1;
+			} else {
+				const at = Number(el.dataset.row);
+				for (let index = at; index < (st.tplRows || 0) - 1; index++) {
+					form[`ts:${index}`] = form[`ts:${index + 1}`];
+					form[`td:${index}`] = form[`td:${index + 1}`];
+				}
+				st.tplRows = Math.max(0, (st.tplRows || 0) - 1);
+				delete form[`ts:${st.tplRows}`];
+				delete form[`td:${st.tplRows}`];
+			}
+			st.form = form;
+			return area.refresh();
+		}
+		if (st.busy) return;
+		let method;
+		let args;
+		let done;
+		if (action === "tpl-new") {
+			[method, args] = [TCK_EXP.newTemplate, { exposure_type: el.dataset.type }];
+			done = (name) => __("Draft {0} is ready to edit", [name]);
+		} else if (action === "tpl-save" || action === "tpl-approve") {
+			const parsed = this.tplSteps(st);
+			if (parsed.error) {
+				st.notice = parsed.error;
+				return area.refresh();
+			}
+			[method, args] = [
+				TCK_EXP.saveTemplate,
+				{ name: el.dataset.name, steps: JSON.stringify(parsed.steps) },
+			];
+			done = (name) => __("Draft {0} saved", [name]);
+		} else return;
+		st.busy = true;
+		st.notice = null;
+		area.refresh();
+		let outcome = await area.desk(method, args, true);
+		if (outcome.ok && action === "tpl-approve")
+			outcome = await area.desk(TCK_EXP.approveTemplate, { name: el.dataset.name }, true);
+		st.busy = false;
+		if (!outcome.ok) {
+			st.notice = outcome.error || {};
+			return area.refresh();
+		}
+		const name = (outcome.data && outcome.data.name) || el.dataset.name;
+		const type = action === "tpl-new" ? el.dataset.type : st.tplType;
+		await this.openTemplates(area, st);
+		if (action === "tpl-approve") {
+			st.tplType = null;
+			st.notice = {
+				tone: "pass",
+				title: __("Template {0} approved; waiting records now have their schedule", [
+					el.dataset.name,
+				]),
+			};
+		} else {
+			this.editTemplate(st, type);
+			st.notice = { tone: "pass", title: done(name) };
+		}
+		area.refresh();
+		TcKsnkEnv.quiet(area, st, TCK_EXP.dashboard, {});
 	},
 
 	// ghi phơi nhiễm: RPC Desk KHÔNG @idempotent → area.desk(..., true); trả {ok, detail}
@@ -887,6 +1275,28 @@ window.TcKsnkPanels["phoi-nhiem"] = {
 			area.animate = true;
 			return area.refresh();
 		}
+		if (String(action).startsWith("tpl")) return this.tplAct(area, action, el, st);
+		if (action === "req-approve") {
+			if (st.busy) return;
+			st.busy = true;
+			st.notice = null;
+			area.refresh();
+			const outcome = await area.desk(
+				TCK_EXP.approveRequirement,
+				{ name: el.dataset.name },
+				true
+			);
+			st.busy = false;
+			st.notice = outcome.ok
+				? {
+						tone: "pass",
+						title: __("Vaccine requirement {0} approved", [el.dataset.name]),
+				  }
+				: outcome.error || {};
+			area.refresh();
+			if (outcome.ok) await TcKsnkEnv.quiet(area, st, TCK_EXP.dashboard, {});
+			return;
+		}
 		const d = st.detail;
 		if (!d) return;
 		if (action === "h-edit") {
@@ -907,6 +1317,22 @@ window.TcKsnkPanels["phoi-nhiem"] = {
 				};
 				return area.refresh();
 			}
+			// giờ gõ dd/mm/yyyy hh:mm → "YYYY-MM-DD HH:MM:00"; trống thì server lấy giờ hiện tại (sơ cứu)
+			const when = (flag, text, label) => {
+				if (!flag || !String(text || "").trim()) return "";
+				return TcKsnkEnv.isoStamp(text) || { label };
+			};
+			const faAt = when(form.h_fa, form.h_fa_at, __("First aid at"));
+			const pepAt = when(
+				form.h_pep === "Given",
+				form.h_pep_at,
+				__("Prophylaxis started at")
+			);
+			const bad = [faAt, pepAt].find((value) => value && value.label);
+			if (bad) {
+				st.notice = TcKsnkEnv.badDate(bad.label);
+				return area.refresh();
+			}
 			return this.write(
 				area,
 				st,
@@ -914,17 +1340,21 @@ window.TcKsnkPanels["phoi-nhiem"] = {
 				{
 					name: d.name,
 					first_aid_done: form.h_fa ? 1 : 0,
-					first_aid_at: form.h_fa ? TcKsnkEnv.stamp(form.h_fa_at) : "",
+					first_aid_at: faAt,
 					prophylaxis: form.h_pep || "",
-					prophylaxis_started_at:
-						form.h_pep === "Given" ? TcKsnkEnv.stamp(form.h_pep_at) : "",
+					prophylaxis_started_at: pepAt,
 				},
 				__("First aid and prophylaxis recorded for {0}", [d.name])
 			);
 		}
 		if (action === "step-done") {
 			const row = el.dataset.row;
-			const doneOn = (st.form || {})[`done:${row}`] || TcKsnkEnv.today();
+			const typed = (st.form || {})[`done:${row}`];
+			const doneOn = typed ? TcKsnkEnv.isoDay(typed) : TcKsnkEnv.today();
+			if (!doneOn) {
+				st.notice = TcKsnkEnv.badDate(__("Date done"));
+				return area.refresh();
+			}
 			return this.write(
 				area,
 				st,
@@ -935,12 +1365,12 @@ window.TcKsnkPanels["phoi-nhiem"] = {
 		}
 		if (action === "cancel") {
 			const reason = TcKsnkEnv.reason(st, "cancel");
-			if (!reason) {
-				st.notice = TcKsnkEnv.reasonMissing(
+			if (!reason)
+				return TcKsnkEnv.askMissing(
+					area,
+					st,
 					__("No reason was given for cancelling the record.")
 				);
-				return area.refresh();
-			}
 			return this.write(
 				area,
 				st,
@@ -952,12 +1382,12 @@ window.TcKsnkPanels["phoi-nhiem"] = {
 		}
 		if (action === "reveal") {
 			const reason = TcKsnkEnv.reason(st, "reveal");
-			if (!reason) {
-				st.notice = TcKsnkEnv.reasonMissing(
+			if (!reason)
+				return TcKsnkEnv.askMissing(
+					area,
+					st,
 					__("No reason was given for viewing the full patient code.")
 				);
-				return area.refresh();
-			}
 			if (st.busy) return;
 			st.busy = true;
 			st.notice = null;
@@ -1034,7 +1464,11 @@ window.TcKsnkPanels["moi-truong"] = {
 			data,
 			month
 		)}${this.detailsHtml(area, st, data)}${TcKsnkEnv.actions([
-			area.deskLink("/app/station", __("Record surface cleaning form (PDA)")),
+			// phiếu giám sát vệ sinh ghi ở mục Ghi phiếu của khu Giám sát tuân thủ (mở trong trang, không tab mới — env C5)
+			area.deskLink(
+				"/app/tracecore/home?ksnk=compliance&item=ghi-phieu",
+				__("Record a cleaning audit")
+			),
 			area.deskLink(
 				"/app/query-report/Environmental Hygiene",
 				__("Monthly/quarterly environment report")
@@ -1358,12 +1792,12 @@ window.TcKsnkPanels["moi-truong"] = {
 		const sample = el.dataset.name;
 		const key = `nc:${sample}`;
 		const reason = TcKsnkEnv.reason(st, key);
-		if (action === "nc-dismiss" && !reason) {
-			st.notice = TcKsnkEnv.reasonMissing(
+		if (action === "nc-dismiss" && !reason)
+			return TcKsnkEnv.askMissing(
+				area,
+				st,
 				__("No reason was given for not opening a non-conformance.")
 			);
-			return area.refresh();
-		}
 		const result =
 			action === "nc-open"
 				? await TcKsnkEnv.send(area, st, TCK_ENV.openNc, { sample })
@@ -1415,7 +1849,11 @@ window.TcKsnkPanels["nuoc-thai"] = {
 		const head = TcKsnkEnv.head(
 			area,
 			__("Medical wastewater {0}", [data.year]),
-			__("{0} periodic monitoring points", [k.points || 0]),
+			// điểm không có dòng trong GPMT hiệu lực vẫn hiện trên lịch (ô "Điểm chưa có trong GPMT") — nói rõ số nào là số nào
+			__("{0} of {1} points are monitored periodically under the permit", [
+				k.points || 0,
+				(data.schedule || []).length,
+			]),
 			this.yearChips(area, data.year)
 		);
 		if (data.summary_only)
@@ -1458,8 +1896,8 @@ window.TcKsnkPanels["nuoc-thai"] = {
 	},
 
 	overallDot(area, result) {
-		if (result === "Pass") return area.dot("pass", __("Pass"));
-		if (result === "Fail") return area.dot("fail", __("Fail"));
+		if (result === "Pass") return area.dot("pass", __("Pass", null, "KSNK"));
+		if (result === "Fail") return area.dot("fail", __("Fail", null, "KSNK"));
 		if (result === "Incomplete") return area.dot("warn", __("Missing parameters"));
 		if (result === "Reference Only") return area.dot("neutral", __("Reference only"));
 		return "";
@@ -1468,8 +1906,8 @@ window.TcKsnkPanels["nuoc-thai"] = {
 	overallLabel(result) {
 		return (
 			{
-				Pass: __("Pass"),
-				Fail: __("Fail"),
+				Pass: __("Pass", null, "KSNK"),
+				Fail: __("Fail", null, "KSNK"),
 				Incomplete: __("Missing parameters"),
 				"Reference Only": __("Reference only"),
 			}[result] || ""
@@ -1505,14 +1943,14 @@ window.TcKsnkPanels["nuoc-thai"] = {
 		return TcKsnkEnv.card(area, st, {
 			title: __("Round {0} failed", [result.name]),
 			small: __(
-				"Exceeded: {0}. The point is flagged as exceeded – awaiting re-monitoring; R01, R11 and the responsible person were notified.",
+				"Exceeded: {0}. The point is flagged as exceeded – awaiting re-monitoring; the head of infection control, the infection control supervisors and the responsible person were notified.",
 				[(result.failed || []).join(", ") || "—"]
 			),
 			extra: result.can_decide
 				? ""
 				: `<p class="tlw-hint">${area.esc(
 						__(
-							"Opening a non-conformance is decided by R01 — the suggestion was sent to the head of infection control."
+							"Opening a non-conformance is decided by the head of infection control; the suggestion was sent to them."
 						)
 				  )}</p>`,
 			buttons: (result.can_decide ? this.ncButtons(area, result.name) : "") + close,
@@ -1567,14 +2005,15 @@ window.TcKsnkPanels["nuoc-thai"] = {
 	gridHtml(area, data) {
 		const rows = data.schedule || [];
 		if (!rows.length) return area.emptyHtml(__("No monitoring point yet."));
-		return `<div class="tck-bars">${rows
+		// mỗi điểm một dòng: tên điểm, rồi các ô kỳ trong khối xuống dòng (màn hẹp không chồng chữ — báo cáo env D4)
+		return `<div class="tck-tasks">${rows
 			.map(
 				(row) =>
-					`<div class="tck-grid"><span class="tck-task-t"><b><span class="tcf-mono">${area.esc(
+					`<div class="tck-task"><span class="tck-task-t"><b><span class="tcf-mono">${area.esc(
 						row.point
 					)}</span> ${area.esc(row.point_name || "")}</b><small>${area.esc(
 						[
-							row.point_type ? __(row.point_type) : "",
+							row.point_type ? __(row.point_type, null, "Wastewater Point") : "",
 							row.responsible_name,
 							row.auto_only
 								? __("Automatic")
@@ -1588,9 +2027,9 @@ window.TcKsnkPanels["nuoc-thai"] = {
 						row.awaiting_remonitor
 							? area.dot("fail", __("Exceeded – awaiting re-monitoring"))
 							: ""
-					}</span>${(row.periods || [])
+					}<span class="tck-chips">${(row.periods || [])
 						.map((cell) => this.cellHtml(area, cell))
-						.join("")}</div>`
+						.join("")}</span></span></div>`
 			)
 			.join("")}</div><p class="tlw-hint">${area.esc(
 			__("Each cell is one monitoring period; the status always has text, not only colour.")
@@ -1626,13 +2065,27 @@ window.TcKsnkPanels["nuoc-thai"] = {
 			})
 			.join("");
 		let update = "";
-		if (data.can_permit)
+		// "Cập nhật GPMT" tạo bản Nháp V(n+1): hỏi lại trước khi tạo để không để lại nháp thừa (báo cáo env D8)
+		if (data.can_permit && permits.length && st.ask === "permit")
+			update = TcKsnkEnv.card(area, st, {
+				title: __("Create a new permit version?"),
+				small: __(
+					"A draft of the next version is created from the current one (or the existing draft is opened). The current version stays in effect until the draft is posted."
+				),
+				buttons: "",
+				extra: `<div class="tck-bottom"><button type="button" class="tcf-btn tcf-btn-secondary" data-k="ask-back">${area.esc(
+					__("Back")
+				)}</button><span class="tck-sp"></span><button type="button" class="tcf-btn" data-k="permit"${
+					st.busy ? " disabled" : ""
+				}>${area.esc(__("Create the draft"))}</button></div>`,
+			});
+		else if (data.can_permit)
 			update = permits.length
-				? `<button type="button" class="tcf-btn tcf-btn-secondary" data-k="permit"${
+				? `<button type="button" class="tcf-btn tcf-btn-secondary" data-k="ask" data-key="permit"${
 						st.busy ? " disabled" : ""
 				  }>${area.esc(__("Update permit"))}</button>`
 				: area.deskLink("/app/wastewater-permit/new", __("Declare the permit"));
-		return `${TcKsnkEnv.h3(area, __("Environmental permit in effect"))}${
+		return `${TcKsnkEnv.h3(area, __("Environmental permit in effect today"))}${
 			rows
 				? `<div class="tck-tasks">${rows}</div>`
 				: area.emptyHtml(
@@ -1731,7 +2184,7 @@ window.TcKsnkPanels["nuoc-thai"] = {
 			[
 				__("Parameter"),
 				__("Unit"),
-				[__("Limit"), true],
+				__("Limit"),
 				...rounds.map((round) => [
 					`${pointOf(round)} ${area.day(round.sampled_on)}`,
 					true,
@@ -1847,7 +2300,7 @@ window.TcKsnkPanels["nuoc-thai"] = {
 			__("Monitoring point")
 		)}</span><div class="tck-chips">${chips}</div></div>${area.field(
 			__("Sampling date"),
-			area.input("rec_date", form.rec_date || today, `type="date" max="${area.esc(today)}"`)
+			TcKsnkEnv.dayInput(area, "rec_date", form.rec_date || TcKsnkEnv.userDay(today))
 		)}<p class="tlw-hint">${area.esc(
 			__(
 				"Parameters and limits load from the permit in effect on the sampling date. Each result keeps a snapshot of the limit."
@@ -1855,7 +2308,7 @@ window.TcKsnkPanels["nuoc-thai"] = {
 		)}</p></div><div class="tck-bottom"><button type="button" class="tcf-btn tcf-btn-secondary" data-k="rec-close">${area.esc(
 			__("Cancel", null, "KSNK")
 		)}</button><span class="tck-sp"></span><button type="button" class="tcf-btn" data-k="rec-params"${
-			rec.point && !st.busy ? "" : " disabled"
+			st.busy ? " disabled" : ""
 		}>${area.esc(st.busy ? __("Loading...") : __("Next", null, "KSNK"))} ›</button></div>`;
 	},
 
@@ -1865,14 +2318,19 @@ window.TcKsnkPanels["nuoc-thai"] = {
 		return this.judge(limit, form[`v:${index}`], form[`k:${index}`]);
 	},
 
-	// chấm tạm theo luật server (BRU-ENV-005): không phát hiện → Vượt nếu có ngưỡng dưới; trống/0 → chưa nhập;
-	// chỉ cần phát hiện → Vượt nếu > 0; còn lại Vượt khi > ngưỡng trên hoặc < ngưỡng dưới
+	// chấm tạm theo luật server (BRU-ENV-005): không phát hiện → Vượt nếu có ngưỡng dưới; trống → chưa nhập;
+	// chỉ cần phát hiện → Vượt nếu > 0; còn lại Vượt khi > ngưỡng trên hoặc < ngưỡng dưới.
+	// Ô gõ sai báo tại chỗ, không bỏ qua: chữ → "invalid", số âm → "negative", 0 → "zero" (server lưu 0 là chưa nhập:
+	// kết quả 0 / KPH thì tick Không phát hiện)
 	judge(limit, raw, kph) {
 		const low = Number(limit.min_value) || 0;
 		const high = Number(limit.max_value) || 0;
 		if (kph) return low ? "fail" : "pass";
+		if (!String(raw === null || raw === undefined ? "" : raw).trim()) return "none";
 		const value = TcKsnkEnv.parse(raw);
-		if (Number.isNaN(value) || value === 0) return "none";
+		if (!Number.isFinite(value)) return "invalid";
+		if (value < 0) return "negative";
+		if (value === 0) return "zero";
 		if (limit.detect_only) return value > 0 ? "fail" : "pass";
 		if (high && value > high) return "fail";
 		if (low && value < low) return "fail";
@@ -1880,25 +2338,47 @@ window.TcKsnkPanels["nuoc-thai"] = {
 	},
 
 	verdictHtml(area, verdict) {
-		if (verdict === "fail") return area.dot("fail", __("Exceeded"));
-		if (verdict === "pass") return area.dot("pass", __("Pass"));
+		if (verdict === "fail") return area.dot("fail", __("Fail", null, "KSNK"));
+		if (verdict === "pass") return area.dot("pass", __("Pass", null, "KSNK"));
+		if (verdict === "negative") return area.dot("fail", __("Value cannot be negative"));
+		if (verdict === "invalid") return area.dot("fail", __("Not a number"));
+		if (verdict === "zero") return area.dot("warn", __("0: tick Not detected instead"));
 		return area.dot("neutral", __("Not entered"));
 	},
 
 	counts(st) {
-		const counts = { pass: 0, fail: 0, missing: 0 };
+		const counts = { pass: 0, fail: 0, missing: 0, bad: 0 };
 		((st.rec.params || {}).results || []).forEach((_row, index) => {
 			const verdict = this.verdict(st, index);
 			if (verdict === "fail") counts.fail += 1;
 			else if (verdict === "pass") counts.pass += 1;
-			else counts.missing += 1;
+			else if (verdict === "none") counts.missing += 1;
+			else counts.bad += 1;
 		});
 		return counts;
 	},
 
+	// thông số gõ sai: chặn sang bước sau / lưu, nói rõ thông số nào
+	badValues(st) {
+		const results = (st.rec.params || {}).results || [];
+		const bad = results.filter((_row, index) =>
+			["negative", "invalid", "zero"].includes(this.verdict(st, index))
+		);
+		if (!bad.length) return null;
+		return {
+			title: __("Some values cannot be used"),
+			reason: __("Check the values of: {0}.", [bad.map((row) => row.parameter).join(", ")]),
+			action: __(
+				"Type a number of 0 or more with a decimal comma; for a result of 0 or not detected, tick Not detected."
+			),
+		};
+	},
+
 	summaryHtml(area, st) {
 		const counts = this.counts(st);
-		const note = counts.fail
+		const note = counts.bad
+			? __("Correct the values marked in the Result column.")
+			: counts.fail
 			? __(
 					"The round will fail: the point is flagged, people are notified and a non-conformance is suggested."
 			  )
@@ -1907,10 +2387,12 @@ window.TcKsnkPanels["nuoc-thai"] = {
 					"Not all parameters entered: the round has missing parameters and the period does not count as monitored."
 			  )
 			: __("The round passes.");
-		return `${area.dot("pass", __("{0} passed", [counts.pass]))} ${area.dot(
+		return `${area.dot("pass", __("{0} parameters passed", [counts.pass]))} ${area.dot(
 			"fail",
-			__("{0} exceeded", [counts.fail])
-		)} ${area.dot("warn", __("{0} not entered", [counts.missing]))} ${area.esc(note)}`;
+			__("{0} parameters exceeded", [counts.fail])
+		)} ${area.dot("warn", __("{0} parameters not entered", [counts.missing]))} ${area.esc(
+			note
+		)}`;
 	},
 
 	recValuesHtml(area, st) {
@@ -1952,7 +2434,7 @@ window.TcKsnkPanels["nuoc-thai"] = {
 			[
 				__("Parameter"),
 				__("Unit"),
-				[__("Limit"), true],
+				__("Limit"),
 				__("Value"),
 				__("Not detected"),
 				__("Result"),
@@ -2153,7 +2635,13 @@ window.TcKsnkPanels["nuoc-thai"] = {
 		}
 		if (action === "rec-params") return this.loadParameters(area, st);
 		if (action === "rec-step") {
-			st.rec.step = Number(el.dataset.step) || 1;
+			const next = Number(el.dataset.step) || 1;
+			const bad = next > st.rec.step ? this.badValues(st) : null;
+			if (bad) {
+				st.notice = bad;
+				return area.refresh();
+			}
+			st.rec.step = next;
 			st.notice = null;
 			area.animate = true;
 			return area.refresh();
@@ -2164,12 +2652,12 @@ window.TcKsnkPanels["nuoc-thai"] = {
 			const monitoring = el.dataset.name;
 			const key = `nc:${monitoring}`;
 			const reason = TcKsnkEnv.reason(st, key);
-			if (action === "nc-dismiss" && !reason) {
-				st.notice = TcKsnkEnv.reasonMissing(
+			if (action === "nc-dismiss" && !reason)
+				return TcKsnkEnv.askMissing(
+					area,
+					st,
 					__("No reason was given for not opening a non-conformance.")
 				);
-				return area.refresh();
-			}
 			const result =
 				action === "nc-open"
 					? await TcKsnkEnv.send(area, st, TCK_WW.openNc, { monitoring })
@@ -2197,8 +2685,27 @@ window.TcKsnkPanels["nuoc-thai"] = {
 	async loadParameters(area, st) {
 		const rec = st.rec;
 		const form = st.form || {};
-		const sampled = form.rec_date || st.data.today || TcKsnkEnv.today();
-		if (!rec.point || st.busy) return;
+		const today = String(st.data.today || TcKsnkEnv.today()).slice(0, 10);
+		if (st.busy) return;
+		if (!rec.point) {
+			st.notice = {
+				title: __("Choose the monitoring point"),
+				reason: __("No monitoring point is chosen."),
+				action: __("Tap a point, then Next."),
+			};
+			return area.refresh();
+		}
+		const sampled = form.rec_date ? TcKsnkEnv.isoDay(form.rec_date) : today;
+		if (!sampled || sampled > today) {
+			st.notice = sampled
+				? {
+						title: __("Sampling date in the future"),
+						reason: __("Sampling date {0} is after today.", [form.rec_date]),
+						action: __("Enter the day the sample was taken."),
+				  }
+				: TcKsnkEnv.badDate(__("Sampling date"));
+			return area.refresh();
+		}
 		st.busy = true;
 		st.notice = null;
 		area.refresh();
@@ -2224,13 +2731,12 @@ window.TcKsnkPanels["nuoc-thai"] = {
 			};
 			return area.refresh();
 		}
-		// thông số đổi theo điểm/ngày: xóa giá trị cũ; chỉ cần phát hiện thì mặc định "Không phát hiện"
-		Object.keys(st.form || {})
+		// thông số đổi theo điểm/ngày: xóa giá trị cũ; không tick sẵn "Không phát hiện" — ô chưa nhập là "Chưa nhập"
+		// (tick sẵn làm đợt chưa ai nhập vẫn chấm Đạt — báo cáo env D1)
+		st.form = st.form || {};
+		Object.keys(st.form)
 			.filter((key) => /^[vk]:\d+$/.test(key))
 			.forEach((key) => delete st.form[key]);
-		(params.results || []).forEach((row, index) => {
-			if (row.detect_only) st.form[`k:${index}`] = true;
-		});
 		Object.assign(rec, { params, date: sampled, step: 2 });
 		area.animate = true;
 		area.refresh();
@@ -2240,6 +2746,12 @@ window.TcKsnkPanels["nuoc-thai"] = {
 		const rec = st.rec;
 		const form = st.form || {};
 		const report = String(form.rec_report || "").trim();
+		const bad = this.badValues(st);
+		if (bad) {
+			st.notice = bad;
+			rec.step = 2;
+			return area.refresh();
+		}
 		if (submit && (!form.rec_lab || !report)) {
 			st.notice = {
 				title: __("Laboratory and report number required"),
@@ -2304,6 +2816,7 @@ window.TcKsnkPanels["nuoc-thai"] = {
 		}
 		const result = await TcKsnkEnv.send(area, st, TCK_WW.newVersion, { permit: permit.name });
 		if (!result) return;
+		st.ask = null;
 		st.permitDraft = result.name;
 		st.notice = {
 			tone: "pass",
@@ -2591,14 +3104,16 @@ window.TcKsnkPanels["attp"] = {
 				__("Date"),
 				__("Department"),
 				__("Audience"),
-				__("Subject"),
+				__("Topic"),
+				__("Title"),
 				[__("Attendees", null, "IC Education Session"), true],
 			],
 			rows.map((row) => [
 				TcKsnkEnv.code(area, "ic-education-session", row.name, area.day(row.session_date)),
 				area.esc(row.department_name || row.department || "—"),
 				area.esc(TcKsnkEnv.opt(row.audience, "IC Education Session")),
-				area.esc(row.title || row.topic || ""),
+				area.esc(TcKsnkEnv.opt(row.topic, "IC Education Session")),
+				area.esc(row.title || ""),
 				area.esc(TcKsnkEnv.num(row.attendee_count)),
 			]),
 			__("No education sessions recorded yet.")
@@ -2626,7 +3141,7 @@ window.TcKsnkPanels["attp"] = {
 					return TcKsnkEnv.card(area, st, {
 						title: __("Withdraw {0}", [row.title]),
 						small: __(
-							"Withdrawn — the QR code shows that the document was withdrawn."
+							"After withdrawal, the QR code shows that the document was withdrawn."
 						),
 						asks: [
 							{
@@ -2818,10 +3333,7 @@ window.TcKsnkPanels["attp"] = {
 		if (asks[action]) {
 			const [askKey, askMethod, askArgs, missing, title] = asks[action];
 			const reason = TcKsnkEnv.reason(st, askKey);
-			if (!reason) {
-				st.notice = TcKsnkEnv.reasonMissing(missing);
-				return area.refresh();
-			}
+			if (!reason) return TcKsnkEnv.askMissing(area, st, missing);
 			[key, method, args, done] = [askKey, askMethod, { ...askArgs, reason }, () => title];
 		} else if (action === "nc-open") {
 			method = TCK_FS.openNc;

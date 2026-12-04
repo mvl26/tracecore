@@ -167,7 +167,12 @@ def _resolution(row):
 		"due_date": str(row.due_date) if row.due_date else None,
 		"status": row.status,
 		"display_status": status["key"],
-		"status_label": _("Done", context="IC Plan") if row.status == meetings.DONE else status["label"],
+		# nhãn như trạng thái trên form biên bản ("Mở"); quá hạn / sắp hạn vẫn nói rõ mốc
+		"status_label": _("Done", context="IC Plan")
+		if row.status == meetings.DONE
+		else status["label"]
+		if status["key"] in ("overdue", "due_soon")
+		else _(row.status or "Open"),
 	}
 
 
@@ -197,13 +202,14 @@ def _status(year=None):
 		"can_amend": bool(
 			plan
 			and plan["docstatus"] == 1
-			and frappe.has_permission(PLAN, "amend")
+			# quyền theo đúng bản kế hoạch (User Permission), như make_amendment kiểm: không hiện nút rồi báo lỗi
+			and frappe.has_permission(PLAN, "amend", plan["name"])
 			and annual_plan.EDITOR_ROLE in roles
 		),
 		"can_create_plan": bool(not plan and frappe.has_permission(PLAN, "create")),
 		"can_record_meeting": bool(frappe.has_permission(MEETING, "create")),
 		# thao tác mở form theo quyền thật (DocPerm): màn luôn có lối mở/sửa/tạo mới bản ghi đang xem
-		"can_write_plan": bool(plan and frappe.has_permission(PLAN, "write")),
+		"can_write_plan": bool(plan and frappe.has_permission(PLAN, "write", plan["name"])),
 		"can_write_document": bool(frappe.has_permission(DOCUMENT, "write")),
 		"can_create_document": bool(frappe.has_permission(DOCUMENT, "create")),
 		"can_write_meeting": bool(meeting and frappe.has_permission(MEETING, "write")),

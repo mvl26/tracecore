@@ -104,6 +104,24 @@ class TestICNetworkMember(IsolatedTestCase):
 		member.save(ignore_permissions=True)
 		self.assertEqual(_dept_permissions(user), {self.dept_b})
 
+	def test_wide_scope_member_gets_no_r12_or_department_permission(self):
+		"""A-175: R01/R10/R11 vào mạng lưới vẫn là thành viên, không thêm R12 và không bị khóa vào khoa."""
+		for role in ("TC R01", "TC R10", "TC R11"):
+			with self.subTest(role=role):
+				user = factories.make_user(f"ksnk-nw-wide-{role[-3:].lower()}@example.com", [role])
+				member = fx.network_member(fx.employee(f"Wide {role}", self.dept_a, user=user), self.dept_a)
+				self.assertTrue(frappe.db.exists(DOCTYPE, member.name))
+				self.assertNotIn("TC R12", frappe.get_roles(user))
+				self.assertEqual(_dept_permissions(user), set())
+
+	def test_granting_wide_role_releases_network_scope(self):
+		user = factories.make_user("ksnk-nw-promote@example.com")
+		fx.network_member(fx.employee("Promote", self.dept_a, user=user), self.dept_a, "Nurse")
+		self.assertIn("TC R12", frappe.get_roles(user))
+		frappe.get_doc("User", user).add_roles("TC R01")
+		self.assertNotIn("TC R12", frappe.get_roles(user))
+		self.assertEqual(_dept_permissions(user), set())
+
 	def test_r12_reads_only_own_department(self):
 		user = factories.make_user("ksnk-nw-d@example.com")
 		mine = fx.network_member(fx.employee("Reader", self.dept_a, user=user), self.dept_a, "Doctor")

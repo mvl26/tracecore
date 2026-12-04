@@ -64,6 +64,8 @@ def overview(year=None, quarter=None):
 		"can_write": can_write,
 		"can_import": can_import,
 		"import_kind": chemical_import.KEY,
+		# chưa có hồ sơ ánh xạ thì màn hướng dẫn; người có quyền tạo (R10/R11) mở form riêng ngay trong khu
+		"can_create_profile": bool(frappe.has_permission(importer.PROFILE_DOCTYPE, "create")),
 		"profiles": [],
 		"items": [],
 		"summary": chemicals.summary(year, quarter),
@@ -89,6 +91,20 @@ def overview(year=None, quarter=None):
 	return result
 
 
+def _qty(value):
+	"""Số lượng nhập tay theo quy ước Việt Nam: "8,5" = 8.5, "1.234,5" = 1234.5 (``flt`` bỏ dấu phẩy nên "8,5" thành 85).
+	Không đọc được thì 0 để ``chemicals.problems`` báo "Số lượng phải lớn hơn 0"."""
+	if not isinstance(value, str):
+		return flt(value)
+	text = value.strip().replace(" ", "")
+	if "," in text:
+		text = text.replace(".", "").replace(",", ".")
+	try:
+		return float(text) if text else 0.0
+	except ValueError:
+		return 0.0
+
+
 def _manual_values(values):
 	require_any_role(*WRITE_ROLES)
 	if not frappe.has_permission(chemicals.DOCTYPE, "create"):
@@ -96,7 +112,7 @@ def _manual_values(values):
 	if isinstance(values, str):
 		values = json.loads(values or "{}")
 	values = {field: (values or {}).get(field) for field in VALUE_FIELDS}
-	values["qty"] = flt(values["qty"])
+	values["qty"] = _qty(values["qty"])
 	values["source"] = chemicals.MANUAL
 	return values
 
@@ -197,3 +213,19 @@ def choose_source(period=None, department=None, item=None, source=None, reason=N
 			_("Source not chosen"), [frappe.utils.strip_html(str(error))], _("Check the entry and try again.")
 		)
 	return {"ok": True, "cancelled": cancelled}
+
+
+@frappe.whitelist(methods=["GET"])
+def export_consumption(year=None, quarter=None):
+	"""Tải Excel báo cáo hóa chất KSNK của quý ngay trong khu (không mở trang báo cáo Desk)."""
+	from tracecore.compliance_audit import xlsx_export
+	from tracecore.compliance_audit.report.ic_chemical_consumption_by_department import (
+		ic_chemical_consumption_by_department as report,
+	)
+
+	_require_screen()
+	xlsx_export.require_report(REPORT)
+	year, quarter = _quarter(year, quarter)
+	columns, data, _message = report.execute({"year": year, "quarter": quarter})
+	name, content = xlsx_export.build(columns, data, REPORT, f"ic-chemicals-{year}-q{quarter}")
+	xlsx_export.respond(name, content)

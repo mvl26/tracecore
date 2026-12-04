@@ -16,6 +16,7 @@ DOCTYPE = "Audit Template"
 ITEM_DOCTYPE = "Audit Template Item"
 PREFIX = "MP"
 BINARY_ITEM = "Pass/Fail"
+CHOICE_ITEM = "Choice"
 BY_OPPORTUNITY, ALL_OR_NONE, WEIGHTED = "By Opportunity", "All or None", "Weighted Score"
 SCORED = (ALL_OR_NONE, WEIGHTED)
 BUNDLE = "Prevention Bundle"
@@ -35,6 +36,8 @@ AFTER_APPROVAL = frozenset({"superseded_by", "modified", "modified_by", "_commen
 
 
 def normalize_code(raw):
+	if not (raw or "").strip():
+		frappe.throw(_("Template code is required."))
 	try:
 		return versioning.normalize_code(raw)
 	except ValueError:
@@ -97,6 +100,13 @@ def validate(doc):
 			frappe.throw(_("Row {0}: weight cannot be negative.").format(row.idx))
 		if row.answer_type != BINARY_ITEM:
 			row.is_critical = 0  # chỉ mục Đạt/Không đạt mới chấm được, nên chỉ chúng là trọng yếu
+		# câu Lựa chọn cần danh sách lựa chọn; mục thời điểm của mẫu vệ sinh tay (Theo cơ hội) ghi cơ hội, không chọn
+		if (
+			row.answer_type == CHOICE_ITEM
+			and doc.scoring_method != BY_OPPORTUNITY
+			and not (row.options or "").strip()
+		):
+			frappe.throw(_("Row {0}: list the choices of the Choice question, one per line.").format(row.idx))
 	# FEAT-072 (A-149 Q1): mẫu điều tra cắt ngang (mục PREV-HAI) chỉ ghi Có/Không, không chấm điểm
 	survey = any(row.item_code == prevalence.HAI_ITEM for row in doc.items)
 	if (

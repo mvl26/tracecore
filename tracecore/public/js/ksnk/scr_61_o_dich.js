@@ -505,7 +505,7 @@ const TcKsnkScr61 = {
 					: ""
 			}
 			<span class="tc-ksnk-note">${esc(
-				__("Only R01 opens and ends an outbreak investigation.")
+				__("Only the head of infection control opens and ends an outbreak investigation.")
 			)}</span></div>`;
 		const closing = ended
 			? `<div class="tc-ksnk-alert is-info" role="note"><strong>${esc(
@@ -555,7 +555,7 @@ const TcKsnkScr61 = {
 			: "";
 		const note = `<div class="tc-ksnk-alert is-info" role="note">${esc(
 			__(
-				"The reporting deadline follows the configured disease group A/B/C (awaiting confirmation of the current regulation — OQ-V12-03). Report on the national surveillance system; TraceCore only tracks whether it was reported."
+				"The reporting deadline follows the disease group A/B/C set in IC Program Settings. Report on the national surveillance system; TraceCore only tracks whether it was reported."
 			)
 		)}</div>`;
 		if (!data.can_work) {

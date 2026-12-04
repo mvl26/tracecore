@@ -71,14 +71,16 @@
    "fieldtype": "Int",
    "label": "Window (days)",
    "reqd": 1,
-   "in_list_view": 1
+   "in_list_view": 1,
+   "non_negative": 1
   },
   {
    "fieldname": "min_cases",
    "fieldtype": "Int",
-   "label": "Cases",
+   "label": "Minimum Cases",
    "reqd": 1,
-   "in_list_view": 1
+   "in_list_view": 1,
+   "non_negative": 1
   },
   {
    "fieldname": "disabled",
@@ -95,7 +97,7 @@
  ],
  "index_web_pages_for_search": 0,
  "links": [],
- "modified": "2026-11-10 20:00:00.000000",
+ "modified": "2026-12-04 10:36:39.011301",
  "modified_by": "Administrator",
  "module": "Microbiology",
  "name": "Cluster Alert Rule",

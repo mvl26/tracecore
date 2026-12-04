@@ -33,7 +33,8 @@
    "label": "Value",
    "in_list_view": 1,
    "columns": 1,
-   "description": "0 = not entered."
+   "description": "A result of 0 or not detected: tick Not Detected (an empty value is not entered).",
+   "non_negative": 1
   },
   {
    "fieldname": "below_detection",
@@ -62,7 +63,7 @@
  ],
  "index_web_pages_for_search": 0,
  "links": [],
- "modified": "2026-11-12 09:00:00.000000",
+ "modified": "2026-12-04 10:36:39.011301",
  "modified_by": "Administrator",
  "module": "Environmental Hygiene",
  "name": "Wastewater Result",

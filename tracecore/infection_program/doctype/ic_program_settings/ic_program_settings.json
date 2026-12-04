@@ -75,7 +75,8 @@
    "default": "150",
    "fieldname": "surveillance_ratio_beds",
    "fieldtype": "Int",
-   "label": "Beds per Surveillance Officer"
+   "label": "Beds per Surveillance Officer",
+   "non_negative": 1
   },
   {
    "fieldname": "surveillance_rounding",
@@ -89,14 +90,16 @@
    "default": "12",
    "fieldname": "doc_review_months",
    "fieldtype": "Int",
-   "label": "Procedure Review Cycle (Months)"
+   "label": "Procedure Review Cycle (Months)",
+   "non_negative": 1
   },
   {
    "default": "30",
    "description": "An organism and antibiotic pair tested on fewer first isolates is flagged as a small sample in the quarterly resistance report.",
    "fieldname": "ast_min_isolates",
    "fieldtype": "Int",
-   "label": "Minimum Isolates per Antibiogram Pair"
+   "label": "Minimum Isolates per Antibiogram Pair",
+   "non_negative": 1
   },
   {
    "fieldname": "section_structure",
@@ -142,13 +145,15 @@
    "fieldname": "patient_data_retention_months",
    "fieldtype": "Int",
    "label": "Patient Identifier Retention (Months)",
-   "description": "Leave empty until the hospital decides. Identifiers older than this are removed; totals stay."
+   "description": "Leave empty until the hospital decides. Identifiers older than this are removed; totals stay.",
+   "non_negative": 1
   },
   {
    "fieldname": "exposure_retention_months",
    "fieldtype": "Int",
    "label": "Exposure Record Retention (Months)",
-   "description": "Leave empty until the hospital decides."
+   "description": "Leave empty until the hospital decides.",
+   "non_negative": 1
   },
   {
    "fieldname": "section_exposure",
@@ -222,17 +227,20 @@
    "fieldname": "notifiable_hours_a",
    "fieldtype": "Float",
    "label": "Reporting Deadline Group A (hours)",
-   "description": "Set by the legal expert (Circular 15/2026/TT-BYT, OQ-V12-03). Empty = no deadline computed."
+   "description": "Set by the legal expert (Circular 15/2026/TT-BYT, OQ-V12-03). Empty = no deadline computed.",
+   "non_negative": 1
   },
   {
    "fieldname": "notifiable_hours_b",
    "fieldtype": "Float",
-   "label": "Reporting Deadline Group B (hours)"
+   "label": "Reporting Deadline Group B (hours)",
+   "non_negative": 1
   },
   {
    "fieldname": "notifiable_hours_c",
    "fieldtype": "Float",
-   "label": "Reporting Deadline Group C (hours)"
+   "label": "Reporting Deadline Group C (hours)",
+   "non_negative": 1
   },
   {
    "fieldname": "section_food_safety",
@@ -261,7 +269,7 @@
  ],
  "index_web_pages_for_search": 0,
  "links": [],
- "modified": "2026-11-12 09:00:00.000000",
+ "modified": "2026-12-04 10:36:39.011301",
  "modified_by": "Administrator",
  "name": "IC Program Settings",
  "owner": "Administrator",

@@ -103,7 +103,7 @@ class TestScr67Screen(IsolatedTestCase):
 				self.assertIn(f'data-action="{action}"', out[key])
 		self.assertNotIn("disabled", out["r01"])
 		self.assertIn('data-action="permit" disabled', out["r11"])
-		self.assertIn("Only the head of infection control (R01) updates the permit", out["r11"])
+		self.assertIn("Only the head of infection control updates the permit", out["r11"])
 		self.assertIn('data-action="record" disabled', out["viewer"])
 		self.assertIn("This role can only view", out["viewer"])
 		self.assertNotIn('data-action="export" disabled', out["viewer"])

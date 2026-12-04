@@ -10,6 +10,7 @@ const TCK_STRUCT = {
 	status: "tracecore.v1.ksnk_structure.status",
 	save: "tracecore.v1.ksnk_structure.save_settings",
 	submit: "tracecore.v1.ksnk_structure.submit_committee",
+	approveProfile: "tracecore.v1.ksnk_structure.approve_profile",
 };
 const TCK_PLAN = {
 	status: "tracecore.v1.ksnk_plan.status",
@@ -141,7 +142,8 @@ const TcKsnkProgram = {
 	},
 
 	selfLabel(status) {
-		if (status === "Needs confirmation") return __("Needs R01 confirmation");
+		if (status === "Needs confirmation")
+			return __("Needs confirmation by the head of infection control");
 		if (status === "Not assessed") return __("Not assessed");
 		if (status === "Not met") return __("Not met");
 		if (status === "Met") return __("Met");
@@ -152,11 +154,38 @@ const TcKsnkProgram = {
 		return { Completed: "pass", Failed: "fail", Running: "warn" }[status] || "neutral";
 	},
 
-	// giá trị chỉ số theo loại: % hoặc ‰
+	// giá trị chỉ số theo loại: tỷ lệ % có dấu %; tỷ suất / 1.000 (ngày nằm viện, ngày thở máy…) không phải phần nghìn
+	// nên không gắn ‰ — đơn vị đã nằm trong tên chỉ số
 	indicatorValue(value, kind) {
 		if (value === null || value === undefined || value === "") return "—";
 		const text = TcFlowKsnk.number(value);
-		return kind === "Rate per 1000" ? `${text} ‰` : `${text} %`;
+		return kind === "Rate per 1000" ? text : `${text} %`;
+	},
+
+	// thanh của chỉ số: % vẽ thẳng 0..100; tỷ suất / 1.000 vẽ theo thang max(giá trị, mục tiêu) × 1,25
+	indicatorScale(value, target, kind) {
+		const has = (v) => v !== null && v !== undefined && v !== "" && !isNaN(Number(v));
+		if (kind !== "Rate per 1000")
+			return { rate: has(value) ? value : null, mark: has(target) ? target : null };
+		const top =
+			Math.max(has(value) ? Number(value) : 0, has(target) ? Number(target) : 0) * 1.25;
+		if (!top) return { rate: null, mark: null };
+		const pct = (v) => Math.round((Number(v) / top) * 1000) / 10;
+		return { rate: has(value) ? pct(value) : null, mark: has(target) ? pct(target) : null };
+	},
+
+	// "2026-10" → "10/2026"
+	monthLabel(period) {
+		const match = /^(\d{4})-(\d{2})/.exec(String(period || ""));
+		return match ? `${match[2]}/${match[1]}` : "";
+	},
+
+	// dải tháng của gói hồ sơ "2026-01..2026-12" → "01/2026 – 12/2026"
+	monthRange(text) {
+		const parts = String(text || "").split("..");
+		if (parts.length !== 2) return TcKsnkProgram.monthLabel(text) || String(text || "");
+		const [from, to] = parts.map((part) => TcKsnkProgram.monthLabel(part) || part);
+		return from === to ? from : `${from} – ${to}`;
 	},
 
 	indicatorTarget(row) {
@@ -213,10 +242,30 @@ window.TcKsnkPanels["co-cau"] = {
 					tone: "warn",
 					title: data.profile_notice,
 					reason: __(
-						"Only counts are checked until R01 reviews and approves the draft criteria (TT 16/2018)."
+						"Only counts are checked until the head of infection control reviews and approves the draft criteria (TT 16/2018)."
 					),
 			  })
 			: "";
+		// R01 duyệt bộ tiêu chí Nháp ngay trong khu (AC-094-01; UC-40 A5)
+		const approveProfile =
+			data.draft_profile && data.can_approve_profile && !area.readOnly()
+				? `<div class="tck-decide"><div class="tck-task-t"><b>${area.esc(
+						__("Draft structure criteria {0} is waiting for your approval", [
+							data.draft_profile,
+						])
+				  )}</b><small>${area.esc(
+						__(
+							"Approving puts it in force and replaces the previous version; an approved version cannot be changed."
+						)
+				  )}</small></div>${area.deskLink(
+						`/app/ic-structure-profile/${encodeURIComponent(data.draft_profile)}`,
+						__("Review criteria")
+				  )}<button type="button" class="tcf-btn" data-k="approve-profile"${
+						st.busy ? " disabled" : ""
+				  }>${area.esc(
+						st.busy ? __("Approving...") : __("Approve criteria")
+				  )}</button></div>`
+				: "";
 		const rows = (data.components || [])
 			.map(
 				(row) =>
@@ -258,7 +307,7 @@ window.TcKsnkPanels["co-cau"] = {
 			),
 			`<div class="tck-chips">${summary}</div>`
 		)}
-		${area.msgHtml(st.notice)}${profile}
+		${area.msgHtml(st.notice)}${profile}${approveProfile}
 		<div class="tck-kpi3">
 			${TcKsnkProgram.kpi(area, `${ok} / ${components.length}`, __("components sufficient"))}
 			${TcKsnkProgram.kpi(
@@ -276,7 +325,9 @@ window.TcKsnkPanels["co-cau"] = {
 		</div>
 		<div class="tck-rows">${rows}${settingsRow}</div>${profileLine}
 		<div class="tck-bottom"><p class="tlw-hint">${area.esc(
-			__("R01 edits; R13 views; R12 sees only their own department.")
+			__(
+				"The infection control department edits; the IC committee views; network members see only their own department."
+			)
 		)}</p><span class="tck-sp"></span>${
 			data.can_open_profile
 				? area.deskLink("/app/ic-structure-profile", __("Open structure criteria"))
@@ -318,13 +369,13 @@ window.TcKsnkPanels["co-cau"] = {
 		}
 		<p class="tlw-hint">${area.esc(
 			__(
-				"Deactivating the last member of a group puts the department on the missing list and alerts R01."
+				"Deactivating the last member of a group puts the department on the missing list and alerts the head of infection control."
 			)
 		)}</p>
 		<div class="tck-bottom"><span class="tck-sp"></span>${area.deskLink(
-			"/app/ic-network-member/view/report",
-			__("Export network list (Excel)")
-		)}${area.deskLink("/app/ic-network-member", __("Open network members"))}${
+			"/app/ic-network-member",
+			__("Open network members")
+		)}${
 			data.can_create_member === false || area.readOnly()
 				? ""
 				: area.deskLink("/app/ic-network-member/new", __("Add network member"), true)
@@ -605,6 +656,25 @@ window.TcKsnkPanels["co-cau"] = {
 		}
 		if (action === "save-settings") return this.saveSettings(area, st);
 		if (action === "submit-committee") return this.submitCommittee(area, st);
+		if (action === "approve-profile") return this.approveProfile(area, st);
+	},
+
+	async approveProfile(area, st) {
+		const name = st.data && st.data.draft_profile;
+		if (!name) return;
+		st.busy = true;
+		st.notice = null;
+		area.refresh();
+		const outcome = await area.desk(TCK_STRUCT.approveProfile, { name }, true);
+		if (!outcome.ok) {
+			TcKsnkProgram.failed(st, outcome);
+			return area.refresh();
+		}
+		st.busy = false;
+		if (outcome.data && outcome.data.status) st.data = outcome.data.status;
+		st.notice = { tone: "pass", title: __("Structure criteria {0} approved", [name]) };
+		area.refresh();
+		area.reloadCounts();
 	},
 
 	async saveSettings(area, st) {
@@ -709,7 +779,7 @@ window.TcKsnkPanels["ke-hoach"] = {
 	},
 
 	planLead(plan) {
-		if (!plan) return __("No plan for this year yet.");
+		if (!plan) return ""; // màn trống đã nói "Chưa có kế hoạch KSNK năm …": không lặp câu
 		if (plan.docstatus === 1)
 			return __("Approved on {0} by {1}", [
 				frappe.datetime.str_to_user(String(plan.approved_on || "").slice(0, 10)) || "—",
@@ -742,12 +812,14 @@ window.TcKsnkPanels["ke-hoach"] = {
 				  )} ›</button>`
 				: ""
 		}</div>`;
+		// form tạo kế hoạch điền sẵn năm đang xem
+		const createHref = `/app/ic-annual-plan/new?year=${encodeURIComponent(data.year)}`;
 		if (!plan)
 			return `${head}${area.msgHtml(st.notice)}${area.emptyHtml(
 				__("No annual plan for {0} yet.", [data.year])
 			)}${links}<div class="tck-bottom"><span class="tck-sp"></span>${
 				!readOnly && data.can_create_plan
-					? area.deskLink("/app/ic-annual-plan/new", __("Create annual plan"), true)
+					? area.deskLink(createHref, __("Create annual plan"), true)
 					: ""
 			}</div>`;
 		const activities = (plan.activities || []).slice();
@@ -792,7 +864,7 @@ window.TcKsnkPanels["ke-hoach"] = {
 			plan.docstatus === 1 && !readOnly && data.can_amend && !plan.pending_amendment
 				? `<button type="button" class="tcf-btn tcf-btn-secondary" data-k="amend"${
 						st.busy ? " disabled" : ""
-				  }>${area.esc(__("Create amendment (Amend)"))}</button>`
+				  }>${area.esc(__("Create amendment"))}</button>`
 				: "";
 		const pending = plan.pending_amendment
 			? `<p class="tlw-hint">${area.esc(
@@ -805,24 +877,28 @@ window.TcKsnkPanels["ke-hoach"] = {
 			.map((row) => {
 				const value =
 					row.latest === null || row.latest === undefined ? row.value : row.latest;
-				const percent = row.kind !== "Rate per 1000";
+				const scale = TcKsnkProgram.indicatorScale(value, row.target, row.kind);
 				const status = row.latest_status;
+				// giá trị là của tháng gần nhất đã tính (IC Indicator Value, FR-M11-06.1), nêu rõ tháng
+				const month =
+					row.latest !== null && row.latest !== undefined
+						? TcKsnkProgram.monthLabel(row.latest_period)
+						: "";
+				const target = [
+					__("target {0}", [TcKsnkProgram.indicatorTarget(row)]),
+					month ? __("month {0}", [month]) : "",
+				]
+					.filter(Boolean)
+					.join(" · ");
 				return TcKsnkProgram.bar(
 					area,
 					row.indicator_name || row.indicator,
-					percent ? value : null,
+					scale.rate,
 					TcKsnkProgram.indicatorValue(value, row.kind),
 					status
-						? area.dot(
-								status === "Met" ? "pass" : "fail",
-								`${__(status)} · ${__("target {0}", [
-									TcKsnkProgram.indicatorTarget(row),
-								])}`
-						  )
-						: `<span class="tlw-hint">${area.esc(
-								__("target {0}", [TcKsnkProgram.indicatorTarget(row)])
-						  )}</span>`,
-					percent ? row.target : null,
+						? area.dot(status === "Met" ? "pass" : "fail", `${__(status)} · ${target}`)
+						: `<span class="tlw-hint">${area.esc(target)}</span>`,
+					scale.mark,
 					status === "Not met"
 				);
 			})
@@ -864,7 +940,11 @@ window.TcKsnkPanels["ke-hoach"] = {
 		<h3 class="tck-h">${area.esc(__("Indicators and targets"))}</h3>
 		${
 			indicators
-				? `<div class="tck-bars">${indicators}</div>`
+				? `<div class="tck-bars">${indicators}</div><p class="tlw-hint">${area.esc(
+						__(
+							"Each value is the latest month calculated; the training screen counts up to today, so its rate can differ."
+						)
+				  )}</p>`
 				: area.emptyHtml(__("No indicator in this plan."))
 		}
 		${pending}${links}
@@ -875,7 +955,7 @@ window.TcKsnkPanels["ke-hoach"] = {
 			__("Open plan")
 		)}${
 			!readOnly && data.can_create_plan
-				? area.deskLink("/app/ic-annual-plan/new", __("Create annual plan"))
+				? area.deskLink(createHref, __("Create annual plan"))
 				: ""
 		}${amend}</div>`;
 	},
@@ -930,7 +1010,9 @@ window.TcKsnkPanels["ke-hoach"] = {
 					row.evidence || "—",
 					__("Evidence", null, "IC Plan")
 			  )}<p class="tlw-hint">${area.esc(
-					__("Only the responsible person or R01 updates this activity.")
+					__(
+						"Only the responsible person or the head of infection control updates this activity."
+					)
 			  )}</p>`;
 		return `${TcKsnkProgram.back(area, __("Infection control plan {0}", [data.year]))}
 		${TcKsnkProgram.head(
@@ -983,7 +1065,7 @@ window.TcKsnkPanels["ke-hoach"] = {
 			area,
 			__("Internal document register"),
 			__(
-				"Documents within 30 days of the review date move to Review needed and R01 is notified."
+				"Documents within 30 days of the review date move to Review needed and the head of infection control is notified."
 			)
 		)}
 		${rows ? `<div class="tck-rows">${rows}</div>` : area.emptyHtml(__("No internal document yet."))}
@@ -1335,19 +1417,24 @@ window.TcKsnkPanels["dao-tao"] = {
 					reason: __("Set the IC training category on the training program."),
 			  })
 			: "";
-		const departments = area.page.departments || [];
+		// khoa để lọc: đúng các khoa trên biểu đồ (lần tải không lọc), thêm khoa của trang nếu chưa có
+		if (!(st.form || {}).department && (basic.departments || []).length)
+			st.departments = basic.departments.map((row) => [
+				row.department,
+				row.department_name || row.department,
+			]);
+		const options = (st.departments || []).slice();
+		area.departments().forEach((row) => {
+			if (!options.some(([name]) => name === row.name))
+				options.push([row.name, row.label || row.name]);
+		});
 		const filter = `<details class="tck-more"${
 			st.more ? " open" : ""
 		}><summary data-k="more">${area.esc(
 			__("Filter by department")
 		)}</summary><div class="tlw-row">${area.field(
 			__("Department"),
-			area.select(
-				"department",
-				departments.map((row) => [row.name, row.label || row.name]),
-				(st.form || {}).department,
-				__("All departments")
-			)
+			area.select("department", options, (st.form || {}).department, __("All departments"))
 		)}</div></details>`;
 		const imp = st.improvement && st.improvement.improvement;
 		const corePending = ((data.core && data.core.people) || []).filter(
@@ -1386,6 +1473,7 @@ window.TcKsnkPanels["dao-tao"] = {
 		</div>
 		${untagged}
 		<h3 class="tck-h">${area.esc(__("Training rate by department"))}</h3>
+		${filter}
 		${
 			bars
 				? `<div class="tck-bars">${bars}</div>`
@@ -1396,7 +1484,6 @@ window.TcKsnkPanels["dao-tao"] = {
 				"Numerator: staff with a passed training result of a basic infection control program in the year; denominator: active employees of the department."
 			)
 		)}</p>
-		${filter}
 		<div class="tck-bottom"><button type="button" class="tck-link" data-k="view" data-view="core">${area.esc(
 			__("Core staff not yet trained ({0})", [corePending])
 		)} ›</button><button type="button" class="tck-link" data-k="view" data-view="trainees">${area.esc(
@@ -1528,7 +1615,8 @@ window.TcKsnkPanels["dao-tao"] = {
 					row.title || row.name,
 					[
 						row.project_type_label,
-						row.measure_group,
+						row.measure_group_label ||
+							(row.measure_group ? __(row.measure_group) : ""),
 						row.lead_name,
 						row.start_date
 							? `${area.day(row.start_date)} – ${area.day(row.end_date) || "…"}`
@@ -1687,6 +1775,11 @@ window.TcKsnkPanels["tu-danh-gia"] = {
 		area.refresh();
 	},
 
+	// màn chi tiết tiêu chí có lối "‹ Tự đánh giá…" riêng: khung khu không cần thêm "‹ Thiết lập" chồng lên
+	hasBack(st) {
+		return Boolean(st && st.selected);
+	},
+
 	editable(data) {
 		return Boolean(data.editable || (data.can_manage && data.name && data.docstatus === 0));
 	},
@@ -1719,7 +1812,7 @@ window.TcKsnkPanels["tu-danh-gia"] = {
 					)}</b><small>${area.esc(
 						[
 							row.source === "Auto" ? __("automatic") : __("manual"),
-							row.source_hint,
+							row.source_hint ? __(row.source_hint) : "",
 							row.source_ref,
 						]
 							.filter(Boolean)
@@ -1767,7 +1860,7 @@ window.TcKsnkPanels["tu-danh-gia"] = {
 				  )}</b><small>${area.esc(
 						waiting
 							? __(
-									"{0} criteria are not assessed or need R01 confirmation. A submitted self-assessment is locked.",
+									"{0} criteria are not assessed or need confirmation by the head of infection control. A submitted self-assessment is locked.",
 									[waiting]
 							  )
 							: __("A submitted self-assessment is locked.")
@@ -1787,7 +1880,7 @@ window.TcKsnkPanels["tu-danh-gia"] = {
 		<div class="tck-kpi3">
 			${TcKsnkProgram.kpi(area, count("Met"), __("criteria met"))}
 			${TcKsnkProgram.kpi(area, count("Not met"), __("criteria not met"))}
-			${TcKsnkProgram.kpi(area, waiting, __("not assessed or waiting for R01 confirmation"))}
+			${TcKsnkProgram.kpi(area, waiting, __("not assessed or waiting for confirmation"))}
 		</div>
 		${confirm}
 		${
@@ -1799,8 +1892,12 @@ window.TcKsnkPanels["tu-danh-gia"] = {
 		}
 		<div class="tck-bottom"><p class="tlw-hint">${area.esc(
 			data.can_manage
-				? __("Only R01 assesses manual criteria and submits the self-assessment.")
-				: __("You can view the self-assessment; only R01 changes it.")
+				? __(
+						"Only the head of infection control assesses manual criteria and submits the self-assessment."
+				  )
+				: __(
+						"You can view the self-assessment; only the head of infection control changes it."
+				  )
 		)}</p><span class="tck-sp"></span>${buttons.join("")}</div>`;
 	},
 
@@ -1815,7 +1912,10 @@ window.TcKsnkPanels["tu-danh-gia"] = {
 		const facts = [
 			[
 				__("Data Source"),
-				[row.source === "Auto" ? __("automatic") : __("manual"), row.source_hint]
+				[
+					row.source === "Auto" ? __("automatic") : __("manual"),
+					row.source_hint ? __(row.source_hint) : "",
+				]
 					.filter(Boolean)
 					.join(" · "),
 			],
@@ -2034,7 +2134,7 @@ window.TcKsnkPanels["ho-so"] = {
 					__(row.status || "")
 				)}${row.provisional ? ` ${area.dot("warn", __("Provisional"))}` : ""}`;
 				const small = [
-					row.months,
+					TcKsnkProgram.monthRange(row.months),
 					row.generated_at ? frappe.datetime.str_to_user(row.generated_at) : "",
 					row.sha256 ? `SHA-256 ${row.sha256.slice(0, 12)}…` : "",
 					row.status === "Failed" && row.error ? row.error : "",
