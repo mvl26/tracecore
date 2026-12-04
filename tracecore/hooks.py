@@ -429,6 +429,11 @@ doc_events = {
 		"on_update": "tracecore.core.account.user_updated",
 		# A-170: chỉ chặn xóa khi tài khoản đã đăng nhập hoặc đã có dữ liệu; còn lại Frappe xử lý như thường
 		"on_trash": "tracecore.core.account.on_user_trash",
+		# A-175: vai trò toàn viện (R01, R10, R11) không bị User Permission Employee (HRMS) / khoa (mạng lưới) thu hẹp
+		"on_change": [
+			"tracecore.core.data_scope.on_user_change",
+			"tracecore.infection_program.network.on_user_change",
+		],
 	},
 	# FEAT-103 (A-167 P4): loại đơn vị, vị trí trong cây, chặn vô hiệu khi còn đơn vị con / gói tại khoa, mã KP-
 	"Department": {
@@ -441,6 +446,7 @@ doc_events = {
 		"after_insert": "tracecore.hr.employees.after_insert",
 		"before_save": "tracecore.hr.employees.before_save",
 		"before_validate": "tracecore.core.account.validate_employee",
+		"validate": "tracecore.core.data_scope.employee_validate",  # A-175: user toàn viện không có UP Employee
 		"on_update": ["tracecore.core.account.employee_updated", "tracecore.hr.employees.on_update"],
 		"on_trash": "tracecore.core.audit.block_delete",
 	},

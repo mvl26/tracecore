@@ -2605,3 +2605,8 @@ output.tcf-input {
 .tck-sf-scroll .tlw-table {
 	width: 100%;
 }
+
+/* nút trên thẻ quyết định NC không bị cắt chữ (đợt sửa KSNK 04/12) */
+.tck-decide .tlw-actions .tcf-btn {
+	white-space: nowrap;
+}

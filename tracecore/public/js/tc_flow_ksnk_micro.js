@@ -359,7 +359,15 @@ window.TcKsnkPanels["vi-sinh"] = {
 
 	tilesHtml(area, st) {
 		const data = st.data;
-		if (!data.can_import && !data.can_manual) return "";
+		// người chỉ đọc (trưởng khoa KSNK): nói rõ ai nhập kết quả thay vì để thẻ "nhập" trống (FR-M14-01.3)
+		if (!data.can_import && !data.can_manual)
+			return data.can_read_isolates
+				? `<p class="tlw-hint">${area.esc(
+						__(
+							"Microbiology results are entered by infection control staff: WHONET / CSV file or one result by hand. New isolates appear below."
+						)
+				  )}</p>`
+				: "";
 		const tile = (view, icon, label, hint) =>
 			`<button type="button" class="tck-act" data-k="view" data-view="${view}"><span class="tck-act-ic" aria-hidden="true">${TcFlowKsnk.icon(
 				icon
@@ -477,19 +485,21 @@ window.TcKsnkPanels["vi-sinh"] = {
 					st.more ? " open" : ""
 			  }><summary data-k="more">${area.esc(
 					__("Antibiogram table: S, I, R and isolates tested")
-			  )}</summary><table class="tlw-table"><thead><tr><th>${area.esc(
+			  )}</summary><table class="tcf-table tlw-table"><thead><tr><th>${area.esc(
 					__("Antibiotic")
 			  )}</th><th class="tck-num">S %</th><th class="tck-num">I %</th><th class="tck-num">R %</th><th class="tck-num">${area.esc(
 					__("Isolates tested")
 			  )}</th></tr></thead><tbody>${rows
 					.map(
 						(row) =>
-							`<tr><td>${area.esc(
-								row.antibiotic_name || row.antibiotic
-							)} ${TcKsnkMicro.mono(
-								area,
-								row.antibiotic
-							)}</td><td class="tck-num">${area.esc(
+							`<tr><td>${
+								row.antibiotic_name
+									? `${area.esc(row.antibiotic_name)} ${TcKsnkMicro.mono(
+											area,
+											row.antibiotic
+									  )}`
+									: TcKsnkMicro.mono(area, row.antibiotic)
+							}</td><td class="tck-num">${area.esc(
 								TcFlowKsnk.percent(row.s_pct)
 							)}</td><td class="tck-num">${area.esc(
 								TcFlowKsnk.percent(row.i_pct)
@@ -522,7 +532,12 @@ window.TcKsnkPanels["vi-sinh"] = {
 			__("Approved multidrug resistance rules: {0}", [rules.approved || 0])
 		)} ${
 			rules.draft
-				? area.dot("warn", __("{0} draft(s) — R01 approval needed", [rules.draft]))
+				? area.dot(
+						"warn",
+						__("{0} draft(s) awaiting approval by the head of infection control", [
+							rules.draft,
+						])
+				  )
 				: ""
 		}</p><div class="tlw-actions">${area.deskLink(
 			"/app/mdro-rule",
@@ -538,6 +553,52 @@ window.TcKsnkPanels["vi-sinh"] = {
 		return (st.form || {}).i_profile || ((st.data.profiles || [])[0] || {}).name || "";
 	},
 
+	// hướng dẫn tạo hồ sơ ánh xạ: mỗi dòng hồ sơ ghép "Cột trong file" với một "Trường nhập" dưới đây
+	profileGuideHtml(area, data) {
+		const columns = data.import_columns || [];
+		const rows = columns
+			.map(
+				(column) =>
+					`<tr><td class="tcf-mono">${area.esc(column.field)}</td><td>${area.esc(
+						column.label
+					)}${column.required ? " *" : ""}</td><td>${area.esc(
+						column.help || ""
+					)}</td></tr>`
+			)
+			.join("");
+		return `<div class="tck-box"><p class="tck-lead">${area.esc(
+			__("How to create the profile")
+		)}</p><ol><li>${area.esc(
+			__(
+				"Give the profile a name, keep the import type microbiology and choose the file format (CSV or Excel) of the laboratory file."
+			)
+		)}</li><li>${area.esc(
+			__(
+				"In Columns, add one line per file column: the column title as written in the file, and the import field it fills."
+			)
+		)}</li><li>${area.esc(
+			__("Fields marked * must be mapped. Save the profile, then come back here to import.")
+		)}</li></ol>${
+			rows
+				? `<table class="tcf-table tlw-table"><thead><tr><th>${area.esc(
+						__("Import field")
+				  )}</th><th>${area.esc(__("Meaning", null, "KSNK"))}</th><th>${area.esc(
+						__("Note", null, "KSNK")
+				  )}</th></tr></thead><tbody>${rows}</tbody></table>`
+				: ""
+		}${(data.import_guide || [])
+			.map((line) => `<p class="tlw-hint">${area.esc(line)}</p>`)
+			.join("")}${
+			data.template
+				? `<p class="tlw-hint"><a class="tck-link" href="${area.esc(
+						data.template
+				  )}" download>${area.esc(
+						__("Download the Excel template with these columns")
+				  )}</a></p>`
+				: ""
+		}</div>`;
+	},
+
 	// màn con nhập file: hồ sơ ánh xạ → chọn file → kiểm từng dòng → lưu dòng hợp lệ
 	importHtml(area, st) {
 		const data = st.data;
@@ -551,15 +612,19 @@ window.TcKsnkPanels["vi-sinh"] = {
 		const issues = (check && check.issues) || [];
 		const count = (value) => (Array.isArray(value) ? value.length : Number(value) || 0);
 		const noProfile = profiles.length
-			? ""
+			? `<div class="tlw-actions">${area.deskLink(
+					data.profile_list,
+					__("Mapping profiles")
+			  )}${area.deskLink(data.profile_form, __("Create mapping profile"))}</div>`
 			: `${area.msgHtml({
 					tone: "warn",
 					title: __("No mapping profile for microbiology files yet."),
 					reason: __("A mapping profile tells which file column is which field."),
 					action: __("Create the profile, then come back to import."),
-			  })}<div class="tlw-actions">${area.deskLink(
-					"/app/import-mapping-profile/new",
-					__("Create mapping profile")
+			  })}${this.profileGuideHtml(area, data)}<div class="tlw-actions">${area.deskLink(
+					data.profile_form,
+					__("Create mapping profile"),
+					true
 			  )}</div>`;
 		const result = check
 			? `<div class="tck-kpi3"><div class="tck-kpi"><b>${area.esc(
@@ -577,7 +642,7 @@ window.TcKsnkPanels["vi-sinh"] = {
 					check.warnings
 			  )}${
 					issues.length
-						? `<table class="tlw-table"><thead><tr><th class="tck-num">${area.esc(
+						? `<table class="tcf-table tlw-table"><thead><tr><th class="tck-num">${area.esc(
 								__("Row", null, "KSNK")
 						  )}</th><th>${area.esc(__("Column", null, "KSNK"))}</th><th>${area.esc(
 								__("Reason", null, "KSNK")
@@ -721,10 +786,7 @@ window.TcKsnkPanels["vi-sinh"] = {
 			row.name,
 			row.organism_name || row.name,
 		]);
-		const departments = (area.page.departments || []).map((row) => [
-			row.name,
-			row.label || row.name,
-		]);
+		const departments = area.departments().map((row) => [row.name, row.label || row.name]);
 		const abxRows = Array.from({ length: st.abx || TCK_MICRO_ABX_ROWS })
 			.map(
 				(_, index) =>
@@ -782,9 +844,9 @@ window.TcKsnkPanels["vi-sinh"] = {
 		)}</div><p class="tlw-hint">${area.esc(
 			__("The patient code is encrypted and shown masked. Do not enter the patient name.")
 		)}</p>
-			<table class="tlw-table"><thead><tr><th>${area.esc(__("Antibiotic Code"))}</th><th>${area.esc(
-			__("Result")
-		)}</th><th>${area.esc(
+			<table class="tcf-table tlw-table"><thead><tr><th>${area.esc(
+				__("Antibiotic Code")
+			)}</th><th>${area.esc(__("Result"))}</th><th>${area.esc(
 			__("MIC or Zone")
 		)}</th></tr></thead><tbody>${abxRows}</tbody></table><button type="button" class="tck-link" data-k="abx-add">+ ${area.esc(
 			__("Add antibiotic")
@@ -1081,7 +1143,7 @@ window.TcKsnkPanels["cach-ly"] = {
 						: area.emptyHtml(__("No patient in isolation."))
 			  }<p class="tlw-hint">${area.esc(
 					__(
-						"Departments (R08/R12) create and end isolation orders on the department portal; infection control follows all departments."
+						"Departments create and end their isolation orders on the department portal; infection control follows all departments."
 					)
 			  )}</p>`
 			: "";
@@ -1124,6 +1186,11 @@ window.TcKsnkPanels["cach-ly"] = {
 	orderRow(area, row) {
 		return `<button type="button" class="tck-rowbtn" data-k="order" data-name="${area.esc(
 			row.name
+		)}" aria-label="${area.esc(
+			__("Open isolation order of patient {0}, {1}", [
+				row.patient_code_masked || "",
+				row.department_name || row.department || "",
+			])
 		)}"><span class="tck-task-t"><b>${TcKsnkMicro.mono(
 			area,
 			row.patient_code_masked
@@ -1256,6 +1323,36 @@ window.TcKsnkPanels["cach-ly"] = {
 		);
 	},
 
+	// bước 1 "Người bệnh / chủng": gắn lệnh với một chủng đa kháng 7 ngày chưa có lệnh (điền sẵn người bệnh, khoa)
+	pickIsolateHtml(area, st) {
+		const micro = st.micro;
+		if (!micro || !micro.can_read_isolates) return "";
+		const ordered = new Set((st.data.orders || []).map((row) => row.isolate).filter(Boolean));
+		const rows = (micro.recent || []).filter((row) => row.is_mdro && !ordered.has(row.name));
+		if (!rows.length) return "";
+		return `<h3 class="tck-h">${area.esc(
+			__("Or choose a multidrug-resistant isolate")
+		)}</h3><div class="tck-rows">${rows
+			.map(
+				(row) =>
+					`<button type="button" class="tck-rowbtn" data-k="pick-isolate" data-name="${area.esc(
+						row.name
+					)}"><span class="tck-task-t"><b>${area.esc(
+						[row.mdro_flags, row.organism_name || row.organism]
+							.filter(Boolean)
+							.join(" · ")
+					)}</b><small>${TcKsnkMicro.mono(
+						area,
+						`${row.lab_sample_id || row.name} · ${row.patient_code_masked || ""}`
+					)} · ${area.esc(
+						[row.department_name || row.department, area.day(row.collected_on)]
+							.filter(Boolean)
+							.join(" · ")
+					)}</small></span><span aria-hidden="true">›</span></button>`
+			)
+			.join("")}</div>`;
+	},
+
 	department(st) {
 		const prefill = st.data.prefill;
 		return prefill ? prefill.department : (st.form || {}).n_department || "";
@@ -1302,7 +1399,7 @@ window.TcKsnkPanels["cach-ly"] = {
 						__(
 							"The patient code is encrypted and shown masked. Do not enter the patient name."
 						)
-				  )}</p></div>`;
+				  )}</p></div>${this.pickIsolateHtml(area, st)}`;
 			return `${head}${body}<div class="tck-bottom"><span class="tck-sp"></span><button type="button" class="tcf-btn" data-k="step" data-step="2">${area.esc(
 				__("Next", null, "KSNK")
 			)}</button></div>`;
@@ -1492,6 +1589,7 @@ window.TcKsnkPanels["cach-ly"] = {
 				__("Choose the precaution type and the reason, then continue.")
 			);
 		}
+		st.notice = null; // bước hợp lệ: bỏ khung lỗi cũ của bước trước
 		st.step = target;
 		area.refresh();
 	},
@@ -1570,6 +1668,12 @@ window.TcKsnkPanels["cach-ly"] = {
 			st.form = {};
 			st.view = "new";
 			st.step = 1;
+			return this.load(area, st);
+		}
+		if (action === "pick-isolate") {
+			// load() thấy chủng mới: mở lại bước 1 với người bệnh, khoa, loại phòng ngừa điền sẵn từ chủng
+			st.isolate = el.dataset.name;
+			st.notice = null;
 			return this.load(area, st);
 		}
 		if (action === "rooms") {
@@ -1996,7 +2100,7 @@ window.TcKsnkPanels["o-dich"] = {
 				: area.emptyHtml(__("No report."))
 		}<p class="tlw-hint">${area.esc(
 			__(
-				"The reporting deadline follows the configured disease group A/B/C (awaiting confirmation of the current regulation — OQ-V12-03). Report on the national surveillance system; TraceCore only tracks whether it was reported."
+				"The reporting deadline follows the disease group A/B/C set in IC Program Settings. Report on the national surveillance system; TraceCore only tracks whether it was reported."
 			)
 		)}</p>`;
 	},
@@ -2010,7 +2114,9 @@ window.TcKsnkPanels["o-dich"] = {
 		if (!data.can_own)
 			return `${back}${area.msgHtml({
 				title: __("Not permitted"),
-				reason: __("Only R01 opens and ends an outbreak investigation."),
+				reason: __(
+					"Only the head of infection control opens and ends an outbreak investigation."
+				),
 				action: __("Ask the head of infection control to open the investigation."),
 			})}`;
 		const departments = (data.departments || []).map((row) => [row.name, row.label]);
@@ -2050,6 +2156,19 @@ window.TcKsnkPanels["o-dich"] = {
 			<div class="tck-bottom"><span class="tck-sp"></span><button type="button" class="tcf-btn" data-k="open"${TcKsnkMicro.off(
 				st
 			)}>${area.esc(__("Open outbreak investigation"))}</button></div>`;
+	},
+
+	// ca khởi phát trước ngày bắt đầu ổ dịch (thường là ca của cảnh báo cụm ca): nhắc kiểm lại ngày bắt đầu, không chặn
+	earlyHtml(area, d) {
+		if (!d || !d.early_cases) return "";
+		return area.msgHtml({
+			tone: "warn",
+			title: __("{0} case(s) began before the outbreak start date {1}.", [
+				d.early_cases,
+				area.day(d.start_date),
+			]),
+			action: __("Check the start date of the outbreak or the onset date of these cases."),
+		});
 	},
 
 	// đường cong dịch dạng ô: mỗi ngày có ca một ô, ✓ xác định / ? nghi ngờ / × loại trừ (một ký hiệu = một ca)
@@ -2187,7 +2306,7 @@ window.TcKsnkPanels["o-dich"] = {
 				.join(" · ")
 		)}</p></div>${this.statusDot(area, d.status)}</div>${area.msgHtml(
 			st.notice
-		)}${TcKsnkMicro.warningsHtml(area, st.warnings)}${ended}
+		)}${TcKsnkMicro.warningsHtml(area, st.warnings)}${ended}${this.earlyHtml(area, d)}
 			<p class="tlw-hint">${area.esc(
 				[
 					__("Opened by {0}, {1}", [
@@ -2268,7 +2387,7 @@ window.TcKsnkPanels["o-dich"] = {
 				  )}</button>`
 				: ""
 		}</div><p class="tlw-hint">${area.esc(
-			__("Only R01 opens and ends an outbreak investigation.")
+			__("Only the head of infection control opens and ends an outbreak investigation.")
 		)}</p>`;
 	},
 
@@ -2364,13 +2483,20 @@ window.TcKsnkPanels["o-dich"] = {
 				true
 			)}<div class="tlw-row">${area.field(
 				`${__("Responsible", null, "KSNK")} *`,
-				area.input(
+				`${area.input(
 					"x_user",
 					form.x_user,
-					`type="text" autocomplete="off" placeholder="${area.esc(
-						__("User ID (email)")
+					`type="text" autocomplete="off" list="tck-ob-staff" placeholder="${area.esc(
+						__("Type a name or choose from the list")
 					)}"`
-				)
+				)}<datalist id="tck-ob-staff">${((st.data || {}).staff || [])
+					.map(
+						(row) =>
+							`<option value="${area.esc(row.name)}">${area.esc(
+								row.full_name || row.name
+							)}</option>`
+					)
+					.join("")}</datalist>`
 			)}${area.field(
 				`${__("Due Date", null, "KSNK")} *`,
 				area.input("x_due", form.x_due, 'type="date"')
@@ -2434,8 +2560,25 @@ window.TcKsnkPanels["o-dich"] = {
 	reportNewHtml(area, st) {
 		const data = st.data;
 		const form = st.form || {};
+		// danh mục bệnh do bệnh viện nhập (không có danh mục mẫu): trống thì chỉ chỗ thêm bệnh ngay trong khu
+		const empty = (data.diseases || []).length
+			? ""
+			: `${area.msgHtml({
+					tone: "warn",
+					title: __("The communicable disease list is empty."),
+					reason: __(
+						"A notifiable case needs a disease from the hospital list, with its group A, B or C."
+					),
+					action: __(
+						"Add the diseases to report (code, name, group A/B/C, legal reference), then come back."
+					),
+			  })}<div class="tlw-actions">${area.deskLink(
+					`${data.disease_form}/new`,
+					__("Add communicable disease"),
+					true
+			  )}</div>`;
 		return `${TcKsnkMicro.back(area, "back", __("Outbreaks and notifications"))}
-			<h2 class="tck-h2">${area.esc(__("Record notifiable case"))}</h2>${area.msgHtml(st.notice)}
+			<h2 class="tck-h2">${area.esc(__("Record notifiable case"))}</h2>${area.msgHtml(st.notice)}${empty}
 			<div class="tck-box"><div class="tlw-row">${area.field(
 				`${__("Department")} *`,
 				area.select(

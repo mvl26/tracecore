@@ -77,8 +77,8 @@ const TcKsnkScr65 = {
 
 	resultBadge(result, esc) {
 		const self = TcKsnkScr65;
-		if (result === "Pass") return self.badge("pass", `✓ ${__("Pass")}`, esc);
-		if (result === "Fail") return self.badge("fail", `✕ ${__("Fail")}`, esc);
+		if (result === "Pass") return self.badge("pass", `✓ ${__("Pass", null, "KSNK")}`, esc);
+		if (result === "Fail") return self.badge("fail", `✕ ${__("Fail", null, "KSNK")}`, esc);
 		return self.badge("neutral", __("No result"), esc);
 	},
 

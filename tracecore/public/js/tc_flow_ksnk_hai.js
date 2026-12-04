@@ -54,6 +54,17 @@ const TCK_SSI_RESULTS = [
 ];
 const TCK_SSI_WOUNDS = ["Clean", "Clean-Contaminated", "Contaminated", "Dirty"];
 const TCK_HAI_STATUS = { Suspected: "warn", Confirmed: "fail", Excluded: "neutral" };
+// ô lý do / ô bắt buộc: gõ vào thì bỏ báo "Cần nhập …" cũ (dismiss:<cảnh báo> theo tiền tố)
+const TCK_HAI_REASONS = [
+	"reveal_reason",
+	"exclude_reason",
+	"exception_reason",
+	"unlock_reason",
+	"dismiss:",
+	"pps_code",
+	"c_onset",
+	"s_patient_code",
+];
 
 const TcKsnkHai = {
 	text(value) {
@@ -98,16 +109,100 @@ const TcKsnkHai = {
 		return area.dot(tone, __(timing || "Not assessed", null, TCK_SSI_DOC));
 	},
 
-	stepsHtml(area, names, current) {
+	// done: bước cuối đã xong (vd. ca đã quyết định) — bước đó có ✓ dù đang đứng ở đó
+	stepsHtml(area, names, current, done = 0) {
 		return `<ol class="tck-steps">${names
 			.map((name, index) => {
 				const number = index + 1;
-				const cls = number < current ? "tck-done" : number === current ? "tck-cur" : "";
-				return `<li class="${cls}"><i>${number < current ? "✓" : number}</i>${area.esc(
+				const finished = number < current || number <= done;
+				const cls = [number === current ? "tck-cur" : "", finished ? "tck-done" : ""]
+					.filter(Boolean)
+					.join(" ");
+				return `<li class="${cls}"><i>${finished ? "✓" : number}</i>${area.esc(
 					name
 				)}</li>`;
 			})
 			.join("")}</ol>`;
+	},
+
+	// nút mở form / danh sách Desk ngay trong khu: không có href Desk nên mở tab mới hay bấm giữa không sang Desk
+	openBtn(area, href, label, primary = false) {
+		return `<button type="button" class="tcf-btn${
+			primary ? "" : " tcf-btn-secondary"
+		}" data-k="hai-open" data-href="${area.esc(href)}">${area.esc(label)}</button>`;
+	},
+
+	// true khi đã xử lý nút mở trong khu
+	openAct(area, action, el) {
+		if (action !== "hai-open") return false;
+		area.openDesk(el.dataset.href);
+		return true;
+	},
+
+	// tải file ngay trên trang (không mở tab mới); lỗi của server hiện thành thông báo của màn
+	async download(area, st, url) {
+		let response;
+		try {
+			response = await fetch(url, { credentials: "same-origin" });
+		} catch (error) {
+			st.notice = {
+				title: __("File not downloaded"),
+				reason: __("The server could not be reached."),
+				action: __("Check the connection and try again."),
+			};
+			return area.refresh();
+		}
+		const type = (response.headers.get("content-type") || "").toLowerCase();
+		if (!response.ok || type.includes("json") || type.includes("text/html")) {
+			const body = await response.json().catch(() => ({}));
+			let reason = "";
+			try {
+				reason =
+					JSON.parse(JSON.parse(body._server_messages || "[]")[0] || "{}").message || "";
+			} catch (error) {
+				reason = "";
+			}
+			st.notice = {
+				title: __("File not downloaded"),
+				reason:
+					(frappe.utils.html2text ? frappe.utils.html2text(reason) : reason) ||
+					__("The server refused the request (HTTP {0}).", [response.status]),
+				action: __("Check the choices, then download again."),
+			};
+			return area.refresh();
+		}
+		const match = /filename="?([^";]+)"?/i.exec(
+			response.headers.get("content-disposition") || ""
+		);
+		const link = document.createElement("a");
+		link.href = URL.createObjectURL(await response.blob());
+		link.download = match ? match[1] : "download";
+		link.style.display = "none";
+		document.body.appendChild(link);
+		link.click();
+		link.remove();
+		setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+	},
+
+	// gõ vào ô lý do: bỏ báo "Cần nhập …" cũ ngay (không vẽ lại màn để ô giữ focus)
+	typed(area, event) {
+		const el = event && event.target;
+		const name = el && el.dataset && el.dataset.f;
+		if (!name || !TCK_HAI_REASONS.some((key) => name === key || name.startsWith(key))) return;
+		const st = area.st();
+		if (!st || !st.notice || !st.notice.required) return;
+		st.notice = null;
+		const body = area.body;
+		const box =
+			body && body.querySelector && body.querySelector('.tlw-msg[data-tone="error"]');
+		if (box) box.remove();
+	},
+
+	// gắn một lần cho khu: sự kiện input của các ô lý do
+	watch(area) {
+		if (area.haiWatch || !area.pane || !area.pane.addEventListener) return;
+		area.haiWatch = true;
+		area.pane.addEventListener("input", (event) => TcKsnkHai.typed(area, event));
 	},
 
 	fact(area, label, valueHtml) {
@@ -142,16 +237,21 @@ const TcKsnkHai = {
 	},
 
 	departments(area) {
-		return (area.page.departments || []).map((row) => [row.name, row.label || row.name]);
+		return area.departments().map((row) => [row.name, row.label || row.name]);
 	},
 
 	departmentLabel(area, name) {
-		const row = (area.page.departments || []).find((item) => item.name === name);
+		const row = area.departments().find((item) => item.name === name);
 		return row ? row.label || row.name : name || "";
 	},
 
 	required(title, reason, action) {
-		return { title, reason, action };
+		return { title, reason, action, required: true };
+	},
+
+	// ngày hôm nay yyyy-mm-dd (giới hạn ô ngày)
+	today() {
+		return frappe.datetime.get_today();
 	},
 
 	// ---- xem mã người bệnh đầy đủ (R01/R11): lý do bắt buộc nhập tại chỗ, kết quả hiện tại chỗ, không lưu ----
@@ -167,10 +267,14 @@ const TcKsnkHai = {
 			return `<button type="button" class="tck-link" data-k="reveal-ask">${area.esc(
 				__("View full patient code")
 			)}</button>`;
-		return `<div class="tck-decide"><div class="tck-task-t"><b>${area.esc(
+		// form một ô chữ: Enter trong ô lý do gửi form (submit → data-k="reveal"); các nút là type="button" để bấm
+		// không chạy hai lần
+		return `<form class="tck-decide" data-k="reveal" autocomplete="off"><div class="tck-task-t"><b>${area.esc(
 			__("Why do you need the full patient code?")
 		)}</b><small>${area.esc(
-			__("R01 and R11 only; the reason is recorded in the audit log.")
+			__(
+				"Only the head of infection control and the infection control supervisors; the reason is recorded in the audit log."
+			)
 		)}</small><div class="tlw-row">${area.input(
 			"reveal_reason",
 			(st.form || {}).reveal_reason,
@@ -179,7 +283,7 @@ const TcKsnkHai = {
 			__("Back")
 		)}</button><button type="button" class="tcf-btn tcf-btn-secondary" data-k="reveal">${area.esc(
 			__("Show the code")
-		)}</button></div>`;
+		)}</button></form>`;
 	},
 
 	async reveal(area, st, doctype, name) {
@@ -371,7 +475,11 @@ const TcKsnkHaiImport = {
 	// true khi đã xử lý hành động nhập file; done(): sau khi lưu xong (nạp lại màn)
 	async act(area, action, el, st, kind, done) {
 		if (action === "i-template") {
-			window.open(`${TCK_IMPORT.template}?kind=${encodeURIComponent(kind)}`);
+			await TcKsnkHai.download(
+				area,
+				st,
+				`${TCK_IMPORT.template}?kind=${encodeURIComponent(kind)}`
+			);
 			return true;
 		}
 		if (action === "i-reset") {
@@ -473,6 +581,7 @@ const TcKsnkHaiImport = {
 // ================= 1. Ca NKBV & kỳ báo cáo (SCR-56): danh sách → xác định ca theo bước; khóa / mở khóa kỳ =================
 window.TcKsnkPanels["ca-nkbv"] = {
 	async load(area, st, keepNotice) {
+		TcKsnkHai.watch(area);
 		st.state = "loading";
 		st.form = st.form || {};
 		if (!keepNotice) st.notice = null;
@@ -521,20 +630,34 @@ window.TcKsnkPanels["ca-nkbv"] = {
 		return this.listHtml(area, st);
 	},
 
-	periodLine(area, data) {
+	// kỳ của danh sách: kỳ đang lọc (kèm trạng thái khóa) hoặc "Tất cả các kỳ" — không ghi kỳ hiện tại khi danh sách
+	// có ca mọi kỳ
+	periodLine(area, data, st) {
+		const month = (st && st.period) || "";
+		if (!month) return area.dot("info", __("All periods"));
+		const row = (data.periods || []).find((item) => item.month === month);
+		const locked = row ? Boolean(Number(row.locked)) : false;
 		return area.dot(
-			data.current_locked ? "pass" : "info",
-			data.current_locked
-				? __("Period {0} · Locked", [TcKsnkHai.month(data.current_period)])
-				: __("Period {0} · Open", [TcKsnkHai.month(data.current_period)])
+			locked ? "pass" : "info",
+			locked
+				? __("Period {0} · Locked", [TcKsnkHai.month(month)])
+				: __("Period {0} · Open", [TcKsnkHai.month(month)])
 		);
+	},
+
+	// tháng chưa kết thúc (tháng hiện tại hoặc sau): chưa khóa được
+	notOver(month) {
+		return String(month || "") >= String(TcKsnkHai.today()).slice(0, 7);
 	},
 
 	// kỳ đã qua chưa khóa gần nhất (nhắc R01 khóa kỳ)
 	unlockedPast(st) {
 		const data = st.data || {};
 		return (data.periods || []).find(
-			(row) => row.month !== data.current_period && !Number(row.locked)
+			(row) =>
+				row.month !== data.current_period &&
+				!Number(row.locked) &&
+				!this.notOver(row.month)
 		);
 	},
 
@@ -581,14 +704,25 @@ window.TcKsnkPanels["ca-nkbv"] = {
 			.join("");
 		const pending = data.can_lock && !area.readOnly() ? this.unlockedPast(st) : null;
 		const periods = (data.periods || []).map((row) => [row.month, TcKsnkHai.month(row.month)]);
+		const filtered = Boolean(st.status || st.period || st.department);
+		// lọc ra rỗng: nói rõ là do bộ lọc và cho bỏ lọc ngay
+		const empty = filtered
+			? `<div class="tck-rowbtn"><span class="tck-task-t"><b>${area.esc(
+					__("No HAI case matches the filters.")
+			  )}</b><small>${area.esc(
+					__("Clear the filters to see the cases of every period and department.")
+			  )}</small></span><button type="button" class="tcf-btn tcf-btn-secondary" data-k="clear-filters">${area.esc(
+					__("Clear filters", null, "KSNK")
+			  )}</button></div>`
+			: area.emptyHtml(__("No HAI cases yet."));
 		return `${area.msgHtml(st.notice)}
 		<div class="tck-headrow"><div><h2 class="tck-h2">${area.esc(
 			__("HAI cases")
-		)}</h2><p class="tck-lead">${this.periodLine(area, data)} · ${area.esc(
+		)}</h2><p class="tck-lead">${this.periodLine(area, data, st)} · ${area.esc(
 			__("The patient code is always masked.")
 		)}</p></div>${
 			data.can_create && !area.readOnly()
-				? area.deskLink("/app/hai-case/new", __("New suspected case"))
+				? TcKsnkHai.openBtn(area, "/app/hai-case/new", __("New suspected case"))
 				: ""
 		}</div>
 		<div class="tck-kpi3">
@@ -603,8 +737,8 @@ window.TcKsnkPanels["ca-nkbv"] = {
 		)}</span></div>
 		</div>
 		<div class="tck-chips">${chips}</div>
-		<div class="tck-rows">${list || area.emptyHtml(__("No HAI cases yet."))}</div>
-		<details class="tck-more"${st.more ? " open" : ""}><summary data-k="more">${area.esc(
+		<div class="tck-rows">${list || empty}</div>
+		<details class="tck-more"${st.more || filtered ? " open" : ""}><summary data-k="more">${area.esc(
 			__("Filter: reporting period, department")
 		)}</summary><div class="tlw-row">${area.field(
 			__("Reporting period"),
@@ -651,7 +785,9 @@ window.TcKsnkPanels["ca-nkbv"] = {
 		const steps = TcKsnkHai.stepsHtml(
 			area,
 			[__("Case information"), __("Time check"), __("Decision"), __("Link isolate")],
-			step
+			step,
+			// ca đã Xác định / Loại trừ: bước Quyết định xong (✓) dù đang đứng ở bước đó
+			d.docstatus !== 0 || d.status !== "Suspected" ? 3 : 0
 		);
 		const body =
 			step === 1
@@ -719,12 +855,14 @@ window.TcKsnkPanels["ca-nkbv"] = {
 		${st.data.can_reveal ? TcKsnkHai.revealHtml(area, st, d.name) : ""}
 		<div class="tlw-actions">${
 			d.case_definition
-				? area.deskLink(
+				? TcKsnkHai.openBtn(
+						area,
 						`/app/hai-case-definition/${encodeURIComponent(d.case_definition)}`,
 						__("View case definition criteria")
 				  )
 				: ""
-		}${area.deskLink(
+		}${TcKsnkHai.openBtn(
+			area,
 			`/app/hai-case/${encodeURIComponent(d.name)}`,
 			__("Open the case form")
 		)}</div>`;
@@ -807,7 +945,9 @@ window.TcKsnkPanels["ca-nkbv"] = {
 		return area.msgHtml({
 			tone: "warn",
 			title: __("Reporting period {0} is locked", [TcKsnkHai.month(d.reporting_period)]),
-			reason: __("The case cannot be changed until R01 unlocks the period."),
+			reason: __(
+				"The case cannot be changed until the head of infection control unlocks the period."
+			),
 		});
 	},
 
@@ -833,11 +973,14 @@ window.TcKsnkPanels["ca-nkbv"] = {
 				? __("The reporting period is locked.")
 				: d.docstatus !== 0
 				? __("The case has already been decided.")
-				: __("Only R11 and R01 can confirm or exclude a case.");
+				: __(
+						"Only the infection control supervisors and the head of infection control can confirm or exclude a case."
+				  );
 			return `${current}<p class="tlw-hint">${area.esc(why)}</p>`;
 		}
+		// form một ô chữ: Enter trong ô lý do = Xác nhận loại trừ
 		if (st.deciding === "exclude")
-			return `${current}<div class="tck-decide"><div class="tck-task-t"><b>${area.esc(
+			return `${current}<form class="tck-decide" data-k="exclude" autocomplete="off"><div class="tck-task-t"><b>${area.esc(
 				__("Exclude case {0}", [d.name])
 			)}</b><small>${area.esc(
 				__("The reason is kept with the case and in the audit log.")
@@ -851,12 +994,15 @@ window.TcKsnkPanels["ca-nkbv"] = {
 				__("Back")
 			)}</button><button type="button" class="tcf-btn" data-k="exclude"${
 				st.busy ? " disabled" : ""
-			}>${area.esc(__("Confirm exclusion"))}</button></div>`;
+			}>${area.esc(__("Confirm exclusion"))}</button></form>`;
 		const notMet = d.time_check === "Not met";
-		return `${current}<div class="tck-box"><h3 class="tck-h">${area.esc(
+		// form: Enter trong ô lý do ngoại lệ = Xác định ca (chỉ một ô chữ nên trình duyệt gửi form)
+		return `${current}<form class="tck-box" data-k="confirm" autocomplete="off"><h3 class="tck-h">${area.esc(
 			__("Your decision")
 		)}</h3><p class="tlw-hint">${area.esc(
-			__("Read the case definition criteria on the Desk form, then decide.")
+			__(
+				"Read the case definition criteria (button at step 1, Case information), then decide."
+			)
 		)}</p>${
 			notMet
 				? area.field(
@@ -875,7 +1021,7 @@ window.TcKsnkPanels["ca-nkbv"] = {
 			__("Confirm HAI case")
 		)}</button><button type="button" class="tcf-btn tcf-btn-secondary" data-k="exclude-ask">${area.esc(
 			__("Exclude…")
-		)}</button></div></div>`;
+		)}</button></div></form>`;
 	},
 
 	isolateHtml(area, st, d) {
@@ -1006,8 +1152,11 @@ window.TcKsnkPanels["ca-nkbv"] = {
 				)}</button><button type="button" class="tcf-btn" data-k="lock" data-month="${area.esc(
 					row.month
 				)}"${st.busy ? " disabled" : ""}>${area.esc(__("Confirm lock"))}</button></div>`;
+			// form một ô chữ: Enter trong ô lý do = Xác nhận mở khóa
 			if (can && st.unlockAsk === row.month)
-				return `<div class="tck-decide"><div class="tck-task-t"><b>${area.esc(
+				return `<form class="tck-decide" data-k="unlock" data-month="${area.esc(
+					row.month
+				)}" autocomplete="off"><div class="tck-task-t"><b>${area.esc(
 					__("Unlock period {0}", [month])
 				)}</b><small>${area.esc(
 					__(
@@ -1021,13 +1170,18 @@ window.TcKsnkPanels["ca-nkbv"] = {
 					__("Back")
 				)}</button><button type="button" class="tcf-btn" data-k="unlock" data-month="${area.esc(
 					row.month
-				)}"${st.busy ? " disabled" : ""}>${area.esc(__("Confirm unlock"))}</button></div>`;
+				)}"${st.busy ? " disabled" : ""}>${area.esc(
+					__("Confirm unlock")
+				)}</button></form>`;
+			// tháng chưa kết thúc: chưa khóa được (các khoa còn nhập mẫu số những ngày còn lại)
 			const button = !can
 				? ""
 				: locked
 				? `<button type="button" class="tcf-btn tcf-btn-secondary" data-k="unlock-ask" data-month="${area.esc(
 						row.month
 				  )}">${area.esc(__("Unlock…"))}</button>`
+				: this.notOver(row.month)
+				? TcKsnkHai.hint(area, __("Can be locked after the month ends"))
 				: `<button type="button" class="tcf-btn tcf-btn-secondary" data-k="lock-ask" data-month="${area.esc(
 						row.month
 				  )}">${area.esc(__("Lock period"))}</button>`;
@@ -1044,9 +1198,9 @@ window.TcKsnkPanels["ca-nkbv"] = {
 		<div><h2 class="tck-h2">${area.esc(__("Reporting periods"))}</h2><p class="tck-lead">${area.esc(
 			can
 				? __(
-						"Lock a month when its census and cases are final; only R01 locks and unlocks."
+						"Lock a month after it ends, when its census and cases are final; only the head of infection control locks and unlocks."
 				  )
-				: __("Only R01 locks and unlocks reporting periods.")
+				: __("Only the head of infection control locks and unlocks reporting periods.")
 		)}</p></div>${area.msgHtml(st.notice)}
 		<div class="tck-rows">${
 			(data.periods || []).map(line).join("") ||
@@ -1112,11 +1266,18 @@ window.TcKsnkPanels["ca-nkbv"] = {
 			return;
 		}
 		if (action === "retry") return this.load(area, st);
+		if (TcKsnkHai.openAct(area, action, el)) return;
 		st.notice = null;
 		st.form = st.form || {};
 		const d = st.detail;
 		if (d && st.selected && TcKsnkHai.revealAct(area, action, st, TCK_HAI_CASE, d.name))
 			return;
+		if (action === "clear-filters") {
+			st.status = "";
+			st.period = "";
+			st.department = "";
+			return this.load(area, st);
+		}
 		if (action === "status") {
 			st.status = el.dataset.value || "";
 			return area.refresh();
@@ -1307,6 +1468,7 @@ window.TcKsnkPanels["ca-nkbv"] = {
 // ================= 2. Theo dõi NKVM (SCR-57): ca đến hạn → ghi kết quả một màn; đăng ký ca mổ; nhập danh sách mổ =================
 window.TcKsnkPanels["nkvm"] = {
 	async load(area, st, keepNotice) {
+		TcKsnkHai.watch(area);
 		st.state = st.data ? "refresh" : "loading";
 		st.form = st.form || {};
 		if (!keepNotice) st.notice = null;
@@ -1332,7 +1494,11 @@ window.TcKsnkPanels["nkvm"] = {
 	},
 
 	html(area, st) {
-		if (st.state === "error") return area.errorHtml(st.error, "retry");
+		// lỗi khi mở một ca mổ (vd. 403): giữ nút quay về danh sách, không kẹt ở màn lỗi
+		if (st.state === "error")
+			return `${
+				st.view ? this.backHtml(area, "back", __("SSI follow-up")) : ""
+			}${area.errorHtml(st.error, "retry")}`;
 		if (!st.data) return area.loadingHtml();
 		if (st.view === "import") return this.importHtml(area, st);
 		if (st.view === "form") return this.formHtml(area, st);
@@ -1355,6 +1521,14 @@ window.TcKsnkPanels["nkvm"] = {
 		const data = st.data;
 		const k = data.kpis || {};
 		const due = data.due || [];
+		// danh sách "đến hạn" gồm cả quá hạn: đếm riêng hạn hôm nay và quá hạn (server gộp cả hai vào due_today)
+		const today = frappe.datetime.get_today();
+		const dueToday = due.filter(
+			(row) => String(row.due_date || "").slice(0, 10) === today
+		).length;
+		const overdue = due.filter(
+			(row) => String(row.due_date || "").slice(0, 10) < today
+		).length;
 		const rows = due
 			.map(
 				(row) =>
@@ -1422,8 +1596,11 @@ window.TcKsnkPanels["nkvm"] = {
 			__("Tap a surgery that is due to record the result of the follow-up.")
 		)}</p></div>
 		<div class="tck-kpi3">
-			<div class="tck-kpi"><b>${area.esc(k.due_today || 0)}</b><span>${area.esc(
+			<div class="tck-kpi"><b>${area.esc(dueToday)}</b><span>${area.esc(
 			__("follow-ups due today")
+		)}</span></div>
+			<div class="tck-kpi"><b>${area.esc(overdue)}</b><span>${area.esc(
+			__("overdue follow-ups")
 		)}</span></div>
 			<div class="tck-kpi"><b>${area.esc(k.under_surveillance || 0)}</b><span>${area.esc(
 			__("surgeries under surveillance")
@@ -1435,7 +1612,7 @@ window.TcKsnkPanels["nkvm"] = {
 			__("prophylaxis on time")
 		)}</span></div>
 		</div>
-		<h3 class="tck-h">${area.esc(__("Due now"))}</h3>
+		<h3 class="tck-h">${area.esc(__("Due today and overdue"))}</h3>
 		<div class="tck-rows">${rows || area.emptyHtml(__("No follow-up due today."))}</div>
 		<details class="tck-more"${st.more ? " open" : ""}><summary data-k="more">${area.esc(
 			__("Recent surgeries under surveillance ({0})", [(data.recent || []).length])
@@ -1479,7 +1656,21 @@ window.TcKsnkPanels["nkvm"] = {
 					__(value, null, TCK_SSI_DOC)
 				)}</button>`
 		).join("");
-		return `${back}${area.msgHtml(st.notice)}
+		// ghi trước hạn (nhất là lần cuối): cảnh báo trước khi lưu, vì người bệnh còn trong cửa sổ theo dõi
+		const due = String(row.due_date || "").slice(0, 10);
+		const early =
+			due && due > TcKsnkHai.today()
+				? area.msgHtml({
+						tone: "warn",
+						title: row.is_final
+							? __("The last follow-up is not due until {0}", [area.day(due)])
+							: __("This follow-up is not due until {0}", [area.day(due)]),
+						reason: __(
+							"An infection can still appear before that day; record the result early only if the patient was really reached."
+						),
+				  })
+				: "";
+		return `${back}${area.msgHtml(st.notice)}${early}
 		<div class="tck-q1"><span class="tck-q1-count">${[
 			TcKsnkHai.mono(area, d.name),
 			TcKsnkHai.mono(area, d.patient_code_masked),
@@ -1497,7 +1688,7 @@ window.TcKsnkPanels["nkvm"] = {
 				area.input(
 					"f_done_on",
 					form.f_done_on || frappe.datetime.get_today(),
-					'type="date"'
+					`type="date" max="${area.esc(TcKsnkHai.today())}"`
 				)
 			)}${area.field(
 			__("Note", null, "KSNK"),
@@ -1545,10 +1736,16 @@ window.TcKsnkPanels["nkvm"] = {
 			area.select("c_def", definitions, form.c_def, "")
 		)}${area.field(
 			__("Onset date"),
-			area.input("c_onset", form.c_onset, 'type="date"')
+			area.input(
+				"c_onset",
+				form.c_onset,
+				`type="date" min="${area.esc(
+					String(d.surgery_date || "").slice(0, 10)
+				)}" max="${area.esc(TcKsnkHai.today())}"`
+			)
 		)}</div><p class="tlw-hint">${area.esc(
 			__(
-				"Patient code, birth year, sex and department are copied from the surgery; R11 or R01 then confirms the case under HAI cases."
+				"Patient code, birth year, sex and department are copied from the surgery; an infection control supervisor or the head of infection control then confirms the case under HAI cases."
 			)
 		)}</p></div>
 		<div class="tck-bottom"><span class="tck-sp"></span><button type="button" class="tcf-btn" data-k="create-case"${
@@ -1644,7 +1841,8 @@ window.TcKsnkPanels["nkvm"] = {
 				)}</button>`
 			);
 		actions.push(
-			area.deskLink(
+			TcKsnkHai.openBtn(
+				area,
 				`/app/surgical-surveillance/${encodeURIComponent(d.name)}`,
 				__("Open the form")
 			)
@@ -1717,7 +1915,8 @@ window.TcKsnkPanels["nkvm"] = {
 						__("Created from this surgery")
 				  )}</small></span>${
 						d.case_status ? TcKsnkHai.statusDot(area, d.case_status.status) : ""
-				  }${area.deskLink(
+				  }${TcKsnkHai.openBtn(
+						area,
 						`/app/hai-case/${encodeURIComponent(d.hai_case)}`,
 						__("Open")
 				  )}</div>`
@@ -1771,7 +1970,8 @@ window.TcKsnkPanels["nkvm"] = {
 		const code = area.input(
 			"s_patient_code",
 			form.s_patient_code,
-			`type="text" autocomplete="off" placeholder="${area.esc(
+			// mã người bệnh là trường Password: ô che như form Ca NKBV (NFR-PRIV-01)
+			`type="password" autocomplete="new-password" placeholder="${area.esc(
 				d ? d.patient_code_masked || "" : __("Patient code (no name)")
 			)}"`,
 			"tcf-mono"
@@ -1812,9 +2012,13 @@ window.TcKsnkPanels["nkvm"] = {
 			area.select("s_procedure_group", groups, form.s_procedure_group, "")
 		)}${area.field(
 			__("Surgery date (required)"),
-			area.input("s_surgery_date", form.s_surgery_date, 'type="date"')
+			area.input(
+				"s_surgery_date",
+				form.s_surgery_date,
+				`type="date" max="${area.esc(TcKsnkHai.today())}"`
+			)
 		)}</div>
-		<div class="tlw-field"><span>${area.esc(__("ASA score"))}</span>${area.seg(
+		<div class="tlw-field"><span>${area.esc(__("ASA score (required)"))}</span>${area.seg(
 			"s_asa_score",
 			["1", "2", "3", "4", "5"].map((value) => [value, value]),
 			form.s_asa_score
@@ -1890,6 +2094,7 @@ window.TcKsnkPanels["nkvm"] = {
 			return;
 		}
 		if (action === "retry") return this.load(area, st);
+		if (TcKsnkHai.openAct(area, action, el)) return;
 		st.notice = null;
 		st.form = st.form || {};
 		if (st.view === "import") {
@@ -2129,6 +2334,8 @@ window.TcKsnkPanels["nkvm"] = {
 		if (!form.s_department) missing.push(__("Department"));
 		if (!form.s_procedure_group) missing.push(__("Procedure group"));
 		if (!form.s_surgery_date) missing.push(__("Surgery date"));
+		// ca nhập tay bắt buộc ASA (server chặn "Nhập điểm ASA từ 1 đến 5"): báo cùng các ô khác trước khi gửi
+		if (creating && !form.s_asa_score) missing.push(__("ASA score"));
 		if (missing.length) {
 			st.notice = TcKsnkHai.required(
 				__("Required fields missing"),
@@ -2184,15 +2391,23 @@ window.TcKsnkPanels["nkvm"] = {
 // điều tra cắt ngang =================
 window.TcKsnkPanels["bao-cao-nkbv"] = {
 	async load(area, st, keepNotice) {
+		TcKsnkHai.watch(area);
 		st.state = "loading";
 		st.form = st.form || {};
 		if (!keepNotice) st.notice = null;
 		area.refresh();
+		// mọi khối gọi cùng lúc; tỷ suất hiện ngay khi có, NKVM và điều tra cắt ngang điền sau (lần đầu từng treo
+		// "Đang tải..." hơn 3 giây vì chờ tuần tự) — lỗi hai khối này không làm hỏng phần tỷ suất
+		const seq = (st.seq = (st.seq || 0) + 1);
+		const month = st.period || String(TcKsnkHai.today()).slice(0, 7);
+		const ssiCall = area.desk(TCK_SSI.summary, { period_from: month });
+		const ppsCall = area.desk(TCK_PPS.overview, st.ppsDay ? { date: st.ppsDay } : {});
 		const [report, alerts, kinds] = await Promise.all([
 			area.desk(TCK_HAI.report, st.period ? { period: st.period } : {}),
 			area.desk(TCK_CLUSTER.alerts, {}),
 			st.kinds ? Promise.resolve(null) : area.desk(TCK_EXPORT.kinds, {}),
 		]);
+		if (seq !== st.seq) return;
 		if (!report.ok) {
 			st.state = "error";
 			st.error = report.error;
@@ -2202,16 +2417,20 @@ window.TcKsnkPanels["bao-cao-nkbv"] = {
 		st.period = report.data.period;
 		st.alerts = alerts.ok ? alerts.data : null;
 		if (kinds) st.kinds = kinds.ok ? kinds.data.kinds || [] : [];
-		// NKVM và điều tra cắt ngang tải riêng: lỗi khối này không làm hỏng phần tỷ suất
-		const [ssi, pps] = await Promise.all([
-			area.desk(TCK_SSI.summary, { period_from: st.period }),
-			area.desk(TCK_PPS.overview, st.ppsDay ? { date: st.ppsDay } : {}),
-		]);
-		st.ssi = ssi.ok ? ssi.data : null;
-		st.pps = pps.ok ? pps.data : null;
-		if (st.pps) st.ppsDay = String(st.pps.date || "").slice(0, 10);
+		st.ssi = null;
 		st.state = "ready";
 		area.refresh();
+		ssiCall.then((ssi) => {
+			if (seq !== st.seq) return;
+			st.ssi = ssi && ssi.ok ? ssi.data : null;
+			area.refresh();
+		});
+		ppsCall.then((pps) => {
+			if (seq !== st.seq) return;
+			st.pps = pps && pps.ok ? pps.data : null;
+			if (st.pps) st.ppsDay = String(st.pps.date || "").slice(0, 10);
+			area.refresh();
+		});
 	},
 
 	async loadPps(area, st) {
@@ -2246,7 +2465,8 @@ window.TcKsnkPanels["bao-cao-nkbv"] = {
 						__("No cluster alert threshold is configured")
 				  )}</b><small>${area.esc(
 						__("No cluster of cases can be detected until thresholds are set.")
-				  )}</small></span>${area.deskLink(
+				  )}</small></span>${TcKsnkHai.openBtn(
+						area,
 						b.rule_form || "/app/cluster-alert-rule",
 						__("Set thresholds")
 				  )}</div>`
@@ -2280,7 +2500,15 @@ window.TcKsnkPanels["bao-cao-nkbv"] = {
 					  )}</button><button type="button" class="tcf-btn tcf-btn-secondary" data-k="alert-ask" data-name="${area.esc(
 							alert.name
 					  )}">${area.esc(__("Mark as reviewed…"))}</button>`;
-				return `<div class="tck-decide"><div class="tck-task-t"><b>⚠ ${area.esc(
+				// đang hỏi lý do: form một ô chữ, Enter = Xác nhận
+				const tag = asking && can ? "form" : "div";
+				const attrs =
+					tag === "form"
+						? ` data-k="alert-dismiss" data-name="${area.esc(
+								alert.name
+						  )}" autocomplete="off"`
+						: "";
+				return `<${tag} class="tck-decide"${attrs}><div class="tck-task-t"><b>⚠ ${area.esc(
 					__("Cluster alert — {0}", [alert.department_name || alert.department || ""])
 				)}</b><small>${area.esc(text)}</small>${
 					asking
@@ -2292,7 +2520,7 @@ window.TcKsnkPanels["bao-cao-nkbv"] = {
 								)}"`
 						  )}</div>`
 						: ""
-				}</div>${buttons}</div>`;
+				}</div>${buttons}</${tag}>`;
 			})
 			.join("");
 	},
@@ -2534,6 +2762,15 @@ window.TcKsnkPanels["bao-cao-nkbv"] = {
 		]);
 		const from = form.e_from || (st.ssi && st.ssi.period_from) || st.period;
 		const to = form.e_to || from;
+		// tháng hiện dạng mm/yyyy (ô type="month" hiện 2026-11 trên một số trình duyệt)
+		const months = ((st.report && st.report.months) || []).map((row) => [
+			row.month,
+			TcKsnkHai.month(row.month),
+		]);
+		[from, to].forEach((month) => {
+			if (month && !months.some((row) => row[0] === month))
+				months.push([month, TcKsnkHai.month(month)]);
+		});
 		return `<button type="button" class="tck-link" data-k="back">‹ ${area.esc(
 			__("HAI report")
 		)}</button><div><h2 class="tck-h2">${area.esc(
@@ -2555,8 +2792,8 @@ window.TcKsnkPanels["bao-cao-nkbv"] = {
 			area.select("e_profile", profiles, form.e_profile, __("Default columns (Excel)"))
 		)}</div><div class="tlw-row">${area.field(
 			__("From month"),
-			area.input("e_from", from, 'type="month"')
-		)}${area.field(__("To month"), area.input("e_to", to, 'type="month"'))}</div></div>
+			area.select("e_from", months, from)
+		)}${area.field(__("To month"), area.select("e_to", months, to))}</div></div>
 		<div class="tck-bottom"><span class="tck-sp"></span><button type="button" class="tcf-btn" data-k="download">${area.esc(
 			__("Download")
 		)}</button></div>`;
@@ -2609,16 +2846,23 @@ window.TcKsnkPanels["bao-cao-nkbv"] = {
 			: "";
 		let action = "";
 		if (canRecord && !p.template)
-			action = area.msgHtml({
-				tone: "warn",
-				title: __("Survey template not approved"),
-				reason: __(
-					"No approved point prevalence survey template is in effect on this day."
-				),
-				action: __(
-					"Approve the template under compliance audit templates before recording."
-				),
-			});
+			action =
+				area.msgHtml({
+					tone: "warn",
+					title: __("Survey template not approved"),
+					reason: __(
+						"No approved point prevalence survey template is in effect on this day."
+					),
+					action: __(
+						"Approve the template under compliance audit templates before recording."
+					),
+				}) +
+				// đi thẳng tới mục Mẫu phiếu của khu Giám sát tuân thủ (trong trang home, không sang Desk)
+				`<div class="tlw-actions">${TcKsnkHai.openBtn(
+					area,
+					TcFlowKsnk.path("compliance", "mau-phieu"),
+					__("Open audit templates")
+				)}</div>`;
 		return `${back}${area.msgHtml(st.notice)}
 		<div class="tck-headrow"><div><h2 class="tck-h2">${area.esc(
 			__("Point prevalence survey")
@@ -2637,7 +2881,14 @@ window.TcKsnkPanels["bao-cao-nkbv"] = {
 				: ""
 		}${
 			canRecord
-				? area.field(__("New survey day"), area.input("pps_new", "", 'type="date"'))
+				? area.field(
+						__("New survey day"),
+						area.input(
+							"pps_new",
+							"",
+							`type="date" max="${area.esc(TcKsnkHai.today())}"`
+						)
+				  )
 				: ""
 		}</div></div>
 		${action}
@@ -2719,7 +2970,8 @@ window.TcKsnkPanels["bao-cao-nkbv"] = {
 		let body = "";
 		let bottom = "";
 		if (rec.step === 1) {
-			const tiles = (area.page.departments || [])
+			const tiles = area
+				.departments()
 				.map(
 					(row) =>
 						`<button type="button" class="tck-tile" data-k="pps-dept" data-dept="${area.esc(
@@ -2838,6 +3090,15 @@ window.TcKsnkPanels["bao-cao-nkbv"] = {
 		}
 		if (name === "pps_day" || name === "pps_new") {
 			if (!el.value) return;
+			// ngày điều tra ở tương lai: chặn ngay (server cũng chặn khi ghi)
+			if (String(el.value).slice(0, 10) > TcKsnkHai.today()) {
+				st.notice = TcKsnkHai.required(
+					__("Survey day not valid"),
+					__("The survey day {0} is in the future.", [area.day(el.value)]),
+					__("Choose today or an earlier day.")
+				);
+				return area.refresh();
+			}
 			st.ppsDay = el.value;
 			return this.loadPps(area, st);
 		}
@@ -2858,6 +3119,7 @@ window.TcKsnkPanels["bao-cao-nkbv"] = {
 			return;
 		}
 		if (action === "retry") return this.load(area, st);
+		if (TcKsnkHai.openAct(area, action, el)) return;
 		st.notice = null;
 		st.form = st.form || {};
 		if (action === "back") {
@@ -2873,14 +3135,26 @@ window.TcKsnkPanels["bao-cao-nkbv"] = {
 			const kind = kinds.find((row) => row.key === st.form.e_kind) || kinds[0];
 			if (!kind) return;
 			const from = st.form.e_from || (st.ssi && st.ssi.period_from) || st.period;
+			const to = st.form.e_to || from;
+			if (from && to && from > to) {
+				st.notice = TcKsnkHai.required(
+					__("Month range not valid"),
+					__("The from month {0} is after the to month {1}.", [
+						TcKsnkHai.month(from),
+						TcKsnkHai.month(to),
+					]),
+					__("Choose a from month that is not after the to month.")
+				);
+				return area.refresh();
+			}
 			const args = new URLSearchParams({
 				kind: kind.key,
 				profile: st.form.e_profile || "",
 				period_from: from || "",
-				period_to: st.form.e_to || from || "",
+				period_to: to || "",
 			});
-			window.open(`${TCK_EXPORT.download}?${args.toString()}`);
-			return;
+			// tải ngay trên trang (không mở tab mới); lỗi server hiện thành thông báo
+			return TcKsnkHai.download(area, st, `${TCK_EXPORT.download}?${args.toString()}`);
 		}
 		if (action === "alert-open") {
 			area.openDesk(
@@ -3038,13 +3312,18 @@ window.TcKsnkPanels["mau-so"] = {
 	html(area, st) {
 		const links = `<h3 class="tck-h">${area.esc(
 			__("Other ways")
-		)}</h3><div class="tlw-actions">${area.deskLink(
-			"/ksnk-khoa/mau-so",
-			__("Department portal: enter by hand")
-		)}${area.deskLink("/app/ward-daily-census", __("Daily census list"))}${area.deskLink(
+		)}</h3><div class="tlw-actions">${TcKsnkHai.openBtn(
+			area,
+			"/app/ward-daily-census",
+			__("Daily census list")
+		)}${TcKsnkHai.openBtn(
+			area,
 			"/app/device-episode",
 			__("Device episodes")
-		)}</div><p class="tlw-hint">${area.esc(
+		)}<a class="tcf-btn tcf-btn-secondary" href="/ksnk-khoa/mau-so">${area.esc(
+			// Cổng khoa là trang riêng (không phải form Desk): mở ngay tab này, không mở tab mới
+			__("Department portal: enter by hand")
+		)}</a></div><p class="tlw-hint">${area.esc(
 			__(
 				"Departments enter the daily census and open or close device episodes on the department portal; the file import is for data exported from HIS."
 			)
@@ -3070,6 +3349,7 @@ window.TcKsnkPanels["mau-so"] = {
 	},
 
 	async act(area, action, el, st) {
+		if (TcKsnkHai.openAct(area, action, el)) return;
 		st.notice = null;
 		st.form = st.form || {};
 		const handled = await TcKsnkHaiImport.act(area, action, el, st, "ward_census");

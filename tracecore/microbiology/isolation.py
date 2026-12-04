@@ -448,7 +448,8 @@ def open_orders(departments=None, limit=500):
 
 
 def clinical_departments(department=None):
-	filters = {"tc_clinical": 1, "disabled": 0, "is_group": 0}
+	# khoa có khoa con (is_group, vd Hồi sức tích cực) vẫn là khoa lâm sàng: chỉ cờ tc_clinical quyết định
+	filters = {"tc_clinical": 1, "disabled": 0}
 	if department:
 		filters["name"] = department
 	return frappe.get_all(

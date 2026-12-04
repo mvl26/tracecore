@@ -5,13 +5,15 @@
 - Đồng bộ quyền R12: user của nhân viên có dòng hiệu lực → Role ``TC R12`` + User Permission Department của từng khoa;
   không còn dòng hiệu lực ở khoa → gỡ User Permission khoa đó (chỉ khoa từng là mạng lưới của user, không đụng quyền
   gán tay ở khoa khác); không còn dòng hiệu lực nào → gỡ Role. Mỗi lần đổi ghi Audit Log.
+- A-175: user có vai trò toàn viện (``core.data_scope``: R01, R10, R11) vẫn là thành viên nhưng không gán R12 và không
+  tạo User Permission khoa; được gán vai trò toàn viện sau đó thì gỡ R12 và quyền khoa do mạng lưới tạo.
 """
 
 import frappe
 from frappe import _
 from frappe.utils import cint
 
-from tracecore.core import audit, notification
+from tracecore.core import audit, data_scope, notification
 from tracecore.infection_program import structure
 
 GAP_EVENT = "IC_NETWORK_GAP"
@@ -87,7 +89,9 @@ def sync_user(user):
 		if employees
 		else []
 	)
-	active = {row.department for row in rows if cint(row.is_active)}
+	# A-175: vai trò toàn viện không bị thu hẹp về khoa của mạng lưới
+	wide = data_scope.is_wide_scope(user)
+	active = set() if wide else {row.department for row in rows if cint(row.is_active)}
 	known = {row.department for row in rows}
 	permissions = {
 		row.for_value: row.name
@@ -133,6 +137,18 @@ def sync_user(user):
 			new={"departments": sorted((set(permissions) | set(added)) - set(removed)), "r12": bool(active)},
 			reason=SYNC_REASON,
 		)
+
+
+def on_user_change(doc, method=None):
+	"""``on_change`` của User (A-175): vừa có vai trò toàn viện thì gỡ R12 và User Permission khoa do mạng lưới tạo."""
+	running = frappe.flags.setdefault("tc_network_scope_sync", set())
+	if doc.name in running or not data_scope.is_wide_scope(doc.name):
+		return
+	running.add(doc.name)
+	try:
+		sync_user(doc.name)
+	finally:
+		running.discard(doc.name)
 
 
 def after_change(doc):

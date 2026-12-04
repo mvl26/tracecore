@@ -35,6 +35,8 @@ def period_of(frequency, on=None):
 
 def validate(doc):
 	"""Gọi từ ``AuditSchedule.validate``."""
+	if not doc.audit_template:
+		frappe.throw(_("No audit template chosen. Choose an approved template."))
 	if frappe.db.get_value(templates.DOCTYPE, doc.audit_template, "docstatus") != 1:
 		frappe.throw(
 			_("Template {0} is not approved. Only approved templates can be scheduled.").format(

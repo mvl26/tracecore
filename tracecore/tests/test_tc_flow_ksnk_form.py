@@ -94,8 +94,9 @@ class TestKsnkFormKit(FrappeTestCase):
 				F.initial({ fieldtype: "Table", default: "" }, "", "", ""),
 			]);""",
 		)
+		# ô ngày giờ là ô chữ dd/mm/yyyy hh:mm (24 h), không phải datetime-local của trình duyệt (đợt sửa 04/12/2026)
 		self.assertEqual(
-			out, ["2026-12-03T10:20", "2026-12-03 10:20:00", "2026-12-03", 7, 2.5, "", "2026-12-03", 1, []]
+			out, ["03/12/2026 10:20", "2026-12-03 10:20:00", "03/12/2026", 7, 2.5, "", "2026-12-03", 1, []]
 		)
 
 	def test_sections_group_fields_and_report_columns(self):
@@ -108,12 +109,20 @@ class TestKsnkFormKit(FrappeTestCase):
 					{ fieldname: "b", fieldtype: "Data" },
 					{ fieldname: "s2", fieldtype: "Section Break", label: "Empty" },
 				]).map((g) => [g.label, g.fields.map((f) => f.fieldname)]),
-				cols: F.columns(["Department:Link/Department:120", { label: "Rate", fieldname: "rate", fieldtype: "Percent" }]),
+				cols: F.columns([
+					"Department:Link/Department:120",
+					{ label: "Status code", fieldname: "status_code", hidden: 1 },
+					{ label: "Rate", fieldname: "rate", fieldtype: "Percent" },
+				]),
 			});""",
 		)
 		self.assertEqual(out["groups"], [["", ["a"]], ["Second", ["b"]]])
-		self.assertEqual(out["cols"][0], {"label": "Department", "fieldname": 0, "fieldtype": "Link"})
-		self.assertEqual(out["cols"][1]["fieldname"], "rate")
+		self.assertEqual(
+			out["cols"][0], {"label": "Department", "fieldname": 0, "fieldtype": "Link", "index": 0}
+		)
+		# cột ẩn của báo cáo (mã trạng thái) không vẽ; cột sau vẫn đọc đúng vị trí trong dòng dạng mảng
+		self.assertEqual([col["fieldname"] for col in out["cols"]], [0, "rate"])
+		self.assertEqual(out["cols"][1]["index"], 2)
 
 
 class TestKsnkFormWiring(FrappeTestCase):

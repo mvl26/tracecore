@@ -8,9 +8,10 @@ rỗng khi chưa có, không ghi đè bản bệnh viện đã sửa.
 
 import frappe
 from frappe import _
-from frappe.utils import cint, now_datetime
+from frappe.utils import cint, cstr, flt, now_datetime
 
 from tracecore.core import audit
+from tracecore.core.errors import Block, BlockedError
 
 TEMPLATE = "Exposure Follow-up Template"
 REQUIREMENT = "Immunization Requirement"
@@ -75,7 +76,115 @@ def approve_template(name):
 	doc.approved_by = frappe.session.user
 	doc.approved_on = now_datetime()
 	_set_status(doc, "Approved")
+	from tracecore.occupational_safety import exposure
+
+	exposure.schedule_waiting(doc.exposure_type)
 	return doc
+
+
+def _invalid(reason):
+	return BlockedError(
+		Block(
+			"EXPOSURE_TEMPLATE_INVALID",
+			_("Follow-up steps not saved"),
+			reason,
+			_("Correct the steps, then save again."),
+		)
+	)
+
+
+def save_template_steps(name, steps):
+	"""R01 sửa các bước của bản Nháp (màn khu Phơi nhiễm): mỗi bước có tên, số ngày sau phơi nhiễm ≥ 0."""
+	_require_approver()
+	doc = frappe.get_doc(TEMPLATE, name)
+	if doc.status != "Draft":
+		raise _invalid(
+			_("Version {0} is {1}; only a draft version can be changed.").format(name, _(doc.status))
+		)
+	rows = []
+	for index, row in enumerate(steps or [], start=1):
+		step = cstr(row.get("step")).strip()
+		days = row.get("days_after")
+		if not step:
+			raise _invalid(_("Step {0} has no name.").format(index))
+		if days in (None, "") or cint(days) != flt(days) or cint(days) < 0:
+			raise _invalid(_("Step {0}: days after exposure must be a whole number from 0.").format(index))
+		rows.append({"step": step[:140], "days_after": cint(days)})
+	doc.set("steps", rows)
+	doc.save(ignore_permissions=True)
+	return doc
+
+
+def new_template_version(exposure_type):
+	"""Bản Nháp kế tiếp của một loại phơi nhiễm, chép các bước của bản đang duyệt; đã có Nháp thì dùng lại."""
+	_require_approver()
+	if exposure_type not in EXPOSURE_TYPES:
+		raise _invalid(_("Unknown exposure type {0}.").format(exposure_type))
+	draft = frappe.db.get_value(TEMPLATE, {"exposure_type": exposure_type, "status": "Draft"}, "name")
+	if draft:
+		return frappe.get_doc(TEMPLATE, draft)
+	current = active_template(exposure_type)
+	doc = frappe.get_doc(
+		{
+			"doctype": TEMPLATE,
+			"exposure_type": exposure_type,
+			"steps": [
+				{"step": row.step, "days_after": row.days_after} for row in (current.steps if current else [])
+			],
+		}
+	)
+	doc.insert(ignore_permissions=True)
+	return doc
+
+
+def _template_row(name):
+	if not name:
+		return None
+	doc = frappe.get_doc(TEMPLATE, name)
+	return {
+		"name": doc.name,
+		"version_no": doc.version_no,
+		"status": doc.status,
+		"approved_on": str(doc.approved_on) if doc.approved_on else None,
+		"steps": [{"step": row.step, "days_after": cint(row.days_after)} for row in doc.steps],
+	}
+
+
+def templates_overview():
+	"""Mỗi loại phơi nhiễm: bản đang duyệt, bản Nháp (nếu có) và số hồ sơ đang chờ mẫu để sinh lịch."""
+	types = []
+	for exposure_type in EXPOSURE_TYPES:
+		waiting = frappe.get_all(
+			"Occupational Exposure",
+			filters={"exposure_type": exposure_type, "status": "Following Up"},
+			pluck="name",
+		)
+		waiting = [
+			name
+			for name in waiting
+			if not frappe.db.exists(
+				"Exposure Follow-up", {"parent": name, "parenttype": "Occupational Exposure"}
+			)
+		]
+		types.append(
+			{
+				"exposure_type": exposure_type,
+				"approved": _template_row(
+					frappe.db.get_value(
+						TEMPLATE, {"exposure_type": exposure_type, "status": "Approved"}, "name"
+					)
+				),
+				"draft": _template_row(
+					frappe.db.get_value(TEMPLATE, {"exposure_type": exposure_type, "status": "Draft"}, "name")
+				),
+				"waiting": len(waiting),
+			}
+		)
+	user = frappe.session.user
+	return {
+		"types": types,
+		"can_approve": user == "Administrator" or bool(set(frappe.get_roles(user)) & set(APPROVER_ROLES)),
+	}
 
 
 def _set_status(doc, status):

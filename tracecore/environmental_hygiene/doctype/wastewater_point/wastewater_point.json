@@ -48,7 +48,8 @@
   {
    "fieldname": "design_capacity_m3_day",
    "fieldtype": "Float",
-   "label": "Design Capacity (m3/day)"
+   "label": "Design Capacity (m3/day)",
+   "non_negative": 1
   },
   {
    "fieldname": "column_break_owner",
@@ -120,7 +121,7 @@
  ],
  "index_web_pages_for_search": 0,
  "links": [],
- "modified": "2026-11-12 09:00:00.000000",
+ "modified": "2026-12-04 10:36:39.011301",
  "modified_by": "Administrator",
  "module": "Environmental Hygiene",
  "name": "Wastewater Point",

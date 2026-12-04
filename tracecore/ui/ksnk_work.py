@@ -147,6 +147,7 @@ ITEMS = [
 		"tab": "HAI cases",
 		"hint": "Read the case definition, check the criteria, decide.",
 		"screen": "ca-nkbv",
+		"badge_title": "{0} suspected HAI cases waiting for a decision",
 	},
 	{
 		"slug": "nkvm",
@@ -155,6 +156,7 @@ ITEMS = [
 		"tab": "SSI follow-up",
 		"hint": "Call patients due after surgery, record the result.",
 		"screen": "nkvm",
+		"badge_title": "{0} SSI follow-ups due today or overdue",
 	},
 	{
 		"slug": "bao-cao-nkbv",
@@ -178,7 +180,7 @@ ITEMS = [
 		"area": "micro",
 		"label": "Microbiology and MDRO",
 		"tab": "Microbiology",
-		"hint": "Import WHONET / CSV or enter one result by hand.",
+		"hint": "New multidrug-resistant isolates, antibiogram; results from a WHONET / CSV file or by hand.",
 		"screen": "vi-sinh",
 	},
 	{

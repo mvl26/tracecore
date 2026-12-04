@@ -58,9 +58,28 @@ tracecore.codes.new_request = function (args) {
 	};
 };
 
+// thông báo của Frappe có thể chứa HTML (<br>, <b>, <a>…): đổi thành chữ thường để hiện trong khối lỗi
+function tc_codes_plain_text(html) {
+	return String(html || "")
+		.replace(/<br\s*\/?>/gi, " ")
+		.replace(/<[^>]*>/g, "")
+		.replace(/&nbsp;/g, " ")
+		.replace(/&lt;/g, "<")
+		.replace(/&gt;/g, ">")
+		.replace(/&quot;/g, '"')
+		.replace(/&#39;/g, "'")
+		.replace(/&amp;/g, "&")
+		.replace(/\s+/g, " ")
+		.trim();
+}
+
 function tc_codes_server_message(body) {
 	try {
-		return JSON.parse(JSON.parse(body._server_messages || "[]")[0] || "{}").message || "";
+		const messages = JSON.parse(body._server_messages || "[]");
+		return messages
+			.map((raw) => tc_codes_plain_text(JSON.parse(raw || "{}").message || ""))
+			.filter(Boolean)
+			.join(" ");
 	} catch (e) {
 		return "";
 	}
@@ -140,7 +159,9 @@ tracecore.codes.send = async function (method, request, args) {
 			reason:
 				tc_codes_server_message(body || {}) ||
 				__("The server refused the request (HTTP {0}).", [response.status]),
-			action: __("Check your permissions and the selected printer, then try again."),
+			action: /print/i.test(method)
+				? __("Check your permissions and the selected printer, then try again.")
+				: __("Check your permissions and try again."),
 		},
 	};
 };

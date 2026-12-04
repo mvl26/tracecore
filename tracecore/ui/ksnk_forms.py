@@ -23,18 +23,29 @@ FORMS = {
 	"Audit Session": {"write": False},
 	"Audit Template": {"write": True},
 	# Giám sát NKBV (M13)
-	"HAI Case": {"write": True},
+	# submit_when: điều kiện hiện nút "Lưu và ghi sổ" (ca Nghi ngờ quyết định ở bước Quyết định của khu);
+	# choices: ô chữ chọn từ RPC; link_filters: gợi ý ô Link lọc theo giá trị ô khác (đợt thiết bị của người bệnh)
+	"HAI Case": {
+		"write": True,
+		"submit_when": "eval:doc.status!='Suspected'",
+		"choices": {"case_definition_code": "tracecore.v1.hai_case.definition_codes"},
+		"link_filters": {
+			"device_episode": {"patient_code_hash": "patient_code_hash", "department": "department"}
+		},
+	},
 	"HAI Case Definition": {"write": True},
 	"Surgical Surveillance": {"write": True},
 	"Ward Daily Census": {"write": True},
-	"Device Episode": {"write": True},
-	# Vi sinh - Cách ly - Ổ dịch (M14)
-	"Microbiology Isolate": {"write": True},
+	# open_days: số ngày đang tính tới hôm nay khi chưa có ngày kết thúc (đợt thiết bị đang đặt)
+	"Device Episode": {"write": True, "open_days": {"device_days": ["inserted_on", "removed_on"]}},
+	# Vi sinh - Cách ly - Ổ dịch (M14): chủng, lệnh cách ly, ổ dịch ghi qua màn của khu (dịch vụ), form chỉ xem
+	"Microbiology Isolate": {"write": False},
 	"MDRO Rule": {"write": True},
 	"Cluster Alert Rule": {"write": True},
-	"Isolation Order": {"write": True},
+	"Communicable Disease": {"write": True},
+	"Isolation Order": {"write": False},
 	"Isolation Room": {"write": True},
-	"Outbreak Investigation": {"write": True},
+	"Outbreak Investigation": {"write": False},
 	"Incident CAPA": {"write": True},
 	"Import Mapping Profile": {"write": True},
 	"Notification Log": {"write": False, "slug": "notifications"},
@@ -48,6 +59,7 @@ FORMS = {
 	"Wastewater Monitoring": {"write": True},
 	"Occupational Exposure": {"write": True},
 	"Staff Immunization": {"write": True},
+	"Immunization Requirement": {"write": True},
 	"Foodborne Event": {"write": True},
 	"Food Handler Health Check": {"write": True},
 	"IC Education Session": {"write": True},
@@ -68,6 +80,12 @@ def doctype_of(value):
 	if value in FORMS:
 		return value
 	return next((doctype for doctype in FORMS if slug_of(doctype) == value), None)
+
+
+def options(doctype):
+	"""Tùy chọn hiển thị của form trong khu (submit_when, choices, link_filters, open_days)."""
+	spec = FORMS.get(doctype) or {}
+	return {key: spec[key] for key in ("submit_when", "choices", "link_filters", "open_days") if key in spec}
 
 
 def writable(doctype):

@@ -16,3 +16,19 @@ def nav():
 def areas():
 	"""Khu KSNK trên trang home theo vai trò người gọi: mục, số việc chờ, Việc hôm nay (FR-M9-48, FR-M9-48.1)."""
 	return {"ok": True, **ksnk_work.areas()}
+
+
+@frappe.whitelist(methods=["GET"])
+def departments():
+	"""Khoa cho ô chọn Khoa trong khu KSNK: khoa lâm sàng (kể cả khoa có buồng/phòng con), không theo phạm vi cổng khoa
+	của R08. Tài khoản không có vai trò KSNK nhận danh sách rỗng."""
+	roles = set(frappe.get_roles())
+	if not roles & (set(ksnk.PAGE_ROLES) | set(ksnk_work.AUDIT_ROLES)):
+		return {"ok": True, "departments": []}
+	return {
+		"ok": True,
+		"departments": [
+			{"name": row.name, "label": row.department_name or row.name}
+			for row in ksnk.clinical_departments()
+		],
+	}

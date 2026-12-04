@@ -64,6 +64,32 @@ def _departments(allowed=None):
 	return [{"name": row.name, "label": row.department_name or row.name} for row in rows]
 
 
+STAFF_ROLES = ("TC R01", "TC R11", "TC R08", "TC R12")
+STAFF_LIMIT = 300
+
+
+def _staff():
+	"""Gợi ý người phụ trách hành động kiểm soát: tài khoản đang dùng của KSNK và khoa (vẫn gõ được tài khoản khác)."""
+	users = frappe.get_all(
+		"Has Role",
+		filters={"parenttype": "User", "role": ["in", STAFF_ROLES]},
+		pluck="parent",
+		distinct=True,
+	)
+	if not users:
+		return []
+	return [
+		{"name": row.name, "full_name": row.full_name or row.name}
+		for row in frappe.get_all(
+			"User",
+			filters={"name": ["in", users], "enabled": 1, "user_type": "System User"},
+			fields=["name", "full_name"],
+			order_by="full_name asc",
+			limit_page_length=STAFF_LIMIT,
+		)
+	]
+
+
 def _choices():
 	return {
 		"diseases": notifiable.diseases(),
@@ -108,6 +134,7 @@ def overview(outbreak=None, alert=None, source_doctype=None, source_name=None):
 		"reports": reports if can_cases else [],
 		"report_summary": _report_summary(reports),
 		"departments": _departments(),
+		"staff": _staff() if can_cases else [],
 		"can_cancel_report": outbreaks.can_work(),
 		"print_outbreak": f"/printview?doctype={outbreaks.DOCTYPE}&format=TC%20Outbreak%20Investigation&name=",
 		"print_report": f"/printview?doctype={notifiable.DOCTYPE}&format=TC%20Notifiable%20Disease%20Report&name=",

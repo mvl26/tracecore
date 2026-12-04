@@ -5186,7 +5186,7 @@ Cost Note,Ghi chú chi phí,
 Cost and Parts,Chi phí và phụ tùng,
 Count of one set unit against its pinned BOM at station T3. Submitting it records the T3 step gate.,Kết quả đếm một bộ dụng cụ theo BOM đã cố định tại trạm T3. Ghi sổ sẽ ghi nhận cổng kiểm soát T3.,
 Counted,Số đếm được,
-Counted by,Người đếm,
+Counted by,Đơn vị đếm,
 Counted by (warehouse),Người đếm (kho),
 Counted qty,SL đếm được,
 Counters,Bộ đếm,
@@ -8739,7 +8739,7 @@ Audit schedule for period {0},Lịch giám sát kỳ {0},
 n = {0},n = {0},
 Not scored,Không tính điểm,
 "Pass rate, whole hospital",Tỷ lệ đạt toàn viện,
-{0}/{1} audits passed,{0}/{1} phiếu đạt,
+{0}/{1} audits passed,{0}/{1} phiếu Đạt,
 Audits posted,Phiếu đã ghi sổ,
 Audits with a failed critical item,Phiếu có mục trọng yếu không đạt,
 Non-conformance suggested,Đã đề nghị mở NC,
@@ -11327,7 +11327,7 @@ Review,Xem xét,Cluster Alert
 Review Reason,Lý do xem xét,
 Reviewed By,Người xem xét,
 Reviewed On,Ngày xem xét,
-"Set by the legal expert (Circular 15/2026/TT-BYT, OQ-V12-03). Empty = no deadline computed.","Do chuyên gia pháp chế nhập (TT 15/2026/TT-BYT, OQ-V12-03). Để trống = không tính hạn.",
+"Set by the legal expert (Circular 15/2026/TT-BYT, OQ-V12-03). Empty = no deadline computed.","Theo văn bản hiện hành, do bộ phận pháp chế xác nhận. Để trống = không tính hạn khai báo.",
 Set the reporting hours of group {0} in IC Program Settings.,Đặt số giờ khai báo của nhóm {0} trong Cài đặt chương trình KSNK.,
 Set thresholds,Đặt ngưỡng,
 Sign in to record notifiable disease reports.,Đăng nhập để ghi khai báo bệnh truyền nhiễm.,
@@ -11406,7 +11406,7 @@ Opened,Đã mở,Foodborne Event
 Dismissed,Không mở,Foodborne Event
 Session Date,Ngày truyền thông,
 Audience,Đối tượng,
-Attendees,Số người,IC Education Session
+Attendees,Số người tham dự,IC Education Session
 Topic (Measure Group),Chủ đề (nhóm biện pháp),
 Subject,Nội dung,IC Education Session
 Communication Material,Tài liệu truyền thông,
@@ -13870,3 +13870,293 @@ Handed over by,Người bàn giao
 Recorded,Đã ghi nhận
 Set Type Name,Tên loại bộ,Surgical Procedure Standard Set
 Department Name,Tên khoa,Patient
+"Hand hygiene is counted by opportunity, not by audit, so it is shown separately.","Vệ sinh tay tính theo cơ hội, không theo phiếu, nên hiện riêng.",
+Confirm opening the non-conformance,Xác nhận mở sự không phù hợp,
+Follow it from the latest posted audits under Filter and details: select the non-conformance code.,Theo dõi ở bảng Phiếu ghi sổ gần đây trong mục Lọc và chi tiết: bấm vào mã sự không phù hợp.,
+Pass rate = passed audits / scored audits; hand hygiene rows count opportunities. Average score only applies to weighted templates. Only posted audits count.,Tỷ lệ đạt = phiếu đạt / phiếu có kết quả; dòng vệ sinh tay đếm theo cơ hội. Điểm trung bình chỉ áp dụng cho mẫu chấm theo trọng số. Chỉ tính phiếu đã ghi sổ.,
+Question code,Mã câu hỏi,
+Weight,Trọng số,KSNK
+Critical,Trọng yếu,KSNK
+Chemical,Hóa chất,KSNK
+Litre,lít,UOM
+"Choices, one per line","Các lựa chọn, mỗi dòng một lựa chọn",
+Changes not saved,Thay đổi chưa được lưu,
+Leaving now discards the changes to this template.,Rời màn này sẽ bỏ các thay đổi của mẫu phiếu.,
+Keep editing,Tiếp tục sửa,
+Discard changes,Bỏ thay đổi,
+Approve version {0}?,Duyệt phiên bản {0}?,
+"An approved version is locked: it can no longer be edited, only replaced by a new version.","Phiên bản đã duyệt bị khóa: không sửa được nữa, chỉ thay bằng phiên bản mới.",
+Approve and lock,Duyệt và khóa,
+"For example: 8,5","Ví dụ: 8,5",
+New column mapping profile,Hồ sơ ánh xạ cột mới,
+No column mapping profile for pharmacy files yet,Chưa có hồ sơ ánh xạ cột cho file khoa Dược,
+"A column mapping profile tells the system which column of the pharmacy file holds the month, department, item and quantity. The file cannot be checked without one.","Hồ sơ ánh xạ cột cho hệ thống biết cột nào của file khoa Dược là tháng, khoa, hóa chất và số lượng. Chưa có hồ sơ thì không kiểm được file.",
+"Create a profile for the pharmacy file, then come back to choose the file.","Tạo hồ sơ cho file khoa Dược, rồi quay lại chọn file.",
+"Ask the infection control nurse in charge or the system administrator to create one, or use Manual entry.","Đề nghị điều dưỡng phụ trách KSNK hoặc quản trị hệ thống tạo hồ sơ, hoặc dùng Nhập tay.",
+The system only warns and logs; stopping a contract is the hospital's decision. A vendor is evaluated with an audit of type {0}.,Hệ thống chỉ cảnh báo và ghi nhật ký; dừng hợp đồng là quyết định của bệnh viện. Đơn vị được đánh giá bằng phiếu giám sát loại {0}.,
+"Vendors, licenses and contracts are kept in the supplier list of the purchasing department; this list only reads them.","Đơn vị, giấy phép và hợp đồng được quản lý trong danh sách nhà cung cấp của bộ phận mua sắm; danh sách này chỉ đọc.",
+Your roles do not allow this action.,Vai trò của bạn không được làm thao tác này.,
+Ask the head of infection control or the system administrator for access.,Đề nghị Trưởng khoa KSNK hoặc quản trị hệ thống cấp quyền.,
+No audit template chosen. Choose an approved template.,Chưa chọn mẫu phiếu. Chọn một mẫu đã duyệt.,
+Template code is required.,Chưa nhập mã mẫu.,
+"Row {0}: list the choices of the Choice question, one per line.","Dòng {0}: nhập các lựa chọn của câu Lựa chọn, mỗi dòng một lựa chọn.",
+Pass,Đạt,KSNK
+Fail,Không đạt,KSNK
+Quarter,Quý,KSNK
+Item,Mục,KSNK
+Total,Tổng số,KSNK
+Count,Số lượng,KSNK
+Communication,Truyền thông,KSNK
+Food Safety,An toàn thực phẩm,KSNK
+No,Không,Occupational Exposure
+Unknown,Không rõ,Occupational Exposure
+Outlet,Đầu ra,Wastewater Point
+Inlet,Đầu vào,Wastewater Point
+Point not in a permit in effect,Điểm chưa có trong GPMT hiệu lực,Wastewater period
+0: tick Not detected instead,Giá trị 0: tick Không phát hiện,
+A draft of the next version is created from the current one (or the existing draft is opened). The current version stays in effect until the draft is posted.,Tạo bản nháp phiên bản kế tiếp từ bản đang dùng (hoặc mở bản nháp đã có). Bản đang dùng vẫn hiệu lực cho tới khi bản nháp được ghi sổ.,
+Add step,Thêm bước,
+"After withdrawal, the QR code shows that the document was withdrawn.","Sau khi thu hồi, mã QR sẽ báo tài liệu đã bị thu hồi.",
+Approve,Duyệt,KSNK
+Ask the head of infection control to declare the permit.,Đề nghị Trưởng khoa KSNK khai báo giấy phép.,
+Check the values of: {0}.,Kiểm tra giá trị của: {0}.,
+Choose the monitoring point,Chọn điểm quan trắc,
+"Correct the date, then try again.","Sửa lại ngày, rồi thử lại.",
+"Correct the steps, then save again.","Sửa lại các bước, rồi lưu lại.",
+Correct the values marked in the Result column.,Sửa các giá trị được đánh dấu ở cột Kết quả.,
+Create a new permit version?,Tạo phiên bản giấy phép mới?,
+Create the draft,Tạo bản nháp,
+Days after exposure,Số ngày sau phơi nhiễm,
+Draft version {0} — {1},Bản nháp phiên bản {0} — {1},
+Draft {0} is ready to edit,Bản nháp {0} đã sẵn sàng để sửa,
+Draft {0} saved,Đã lưu bản nháp {0},
+Draft — not used yet,Nháp — chưa áp dụng,
+"Each step is a follow-up task due a number of days after the exposure; only the date done is recorded, never a result.","Mỗi bước là một việc theo dõi đến hạn sau phơi nhiễm một số ngày; chỉ ghi ngày đã làm, không bao giờ ghi kết quả.",
+Edit draft,Sửa bản nháp,
+"Enter the value on the result report (0 or more), then save.","Nhập giá trị trên phiếu kết quả (từ 0 trở lên), rồi lưu.",
+"Enter the value on the test report (0 or more), then save.","Nhập giá trị trên phiếu xét nghiệm (từ 0 trở lên), rồi lưu.",
+Environmental permit in effect today,Giấy phép môi trường đang hiệu lực hôm nay,
+"Exceeded: {0}. The point is flagged as exceeded – awaiting re-monitoring; the head of infection control, the infection control supervisors and the responsible person were notified.","Vượt: {0}. Điểm được gắn cờ vượt chuẩn – chờ quan trắc lại; đã báo Trưởng khoa KSNK, giám sát viên KSNK và người phụ trách.",
+Follow-up steps not saved,Chưa lưu được các bước theo dõi,
+Follow-up templates,Mẫu theo dõi sau phơi nhiễm,
+In use: version {0} — {1},Đang dùng: phiên bản {0} — {1},
+"Infection control, the infection control supervisors and the responsible party were notified; the zone stays flagged until a resample passes.","Đã báo khoa KSNK, giám sát viên KSNK và bên chịu trách nhiệm; vùng giữ cờ tới khi mẫu lấy lại Đạt.",
+"Infection control, the infection control supervisors and the responsible person were notified.","Đã báo khoa KSNK, giám sát viên KSNK và người phụ trách.",
+Negative value for: {0}.,Giá trị âm ở: {0}.,
+No approved follow-up template for this exposure type. Approve one; the schedule of this record is created as soon as it is approved.,Loại phơi nhiễm này chưa có mẫu theo dõi đã duyệt. Hãy duyệt một mẫu; lịch theo dõi của hồ sơ này được tạo ngay khi mẫu được duyệt.,
+No approved requirement,Chưa có yêu cầu đã duyệt,
+No approved version,Chưa có phiên bản đã duyệt,
+No monitoring point is chosen.,Chưa chọn điểm quan trắc.,
+No staff member in this group.,Không có nhân viên nào trong nhóm này.,
+No step yet,Chưa có bước nào,
+Not a number,Không phải số,
+Only approved requirements count for “all doses” and the coverage rate. Changing an approved requirement returns it to draft.,Chỉ yêu cầu đã duyệt mới được dùng để chấm “đủ mũi” và tính tỷ lệ bao phủ. Sửa yêu cầu đã duyệt sẽ đưa nó về Nháp.,
+Only the head of infection control approves follow-up templates.,Chỉ Trưởng khoa KSNK duyệt mẫu theo dõi.,
+Only the head of infection control updates the permit.,Chỉ Trưởng khoa KSNK cập nhật giấy phép.,
+Opening a non-conformance is decided by the head of infection control; the suggestion was sent to them.,Việc mở sự không phù hợp do Trưởng khoa KSNK quyết định; đề xuất đã được gửi tới Trưởng khoa.,
+"Posted. The point is flagged as exceeded – awaiting re-monitoring; the head of infection control, the infection control supervisors and the responsible person were notified and a re-monitoring task was created.","Đã ghi sổ. Điểm được gắn cờ vượt chuẩn – chờ quan trắc lại; đã báo Trưởng khoa KSNK, giám sát viên KSNK, người phụ trách và tạo việc quan trắc lại.",
+Result value cannot be negative,Giá trị kết quả không được âm,
+Result value {0} is below 0.,Giá trị kết quả {0} nhỏ hơn 0.,
+Save and approve,Lưu và duyệt,
+Some values cannot be used,Có giá trị không dùng được,
+Step {0} has no name.,Bước {0} chưa có tên.,
+Step {0}: days after exposure must be a whole number from 0.,Bước {0}: số ngày sau phơi nhiễm phải là số nguyên từ 0 trở lên.,
+"Steps after an exposure, by exposure type; approved by the head of infection control",Các bước sau phơi nhiễm theo loại phơi nhiễm; Trưởng khoa KSNK duyệt,
+"Steps to follow after an exposure, by exposure type. The hospital's version is approved by the head of infection control; an approved version is not changed — a new version is drafted instead.","Các bước theo dõi sau phơi nhiễm, theo loại phơi nhiễm. Bản của bệnh viện do Trưởng khoa KSNK duyệt; bản đã duyệt không sửa — thay vào đó lập phiên bản mới.",
+"Tap a point, then Next.","Chạm chọn một điểm, rồi bấm Tiếp.",
+Template {0} approved; waiting records now have their schedule,Đã duyệt mẫu {0}; các hồ sơ đang chờ đã có lịch theo dõi,
+"Type a number of 0 or more with a decimal comma; for a result of 0 or not detected, tick Not detected.","Gõ số từ 0 trở lên, dùng dấu phẩy thập phân; kết quả 0 hoặc không phát hiện thì tick Không phát hiện.",
+Unknown exposure type {0}.,Loại phơi nhiễm {0} không có trong danh mục.,
+Vaccine requirement {0} approved,Đã duyệt yêu cầu tiêm chủng {0},
+Vaccine requirements,Yêu cầu tiêm chủng,
+Value cannot be negative,Giá trị không được âm,
+Version {0} is {1}; only a draft version can be changed.,Phiên bản {0} đang ở trạng thái {1}; chỉ sửa được bản Nháp.,
+View,Xem,
+number of doses not set,chưa nhập số mũi,
+{0} (day {1}),{0} (ngày {1}),
+{0} doses,{0} mũi,
+{0} must be written as dd/mm/yyyy (24-hour time as hh:mm).,{0} phải viết dạng dd/mm/yyyy (giờ 24 h dạng hh:mm).,
+{0} of {1} points are monitored periodically under the permit,{0}/{1} điểm quan trắc định kỳ theo giấy phép,
+{0} parameters exceeded,{0} thông số Vượt,
+{0} parameters not entered,{0} thông số chưa nhập,
+{0} parameters passed,{0} thông số Đạt,
+{0} record(s) waiting for this template to create their schedule,{0} hồ sơ đang chờ mẫu này để tạo lịch theo dõi,
+{0} · version {1} (draft),{0} · phiên bản {1} (nháp),
+A result of 0 or not detected: tick Not Detected (an empty value is not entered).,Kết quả 0 hoặc không phát hiện: tick Không phát hiện (để trống là chưa nhập).,
+Record a cleaning audit,Ghi phiếu giám sát vệ sinh,
+hh:mm,giờ:phút,
+dd/mm/yyyy hh:mm,ngày/tháng/năm giờ:phút,
+"{0}, row {1}: {2}","{0}, dòng {1}: {2}",
+This form has changes that are not saved. Leave and discard them?,Form có thay đổi chưa lưu. Rời form và bỏ các thay đổi này?,
+Entered (hidden); leave empty to keep it,Đã nhập (đang ẩn); để trống để giữ mã đã nhập,
+Some values are not valid,Có giá trị không hợp lệ,
+{0}: must not be negative,{0}: không được âm,
+{0}: not a valid date or time ({1}),{0}: ngày giờ không hợp lệ (nhập theo {1}),
+{0}: not a valid number,{0}: không phải số hợp lệ,
+"Correct these fields, then save again.","Sửa các ô này, rồi lưu lại.",
+"No record matches ""{0}"".","Không tìm thấy bản ghi khớp ""{0}"".",
+Ask the system administrator for access.,Đề nghị quản trị hệ thống cấp quyền.,
+Ask the system administrator to give your account an audit station.,Đề nghị quản trị hệ thống cấp trạm giám sát cho tài khoản.,
+Ask the system administrator to grant the infection control role you need.,Đề nghị quản trị hệ thống cấp vai trò KSNK cần dùng.,
+Present,Có mặt,KSNK
+Absent,Vắng mặt,KSNK
+Minutes,Biên bản,KSNK
+Phone,Điện thoại,KSNK
+Contact,Tiếp xúc,KSNK
+Manual,Nhập tay,KSNK
+Transferred,Chuyển viện,KSNK
+Discharge Date,Ngày ra viện,KSNK
+Content,Nội dung,KSNK
+Location,Địa điểm,KSNK
+Indicator,Chỉ số,KSNK
+Indicators,Chỉ số,KSNK
+Frequency,Tần suất,KSNK
+Opened,Đã mở,KSNK
+Import,Nhập file,KSNK
+Invited,Được mời,KSNK
+Feedback Submitted,Đã gửi phản hồi,KSNK
+Workshop,Hội thảo thực hành,KSNK
+Beginner,Cơ bản,KSNK
+Intermediate,Trung bình,KSNK
+Unknown,Không xác định,KSNK
+Step,Bước,KSNK
+Trainer Name,Tên người huấn luyện,KSNK
+Trainer Email,Email người huấn luyện,KSNK
+Event Name,Tên sự kiện,KSNK
+Event Status,Trạng thái sự kiện,KSNK
+Start Time,Giờ bắt đầu,KSNK
+End Time,Giờ kết thúc,KSNK
+Has Certificate,Có chứng chỉ,KSNK
+Contact Number,Số điện thoại liên hệ,KSNK
+Document Type,Loại chứng từ,KSNK
+Document Name,Tên chứng từ,KSNK
+For User,Người nhận,KSNK
+Read,Đã đọc,KSNK
+Message,Nội dung,KSNK
+Item Code,Mã mục,KSNK
+Items,Các mục,KSNK
+Calculation Method,Cách tính,KSNK
+Parameter,Thông số,KSNK
+Pest Control,Kiểm soát côn trùng,KSNK
+Weighted Score,Điểm theo trọng số,KSNK
+Kind,Loại chỉ số,IC Indicator
+Record,Tra hồ sơ bệnh án,SSI Follow-up
+Record,Tra hồ sơ bệnh án,Surgical Procedure Group Follow-up
+Desk,Máy tính,Occupational Exposure
+Attendees,Người tham dự,Training Event
+mm/dd/yyyy,tháng/ngày/năm,Import Mapping Profile
+App that produced this notification; used to scope app-specific panels. Derived from the reference document when not set explicitly.,Ứng dụng tạo thông báo này; dùng để lọc theo ứng dụng. Để trống thì lấy theo chứng từ tham chiếu.,Notification Log
+Email Header,Tiêu đề email,Notification Log
+Recipient & Status,Người nhận và trạng thái,Notification Log
+What the recipient receives by email when this notification fires. Mirrors Title/Description by default; set these to make the email differ from the in-app text.,Nội dung email người nhận nhận được khi có thông báo này. Mặc định giống Tiêu đề / Mô tả; điền vào nếu muốn email khác nội dung trong ứng dụng.,Notification Log
+Ended At,Kết thúc lúc,Audit Session
+"Instrument set types and quantities usually needed for this procedure type (A-167, FR-M9-35). Suggested on issue requests and at T8.",Loại bộ dụng cụ và số lượng thường cần cho nhóm phẫu thuật này. Gợi ý khi đề nghị cấp phát và tại T8.,Surgical Procedure Group
+{0} (to today),{0} (tính tới hôm nay),
+"Work item ""{0}"" does not exist in this area.","Khu này không có mục ""{0}"".",
+Showing Today; choose a tab above.,Đang hiện Hôm nay; chọn một tab ở trên.,
+File not downloaded,Không tải được file,
+"Check the choices, then download again.","Kiểm tra lại các lựa chọn, rồi tải lại.",
+Only the head of infection control and the infection control supervisors; the reason is recorded in the audit log.,Chỉ Trưởng khoa KSNK và nhân viên giám sát KSNK; lý do được ghi vào nhật ký kiểm tra.,
+No HAI case matches the filters.,Không có ca NKBV nào khớp bộ lọc.,
+Clear the filters to see the cases of every period and department.,Bỏ lọc để xem ca của mọi kỳ và mọi khoa.,
+Clear filters,Bỏ lọc,KSNK
+The case cannot be changed until the head of infection control unlocks the period.,Ca không sửa được cho tới khi Trưởng khoa KSNK mở khóa kỳ.,
+Only the infection control supervisors and the head of infection control can confirm or exclude a case.,Chỉ nhân viên giám sát KSNK và Trưởng khoa KSNK được xác định hoặc loại trừ ca.,
+"Read the case definition criteria (button at step 1, Case information), then decide.","Đọc tiêu chí định nghĩa ca (nút ở bước 1, Thông tin ca), rồi quyết định.",
+Can be locked after the month ends,Khóa được sau khi hết tháng,
+"Lock a month after it ends, when its census and cases are final; only the head of infection control locks and unlocks.","Khóa một tháng sau khi tháng kết thúc, khi mẫu số và ca đã chốt; chỉ Trưởng khoa KSNK khóa và mở khóa.",
+Only the head of infection control locks and unlocks reporting periods.,Chỉ Trưởng khoa KSNK khóa và mở khóa kỳ báo cáo.,
+overdue follow-ups,lần theo dõi quá hạn,
+Due today and overdue,Đến hạn hôm nay và quá hạn,
+The last follow-up is not due until {0},Lần theo dõi cuối chưa đến hạn (hạn {0}),
+This follow-up is not due until {0},Lần theo dõi này chưa đến hạn (hạn {0}),
+An infection can still appear before that day; record the result early only if the patient was really reached.,Nhiễm khuẩn vẫn có thể xuất hiện trước ngày đó; chỉ ghi kết quả sớm khi đã thật sự liên lạc được với người bệnh.,
+"Patient code, birth year, sex and department are copied from the surgery; an infection control supervisor or the head of infection control then confirms the case under HAI cases.","Mã người bệnh, năm sinh, giới và khoa được chép từ ca mổ; sau đó nhân viên giám sát KSNK hoặc Trưởng khoa KSNK xác định ca ở mục Ca NKBV.",
+ASA score (required),Điểm ASA (bắt buộc),
+Survey day not valid,Ngày điều tra không hợp lệ,
+The from month {0} is after the to month {1}.,Từ tháng {0} sau đến tháng {1}.,
+Choose a from month that is not after the to month.,Chọn từ tháng không sau đến tháng.,
+Only the head of infection control can lock or unlock a period.,Chỉ Trưởng khoa KSNK được khóa hoặc mở khóa kỳ.,
+Period not over,Kỳ chưa kết thúc,
+The period {0} ends on {1}; its census and cases are not final yet.,Kỳ {0} kết thúc ngày {1}; mẫu số và ca của kỳ chưa chốt.,
+Lock the period after the month ends and every department has entered its census.,Khóa kỳ sau khi hết tháng và mọi khoa đã nhập đủ mẫu số.,
+"A suspected case is not submitted from the form: save it as a draft, then confirm or exclude it at the Decision step of the HAI case.","Ca Nghi ngờ không ghi sổ từ form: lưu nháp, rồi xác định hoặc loại trừ ở bước Quyết định của ca NKBV.",
+"Save the case, open it under HAI cases and decide at the Decision step.","Lưu ca, mở ca ở mục Ca NKBV rồi quyết định ở bước Quyết định.",
+{0} suspected HAI cases waiting for a decision,{0} ca NKBV Nghi ngờ chờ quyết định,
+{0} SSI follow-ups due today or overdue,{0} lần theo dõi NKVM đến hạn hôm nay hoặc quá hạn,
+Period not valid,Kỳ không hợp lệ,KSNK
+Open audit templates,Mở mẫu phiếu giám sát,
+Microbiology results are entered by infection control staff: WHONET / CSV file or one result by hand. New isolates appear below.,Kết quả vi sinh do nhân viên KSNK nhập: file WHONET / CSV hoặc nhập tay từng kết quả. Chủng mới hiện ở dưới.,
+"New multidrug-resistant isolates, antibiogram; results from a WHONET / CSV file or by hand.","Chủng đa kháng mới, kháng sinh đồ; kết quả nhập từ file WHONET / CSV hoặc nhập tay.",
+Mapping profiles,Hồ sơ ánh xạ cột,
+How to create the profile,Cách tạo hồ sơ ánh xạ,
+"Give the profile a name, keep the import type microbiology and choose the file format (CSV or Excel) of the laboratory file.","Đặt tên hồ sơ, giữ loại nhập microbiology và chọn định dạng (CSV hoặc Excel) của file phòng xét nghiệm.",
+"In Columns, add one line per file column: the column title as written in the file, and the import field it fills.","Ở bảng Cột, mỗi cột của file thêm một dòng: tiêu đề cột đúng như trong file và trường nhập mà cột đó điền vào.",
+"Fields marked * must be mapped. Save the profile, then come back here to import.",Trường có dấu * bắt buộc phải ánh xạ. Lưu hồ sơ rồi quay lại đây để nhập file.,
+Import field,Trường nhập,
+Meaning,Ý nghĩa,KSNK
+Download the Excel template with these columns,Tải mẫu Excel có sẵn các cột này,
+{0} draft(s) awaiting approval by the head of infection control,{0} bản nháp chờ trưởng khoa KSNK duyệt,
+Departments create and end their isolation orders on the department portal; infection control follows all departments.,Các khoa tạo và kết thúc lệnh cách ly của khoa mình trên Cổng khoa; KSNK theo dõi mọi khoa.,
+Only the head of infection control opens and ends an outbreak investigation.,Chỉ trưởng khoa KSNK mở và kết thúc điều tra ổ dịch.,
+The reporting deadline follows the disease group A/B/C set in IC Program Settings. Report on the national surveillance system; TraceCore only tracks whether it was reported.,Hạn khai báo theo nhóm bệnh A/B/C đặt trong Cài đặt chương trình KSNK. Khai báo trên hệ thống giám sát quốc gia; TraceCore chỉ theo dõi đã khai báo hay chưa.,
+The communicable disease list is empty.,Danh mục bệnh truyền nhiễm đang trống.,
+"A notifiable case needs a disease from the hospital list, with its group A, B or C.","Ca phải khai báo cần chọn một bệnh trong danh mục của bệnh viện, kèm nhóm A, B hoặc C.",
+"Add the diseases to report (code, name, group A/B/C, legal reference), then come back.","Thêm các bệnh phải khai báo (mã, tên, nhóm A/B/C, căn cứ pháp lý) rồi quay lại.",
+Add communicable disease,Thêm bệnh truyền nhiễm,
+Type a name or choose from the list,Gõ tên hoặc chọn trong danh sách,
+{0} case(s) began before the outbreak start date {1}.,{0} ca khởi phát trước ngày bắt đầu ổ dịch {1}.,
+Check the start date of the outbreak or the onset date of these cases.,Kiểm tra lại ngày bắt đầu ổ dịch hoặc ngày khởi phát của các ca này.,
+Or choose a multidrug-resistant isolate,Hoặc chọn một chủng đa kháng,
+"Open isolation order of patient {0}, {1}","Mở lệnh cách ly của người bệnh {0}, {1}",
+The due date {0} is before the outbreak start date {1}.,Hạn {0} trước ngày bắt đầu ổ dịch {1}.,
+"Check the due date, then add the action again.","Kiểm tra lại hạn, rồi thêm hành động lại.",
+Minimum Cases,Số ca tối thiểu,
+Minimum Cases,Số ca tối thiểu,Cluster Alert Rule
+Rule Code,Mã quy tắc,
+Count Intermediate as Resistant,Tính trung gian (I) là kháng,
+Additional Alert Roles,Vai trò nhận cảnh báo thêm,
+Antibiotics,Kháng sinh,
+Organism Group,Nhóm vi khuẩn,
+"Short label shown on isolates, for example MRSA.","Nhãn ngắn hiện trên chủng, ví dụ MRSA.",
+"One role per line, notified in addition to infection control staff.","Mỗi dòng một vai trò, được báo thêm ngoài nhân viên KSNK.",
+Resistant to any,Kháng bất kỳ,
+Resistant to all,Kháng tất cả,
+Resistant in at least N classes,Kháng ở ít nhất N nhóm,
+Minimum Resistant Classes,Số nhóm kháng tối thiểu,
+Droplet,Giọt bắn,
+Airborne,Đường không khí,
+Combined,Kết hợp,
+Minimum Isolates per Antibiogram Pair,Số chủng tối thiểu mỗi cặp kháng sinh đồ,
+Import Type,Loại nhập,Import Batch
+Needs confirmation by the head of infection control,Cần Trưởng khoa KSNK xác nhận,
+Only counts are checked until the head of infection control reviews and approves the draft criteria (TT 16/2018).,Hệ thống chỉ kiểm phần đếm cho đến khi Trưởng khoa KSNK rà soát và duyệt bộ tiêu chí Nháp (TT 16/2018).,
+Draft structure criteria {0} is waiting for your approval,Bộ tiêu chí cơ cấu Nháp {0} đang chờ bạn duyệt,
+Approving puts it in force and replaces the previous version; an approved version cannot be changed.,Duyệt thì bộ tiêu chí có hiệu lực và thay bản trước; bản đã duyệt không sửa được.,
+Review criteria,Xem bộ tiêu chí,
+Approve criteria,Duyệt bộ tiêu chí,
+Approving...,Đang duyệt...,
+Structure criteria {0} approved,Đã duyệt bộ tiêu chí cơ cấu {0},
+Structure criteria could not be approved,Không duyệt được bộ tiêu chí cơ cấu,
+Reload the screen; only a draft version can be approved.,Tải lại màn hình; chỉ duyệt được bản Nháp.,
+The infection control department edits; the IC committee views; network members see only their own department.,Khoa KSNK sửa; Hội đồng KSNK xem; mạng lưới viên chỉ xem khoa mình.,
+Deactivating the last member of a group puts the department on the missing list and alerts the head of infection control.,Vô hiệu người cuối cùng của một nhóm sẽ đưa khoa vào danh sách thiếu và báo Trưởng khoa KSNK.,
+Create amendment,Lập bản sửa đổi,
+month {0},tháng {0},
+"Each value is the latest month calculated; the training screen counts up to today, so its rate can differ.",Mỗi giá trị là của tháng gần nhất đã tính; màn Đào tạo tính đến hôm nay nên tỷ lệ có thể khác.,
+Only the responsible person or the head of infection control updates this activity.,Chỉ người chủ trì hoặc Trưởng khoa KSNK cập nhật hoạt động này.,
+Documents within 30 days of the review date move to Review needed and the head of infection control is notified.,Văn bản còn 30 ngày tới hạn rà soát chuyển Cần rà soát và báo Trưởng khoa KSNK.,
+{0} criteria are not assessed or need confirmation by the head of infection control. A submitted self-assessment is locked.,{0} tiêu chí chưa đánh giá hoặc cần Trưởng khoa KSNK xác nhận. Tự đánh giá đã nộp sẽ bị khóa.,
+not assessed or waiting for confirmation,chưa đánh giá hoặc chờ xác nhận,
+Only the head of infection control assesses manual criteria and submits the self-assessment.,Chỉ Trưởng khoa KSNK đánh giá tiêu chí nhập tay và nộp tự đánh giá.,
+You can view the self-assessment; only the head of infection control changes it.,Bạn được xem tự đánh giá; chỉ Trưởng khoa KSNK được sửa.,
+You do not have the right to view {0}.,Bạn không có quyền xem {0}.,
+You do not have the right to edit {0}.,Bạn không có quyền sửa {0}.,
+You do not have the right to create {0}.,Bạn không có quyền tạo {0}.,
+You do not have the right to submit {0}.,Bạn không có quyền ghi sổ {0}.,
+You do not have the right to cancel {0}.,Bạn không có quyền hủy {0}.,
+You do not have the right to amend {0}.,Bạn không có quyền lập bản sửa đổi {0}.,
+You do not have the right to delete {0}.,Bạn không có quyền xóa {0}.,
+"Ask the system administrator for access, or ask a colleague who has the right.","Đề nghị quản trị hệ thống cấp quyền, hoặc nhờ đồng nghiệp có quyền làm.",
+Meaning,Ý nghĩa,
+dd/mm/yyyy,ngày/tháng/năm,KSNK

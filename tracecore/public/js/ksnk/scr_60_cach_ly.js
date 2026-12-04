@@ -255,7 +255,7 @@ const TcKsnkScr60 = {
 			<div data-region="orders-alert"></div>${table}
 			<div class="tc-ksnk-alert is-info" role="note">${esc(
 				__(
-					"Departments (R08/R12) create and end isolation orders on the department portal; infection control follows all departments."
+					"Departments create and end their isolation orders on the department portal; infection control follows all departments."
 				)
 			)}</div></section>`;
 	},

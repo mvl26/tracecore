@@ -245,3 +245,20 @@ def open_nc(session):
 def dismiss_nc(session, reason=None):
 	nc.dismiss_nc(session, reason)
 	return {"ok": True}
+
+
+@frappe.whitelist(methods=["GET"])
+def export_compliance(from_date=None, to_date=None, audit_type=None, template_code=None, profession=None):
+	"""Tải Excel báo cáo tuân thủ ngay trong khu (không mở trang báo cáo Desk)."""
+	from tracecore.compliance_audit import xlsx_export
+
+	name, content = board.export_compliance(
+		{
+			"from_date": from_date,
+			"to_date": to_date,
+			"audit_type": audit_type,
+			"template_code": template_code,
+			"profession": profession,
+		}
+	)
+	xlsx_export.respond(name, content)

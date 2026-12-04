@@ -7,7 +7,7 @@ frappe.query_reports["Environmental Hygiene"] = {
 			fieldtype: "Select",
 			options: [
 				{ value: "Month", label: __("Month") },
-				{ value: "Quarter", label: __("Quarter") },
+				{ value: "Quarter", label: __("Quarter", null, "KSNK") },
 			],
 			default: "Month",
 			reqd: 1,

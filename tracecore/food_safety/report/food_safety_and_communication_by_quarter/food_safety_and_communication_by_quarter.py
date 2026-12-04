@@ -19,7 +19,7 @@ def _columns():
 		{"fieldname": "section", "label": _("Section"), "fieldtype": "Data", "width": 150},
 		{"fieldname": "item", "label": _("Audience / Item"), "fieldtype": "Data", "width": 260},
 		{"fieldname": "topic", "label": _("Topic / Detail"), "fieldtype": "Data", "width": 280},
-		{"fieldname": "count", "label": _("Count"), "fieldtype": "Int", "width": 110},
+		{"fieldname": "count", "label": _("Count", context="KSNK"), "fieldtype": "Int", "width": 110},
 		{"fieldname": "attendees", "label": _("People"), "fieldtype": "Int", "width": 110},
 	]
 
@@ -53,7 +53,7 @@ def _food_rows(start, end):
 		1 for row in handlers.latest(min(end, getdate(today()))) if row["state"] == handlers.OVERDUE
 	)
 	return [
-		(_("Kitchen and catering audits"), _("{0} passed").format(passed), total, None),
+		(_("Kitchen and catering audits"), _("{0}/{1} audits passed").format(passed, total), total, None),
 		(_("Suspected food poisoning events"), "", len(found), sum(cint(r.affected_count) for r in found)),
 		(_("Failed food samples"), "", failed_samples, None),
 		(_("Food handlers overdue for a health check"), "", overdue, None),
@@ -66,7 +66,7 @@ def execute(filters=None):
 	start, end = education.quarter_bounds(year, quarter)
 	data = [
 		{
-			"section": COMMUNICATION,
+			"section": _(COMMUNICATION, context="KSNK"),
 			"item": _(row["audience"]),
 			"topic": _(row["topic"]),
 			"count": row["sessions"],
@@ -75,7 +75,13 @@ def execute(filters=None):
 		for row in education.quarter_summary(year, quarter)["rows"]
 	]
 	data += [
-		{"section": FOOD_SAFETY, "item": item, "topic": topic, "count": count, "attendees": people}
+		{
+			"section": _(FOOD_SAFETY, context="KSNK"),
+			"item": item,
+			"topic": topic,
+			"count": count,
+			"attendees": people,
+		}
 		for item, topic, count, people in _food_rows(start, end)
 	]
 	return _columns(), data
