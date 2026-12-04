@@ -2560,9 +2560,25 @@ window.TcKsnkPanels["o-dich"] = {
 	reportNewHtml(area, st) {
 		const data = st.data;
 		const form = st.form || {};
-		// danh mục bệnh do bệnh viện nhập (không có danh mục mẫu): trống thì chỉ chỗ thêm bệnh ngay trong khu
+		// chưa có bệnh đang dùng: còn bệnh nháp nạp sẵn (A-176 a) thì chỉ chỗ rà và bật; trống hẳn thì chỉ chỗ thêm bệnh
+		const drafts = Number(data.draft_diseases) || 0;
 		const empty = (data.diseases || []).length
 			? ""
+			: drafts
+			? `${area.msgHtml({
+					tone: "warn",
+					title: __("{0} communicable diseases are drafts, not enabled yet.", [drafts]),
+					reason: __(
+						"The list was loaded from the Law on Prevention and Control of Infectious Diseases; a draft is not offered when recording a case."
+					),
+					action: __(
+						"Open the drafts, review each disease to report at this hospital, untick Disabled and save."
+					),
+			  })}<div class="tlw-actions">${area.deskLink(
+					`${data.disease_form}?disabled=1`,
+					__("Review draft diseases"),
+					true
+			  )}</div>`
 			: `${area.msgHtml({
 					tone: "warn",
 					title: __("The communicable disease list is empty."),

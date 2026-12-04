@@ -9,7 +9,7 @@ import frappe
 from frappe import _
 from frappe.utils import cint, flt, getdate, today
 
-from tracecore.compliance_audit import prevalence  # FEAT-072
+from tracecore.compliance_audit import prevalence, scoring  # FEAT-072; A-176 (c) đọc số câu dạng số
 from tracecore.core import audit, versioning
 
 DOCTYPE = "Audit Template"
@@ -17,6 +17,7 @@ ITEM_DOCTYPE = "Audit Template Item"
 PREFIX = "MP"
 BINARY_ITEM = "Pass/Fail"
 CHOICE_ITEM = "Choice"
+NUMBER_ITEM = "Number"
 BY_OPPORTUNITY, ALL_OR_NONE, WEIGHTED = "By Opportunity", "All or None", "Weighted Score"
 SCORED = (ALL_OR_NONE, WEIGHTED)
 BUNDLE = "Prevention Bundle"
@@ -27,6 +28,8 @@ ITEM_FIELDS = (
 	"question",
 	"answer_type",
 	"options",
+	"min_value",  # A-176 (c): ngưỡng câu dạng số
+	"max_value",
 	"weight",
 	"is_critical",
 	"guidance",
@@ -100,6 +103,7 @@ def validate(doc):
 			frappe.throw(_("Row {0}: weight cannot be negative.").format(row.idx))
 		if row.answer_type != BINARY_ITEM:
 			row.is_critical = 0  # chỉ mục Đạt/Không đạt mới chấm được, nên chỉ chúng là trọng yếu
+		_check_bounds(row)
 		# câu Lựa chọn cần danh sách lựa chọn; mục thời điểm của mẫu vệ sinh tay (Theo cơ hội) ghi cơ hội, không chọn
 		if (
 			row.answer_type == CHOICE_ITEM
@@ -115,6 +119,72 @@ def validate(doc):
 		and not any(row.answer_type == BINARY_ITEM for row in doc.items)
 	):
 		frappe.throw(_("Scoring method {0} needs at least one Pass/Fail item.").format(_(doc.scoring_method)))
+
+
+def _bound(value):
+	"""Một ngưỡng (ô Data): rỗng → None (không đặt ngưỡng phía đó); "0" là ngưỡng bằng 0 thật; lỗi → ValueError."""
+	return scoring.parse_number(value)
+
+
+def bounds(row):
+	"""(min, max) của câu số (A-176 c); ngưỡng không đọc được coi như không đặt (bản lưu đã được chuẩn hóa)."""
+	if row.get("answer_type") != NUMBER_ITEM:
+		return None, None
+	out = []
+	for field in ("min_value", "max_value"):
+		try:
+			out.append(_bound(row.get(field)))
+		except ValueError:
+			out.append(None)
+	return tuple(out)
+
+
+def _number_text(value):
+	"""Số chuẩn để lưu: 8.5 → "8.5", 0.0 → "0"."""
+	text = repr(float(value))
+	return text[:-2] if text.endswith(".0") else text
+
+
+def _check_bounds(row):
+	"""Ngưỡng chỉ có ở câu dạng số: nhận dấu phẩy thập phân, lưu số chuẩn; không phải số hoặc min > max thì chặn và nói
+	rõ câu nào."""
+	if row.answer_type != NUMBER_ITEM:
+		row.min_value = row.max_value = None
+		return
+	values = {}
+	for field in ("min_value", "max_value"):
+		raw = row.get(field)
+		try:
+			values[field] = _bound(raw)
+		except ValueError:
+			frappe.throw(
+				_("Question {0} ({1}): the limit {2} is not a number.").format(row.idx, row.question, raw),
+				title=_("Number limits not valid"),
+			)
+		row.set(field, None if values[field] is None else _number_text(values[field]))
+	low, high = values["min_value"], values["max_value"]
+	if low is not None and high is not None and low > high:
+		frappe.throw(
+			_("Question {0} ({1}): the minimum {2} is greater than the maximum {3}.").format(
+				row.idx, row.question, row.min_value, row.max_value
+			),
+			title=_("Number limits not valid"),
+		)
+
+
+def number_bounds(template):
+	"""{item_code: (min, max)} của câu số có ngưỡng trong một phiên bản mẫu (đã duyệt = bất biến, BRU-AUD-001)."""
+	rows = frappe.get_all(
+		ITEM_DOCTYPE,
+		filters={"parent": template, "parenttype": DOCTYPE, "answer_type": NUMBER_ITEM},
+		fields=["item_code", "answer_type", "min_value", "max_value"],
+	)
+	out = {}
+	for row in rows:
+		low, high = bounds(row)
+		if low is not None or high is not None:
+			out[row.item_code] = (low, high)
+	return out
 
 
 def _row_values(row):

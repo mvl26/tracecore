@@ -19,6 +19,7 @@ from tracecore.infection_program.structure_seed import ensure_seed as ensure_str
 from tracecore.inventory.permissions import ensure_permissions
 from tracecore.microbiology.seed import ensure_seed as ensure_microbiology_seed
 from tracecore.setup.error_codes import ensure_error_codes
+from tracecore.setup.ksnk_seed import ensure_seed as ensure_ksnk_seed  # A-176 a, b
 from tracecore.setup.label_templates import (
 	ensure_object_templates,
 	ensure_sample_templates,
@@ -96,6 +97,7 @@ def after_install():
 	ensure_ssi_seed()  # FEAT-064: 6 nhóm phẫu thuật chưa bật giám sát (FR-M13-07)
 	ensure_environment_seed()  # FEAT-070 (A-148): mức nguy cơ, ngưỡng Nháp, mẫu hạ tầng/ATTP Nháp
 	ensure_reminder_times()  # giờ nhắc 10:00, không để Frappe điền giờ lúc tạo IC Program Settings
+	ensure_ksnk_seed()  # A-176 a, b: bệnh truyền nhiễm nháp + hồ sơ ánh xạ cột mẫu (cài mới không chạy patch)
 
 
 TEST_GENDERS = ("Male", "Female", "Other")

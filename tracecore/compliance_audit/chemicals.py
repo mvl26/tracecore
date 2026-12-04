@@ -138,6 +138,64 @@ def cancel(name, reason):
 	return doc
 
 
+# --- Sửa / hủy dòng đã ghi sổ trong khu (A-176 d) ----------------------------------------------------------------------
+
+AMEND_FIELDS = ("period", "department", "item", "qty", "source_note")
+
+
+def _posted_doc(name):
+	doc = frappe.get_doc(DOCTYPE, name)
+	if doc.docstatus != 1:
+		frappe.throw(
+			_("Chemical consumption {0} is not posted; only posted rows can be cancelled or edited.").format(
+				name
+			)
+		)
+	return doc
+
+
+def cancel_entry(name, reason):
+	"""Hủy một dòng đã ghi sổ, bắt buộc lý do (cancel_reason); Audit Log "Cancel" ghi lý do (nơi gọi đã kiểm quyền)."""
+	reason = (reason or "").strip()
+	if not reason:
+		frappe.throw(_("Write the reason for cancelling this chemical consumption."))
+	doc = _posted_doc(name)
+	doc.cancel_reason = reason
+	doc.flags.tc_audit_reason = reason
+	doc.flags.ignore_permissions = True
+	doc.cancel()
+	return doc
+
+
+def amend_entry(name, values, reason):
+	"""Sửa = hủy dòng cũ (lý do) + ghi sổ bản sửa có amended_from, giữ nguồn và chứng từ nguồn; người sửa là người
+	xác nhận. Trả bản mới."""
+	reason = (reason or "").strip()
+	if not reason:
+		frappe.throw(_("Write why this chemical consumption is edited."))
+	old = _posted_doc(name)
+	text = _("Edited: {0}").format(reason)
+	cancel_entry(old.name, text)
+	doc = frappe.get_doc(
+		{
+			"doctype": DOCTYPE,
+			**{field: values.get(field) for field in AMEND_FIELDS},
+			"source": old.source,
+			"source_ref": old.source_ref,
+			"source_row": old.source_row,
+			"import_batch": old.import_batch,
+			"amended_from": old.name,
+			"confirmed_by": frappe.session.user,
+			"confirmed_on": now_datetime(),
+		}
+	)
+	doc.flags.tc_audit_reason = _("Amends {0}: {1}").format(old.name, reason)
+	doc.flags.ignore_permissions = True
+	doc.insert()
+	doc.submit()
+	return doc
+
+
 # --- Nguồn Stock Entry (ADR-009) -------------------------------------------------------------------------------------
 
 

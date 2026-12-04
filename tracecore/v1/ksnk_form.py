@@ -369,6 +369,9 @@ def list_rows(doctype, txt="", start=0, filters=None):
 	fields = ["name", "docstatus", "modified"] + [row["fieldname"] for row in columns]
 	if title and title not in fields:
 		fields.append(title)
+	flag = ksnk_forms.options(dt).get("draft_flag")  # A-176 a: cột "Nháp, chưa bật"
+	if flag and info.get_field(flag) and flag not in fields:
+		fields.append(flag)
 	where = {}
 	for key, value in (frappe.parse_json(filters) if filters else {}).items():
 		if info.get_field(key) and info.get_field(key).fieldtype != "Password":

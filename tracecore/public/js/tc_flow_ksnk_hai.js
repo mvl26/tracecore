@@ -339,7 +339,21 @@ const TcKsnkHaiImport = {
 		st.profilesKind = kind;
 		const outcome = await area.desk(TCK_IMPORT.profiles, { kind });
 		st.profiles = outcome.ok ? outcome.data.profiles || [] : [];
+		st.profilesLoaded = outcome.ok ? kind : null; // chỉ kết luận "chưa có hồ sơ" khi đã tải được danh sách
 		area.refresh();
+	},
+
+	// A-176 b: chưa có hồ sơ ánh xạ cột cho loại này → dòng hướng dẫn + nút tạo hồ sơ bằng form riêng trong khu
+	noProfileHtml(area, st, kind) {
+		if (st.profilesLoaded !== kind || (st.profiles || []).length || area.readOnly()) return "";
+		return `<p class="tlw-hint">${area.esc(
+			__(
+				"No column mapping profile for this file type yet. Create one that maps the columns of the HIS file to the import fields, then choose it here."
+			)
+		)}</p><div class="tlw-actions">${area.deskLink(
+			`/app/import-mapping-profile/new?import_kind=${encodeURIComponent(kind)}`,
+			__("Create mapping profile")
+		)}</div>`;
 	},
 
 	profile(st) {
@@ -424,7 +438,7 @@ const TcKsnkHaiImport = {
 			`<input class="tcf-input" type="file" data-k-file="import" accept=".csv,.xlsx">${
 				imp.file_name ? `<small class="tcf-mono">${area.esc(imp.file_name)}</small>` : ""
 			}`
-		)}</div>${
+		)}</div>${TcKsnkHaiImport.noProfileHtml(area, st, kind)}${
 			imp.uploading ? `<p class="tlw-hint">${area.esc(__("Uploading the file..."))}</p>` : ""
 		}${result}</div>
 			<div class="tck-bottom"><button type="button" class="tcf-btn tcf-btn-secondary" data-k="i-template" data-kind="${area.esc(

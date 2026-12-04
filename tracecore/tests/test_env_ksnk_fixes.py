@@ -1,6 +1,6 @@
 """Sửa lỗi khu Môi trường - nghề nghiệp trên trang home (test 03-04/12/2026, báo cáo env): chạy thật màn trong Node.
 
-Nước thải: KPH không tick sẵn, số âm / chữ / 0 báo lỗi tại chỗ, "Đạt"/"Không đạt" theo context KSNK, cột Giới hạn không
+Nước thải: KPH không tick sẵn, số âm / chữ báo lỗi tại chỗ (0 hợp lệ, A-176), "Đạt"/"Không đạt" theo context KSNK, cột Giới hạn không
 dính cột Giá trị, lịch điểm x kỳ xuống dòng, ô ngày dd/mm/yyyy. Phơi nhiễm: duyệt mẫu theo dõi trong khu, tiêm chủng
 không "Đủ mũi" khi chưa có yêu cầu duyệt. Hỏi lý do: bấm Xác nhận khi trống báo ngay trong thẻ. Không lộ mã vai trò.
 """
@@ -109,8 +109,8 @@ class TestWastewaterWizard(FrappeTestCase):
 		)
 		self.assertEqual(out, ["pass", "pass", "fail", "none"])
 
-	def test_negative_text_and_zero_are_reported_inline_and_block_next_step(self):
-		"""1a, D2, D3: -5 không chấm Đạt; "abc" không bị bỏ qua; 0 hướng dẫn tick Không phát hiện."""
+	def test_negative_and_text_are_reported_inline_and_block_next_step(self):
+		"""1a, D2, D3: -5 không chấm Đạt; "abc" không bị bỏ qua; 0 là kết quả hợp lệ (A-176)."""
 		out = run(
 			self,
 			"""const area = makeArea({ "tracecore.v1.wastewater.parameters": { ok: true, data: params } });
@@ -124,7 +124,7 @@ class TestWastewaterWizard(FrappeTestCase):
 			await ww.act(area, "rec-step", { dataset: { step: "3" } }, st);
 			emit({ verdicts, html, blocked, step: st.rec.step });""",
 		)
-		self.assertEqual(out["verdicts"], ["negative", "invalid", "zero", "pass", "fail"])
+		self.assertEqual(out["verdicts"], ["negative", "invalid", "pass", "pass", "fail"])
 		self.assertIn("Value cannot be negative", out["html"])
 		self.assertEqual(out["blocked"]["step"], 2)
 		self.assertTrue(out["blocked"]["notice"])
@@ -227,9 +227,9 @@ class TestWastewaterWizard(FrappeTestCase):
 		self.assertEqual(
 			out,
 			[
-				{"parameter": "TSS", "below_detection": 0, "value": 12.5},
-				{"parameter": "Salmonella", "below_detection": 1, "value": 0},
-				{"parameter": "pH", "below_detection": 0, "value": 7},
+				{"parameter": "TSS", "below_detection": 0, "value": 12.5, "value_entered": 1},
+				{"parameter": "Salmonella", "below_detection": 1, "value": 0, "value_entered": 0},
+				{"parameter": "pH", "below_detection": 0, "value": 7, "value_entered": 1},
 			],
 		)
 

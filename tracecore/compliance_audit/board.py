@@ -30,6 +30,8 @@ ITEM_FIELDS = (
 	"question",
 	"answer_type",
 	"options",
+	"min_value",  # A-176 (c)
+	"max_value",
 	"weight",
 	"is_critical",
 	"guidance",
