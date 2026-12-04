@@ -90,7 +90,7 @@ def add_pack(
 		FUNCTION,
 		station,
 		timestamp,
-		lambda: {"ok": True, **sterilizing.admit_pack(raw, equipment, program, queue)},
+		lambda: {"ok": True, **sterilizing.admit_pack(raw, equipment, program, queue, with_cycles=True)},
 		"Pack" if scanned["type"] == "pack" else None,
 		scanned["id"],
 		scanned["raw"],

@@ -14,7 +14,8 @@
    "label": "Day After Surgery",
    "reqd": 1,
    "in_list_view": 1,
-   "description": "Day N counted from the day of surgery."
+   "description": "Day N counted from the day of surgery.",
+   "non_negative": 1
   },
   {
    "fieldname": "method",
@@ -28,7 +29,7 @@
  ],
  "index_web_pages_for_search": 0,
  "links": [],
- "modified": "2026-11-10 14:00:00.000000",
+ "modified": "2026-12-04 10:36:39.011301",
  "modified_by": "Administrator",
  "name": "Surgical Procedure Group Follow-up",
  "owner": "Administrator",

@@ -47,8 +47,14 @@
   "program_control",
   "section_reports",
   "report_locked_until",
+  "storage_expiring_days",
+  "storage_max_days",
   "section_error_codes",
-  "error_rules"
+  "error_rules",
+  "store_patient_name",
+  "section_restock",
+  "allow_restock",
+  "restock_max_hours"
  ],
  "fields": [
   {
@@ -277,6 +283,21 @@
    "read_only": 1
   },
   {
+   "default": "7",
+   "description": "Sterile packs expiring within this many days are listed on the sterile store dashboard and in the Sterile Storage Safety report.",
+   "fieldname": "storage_expiring_days",
+   "fieldtype": "Int",
+   "label": "Expiring Soon Within (Days)",
+   "non_negative": 1
+  },
+  {
+   "description": "Packs kept longer than this many days in the sterile store or at a department are listed in the Sterile Storage Safety report. Leave empty to skip the check.",
+   "fieldname": "storage_max_days",
+   "fieldtype": "Int",
+   "label": "Maximum Storage Days",
+   "non_negative": 1
+  },
+  {
    "fieldname": "section_error_codes",
    "fieldtype": "Section Break",
    "label": "Error codes"
@@ -286,6 +307,13 @@
    "fieldtype": "Table",
    "label": "Error code settings",
    "options": "TraceCore Error Rule"
+  },
+  {
+   "default": "0",
+   "fieldname": "store_patient_name",
+   "fieldtype": "Check",
+   "label": "Store patient names",
+   "description": "Off by default. When on, the Patient list can keep the patient name, stored encrypted and always shown hidden; only R01/R11 can view it with a reason. Decided by the hospital and its legal team."
   },
   {
    "fieldname": "section_laundry",
@@ -327,12 +355,32 @@
    "fieldname": "label_height_mm",
    "fieldtype": "Float",
    "label": "Label Height (mm)"
+  },
+  {
+   "fieldname": "section_restock",
+   "fieldtype": "Section Break",
+   "label": "Return to Sterile Stock"
+  },
+  {
+   "fieldname": "allow_restock",
+   "fieldtype": "Check",
+   "label": "Allow return to sterile stock",
+   "default": "0",
+   "description": "Off: a pack returned unopened by a department goes back to the dirty zone and its Cycle ID is voided at receiving. On: the sterile storage station takes it back after a checklist. Only R01 or R10 may change this."
+  },
+  {
+   "fieldname": "restock_max_hours",
+   "fieldtype": "Int",
+   "label": "Maximum hours at the department",
+   "default": "24",
+   "non_negative": 1,
+   "depends_on": "allow_restock"
   }
  ],
  "index_web_pages_for_search": 0,
  "issingle": 1,
  "links": [],
- "modified": "2026-11-05 12:00:00.000000",
+ "modified": "2026-12-02 13:00:00.000000",
  "modified_by": "Administrator",
  "module": "TraceCore",
  "name": "TraceCore Settings",

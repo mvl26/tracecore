@@ -237,7 +237,9 @@ const TcKsnk = {
 					__("You are not allowed to open this screen.")
 				)}</b> ` +
 				`${esc(
-					__("Ask the administrator (R10) to grant the infection control role you need.")
+					__(
+						"Ask the system administrator to grant the infection control role you need."
+					)
 				)}</div>`
 			);
 		}

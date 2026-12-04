@@ -53,12 +53,13 @@ OBJECT_LABELS = (
 	"Wash Batch",
 	"Sterilization Load",
 	"Waste Container",
+	"Care Unit",  # khoa / buồng / phòng KP-#### (A-167, FR-M9-34)
 )
 # Loại mã (`gs1.parse_scan`) in được cho từng đối tượng; thẻ nhân viên còn nhận thẻ có sẵn đã đăng ký (sổ CARD)
 OBJECT_SCAN_TYPES = dict(
 	zip(
 		OBJECT_LABELS,
-		("equipment", "station", "roll", "employee", "location", "wash_batch", "load", "container"),
+		("equipment", "station", "roll", "employee", "location", "wash_batch", "load", "container", "unit"),
 		strict=True,
 	)
 )

@@ -280,8 +280,10 @@ const TcKsnkScr56 = {
 		)} <span class="tc-ksnk-tag">IC Reporting Period · KY-</span></h3>
 			<div data-region="period-alert"></div>
 			<table class="tc-ksnk-table"><thead><tr>
-				<th>${esc(__("Period"))}</th><th>${esc(__("Status"))}</th><th>${esc(__("Locked By"))}</th>
-				<th>${esc(__("Locked On"))}</th><th>${esc(__("Note"))}</th><th></th>
+				<th>${esc(__("Period", null, "KSNK"))}</th><th>${esc(__("Status"))}</th><th>${esc(
+			__("Locked By")
+		)}</th>
+				<th>${esc(__("Locked On"))}</th><th>${esc(__("Note", null, "KSNK"))}</th><th></th>
 			</tr></thead><tbody>${body}</tbody></table></section>`;
 	},
 
@@ -418,7 +420,7 @@ const TcKsnkScr56 = {
 				} else if (action === "reveal") {
 					self.askReason(
 						__("Why do you need the full patient code?"),
-						__("Reason"),
+						__("Reason", null, "KSNK"),
 						(reason) =>
 							self.call(
 								TC_HAI_REVEAL,
@@ -462,7 +464,7 @@ const TcKsnkScr56 = {
 			],
 			(values) => done(values.isolate),
 			__("Link isolate"),
-			__("Link")
+			__("Link", null, "KSNK")
 		);
 	},
 
@@ -486,7 +488,7 @@ const TcKsnkScr56 = {
 						() => self.call(TC_HAI_LOCK, { month }, alert(), ctx.esc, done, button)
 					);
 				} else {
-					self.askReason(__("Unlock period"), __("Reason"), (reason) =>
+					self.askReason(__("Unlock period"), __("Reason", null, "KSNK"), (reason) =>
 						self.call(TC_HAI_UNLOCK, { month, reason }, alert(), ctx.esc, done, button)
 					);
 				}

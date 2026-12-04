@@ -17,6 +17,8 @@ const TC_FLOW_KTV_FUNCTIONS = [
 	"ISSUE",
 ];
 const TC_FLOW_DEPT_FUNCTION = "USE";
+const TC_FLOW_LINEN_FUNCTION = "LINEN"; // trạm đồ vải (khu Giặt là – Đồ vải, FEAT-114)
+const TC_FLOW_WASTE_FUNCTION = "WASTE"; // trạm chất thải (khu Chất thải y tế, FEAT-115)
 
 const TcFlow = {
 	// cổng khoa mang thêm ?department=<khoa>; trạm (nếu đang mở) ở ?station=<mã>
@@ -24,6 +26,130 @@ const TcFlow = {
 	// Page tc-flow vẫn là nơi chứa giao diện, /app/tc-flow cũ chuyển về đây
 	BASE: "/app/tracecore/home",
 	OLD_ROUTE: "tc-flow",
+
+	// khu Giặt là – Đồ vải (FEAT-114, A-171): ba bước theo UC-16/17/18, mỗi bước là một màn của LinenStation
+	// (mode = chế độ "linen-mode" của trạm); bên giao, bên nhận, chứng từ là chữ tiếng Anh, dịch lúc hiển thị
+	LINEN_STEPS: [
+		{
+			key: "collect",
+			label: "Collect dirty linen",
+			giver: ["Ward aide or nurse", "brings dirty linen to the laundry"],
+			taker: ["Linen staff (R07)", "counts, weighs, separates contaminated linen"],
+			doc: "Linen collection and printed receipt",
+		},
+		{
+			key: "laundry",
+			label: "Laundry batch",
+			giver: ["Laundry room", "dirty linen, contaminated and clean kept apart"],
+			taker: [
+				"Washer and dryer, or outsourced laundry",
+				"washes, dries, checks clean and dry",
+			],
+			doc: "Laundry batch (Running, then Passed or Failed)",
+		},
+		{
+			key: "issue",
+			label: "Issue linen",
+			giver: ["Linen staff (R07)", "hands clean linen to the department"],
+			taker: ["Department receiver", "scans the card or signs on screen"],
+			doc: "Linen issue and printed receipt",
+		},
+	],
+	// mục Theo dõi, ngoài stepper: chỉ đọc
+	LINEN_SIDE: {
+		key: "reconcile",
+		label: "Collected – returned – disposed",
+		giver: ["Linen collections", "by department and month"],
+		taker: ["Linen issues and disposals", "variance above 5 % is flagged"],
+		doc: "Variance table (Excel from the report)",
+	},
+
+	// khu Chất thải y tế (FEAT-115, A-172): ba bước theo UC-34/35/36, mỗi bước là một màn của WasteStation
+	// (mode = chế độ "waste-mode" của trạm); biên nhận với khoa nằm ngay dưới kết quả thu gom của bước 1
+	WASTE_STEPS: [
+		{
+			key: "collect",
+			label: "Collect at the department",
+			giver: [
+				"Department staff (R08)",
+				"scans the employee card; the department comes from the card",
+			],
+			taker: [
+				"Waste staff (R07)",
+				"records type, bags and weight; the department scans again for the receipt",
+			],
+			doc: "Waste collection, bag codes and receipt",
+		},
+		{
+			key: "store",
+			label: "Temporary waste store",
+			giver: ["Waste staff (R07)", "brings the bags to the waste store"],
+			taker: [
+				"Waste store",
+				"location for the waste type; storage time counted from collection",
+			],
+			doc: "Bags stored with location and storage deadline",
+		},
+		{
+			key: "handover",
+			label: "Hand over to the treatment vendor",
+			giver: ["Waste store (R07)", "hands bags over oldest first and weighs them"],
+			taker: ["Licensed treatment vendor", "representative writes the name and signs"],
+			doc: "Waste handover and treatment cost",
+		},
+	],
+	// mục Theo dõi, ngoài stepper: chỉ đọc, xử lý trên Desk
+	WASTE_SIDE: [
+		{
+			key: "held",
+			label: "Bags on hold",
+			giver: ["Misclassified bags", "held, with a non-conformance for the department"],
+			taker: ["Supervisor (R02) on the Desk", "confirms the department sorted them again"],
+			doc: "Bag back to collected, weight added to the collection",
+		},
+		{
+			key: "documents",
+			label: "Waiting for hazardous waste documents",
+			giver: ["Waste treatment vendor", "sends the hazardous waste document later"],
+			taker: [
+				"Waste staff or accountant on the Desk",
+				"enters the number and attaches the scan",
+			],
+			doc: "Handover no longer waiting for documents",
+		},
+	],
+
+	wasteStep(key) {
+		return (
+			[...TcFlow.WASTE_STEPS, ...TcFlow.WASTE_SIDE].find((step) => step.key === key) ||
+			TcFlow.WASTE_STEPS[0]
+		);
+	},
+
+	// stepper ba bước: bước trước bước đang mở là done; đang ở mục Theo dõi thì không bước nào current
+	wasteSteps(current) {
+		const at = TcFlow.WASTE_STEPS.findIndex((step) => step.key === current);
+		return TcFlow.WASTE_STEPS.map((step, index) => ({
+			key: step.key,
+			label: step.label,
+			state: at < 0 ? "todo" : index < at ? "done" : index === at ? "current" : "todo",
+		}));
+	},
+
+	linenStep(key) {
+		if (key === TcFlow.LINEN_SIDE.key) return TcFlow.LINEN_SIDE;
+		return TcFlow.LINEN_STEPS.find((step) => step.key === key) || TcFlow.LINEN_STEPS[0];
+	},
+
+	// stepper ba bước: bước trước bước đang mở là done; đang ở Đối chiếu thì không bước nào current
+	linenSteps(current) {
+		const at = TcFlow.LINEN_STEPS.findIndex((step) => step.key === current);
+		return TcFlow.LINEN_STEPS.map((step, index) => ({
+			key: step.key,
+			label: step.label,
+			state: at < 0 ? "todo" : index < at ? "done" : index === at ? "current" : "todo",
+		}));
+	},
 
 	// khu Trưởng khoa KSNK (FEAT-102, A-162): 7 mục theo prototype #17, địa chỉ ?lead=<mục>
 	LEAD_PANES: ["overview", "overrides", "recalls", "costs", "equipment", "staff", "log"],
@@ -114,7 +240,9 @@ const TcFlow = {
 
 	mode(station) {
 		const functions = (station && station.functions) || [];
-		return functions.includes(TC_FLOW_DEPT_FUNCTION) ? "dept" : "ktv";
+		if (functions.includes(TC_FLOW_DEPT_FUNCTION)) return "dept";
+		if (functions.includes(TC_FLOW_WASTE_FUNCTION)) return "waste";
+		return functions.includes(TC_FLOW_LINEN_FUNCTION) ? "linen" : "ktv";
 	},
 
 	sorted(stations) {
@@ -132,6 +260,24 @@ const TcFlow = {
 					station.implemented !== false &&
 					TcFlow.mode(station) === "ktv" &&
 					(station.functions || []).some((name) => TC_FLOW_KTV_FUNCTIONS.includes(name))
+			)
+		);
+	},
+
+	// trạm đồ vải của tài khoản: thẻ Giặt là – Đồ vải chỉ hiện khi có ít nhất một trạm (FR-M9-46.1)
+	linenStations(stations) {
+		return TcFlow.sorted(
+			(stations || []).filter(
+				(station) => station.implemented !== false && TcFlow.mode(station) === "linen"
+			)
+		);
+	},
+
+	// trạm chất thải của tài khoản: thẻ Chất thải y tế chỉ hiện khi có ít nhất một trạm (FR-M9-47.1)
+	wasteStations(stations) {
+		return TcFlow.sorted(
+			(stations || []).filter(
+				(station) => station.implemented !== false && TcFlow.mode(station) === "waste"
 			)
 		);
 	},
@@ -235,7 +381,8 @@ const TcFlow = {
 
 	// trạng thái yêu cầu lấy đồ bẩn → tông badge và có kèm số bộ đã nhận hay không
 	returnTone(status) {
-		if (status === "Received" || status === "Issued") return "pass";
+		if (status === "Received" || status === "Issued" || status === "Completed") return "pass";
+		if (status === "Cancelled") return "neutral";
 		return status === "Waiting" ? "warn" : "info";
 	},
 
@@ -266,6 +413,14 @@ const TcFlow = {
 		return typeof TraceCoreStation !== "undefined" ? TraceCoreStation : null;
 	},
 
+	// Lớp đọc cân của Page station (tc_weigh_line.js): toàn cục khi Page station đã nạp, hoặc lấy từ kit (FEAT-114)
+	weighReader: null,
+
+	weighLine() {
+		// eslint-disable-next-line no-undef
+		return typeof TcWeighLine !== "undefined" ? TcWeighLine : TcFlow.weighReader;
+	},
+
 	// Chạy script của Page station trong phạm vi riêng để lấy lớp TraceCoreStation. Script kết thúc bằng gán
 	// frappe.pages["station"].on_page_*: cho nó một đối tượng tạm rồi trả frappe.pages về như cũ, để lần mở Page station
 	// sau đó vẫn nạp như thường và không gặp lỗi khai báo trùng.
@@ -276,7 +431,9 @@ const TcFlow = {
 		pages.station = {};
 		try {
 			// eslint-disable-next-line no-new-func
-			return new Function(`${source}\n;return { TraceCoreStation };`)();
+			return new Function(
+				`${source}\n;return { TraceCoreStation, TcWeighLine: typeof TcWeighLine === "undefined" ? null : TcWeighLine };`
+			)();
 		} finally {
 			if (had) pages.station = before;
 			else delete pages.station;

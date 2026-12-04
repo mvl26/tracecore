@@ -302,9 +302,14 @@ ALERT_FIELDS = (
 )
 
 
+def display_label(row) -> str:
+	"""Nhãn cụm ca theo ngôn ngữ người xem: nhãn NKBV lưu bằng ngôn ngữ của job hằng ngày (tiếng Anh)."""
+	return _(row.key_label) if row.source == HAI and row.key_label else row.key_label
+
+
 def open_alerts(limit=50):
 	return [
-		dict(row)
+		{**row, "key_label": display_label(row)}
 		for row in frappe.get_all(
 			ALERT_DOCTYPE,
 			filters={"status": NEW},

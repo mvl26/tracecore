@@ -9,10 +9,11 @@
 """
 
 import json
+import math
 
 import frappe
 from frappe import _
-from frappe.utils import cint, cstr, flt, getdate, today
+from frappe.utils import cint, cstr, getdate, today
 
 from tracecore.core.client_time import parse_client_ts
 from tracecore.core.errors import BlockedError
@@ -118,7 +119,7 @@ def _results(round_name, permit, point):
 	rows = frappe.get_all(
 		wastewater.RESULT_DOCTYPE,
 		filters={"parenttype": wastewater.DOCTYPE, "parent": round_name},
-		fields=["parameter", "unit", "value", "below_detection", "limit_applied", "result"],
+		fields=["parameter", "unit", "value", "value_entered", "below_detection", "limit_applied", "result"],
 		order_by="idx asc",
 	)
 	for row in rows:
@@ -312,17 +313,52 @@ def new_permit_version(permit=None, client_ts=None):
 	return {"ok": True, "name": wastewater.new_version(permit).name}
 
 
+def _number(raw):
+	"""Ô Giá trị: ``None`` khi trống; số (kể cả 0, dấu phẩy thập phân); chữ → ``ValueError`` (không bỏ qua, D2)."""
+	if raw is None or (isinstance(raw, str) and not raw.strip()):
+		return None
+	text = cstr(raw).strip()
+	if "," in text:
+		text = text.replace(".", "").replace(",", ".")
+	value = float(text)
+	if not math.isfinite(value):
+		raise ValueError(text)
+	return value
+
+
 def _results_arg(results):
+	"""Dòng kết quả từ form: ``value_entered`` = 1 khi ô Giá trị có số, kể cả 0; 0 khi trống hoặc KPH (A-176)."""
 	rows = json.loads(results) if isinstance(results, str) else (results or [])
-	return [
-		{
-			"parameter": cstr(row.get("parameter")).strip(),
-			"value": flt(row.get("value")) if not cint(row.get("below_detection")) else 0,
-			"below_detection": cint(row.get("below_detection")),
-		}
-		for row in rows
-		if cstr(row.get("parameter")).strip()
-	]
+	out, invalid = [], []
+	for row in rows:
+		parameter = cstr(row.get("parameter")).strip()
+		if not parameter:
+			continue
+		kph = cint(row.get("below_detection"))
+		try:
+			value = None if kph else _number(row.get("value"))
+		except ValueError:
+			invalid.append(parameter)
+			continue
+		entered = value is not None
+		if "value_entered" in row and not kph:
+			entered = bool(cint(row.get("value_entered"))) and value is not None
+		out.append(
+			{
+				"parameter": parameter,
+				"value": value if entered else 0,
+				"value_entered": 1 if entered else 0,
+				"below_detection": kph,
+			}
+		)
+	if invalid:
+		raise wastewater.blocked(
+			"WW_VALUE_INVALID",
+			_("Value is not a number"),
+			_("Not a number for: {0}.").format(", ".join(invalid)),
+			_("Type the value on the result report as a number with a decimal comma, then save."),
+		)
+	return out
 
 
 @frappe.whitelist(methods=["POST"])
@@ -343,6 +379,10 @@ def record_round(
 	error}`` và không để lại chứng từ dở."""
 	timestamp = parse_client_ts(client_ts) if client_ts else None
 	frappe.has_permission(wastewater.DOCTYPE, "create", throw=True)
+	try:
+		rows = _results_arg(results)
+	except BlockedError as error:
+		return reject_block(error.block, wastewater.DOCTYPE, None, client_ts=timestamp)
 	doc = frappe.get_doc(
 		{
 			"doctype": wastewater.DOCTYPE,
@@ -352,7 +392,7 @@ def record_round(
 			"report_no": cstr(report_no).strip(),
 			"attachment": cstr(attachment).strip() or None,
 			"is_remonitor_of": is_remonitor_of or None,
-			"results": _results_arg(results),
+			"results": rows,
 		}
 	)
 	frappe.db.savepoint("tc_ww_round")
@@ -408,7 +448,11 @@ def _export_rows(data):
 	]
 	rows = [head]
 	for row in data["rows"]:
-		value = _("Not detected") if row["below_detection"] else (row["value"] or "")
+		value = (
+			_("Not detected")
+			if row["below_detection"]
+			else (row["value"] if wastewater.measured(row) else "")
+		)
 		rows.append(
 			[
 				row["point_name"],

@@ -52,14 +52,16 @@
    "fieldtype": "Float",
    "label": "Min",
    "in_list_view": 1,
-   "columns": 1
+   "columns": 1,
+   "non_negative": 1
   },
   {
    "fieldname": "max_value",
    "fieldtype": "Float",
    "label": "Max",
    "in_list_view": 1,
-   "columns": 1
+   "columns": 1,
+   "non_negative": 1
   },
   {
    "fieldname": "detect_only",
@@ -91,7 +93,7 @@
  ],
  "index_web_pages_for_search": 0,
  "links": [],
- "modified": "2026-11-12 09:00:00.000000",
+ "modified": "2026-12-04 10:36:39.011301",
  "modified_by": "Administrator",
  "module": "Environmental Hygiene",
  "name": "Wastewater Permit Parameter",

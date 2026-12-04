@@ -22,7 +22,7 @@ from frappe.utils import cint
 
 from tracecore.core import step_gate
 from tracecore.core.errors import Block
-from tracecore.par import override
+from tracecore.par import config, override
 
 DEFAULT_WARN_PERCENT = 10  # SRS FR-M8-03.1: "10 % hoặc 5 lần"
 DEFAULT_WARN_COUNT = 5
@@ -59,7 +59,11 @@ def _unit(set_unit):
 
 
 def _bom_instruments(unit):
-	"""``[{instrument, instrument_name, max_cycles}]`` của BOM phiên bản ghim cho chu trình (0 → hiện hành), có cơ số."""
+	"""``[{instrument, instrument_name, max_cycles, warn}]`` của BOM phiên bản ghim cho chu trình, có cơ số.
+
+	``max_cycles`` là cơ số hiệu lực (riêng, chưa có thì của nhóm, FEAT-105); ``warn`` là ngưỡng cảnh báo sớm theo
+	Par Level cùng nguồn với cơ số (dụng cụ hoặc nhóm), mặc định 10 %/5 lần. Đọc Par Level bằng một truy vấn.
+	"""
 	pinned = frappe.db.get_value("Set Unit", unit["name"], "cycle_bom_version")
 	version = cint(pinned) or cint(
 		frappe.db.get_value("Instrument Set Type", unit["set_type"], "current_bom_version")
@@ -69,12 +73,65 @@ def _bom_instruments(unit):
 	)
 	if not codes:
 		return []
-	return frappe.get_all(
+	limits = config.instrument_limits(codes)  # cơ số riêng, chưa có thì của nhóm dụng cụ (FEAT-105)
+	rows = frappe.get_all(
 		"Instrument",
-		filters={"name": ["in", sorted(set(codes))], "max_cycles": [">", 0]},
-		fields=["name as instrument", "instrument_name", "max_cycles"],
+		filters={"name": ["in", sorted(limits)]},
+		fields=["name as instrument", "instrument_name", "instrument_group"],
 		order_by="name asc",
 	)
+	rows = [row for row in rows if limits[row.instrument]["value"] > 0]
+	if not rows:
+		return []
+	keys = {
+		row.instrument: (
+			("Instrument Group", row.instrument_group)
+			if limits[row.instrument]["source"] == "Group"
+			else ("Instrument", row.instrument)
+		)
+		for row in rows
+	}
+	pars = {
+		(par.target_doctype, par.target): (par.warn_percent, cint(par.warn_count))
+		for par in frappe.get_all(
+			"Par Level",
+			filters={
+				"par_kind": "Reprocessing",
+				"target_doctype": ["in", ["Instrument", "Instrument Group"]],
+				"target": ["in", sorted({key[1] for key in keys.values() if key[1]})],
+				"is_active": 1,
+			},
+			fields=["target_doctype", "target", "warn_percent", "warn_count"],
+		)
+	}
+	for row in rows:
+		row["max_cycles"] = limits[row.instrument]["value"]
+		percent, count = pars.get(keys[row.instrument], (DEFAULT_WARN_PERCENT, DEFAULT_WARN_COUNT))
+		row["warn"] = warn_at(row["max_cycles"], percent, count)
+	return rows
+
+
+def _limits(unit):
+	"""Cơ số đang ràng buộc bộ: ``[{kind, instrument, instrument_name, max_cycles, warn}]`` (bộ trước, rồi dụng cụ).
+
+	Nơi tính chung của ``evaluate`` và ``remaining`` (cơ số bộ > 0 và cơ số hiệu lực từng dụng cụ trong BOM).
+	"""
+	rows = []
+	limit = cint(unit.get("max_cycles"))
+	if limit > 0:
+		percent, count = _thresholds("Instrument Set Type", unit["set_type"])
+		rows.append(
+			{
+				"kind": "set",
+				"instrument": None,
+				"instrument_name": None,
+				"max_cycles": limit,
+				"warn": warn_at(limit, percent, count),
+			}
+		)
+	for row in _bom_instruments(unit):
+		rows.append({**row, "kind": "instrument"})
+	return rows
 
 
 def _state(remaining, warn):
@@ -98,17 +155,26 @@ def evaluate(set_unit):
 	unit = _unit(set_unit)
 	used, limit = cint(unit.get("cycles_used")), cint(unit.get("max_cycles"))
 	percent, remaining = (used * 100 // limit, limit - used) if limit > 0 else (0, None)
-	percent_warn, count_warn = _thresholds("Instrument Set Type", unit["set_type"]) if limit > 0 else (0, 0)
-	set_warn = warn_at(limit, percent_warn, count_warn)
+	rows = _limits(unit)
+	set_warn = next((row["warn"] for row in rows if row["kind"] == "set"), 0)
 	state = _state(remaining, set_warn) if limit > 0 else "undefined"
 
 	instruments = []
-	for row in _bom_instruments(unit):
-		left = cint(row.max_cycles) - used
-		percent_i, count_i = _thresholds("Instrument", row.instrument)
-		level = _state(left, warn_at(row.max_cycles, percent_i, count_i))
+	for row in rows:
+		if row["kind"] != "instrument":
+			continue
+		left = cint(row["max_cycles"]) - used
+		level = _state(left, row["warn"])
 		if level != "ok":
-			instruments.append({**row, "remaining": max(left, 0), "state": level})
+			instruments.append(
+				{
+					"instrument": row["instrument"],
+					"instrument_name": row["instrument_name"],
+					"max_cycles": row["max_cycles"],
+					"remaining": max(left, 0),
+					"state": level,
+				}
+			)
 	if any(row["state"] == "blocked" for row in instruments):
 		state = "blocked"
 	elif instruments and state in ("undefined", "ok"):
@@ -129,6 +195,47 @@ def evaluate(set_unit):
 		"instruments": instruments,
 		"override": active,
 	}
+
+
+def remaining(set_unit):
+	"""Số chu trình còn lại của bộ để hiện khi quét ở T1/T5/T7/T8 (FEAT-105, FR-M9-10.2); chỉ đọc.
+
+	Còn lại = số nhỏ nhất của cơ số bộ và cơ số hiệu lực từng dụng cụ trong BOM (``_limits``) trừ ``cycles_used``.
+	Trả ``{remaining, max_cycles, cycles_used, state, source, instrument, override}``: ``source`` là ``set`` hoặc
+	``instrument``; ``state`` là ok/warn/blocked/override. Hết cơ số mà có Par Override hiệu lực (như ``evaluate``,
+	A-18 Q9) thì ``state="override"``, ``remaining`` = ``extra_cycles - cycles_consumed`` của ghi đè và ``override``
+	là ``{name, extra_cycles, cycles_consumed, valid_until}``; ngoài ra ``override`` None. Chưa xác định cơ số nào
+	(UC-31 E3) → None để màn không hiện số.
+	"""
+	unit = _unit(set_unit)
+	if not unit:
+		return None
+	rows = _limits(unit)
+	if not rows:
+		return None
+	used = cint(unit.get("cycles_used"))
+	tight = min(rows, key=lambda row: row["max_cycles"] - used)
+	left = tight["max_cycles"] - used
+	state, active, shown = _state(left, tight["warn"]), None, max(left, 0)
+	if state == "blocked":
+		active = override.active_for(unit["name"], cint(unit.get("current_cycle_no")))
+		if active:
+			state = "override"
+			shown = max(active["extra_cycles"] - active["cycles_consumed"], 0)
+	return {
+		"remaining": shown,
+		"max_cycles": tight["max_cycles"],
+		"cycles_used": used,
+		"state": state,
+		"source": tight["kind"],
+		"instrument": tight["instrument"],
+		"override": active,
+	}
+
+
+def remaining_hook(ctx):
+	"""Hook ``tracecore_cycles_remaining``: ``ctx = {set_unit}`` → ``remaining(...)`` (None khi chưa xác định)."""
+	return remaining(ctx["set_unit"])
 
 
 def pack_context(ctx):

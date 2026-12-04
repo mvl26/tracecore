@@ -10,6 +10,8 @@ UC-55; A-137; ADR-003).
 Từ chối nghiệp vụ trả body ``{"ok": false, "error": {...}}`` (``reject_block``), không bật msgprint.
 """
 
+import json
+
 import frappe
 from frappe import _
 from frappe.utils import get_datetime, now_datetime, strip_html
@@ -354,6 +356,36 @@ def approve_template(name):
 def approve_requirement(name):
 	"""R01 duyệt yêu cầu tiêm chủng (A-137 f)."""
 	return _approve(config.approve_requirement, name)
+
+
+# --- mẫu theo dõi trong khu Phơi nhiễm (báo cáo env B3): R01 sửa bản Nháp, tạo phiên bản mới, duyệt ---------------
+
+
+@frappe.whitelist(methods=["GET"])
+def followup_templates():
+	require_any_role(*MANAGER_ROLES)
+	return config.templates_overview()
+
+
+def _template_call(fn, name):
+	frappe.db.savepoint("tc_exposure_tpl")
+	try:
+		doc = fn()
+	except BlockedError as error:
+		frappe.db.rollback(save_point="tc_exposure_tpl")
+		return reject_block(error.block, config.TEMPLATE, name)
+	return {"ok": True, "name": doc.name, "status": doc.status}
+
+
+@frappe.whitelist(methods=["POST"])
+def save_template(name, steps=None):
+	rows = json.loads(steps) if isinstance(steps, str) else (steps or [])
+	return _template_call(lambda: config.save_template_steps(name, rows), name)
+
+
+@frappe.whitelist(methods=["POST"])
+def new_template_version(exposure_type):
+	return _template_call(lambda: config.new_template_version(exposure_type), None)
 
 
 def _replay_reported_at(values, timestamp):

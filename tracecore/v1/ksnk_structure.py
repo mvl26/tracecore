@@ -19,7 +19,7 @@ import frappe
 from frappe import _
 from frappe.utils import strip_html
 
-from tracecore.infection_program import structure
+from tracecore.infection_program import structure, structure_profile
 from tracecore.ui import ksnk
 
 SETTINGS = structure.SETTINGS
@@ -71,6 +71,18 @@ def _status():
 		COMMITTEE, filters={"docstatus": 0}, pluck="name", order_by="creation desc", limit_page_length=1
 	)
 	result["draft_committee"] = drafts[0] if drafts else None
+	# bộ tiêu chí Nháp mới nhất để R01 duyệt ngay trong khu (AC-094-01; UC-40 A5)
+	profiles = frappe.get_all(
+		PROFILE,
+		filters={"status": structure_profile.DRAFT},
+		pluck="name",
+		order_by="creation desc",
+		limit=1,
+	)
+	result["draft_profile"] = profiles[0] if profiles else None
+	result["can_approve_profile"] = bool(
+		profiles and set(frappe.get_roles()) & set(structure_profile.APPROVER_ROLES)
+	)
 	return result
 
 
@@ -124,3 +136,24 @@ def submit_committee(name):
 			_("Open the committee, correct the members and record it again."),
 		)
 	return {"ok": True, "name": doc.name, "warnings": _drain_messages(), "status": _status()}
+
+
+@frappe.whitelist(methods=["POST"])
+def approve_profile(name):
+	"""R01 duyệt bộ tiêu chí cơ cấu Nháp (AC-094-01; FR-M11-01.8; UC-40 A5): Nháp → Đã duyệt, bản cũ → Thay thế,
+	ghi Audit Log (``structure_profile.approve``). Người không phải R01 bị từ chối (PermissionError)."""
+	_require_screen()
+	frappe.db.savepoint("ksnk_structure_profile")
+	try:
+		doc = structure_profile.approve(name)
+	except frappe.PermissionError:
+		frappe.db.rollback(save_point="ksnk_structure_profile")
+		raise
+	except frappe.ValidationError as error:
+		frappe.db.rollback(save_point="ksnk_structure_profile")
+		return _block(
+			_("Structure criteria could not be approved"),
+			error,
+			_("Reload the screen; only a draft version can be approved."),
+		)
+	return {"ok": True, "name": doc.name, "status": _status()}

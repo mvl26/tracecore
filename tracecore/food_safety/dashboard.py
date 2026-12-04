@@ -64,9 +64,12 @@ def recent_events(limit=20):
 	)
 
 
-def recent_sessions(limit=20):
+def recent_sessions(limit=20, start=None, end=None):
+	"""Buổi truyền thông mới nhất; ``start``/``end`` giới hạn trong một quý (màn "Các buổi trong quý")."""
+	filters = {"session_date": ["between", [start, end]]} if start and end else {}
 	rows = frappe.get_all(
 		education.DOCTYPE,
+		filters=filters,
 		fields=["name", "session_date", "department", "audience", "topic", "title", "attendee_count"],
 		order_by="session_date desc, creation desc",
 		limit=limit,
@@ -101,7 +104,7 @@ def build(day=None, summary_only=False):
 			"events": recent_events(),
 			"handlers": handlers.latest(day),
 			"overdue_by_unit": handlers.overdue_by_unit(day),
-			"sessions": recent_sessions(),
+			"sessions": recent_sessions(100, *education.quarter_bounds(year, quarter)),
 			"food_audits": audits.unit_results(add_days(day, -90), day),
 			"food_samples": audits.recent_samples(),
 		}

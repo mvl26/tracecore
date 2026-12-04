@@ -42,6 +42,7 @@ const stations = [
 	{ name: "TR-002", label: "T2 Wash", station_no: 2, functions: ["WASH_LOAD", "WASH_UNLOAD"], implemented: true },
 	{ name: "TR-001", label: "Receiving", station_no: 1, functions: ["RECEIVE"], implemented: true },
 	{ name: "TR-020", label: "Linen", station_no: 20, functions: ["LINEN"], implemented: true },
+	{ name: "TR-WST", label: "Waste", station_no: 30, functions: ["WASTE"], implemented: true },
 	{ name: "TR-004", label: "Pack", station_no: 4, functions: ["PACK"], implemented: false },
 	{ name: "TR-005", label: "Sterilize", station_no: 5, functions: ["STERI_LOAD"], implemented: true },
 	{ name: "TR-05B", label: "Release", station_no: 5, functions: ["STERI_UNLOAD"], implemented: true },
@@ -98,6 +99,144 @@ class TestTcFlowShell(FrappeTestCase):
 		self.assertEqual(out["flow"], ["TR-001", "TR-002", "TR-005", "TR-05B", "TR-008"])
 		self.assertEqual(out["modes"], ["dept", "ktv", "ktv"])
 		self.assertEqual(out["labels"][:2], ["T1 Receiving", "T2 Wash"])
+
+	def test_linen_workspace_helpers(self):
+		"""FEAT-114 (A-171, AC-114-1, AC-114-2, AC-114-3): trạm LINEN, ba bước và thẻ giao nhận của khu Giặt là."""
+		out = run(
+			self,
+			"""emit({
+				linen: TcFlow.linenStations(stations).map((s) => s.name),
+				mode: TcFlow.mode(stations[3]),
+				ktv: TcFlow.ktvStations(stations).map((s) => s.name),
+				steps: TcFlow.LINEN_STEPS.map((s) => s.key),
+				side: TcFlow.LINEN_SIDE.key,
+				states: TcFlow.linenSteps("laundry").map((s) => s.state),
+				fromSide: TcFlow.linenSteps("reconcile").map((s) => s.state),
+				hand: [...TcFlow.LINEN_STEPS, TcFlow.LINEN_SIDE].every(
+					(s) => s.label && s.giver.length === 2 && s.taker.length === 2 && s.doc
+				),
+				find: TcFlow.linenStep("issue").label,
+				unknown: TcFlow.linenStep("nope").key,
+			});""",
+		)
+		self.assertEqual(out["linen"], ["TR-020"])
+		self.assertEqual(out["mode"], "linen")
+		self.assertNotIn("TR-020", out["ktv"])
+		self.assertEqual(out["steps"], ["collect", "laundry", "issue"])
+		self.assertEqual(out["side"], "reconcile")
+		self.assertEqual(out["states"], ["done", "current", "todo"])
+		self.assertEqual(out["fromSide"], ["todo", "todo", "todo"])
+		self.assertTrue(out["hand"])
+		self.assertEqual(out["find"], "Issue linen")
+		self.assertEqual(out["unknown"], "collect")
+
+	def test_linen_workspace_is_wired_into_the_page(self):
+		"""FEAT-114 (A-171): thẻ vai trò, khung giao nhận, Đang chờ, Đối chiếu; thân bước là màn trạm đồ vải."""
+		html = (PAGE_DIR / "tc_flow.html").read_text(encoding="utf-8")
+		css = (PAGE_DIR / "tc_flow.css").read_text(encoding="utf-8")
+		source = (PAGE_DIR / "tc_flow.js").read_text(encoding="utf-8")
+		for text in (
+			"tcf-role-linen",
+			'id="tcf-linen-station"',
+			'data-mode="linen"',
+			"tcf-linen-frame",
+			"tcf-linen-hand",
+			"tcf-linen-wait",
+			"tcf-linen-rec",
+			'data-action="tcf-linen-rec-refresh"',
+		):
+			self.assertIn(text, html)
+		for text in (
+			'"tracecore.v1.linen_board.today"',
+			'"tracecore.v1.linen_board.reconcile"',
+			"TcFlow.linenStations(this.catalog)",
+			"Linen Reconciliation",
+		):
+			self.assertIn(text, source)
+		# thân bước là form riêng (AC-114-9): màn trạm trong khu chỉ còn ô quét thẻ, không QR, không dòng phiên
+		self.assertIn("new TcLinenWork(", source)
+		self.assertIn(".tcf-linen-host img.tc-cmd-qr", css)
+		self.assertIn('"tcf-linen-notify"', source)
+		# thanh tab riêng của trạm đồ vải ẩn trong khung: rail là chỗ chuyển bước duy nhất
+		self.assertIn(".tcf .tc-linen-tabs", css)
+		# số việc chờ ở rail chỉ là con số, có chữ cho trình đọc màn hình
+		self.assertIn("tcf-nav-count", source)
+		self.assertIn("items waiting", source)
+
+	def test_waste_workspace_helpers(self):
+		"""FEAT-115 (A-172, AC-115-1, AC-115-2, AC-115-3): trạm WASTE, ba bước và Theo dõi của khu Chất thải y tế."""
+		out = run(
+			self,
+			"""emit({
+				waste: TcFlow.wasteStations(stations).map((s) => s.name),
+				mode: TcFlow.mode(stations[4]),
+				ktv: TcFlow.ktvStations(stations).map((s) => s.name),
+				linen: TcFlow.linenStations(stations).map((s) => s.name),
+				steps: TcFlow.WASTE_STEPS.map((s) => s.key),
+				side: TcFlow.WASTE_SIDE.map((s) => s.key),
+				states: TcFlow.wasteSteps("store").map((s) => s.state),
+				fromSide: TcFlow.wasteSteps("held").map((s) => s.state),
+				hand: [...TcFlow.WASTE_STEPS, ...TcFlow.WASTE_SIDE].every(
+					(s) => s.label && s.giver.length === 2 && s.taker.length === 2 && s.doc
+				),
+				find: TcFlow.wasteStep("documents").label,
+				unknown: TcFlow.wasteStep("nope").key,
+			});""",
+		)
+		self.assertEqual(out["waste"], ["TR-WST"])
+		self.assertEqual(out["mode"], "waste")
+		self.assertNotIn("TR-WST", out["ktv"])
+		self.assertEqual(out["linen"], ["TR-020"])
+		self.assertEqual(out["steps"], ["collect", "store", "handover"])
+		self.assertEqual(out["side"], ["held", "documents"])
+		self.assertEqual(out["states"], ["done", "current", "todo"])
+		self.assertEqual(out["fromSide"], ["todo", "todo", "todo"])
+		self.assertTrue(out["hand"])
+		self.assertEqual(out["find"], "Waiting for hazardous waste documents")
+		self.assertEqual(out["unknown"], "collect")
+
+	def test_waste_workspace_is_wired_into_the_page(self):
+		"""FEAT-115 (A-172): thẻ vai trò, thẻ giao nhận, Đang chờ, Theo dõi; thân bước là màn trạm chất thải."""
+		html = (PAGE_DIR / "tc_flow.html").read_text(encoding="utf-8")
+		css = (PAGE_DIR / "tc_flow.css").read_text(encoding="utf-8")
+		source = (PAGE_DIR / "tc_flow.js").read_text(encoding="utf-8")
+		for text in (
+			"tcf-role-waste",
+			'id="tcf-waste-station"',
+			'data-mode="waste"',
+			"tcf-waste-side",
+			'data-action="tcf-waste-side-refresh"',
+		):
+			self.assertIn(text, html)
+		for text in (
+			'"tracecore.v1.waste_board.today"',
+			"new TcWasteWork(",
+			"TcFlow.wasteStations(this.catalog)",
+			'"tcf-waste-step"',
+			"/app/waste-container?status=Held",
+			"/app/waste-handover?document_pending=1",
+		):
+			self.assertIn(text, source)
+		self.assertIn(".tcf-zonebar-waste", css)
+		self.assertIn(".tcf-role-waste", css)
+
+	def test_waste_and_linen_frames_show_plain_numbers_and_refresh_after_station_work(self):
+		"""FEAT-115 (A-172, AC-115-4): kg là số thuần, không lẫn HTML của frappe.format; khung Đang chờ và số việc
+		ở rail tự làm mới sau thao tác trong màn trạm; chữ trong khung đều có bản dịch không ngữ cảnh."""
+		source = (PAGE_DIR / "tc_flow.js").read_text(encoding="utf-8")
+		shell = (Path(frappe.get_app_path("tracecore")) / SHELL).read_text(encoding="utf-8")
+		css = (PAGE_DIR / "tc_flow.css").read_text(encoding="utf-8")
+		# frappe.format(..., Float) trả <div style='text-align: right'>…</div>, tcfEsc in nguyên khối HTML ra màn
+		self.assertNotIn('fieldtype: "Float"', source)
+		self.assertIn("format_number(", source)
+		# thao tác trong màn trạm (bấm, quét) hẹn nạp lại việc đang chờ của khu
+		self.assertIn("queueBoardReload()", source)
+		self.assertIn('event.target.closest(".tcf-host")', source)
+		# "Treatment vendor" và "Bags" chỉ có bản dịch theo ngữ cảnh DocType: khung dùng chuỗi có bản dịch chung
+		self.assertNotIn('"Treatment vendor"', shell)
+		self.assertNotIn('__("Bags")', source)
+		# mã phiếu trong bảng Theo dõi không ngắt dòng
+		self.assertIn(".tcf-waste-side .tcf-code", css)
 
 	def test_stepper_marks_done_and_current_steps(self):
 		out = run(self, """emit(TcFlow.stepper(stations, "TR-005"));""")
@@ -218,9 +357,12 @@ class TestTcFlowShell(FrappeTestCase):
 		self.assertIn("client_ts: TcFlow.clientTs()", source)
 		# gửi lại sau lỗi mạng dùng lại đúng khóa và nội dung cũ, không tạo yêu cầu thứ hai
 		self.assertIn("this.returnAttempt", source)
-		# bảng Yêu cầu đã gửi hôm nay liệt kê từng bộ theo Set ID, không theo mã yêu cầu
-		self.assertIn("data.sent_sets", source)
-		self.assertNotIn("row.request)", source)
+		# FEAT-106 (A-167 P8): bảng Phiếu yêu cầu tiệt trùng đang mở theo mã phiếu, tiến độ, In phiếu QR, Hủy có lý do
+		self.assertIn("data.open_requests", source)
+		self.assertIn('"tracecore.v1.flow.cancel_return"', source)
+		self.assertIn('"tracecore.v1.flow.return_request_pdf"', source)
+		self.assertIn("tcf-return-cancel-reason", source)
+		self.assertIn("tcf-untracked", source)
 		# thứ tự mục cổng khoa như prototype: bộ tại khoa, quét sử dụng, gửi trả đồ bẩn, tra cứu gói
 		self.assertIn('["stock", "work", "return", "issue", "recall", "linen", "trace"]', source)
 		# ô chọn và ô tình trạng có nhãn cho trình đọc màn hình

@@ -30,6 +30,8 @@ ITEM_FIELDS = (
 	"question",
 	"answer_type",
 	"options",
+	"min_value",  # A-176 (c)
+	"max_value",
 	"weight",
 	"is_critical",
 	"guidance",
@@ -48,8 +50,17 @@ def _inline(fn):
 			return fn(*args, **kwargs)
 		except frappe.PermissionError as error:
 			frappe.db.rollback(save_point=SAVEPOINT)
+			# doc.save() báo thiếu quyền bằng PermissionError rỗng, lời giải thích nằm ở flags/message_log
+			reason = frappe.utils.strip_html(
+				str(error) or frappe.flags.error_message or _last_message()
+			) or _("Your roles do not allow this action.")
 			frappe.clear_last_message()
-			return _error(_("Not permitted"), str(error), _("Ask R01 or R10 for access."))
+			frappe.flags.error_message = None
+			return _error(
+				_("Not permitted"),
+				reason,
+				_("Ask the head of infection control or the system administrator for access."),
+			)
 		except BlockedError as error:
 			frappe.db.rollback(save_point=SAVEPOINT)
 			frappe.clear_last_message()
@@ -62,6 +73,16 @@ def _inline(fn):
 			)
 
 	return wrapper
+
+
+def _last_message():
+	log = frappe.local.message_log or []
+	if not log:
+		return ""
+	last = log[-1]
+	if isinstance(last, str):
+		last = frappe.parse_json(last)
+	return (last or {}).get("message", "") if isinstance(last, dict) else str(last)
 
 
 def _error(title, reason, action):
@@ -244,8 +265,10 @@ def compliance_board(filters):
 	rows = compliance.aggregate(filters)
 	for row in rows:
 		row["rate_label"] = compliance.rate_label(row)
-	passed = sum(row.passed for row in rows)
-	scored = sum(row.scored for row in rows)
+	# tỷ lệ đạt theo phiếu chỉ đếm phiếu; vệ sinh tay đếm theo cơ hội nên đi riêng ở "hand_hygiene" (BRU-AUD-002)
+	audits = [row for row in rows if row.unit == compliance.AUDIT_UNIT]
+	passed = sum(row.passed for row in audits)
+	scored = sum(row.scored for row in audits)
 	cards = {
 		"posted": sum(row.sessions for row in rows),
 		"passed": passed,
@@ -294,3 +317,16 @@ def compliance_board(filters):
 		"can_write": bool(frappe.has_permission("Audit Session", "write")),
 		"can_create": bool(frappe.has_permission("Audit Session", "create")),
 	}
+
+
+COMPLIANCE_REPORT = "Compliance by Department"
+
+
+def export_compliance(filters):
+	"""File Excel của báo cáo tuân thủ theo bộ lọc của màn (FR-M12-14), tải ngay trong khu: ``(tên file, bytes)``."""
+	from tracecore.compliance_audit import xlsx_export
+	from tracecore.compliance_audit.report.compliance_by_department import compliance_by_department
+
+	xlsx_export.require_report(COMPLIANCE_REPORT)
+	columns, data = compliance_by_department.execute({key: value for key, value in filters.items() if value})
+	return xlsx_export.build(columns, data, COMPLIANCE_REPORT, "compliance-by-department")

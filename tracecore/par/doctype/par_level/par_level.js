@@ -4,7 +4,7 @@
 // "Đã dùng N / Cơ số M" của loại bộ, hỏi xác nhận trước khi lưu cơ số ≤ đã dùng (FR-M8-01.4), đánh dấu lý do bắt buộc
 // khi đổi cơ số (FR-M8-01.3) và gợi ý đối tượng theo loại cơ số.
 
-const TC_PAR_STOCK_TARGETS = ["Instrument Set Type"];
+const TC_PAR_STOCK_TARGETS = ["Instrument Set Type"]; // Tồn khoa và Kho vô khuẩn (FEAT-105 T3) chỉ nhận loại bộ
 const TC_PAR_REASON_FIELDS = ["max_cycles", "min_qty", "max_qty"];
 
 function tc_par_escape(text) {
@@ -24,7 +24,21 @@ function tc_par_needs_confirm(doc, used) {
 	);
 }
 
+// Kho vô khuẩn: chữ + số gói còn hạn lần kiểm gần nhất, không chỉ màu (FR-M8-05)
+function tc_par_sterile_html(frm) {
+	const state = frm.doc.stock_alert;
+	if (!state) {
+		return "";
+	}
+	const label = state === "Shortage" ? __("Shortage") : __("Excess", null, "Par Level");
+	const text = `${label}: ${frm.doc.sterile_qty || 0}`;
+	return `<span class="indicator-pill red">${tc_par_escape(text)}</span>`;
+}
+
 function tc_par_status_html(frm) {
+	if (frm.doc.par_kind === "Sterile Stock") {
+		return tc_par_sterile_html(frm);
+	}
 	if (frm.doc.par_kind !== "Reprocessing") {
 		return "";
 	}
@@ -110,7 +124,7 @@ frappe.ui.form.on("Par Level", {
 	},
 	par_kind(frm) {
 		if (
-			frm.doc.par_kind === "Department Stock" &&
+			["Department Stock", "Sterile Stock"].includes(frm.doc.par_kind) &&
 			!TC_PAR_STOCK_TARGETS.includes(frm.doc.target_doctype)
 		) {
 			frm.set_value("target_doctype", TC_PAR_STOCK_TARGETS[0]);

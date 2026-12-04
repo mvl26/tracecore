@@ -25,6 +25,24 @@ def user_for(role):
 	return factories.make_user(f"perm-{role.replace(chr(32), chr(45)).lower()}@example.com", [role])
 
 
+class TestMaximumStockPermission(IsolatedTestCase):
+	"""FR-M6-10: Tồn tối đa là dòng con của Item, quyền theo ma trận Item (R09 sửa; R01 chỉ đọc)."""
+
+	@classmethod
+	def setUpClass(cls):
+		super().setUpClass()
+		permissions.ensure_permissions()
+
+	def test_r09_may_edit_and_r01_may_only_read_the_item_holding_the_maximum(self):
+		self.assertTrue(frappe.has_permission("Item", "write", user=user_for("TC R09")))
+		self.assertTrue(frappe.has_permission("Item", "read", user=user_for("TC R01")))
+		self.assertFalse(frappe.has_permission("Item", "write", user=user_for("TC R01")))
+
+	def test_the_maximum_field_exists_on_item_reorder(self):
+		field = frappe.get_meta("Item Reorder").get_field("tc_max_qty")
+		self.assertEqual((field.fieldtype, field.non_negative), ("Float", 1))
+
+
 class TestInventoryPermissions(IsolatedTestCase):
 	@classmethod
 	def setUpClass(cls):
@@ -67,13 +85,19 @@ class TestInventoryPermissions(IsolatedTestCase):
 				self.assertFalse(frappe.has_permission(doctype, ptype, user=user), msg=f"{doctype} {ptype}")
 
 	def test_nobody_can_delete_stock_entry_item_batch(self):
+		# A-166 (FR-M9-16): ngoại lệ duy nhất là R10 xóa Item chưa có giao dịch (on_trash chặn Item đã dùng)
 		for role in ("TC R09", "TC R06", "TC R10", "TC R02", "System Manager"):
 			user = user_for(role)
 			for doctype in CONSUMABLE_DOCTYPES:
-				self.assertFalse(frappe.has_permission(doctype, "delete", user=user), msg=f"{role} {doctype}")
+				allowed = role == "TC R10" and doctype == "Item"
+				self.assertEqual(
+					bool(frappe.has_permission(doctype, "delete", user=user)),
+					allowed,
+					msg=f"{role} {doctype}",
+				)
 		for doctype in CONSUMABLE_DOCTYPES:
-			rows = frappe.get_all("Custom DocPerm", filters={"parent": doctype, "delete": 1})
-			self.assertEqual(rows, [], msg=doctype)
+			roles = frappe.get_all("Custom DocPerm", filters={"parent": doctype, "delete": 1}, pluck="role")
+			self.assertEqual(roles, ["TC R10"] if doctype == "Item" else [], msg=doctype)
 
 	def test_cancel_only_r09_r02_system_manager(self):
 		allowed = {"TC R09", "TC R02", "System Manager"}

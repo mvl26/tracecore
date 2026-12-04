@@ -115,10 +115,10 @@ const TcKsnkScr59 = {
 				__("Correct the file and check it again, or save only the valid rows.")
 			)}</div>` +
 			`</div><table class="tc-ksnk-table"><thead><tr><th scope="col" class="is-num">${esc(
-				__("Row")
+				__("Row", null, "KSNK")
 			)}</th>` +
-			`<th scope="col">${esc(__("Column"))}</th><th scope="col">${esc(
-				__("Reason")
+			`<th scope="col">${esc(__("Column", null, "KSNK"))}</th><th scope="col">${esc(
+				__("Reason", null, "KSNK")
 			)}</th></tr></thead><tbody>${rows}</tbody></table>${more}`
 		);
 	},
@@ -168,7 +168,7 @@ const TcKsnkScr59 = {
 			noProfile +
 			`<div class="tc-ksnk-filters"><label>${esc(__("Mapping profile"))}` +
 			`<select class="form-control" data-input="profile"><option value=""></option>${options}</select></label>` +
-			`<label>${esc(__("File"))}<span>` +
+			`<label>${esc(__("File", null, "KSNK"))}<span>` +
 			`<button type="button" class="btn btn-default" data-action="choose">${esc(
 				__("Choose file")
 			)}</button> ` +
@@ -242,7 +242,9 @@ const TcKsnkScr59 = {
 					`<td><em>${esc(
 						row.organism_name || row.organism
 					)}</em></td><td>${TcKsnkScr59.mdroBadge(row, esc)}</td>` +
-					`<td>${esc(row.is_first_isolate ? __("Yes") : __("No (repeat)"))}</td>` +
+					`<td>${esc(
+						row.is_first_isolate ? __("Yes", null, "KSNK") : __("No (repeat)")
+					)}</td>` +
 					`<td>${TcKsnkScr59.historyBadge(row.history, esc)}</td>` +
 					`<td>${TcKsnk.recordActions(
 						{
@@ -327,7 +329,7 @@ const TcKsnkScr59 = {
 			`<th scope="col" class="is-num">R %</th><th scope="col" class="is-num">${esc(
 				__("Isolates tested")
 			)}</th>` +
-			`<th scope="col">${esc(__("Note"))}</th></tr></thead><tbody>${
+			`<th scope="col">${esc(__("Note", null, "KSNK"))}</th></tr></thead><tbody>${
 				rows ||
 				`<tr><td colspan="6" class="tc-ksnk-state is-empty">${esc(
 					__("No first isolate in this quarter.")
@@ -364,7 +366,9 @@ const TcKsnkScr59 = {
 		const r = data.rules || {};
 		const draft = r.draft
 			? ` <span class="tc-ksnk-badge is-warn">${esc(
-					__("{0} draft(s) — R01 approval needed", [r.draft])
+					__("{0} draft(s) awaiting approval by the head of infection control", [
+						r.draft,
+					])
 			  )}</span>`
 			: "";
 		return (

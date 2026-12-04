@@ -23,6 +23,24 @@
 				<select id="tcf-dept-station" class="tcf-select" disabled></select>
 				<button type="button" class="tcf-btn tcf-btn-wide" data-action="tcf-enter" data-mode="dept" disabled>{%= __("Open department portal") %}</button>
 			</article>
+			<article class="tcf-role tcf-role-linen" hidden>
+				<h3>{%= __("Laundry and linen") %}</h3>
+				<p>{%= __("Collect dirty linen from departments, run laundry batches in house or outsourced, issue clean linen and reconcile collected, returned and disposed linen.") %}</p>
+				<label class="tcf-sr" for="tcf-linen-station">{%= __("Station") %}</label>
+				<select id="tcf-linen-station" class="tcf-select" disabled></select>
+				<button type="button" class="tcf-btn tcf-btn-wide" data-action="tcf-enter" data-mode="linen" disabled>{%= __("Scan card at the laundry") %}</button>
+			</article>
+			<article class="tcf-role tcf-role-waste" hidden>
+				<h3>{%= __("Medical waste") %}</h3>
+				<p>{%= __("Collect waste at the departments, give the department a receipt, store the bags in the temporary waste store and hand them over to a licensed treatment vendor.") %}</p>
+				<label class="tcf-sr" for="tcf-waste-station">{%= __("Station") %}</label>
+				<select id="tcf-waste-station" class="tcf-select" disabled></select>
+				<button type="button" class="tcf-btn tcf-btn-wide" data-action="tcf-enter" data-mode="waste" disabled>{%= __("Scan card for medical waste") %}</button>
+			</article>
+		</div>
+		<div class="tcf-ksnk-roles" hidden>
+			<h2 class="tcf-group-h">{%= __("Infection control") %}</h2>
+			<div class="tcf-roles tcf-ksnk-cards"></div>
 		</div>
 	</section>
 	<div class="tcf-app" hidden>
@@ -31,12 +49,50 @@
 			<nav class="tcf-nav" aria-label="{%= __("Station") %}"></nav>
 			<div class="tcf-foot">
 				<span class="tcf-net" role="status"></span>
+				<button type="button" class="tcf-btn tcf-btn-secondary tcf-linen-notify" data-action="tcf-linen-notify" aria-expanded="false" hidden>{%= __("Notifications", null, "TraceCore Launcher") %} <span class="tcf-nav-count">0</span></button>
 				<button type="button" class="tcf-btn tcf-btn-secondary" data-action="tcf-logout">{%= __("Log out") %}</button>
 			</div>
 		</aside>
 		<div class="tcf-main">
 			<div class="tcf-status" aria-live="polite"></div>
-			<div class="tcf-host"></div>
+			<div class="tcf-work">
+				<div class="tcf-col">
+					<div class="tcf-host"></div>
+					<div class="tcf-linen-body" hidden></div>
+					<div class="tcf-waste-body" hidden></div>
+				</div>
+				<aside class="tcf-linen-frame tcf-linen-wait" aria-live="polite" hidden>
+					<header class="tcf-linen-wait-head">
+						<h3></h3>
+						<button type="button" class="tcf-btn tcf-btn-secondary" data-action="tcf-linen-wait-refresh">{%= __("Refresh") %}</button>
+					</header>
+					<div class="tcf-linen-wait-body"></div>
+				</aside>
+			</div>
+			<section class="tcf-pane tcf-linen-rec" aria-live="polite" hidden>
+				<div class="tcf-zonebar tcf-zonebar-linen" role="presentation"></div>
+				<p class="tcf-crumb"></p>
+				<header class="tcf-title">
+					<h2>{%= __("Collected – returned – disposed") %}</h2>
+					<div class="tcf-lead-tools">
+						<label class="tcf-sr" for="tcf-linen-month">{%= __("Month") %}</label>
+						<input id="tcf-linen-month" class="tcf-input" type="month" />
+					</div>
+					<button type="button" class="tcf-btn tcf-btn-secondary" data-action="tcf-linen-rec-refresh">{%= __("Refresh") %}</button>
+				</header>
+				<div class="tcf-linen-hand-slot"></div>
+				<div class="tcf-linen-rec-body"></div>
+			</section>
+			<section class="tcf-pane tcf-waste-side" aria-live="polite" hidden>
+				<div class="tcf-zonebar tcf-zonebar-waste" role="presentation"></div>
+				<p class="tcf-crumb"></p>
+				<header class="tcf-title">
+					<h2></h2>
+					<button type="button" class="tcf-btn tcf-btn-secondary" data-action="tcf-waste-side-refresh">{%= __("Refresh") %}</button>
+				</header>
+				<div class="tcf-waste-hand-slot"></div>
+				<div class="tcf-waste-side-body"></div>
+			</section>
 			<section class="tcf-pane tcf-stock" aria-live="polite" hidden>
 				<div class="tcf-zonebar" role="presentation"></div>
 				<p class="tcf-crumb"></p>
@@ -91,6 +147,10 @@
 					<button type="button" class="tcf-btn tcf-btn-secondary" data-action="tcf-lead-refresh">{%= __("Refresh") %}</button>
 				</header>
 				<div class="tcf-lead-body"></div>
+			</section>
+			<section class="tcf-pane tcf-ksnk" hidden>
+				<header class="tck-top"></header>
+				<div class="tcf-ksnk-body" aria-live="polite"></div>
 			</section>
 			<section class="tcf-pane tcf-manage" hidden>
 				<div class="tcf-zonebar tcf-zonebar-web" role="presentation"></div>

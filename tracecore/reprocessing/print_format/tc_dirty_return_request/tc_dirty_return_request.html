@@ -1,0 +1,110 @@
+{#- Sterilization request slip (FEAT-106, A-167 P8, FR-M2-26.4): one QR holding the bare request number; the technician
+    scans it at receiving T1 to open a prefilled receipt. Data: tracecore.ui.return_request_print.tc_return_request_context
+    (hook jinja.methods). Every dynamic value goes through |e; colours and sizes come from tokens (tc.*). Tables only
+    (the WebKit of wkhtmltopdf has no flex/grid). -#}
+{%- set cs = tc_return_request_context(doc.name) -%}
+{%- set tc = cs.tc -%}
+<style>
+.print-format { margin-bottom: 20mm; }
+.tc-yc { font-family: {{ tc.font_sans }}; color: {{ tc.text }}; font-size: {{ tc.fs_sm }}; line-height: {{ tc.lh_snug }}; }
+.tc-yc table { width: 100%; border-collapse: collapse; }
+.tc-yc td, .tc-yc th { vertical-align: top; }
+.tc-yc .tc-code { font-family: {{ tc.font_mono }}; letter-spacing: {{ tc.ls_code }}; }
+.tc-yc h1 { font-size: {{ tc.fs_2xl }}; color: {{ tc.heading }}; font-weight: {{ tc.fw_bold }}; margin: 0 0 {{ tc.sp_1 }} 0; }
+.tc-yc .tc-flag { margin: {{ tc.sp_2 }} 0; padding: {{ tc.sp_2 }}; border: {{ tc.bw_thick }} solid {{ tc.border }}; font-weight: {{ tc.fw_bold }}; }
+.tc-yc .tc-facts td { padding: {{ tc.sp_1 }} {{ tc.sp_2 }} {{ tc.sp_1 }} 0; border-bottom: {{ tc.bw_hair }} solid {{ tc.line }}; }
+.tc-yc .tc-facts td.tc-label { color: {{ tc.muted }}; width: 40mm; white-space: nowrap; }
+.tc-yc h2 { font-size: {{ tc.fs_md }}; font-weight: {{ tc.fw_bold }}; margin: {{ tc.sp_3 }} 0 {{ tc.sp_1 }} 0; }
+.tc-yc table.tc-lines thead { display: table-header-group; }
+.tc-yc table.tc-lines tr { page-break-inside: avoid; }
+.tc-yc table.tc-lines th { background: {{ tc.zebra }}; font-weight: {{ tc.fw_bold }}; text-align: left; white-space: nowrap; }
+.tc-yc table.tc-lines th, .tc-yc table.tc-lines td { border: {{ tc.bw_hair }} solid {{ tc.border }}; padding: {{ tc.sp_1 }} {{ tc.sp_2 }}; }
+.tc-yc table.tc-lines .tc-num { text-align: right; width: 12mm; }
+.tc-yc .tc-head td.tc-qr { width: 34mm; text-align: center; }
+.tc-yc .tc-head td.tc-qr img { width: 30mm; height: 30mm; display: block; margin: 0 auto; }
+.tc-yc .tc-head td.tc-qr span { display: block; color: {{ tc.muted }}; font-size: {{ tc.fs_xs }}; }
+.tc-yc .tc-sign { margin-top: {{ tc.sp_4 }}; page-break-inside: avoid; }
+.tc-yc .tc-sign td { width: 50%; text-align: center; padding-bottom: {{ tc.sp_4 }}; font-weight: {{ tc.fw_bold }}; }
+.tc-yc .tc-sign span { display: block; font-weight: normal; color: {{ tc.muted }}; font-size: {{ tc.fs_xs }}; }
+</style>
+<div class="tc-yc">
+	<table class="tc-head">
+		<tr>
+			<td>
+				<h1>{{ _("Sterilization request") | e }}</h1>
+				<div class="tc-code">{{ cs.name | e }}</div>
+			</td>
+			<td class="tc-qr">
+				<img src="{{ cs.qr | e }}" alt="{{ cs.name | e }}">
+				<span class="tc-code">{{ cs.name | e }}</span>
+				<span>{{ _("Scan at receiving T1") | e }}</span>
+			</td>
+		</tr>
+	</table>
+	{%- if cs.urgent %}
+	<div class="tc-flag">{{ _("URGENT: needed back by {0}").format(cs.needed_by) | e }}</div>
+	{%- endif %}
+	{%- if cs.cancelled %}
+	<div class="tc-flag">{{ _("Cancelled: {0}").format(cs.cancel_reason or "") | e }}</div>
+	{%- endif %}
+	<table class="tc-facts">
+		<tr><td class="tc-label">{{ _("Department") | e }}</td><td>{{ cs.department_name | e }}</td></tr>
+		<tr><td class="tc-label">{{ _("Sent at") | e }}</td><td>{{ cs.requested_at | e }}</td></tr>
+		<tr><td class="tc-label">{{ _("Sent by") | e }}</td><td>{{ cs.requested_by | e }}</td></tr>
+		<tr><td class="tc-label">{{ _("Priority") | e }}</td><td>{{ cs.priority | e }}</td></tr>
+		<tr><td class="tc-label">{{ _("Needed by") | e }}</td><td>{{ (cs.needed_by or "-") | e }}</td></tr>
+	</table>
+
+	<h2>{{ _("Sets ({0})").format(cs.sets | length) | e }}</h2>
+	{%- if cs.sets %}
+	<table class="tc-lines">
+		<thead><tr>
+			<th class="tc-num">{{ _("No.") | e }}</th>
+			<th>{{ _("Set ID") | e }}</th>
+			<th>{{ _("Set name") | e }}</th>
+			<th>{{ _("Condition on return") | e }}</th>
+		</tr></thead>
+		<tbody>
+		{%- for row in cs.sets %}
+			<tr>
+				<td class="tc-num">{{ loop.index }}</td>
+				<td class="tc-code">{{ row.set_id | e }}</td>
+				<td>{{ (row.set_name or "") | e }}</td>
+				<td>{{ row.condition | e }}</td>
+			</tr>
+		{%- endfor %}
+		</tbody>
+	</table>
+	{%- else %}
+	<p>{{ _("No set with a code.") | e }}</p>
+	{%- endif %}
+
+	{%- if cs.untracked %}
+	<h2>{{ _("Untracked instruments and supplies") | e }}</h2>
+	<table class="tc-lines">
+		<thead><tr>
+			<th class="tc-num">{{ _("No.") | e }}</th>
+			<th>{{ _("Description") | e }}</th>
+			<th class="tc-num">{{ _("Qty") | e }}</th>
+			<th>{{ _("Note") | e }}</th>
+		</tr></thead>
+		<tbody>
+		{%- for row in cs.untracked %}
+			<tr>
+				<td class="tc-num">{{ loop.index }}</td>
+				<td>{{ row.description | e }}</td>
+				<td class="tc-num">{{ row.qty | e }}</td>
+				<td>{{ (row.note or "") | e }}</td>
+			</tr>
+		{%- endfor %}
+		</tbody>
+	</table>
+	{%- endif %}
+
+	<table class="tc-sign">
+		<tr>
+			<td>{{ _("Department hands over") | e }}<span>{{ _("Signature, full name") | e }}</span></td>
+			<td>{{ _("CSSD receives") | e }}<span>{{ _("Signature, full name") | e }}</span></td>
+		</tr>
+	</table>
+</div>

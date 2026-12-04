@@ -90,6 +90,11 @@ def diseases():
 	)
 
 
+def draft_count():
+	"""Số bệnh còn "Ngừng dùng" (A-176 a: danh mục nạp sẵn ở dạng nháp, R01 rà và bật)."""
+	return frappe.db.count(DISEASE_DOCTYPE, {"disabled": 1})
+
+
 def missing_groups():
 	return [group for group in GROUPS if deadline_hours(group) is None]
 

@@ -168,6 +168,30 @@ class TestItemRules(IsolatedTestCase):
 			new_item("F41-ROL-3", "Other", reorder_levels=[row(wh1, -1)]).insert(ignore_permissions=True)
 		self.assertIn("cannot be negative", str(negative.exception))
 
+	def test_maximum_stock_rules(self):  # FR-M6-10, A-167 P10
+		wh1 = factories.make_warehouse("F105 Kho 1")
+
+		def row(minimum, maximum):
+			return {
+				"warehouse": wh1,
+				"warehouse_reorder_level": minimum,
+				"warehouse_reorder_qty": 10,
+				"material_request_type": "Purchase",
+				"tc_max_qty": maximum,
+			}
+
+		with self.assertRaises(frappe.ValidationError) as negative:
+			new_item("F105-MAX-1", "Other", reorder_levels=[row(0, -1)]).insert(ignore_permissions=True)
+		self.assertIn("maximum stock cannot be negative", str(negative.exception))
+		with self.assertRaises(frappe.ValidationError) as inverted:
+			new_item("F105-MAX-2", "Other", reorder_levels=[row(8, 5)]).insert(ignore_permissions=True)
+		self.assertIn("greater than maximum", str(inverted.exception))
+		for index, (minimum, maximum) in enumerate([(5, 5), (0, 5), (3, 0), (4, 9)], start=3):
+			item = new_item(f"F105-MAX-{index}", "Other", reorder_levels=[row(minimum, maximum)]).insert(
+				ignore_permissions=True
+			)
+			self.assertEqual(item.reorder_levels[0].tc_max_qty, maximum)
+
 	def test_reorder_level_defaults_to_purchase_request(self):
 		wh = factories.make_warehouse("F41 Kho 3")
 		item = new_item(

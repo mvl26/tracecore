@@ -123,7 +123,7 @@ const TcKsnkScr49 = {
 			  `<th scope="col" class="is-num">${esc(__("Trained", null, "IC Training"))}</th>` +
 			  `<th scope="col" class="is-num">${esc(__("Rate", null, "IC Training"))}</th>` +
 			  `<th scope="col">${esc(__("Status"))}</th><th scope="col">${esc(
-					__("Action")
+					__("Action", null, "KSNK")
 			  )}</th></tr></thead>` +
 			  `<tbody>${rows}</tbody></table>`
 			: `<p class="tc-ksnk-note">${esc(__("No department has staff in service."))}</p>`;

@@ -58,13 +58,31 @@ const TcKsnkScr67 = {
 		return Number(text);
 	},
 
-	// Cùng luật với server (BRU-ENV-005): pass / fail / none (chưa nhập)
+	// Dòng gửi server (A-176): value_entered = 1 khi ô có số, kể cả 0; trống hoặc KPH = 0. Chữ gửi nguyên văn để
+	// server chặn WW_VALUE_INVALID (không bỏ qua thành Chưa nhập).
+	entry(raw, kph) {
+		const text = String(raw === null || raw === undefined ? "" : raw).trim();
+		const value = TcKsnkScr67.parse(text);
+		if (!kph && text && !Number.isFinite(value))
+			return { below_detection: 0, value: text, value_entered: 1 };
+		const entered = !kph && Number.isFinite(value);
+		return {
+			below_detection: kph ? 1 : 0,
+			value: entered ? value : 0,
+			value_entered: entered ? 1 : 0,
+		};
+	},
+
+	// Cùng luật với server (BRU-ENV-005): pass / fail / none (chưa nhập, ô trống); 0 là kết quả hợp lệ (A-176);
+	// gõ sai báo tại chỗ: chữ → invalid, âm → negative
 	judge(limit, raw, kph) {
 		const low = Number(limit.min_value) || 0;
 		const high = Number(limit.max_value) || 0;
 		if (kph) return low ? "fail" : "pass";
+		if (!String(raw === null || raw === undefined ? "" : raw).trim()) return "none";
 		const value = TcKsnkScr67.parse(raw);
-		if (Number.isNaN(value) || value === 0) return "none";
+		if (!Number.isFinite(value)) return "invalid";
+		if (value < 0) return "negative";
 		if (limit.detect_only) return value > 0 ? "fail" : "pass";
 		if (high && value > high) return "fail";
 		if (low && value < low) return "fail";
@@ -158,7 +176,7 @@ const TcKsnkScr67 = {
 					? __(
 							"Use Update permit below to declare the permit, its points and parameters."
 					  )
-					: __("Ask the head of infection control (R01) to declare the permit.")
+					: __("Ask the head of infection control to declare the permit.")
 			)}</p></section>`;
 		return permits
 			.map((p) => {
@@ -224,7 +242,9 @@ const TcKsnkScr67 = {
 				)} ${esc(
 				f.nc_name
 					? __("Non-conformance {0} is open.", [f.nc_name])
-					: __("Infection control, R11 and the responsible person were notified.")
+					: __(
+							"Infection control, the infection control supervisors and the responsible person were notified."
+					  )
 			)}</div>${
 				decide
 					? `<div class="tc-ksnk-actions"><button type="button" class="btn btn-danger btn-sm" data-action="open-nc" data-name="${esc(
@@ -369,8 +389,8 @@ const TcKsnkScr67 = {
 		if (!row) return `<td class="is-num">—</td>`;
 		const value = row.below_detection
 			? __("Not detected")
-			: row.value
-			? self.num(row.value)
+			: row.value_entered || Number(row.value)
+			? self.num(row.value || 0)
 			: "";
 		if (inlet) return `<td class="is-num">${esc(value || "—")}</td>`;
 		if (!value) return `<td class="is-num tc-ww-missing">${esc(__("Missing"))}</td>`;
@@ -387,8 +407,8 @@ const TcKsnkScr67 = {
 		const self = TcKsnkScr67;
 		return (
 			{
-				Pass: self.badge("pass", __("Pass"), esc),
-				Fail: self.badge("fail", __("Fail"), esc),
+				Pass: self.badge("pass", __("Pass", null, "KSNK"), esc),
+				Fail: self.badge("fail", __("Fail", null, "KSNK"), esc),
 				Incomplete: self.badge("warn", __("Missing parameters"), esc),
 				"Reference Only": self.badge("neutral", __("Reference only"), esc),
 			}[result] || ""
@@ -512,7 +532,7 @@ const TcKsnkScr67 = {
 		if (!data.can_record && !data.can_permit) hint = __("This role can only view.");
 		else if (!hasPermit) hint = __("No approved permit yet — declare the permit first.");
 		else if (!data.can_permit)
-			hint = __("Only the head of infection control (R01) updates the permit.");
+			hint = __("Only the head of infection control updates the permit.");
 		const button = (action, cls, label, enabled) =>
 			`<button type="button" class="btn ${cls}" data-action="${action}"${
 				enabled ? "" : " disabled"
@@ -592,17 +612,13 @@ const TcKsnkScr67 = {
 				)}</td><td class="is-num">${esc(p.limit_text || "—")}</td>
 				<td><input class="form-control tc-ww-value" data-index="${i}" data-param="${esc(
 					p.parameter
-				)}" inputmode="decimal" aria-label="${esc(__("Value of {0}", [p.parameter]))}"${
-					p.detect_only ? " disabled" : ""
-				}></td>
+				)}" inputmode="decimal" aria-label="${esc(
+					__("Value of {0}", [p.parameter])
+				)}"></td>
 				<td><label class="tc-ww-kph"><input type="checkbox" data-index="${i}" data-kph="${esc(
 					p.parameter
-				)}"${p.detect_only ? " checked" : ""}> ${esc(__("Not detected"))}</label></td>
-				<td data-result="${i}">${
-					p.detect_only
-						? TcKsnkScr67.badge("pass", __("Pass"), esc)
-						: `<span class="tc-ww-missing">${esc(__("Not entered"))}</span>`
-				}</td></tr>`
+				)}"> ${esc(__("Not detected"))}</label></td>
+				<td data-result="${i}"><span class="tc-ww-missing">${esc(__("Not entered"))}</span></td></tr>`
 			)
 			.join("");
 	},
@@ -662,7 +678,9 @@ const TcKsnkScr67 = {
 					)} *<input type="date" class="form-control" data-f="date" value="${esc(
 						today
 					)}" max="${esc(today)}"></label>
-					<label>${esc(__("Period"))}<input class="form-control" data-f="period" readonly></label>
+					<label>${esc(
+						__("Period", null, "KSNK")
+					)}<input class="form-control" data-f="period" readonly></label>
 					<label>${esc(
 						__("Monitoring unit (VIMCERTS)")
 					)} *<select class="form-control" data-f="lab"></select></label>
@@ -707,7 +725,16 @@ const TcKsnkScr67 = {
 					cell.innerHTML = self.badge("fail", `✕ ${__("Exceeded")}`, esc);
 				} else if (verdict === "pass") {
 					counts.pass += 1;
-					cell.innerHTML = self.badge("pass", __("Pass"), esc);
+					cell.innerHTML = self.badge("pass", __("Pass", null, "KSNK"), esc);
+				} else if (verdict === "negative" || verdict === "invalid") {
+					counts.missing += 1;
+					cell.innerHTML = self.badge(
+						"fail",
+						verdict === "negative"
+							? __("Value cannot be negative")
+							: __("Not a number"),
+						esc
+					);
 				} else {
 					counts.missing += 1;
 					cell.innerHTML = `<span class="tc-ww-missing">${esc(
@@ -776,14 +803,8 @@ const TcKsnkScr67 = {
 		const save = (submit) => {
 			const results = state.params.map((p, i) => {
 				const kph = body.querySelector(`input[data-kph][data-index="${i}"]`).checked;
-				const value = self.parse(
-					body.querySelector(`input.tc-ww-value[data-index="${i}"]`).value
-				);
-				return {
-					parameter: p.parameter,
-					below_detection: kph ? 1 : 0,
-					value: kph || Number.isNaN(value) ? 0 : value,
-				};
+				const raw = body.querySelector(`input.tc-ww-value[data-index="${i}"]`).value;
+				return { parameter: p.parameter, ...self.entry(raw, kph) };
 			});
 			self.post(
 				TC_WW_RECORD,
@@ -823,7 +844,7 @@ const TcKsnkScr67 = {
 		const self = TcKsnkScr67;
 		const esc = ctx.esc;
 		const text = __(
-			"Posted. The point is flagged as exceeded – awaiting re-monitoring; R01, R11 and the responsible person were notified and a re-monitoring task was created."
+			"Posted. The point is flagged as exceeded – awaiting re-monitoring; the head of infection control, the infection control supervisors and the responsible person were notified and a re-monitoring task was created."
 		);
 		const dialog = new frappe.ui.Dialog({
 			title: __("Monitoring round failed"),
@@ -835,7 +856,7 @@ const TcKsnkScr67 = {
 						result.can_decide
 							? __("A non-conformance (Environment) is suggested.")
 							: __(
-									"Opening a non-conformance is decided by R01 — the suggestion was sent to the head of infection control."
+									"Opening a non-conformance is decided by the head of infection control; the suggestion was sent to them."
 							  )
 					)}</p>`,
 				},
@@ -924,7 +945,7 @@ const TcKsnkScr67 = {
 				{
 					fieldname: "fmt",
 					fieldtype: "Select",
-					label: __("Format"),
+					label: __("Format", null, "KSNK"),
 					options: [
 						{ value: "xlsx", label: "Excel (.xlsx)" },
 						{ value: "pdf", label: "PDF" },
@@ -1098,7 +1119,7 @@ const TcKsnkScr67 = {
 						{
 							fieldname: "reason",
 							fieldtype: "Small Text",
-							label: __("Reason"),
+							label: __("Reason", null, "KSNK"),
 							reqd: 1,
 						},
 					],

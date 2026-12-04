@@ -10,7 +10,7 @@ frappe.query_reports["Food Safety and Communication by Quarter"] = {
 		},
 		{
 			fieldname: "quarter",
-			label: __("Quarter"),
+			label: __("Quarter", null, "KSNK"),
 			fieldtype: "Select",
 			options: ["Q1", "Q2", "Q3", "Q4"],
 			default: `Q${Math.floor(new Date().getMonth() / 3) + 1}`,

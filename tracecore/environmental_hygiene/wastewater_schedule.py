@@ -65,7 +65,7 @@ def _rounds(point, start, end):
 		results = frappe.get_all(
 			wastewater.RESULT_DOCTYPE,
 			filters={"parenttype": wastewater.DOCTYPE, "parent": ["in", [r.name for r in rounds]]},
-			fields=["parent", "parameter", "value", "below_detection"],
+			fields=["parent", "parameter", "value", "value_entered", "below_detection"],
 		)
 		by_round = {}
 		for row in results:

@@ -1,0 +1,127 @@
+{
+ "actions": [],
+ "autoname": "BN-.#####",
+ "creation": "2026-12-01 12:00:00.000000",
+ "description": "Patient of the usage scans at T8. The code is stored encrypted and always shown hidden.",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "patient_code",
+  "patient_code_masked",
+  "patient_code_hash",
+  "patient_name",
+  "patient_name_masked",
+  "column_break_info",
+  "birth_year",
+  "sex",
+  "department",
+  "department_name",
+  "admitted_on",
+  "disabled"
+ ],
+ "fields": [
+  {
+   "fieldname": "patient_code",
+   "fieldtype": "Password",
+   "label": "Patient Code",
+   "description": "Stored encrypted; lists and reports show it hidden. Only R01/R11 can view the full code, with a reason."
+  },
+  {
+   "fieldname": "patient_code_masked",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Patient Code (hidden)",
+   "read_only": 1
+  },
+  {
+   "fieldname": "patient_code_hash",
+   "fieldtype": "Data",
+   "hidden": 1,
+   "label": "Patient Code Hash",
+   "no_copy": 1,
+   "read_only": 1,
+   "unique": 1
+  },
+  {
+   "fieldname": "patient_name",
+   "fieldtype": "Password",
+   "label": "Patient Name",
+   "description": "Kept only when the hospital turns on Store patient names in TraceCore Settings (off by default). Stored encrypted and always shown hidden."
+  },
+  {
+   "fieldname": "patient_name_masked",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Patient Name (hidden)",
+   "read_only": 1
+  },
+  {
+   "fieldname": "column_break_info",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "birth_year",
+   "fieldtype": "Int",
+   "label": "Year of Birth",
+   "non_negative": 1
+  },
+  {
+   "fieldname": "sex",
+   "fieldtype": "Select",
+   "label": "Sex",
+   "options": "\nMale\nFemale\nOther"
+  },
+  {
+   "fieldname": "department",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Treating Department",
+   "options": "Department"
+  },
+  {
+   "fetch_from": "department.department_name",
+   "fieldname": "department_name",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Department Name",
+   "read_only": 1
+  },
+  {
+   "fieldname": "admitted_on",
+   "fieldtype": "Date",
+   "label": "Admitted On"
+  },
+  {
+   "default": "0",
+   "fieldname": "disabled",
+   "fieldtype": "Check",
+   "label": "Disabled"
+  }
+ ],
+ "links": [],
+ "modified": "2026-12-03 15:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Reprocessing",
+ "name": "Patient",
+ "naming_rule": "Expression (old style)",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 0,
+   "read": 1,
+   "report": 1,
+   "role": "TC R01",
+   "write": 1
+  }
+ ],
+ "search_fields": "patient_code_masked,department",
+ "sort_field": "creation",
+ "sort_order": "DESC",
+ "states": [],
+ "title_field": "patient_code_masked",
+ "show_title_field_in_link": 1,
+ "track_changes": 1
+}

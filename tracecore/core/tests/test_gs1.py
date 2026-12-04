@@ -186,6 +186,7 @@ class TestParseScan(FrappeTestCase):
 			"CT-261019-00001": "container",
 			"CY-261019-0001": "pack",
 			"CY-261019-T04-0001": "pack",
+			"YC-2026-00012": "return_request",  # phiếu yêu cầu tiệt trùng (FEAT-106, A-167 P8)
 		}
 		for raw, kind in cases.items():
 			result = gs1.parse_scan(raw, company_prefix="9520000")

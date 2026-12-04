@@ -138,7 +138,8 @@ class TestNameColumns(FrappeTestCase):
 	def test_patient_code_never_gets_a_name_column(self):
 		for name in _tracecore_doctypes():
 			for df in frappe.get_meta(name).fields:
-				if "patient" in df.fieldname:
+				# họ tên mã hóa (Password) và công tắc lưu họ tên (Check), tắt mặc định, không phải cột tên lấy từ Link
+				if "patient" in df.fieldname and df.fieldtype not in ("Password", "Check"):
 					self.assertFalse(df.fieldname.endswith("_name"), msg=f"{name}.{df.fieldname}")
 
 	def test_new_name_labels_have_vi_translation_with_doctype_context(self):

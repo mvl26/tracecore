@@ -1,5 +1,5 @@
 /* global tcLabelButton, tcPrintLabelPdf, tcPrintedNote, tcErrorTitle, tcGuideButton, tcIsSetOrPackCode, tcPackLabel, tcPackLabelHtml */
-/* global uuid4, clientTs, esc, TcProgramMatch, TcRunConsumables, TcStationPhoto */
+/* global uuid4, clientTs, esc, TcProgramMatch, TcRunConsumables, TcStationPhoto, tcCyclesRemainingHtml */
 // Màn T5 nạp mẻ tiệt khuẩn (SCR-09 STN, SCR-35 PDA, FEAT-022) trên Page station.
 // Frappe nối file này sau station.js (hook page_js) nên dùng chung uuid4/clientTs/esc.
 // Ô quét chính của shell luôn ở đầu và có focus: chế độ "Nạp mẻ" nhận QR máy, Cycle ID, mã HOAN-THANH-NAP và mã mẻ
@@ -143,6 +143,9 @@ function t5StepsHtml(current, hub = {}) {
 				number === current ? "is-current" : number < current ? "is-done" : "is-pending";
 			return `<button type="button" class="tc-t5-step ${state}" data-action="t5-step" data-step="${number}"${
 				number === current ? ' aria-current="step"' : ""
+			}${
+				// bước đã xong: không gắn QR mã lệnh (vẫn bấm tay được để xem lại)
+				number < current ? " data-no-qr" : ""
 			}${step.enabled ? "" : " disabled"}>${
 				number < current ? '<span aria-hidden="true">&#10003; </span>' : ""
 			}${number}. ${esc(step.label)}${step.count ? ` (${esc(step.count)})` : ""}</button>`;
@@ -484,6 +487,7 @@ class T5Load {
 				pack_type_name: res.pack_type_name || res.pack_type,
 				expiry: res.expiry,
 				gates: res.gates || [],
+				cycles_remaining: res.cycles_remaining || null, // FEAT-105 T5
 			});
 			this.notice = {
 				variant: "ok",
@@ -1395,11 +1399,15 @@ class T5Load {
 				(row) => `<li class="tc-t5-pack${row.incompatible ? " is-bad" : ""}">
 					<div class="tc-t5-pack-id"><span>${tcPackLabelHtml(row)}</span>
 						<span class="tc-mono">${esc(row.set_id)}</span></div>
-					<div>${esc(__(row.method, null, "Pack"))} · ${esc(row.pack_type_name || "-")} · ${esc(
-					__("Expires {0}", [t5Date(row.expiry)])
-				)}<br>${TcProgramMatch.badgeHtml(load, row.set_type)}</div>
+					<div class="tc-t5-pack-info">${esc(__(row.method, null, "Pack"))} · ${esc(
+					row.pack_type_name || "-"
+				)} · ${esc(__("Expires {0}", [t5Date(row.expiry)]))}<br>${TcProgramMatch.badgeHtml(
+					load,
+					row.set_type
+				)}</div>
+					${typeof tcCyclesRemainingHtml === "function" ? tcCyclesRemainingHtml(row.cycles_remaining) : ""}
 					${this.gatesHtml(row.gates)}
-					<button type="button" class="tc-btn tc-btn-secondary" data-action="t5-remove"
+					<button type="button" class="tc-btn tc-btn-secondary tc-t5-pack-remove" data-action="t5-remove"
 						data-pack="${esc(row.cycle_id)}"${t5Disabled(Boolean(this.busy))}>${esc(
 					__("Remove from the list")
 				)}</button>

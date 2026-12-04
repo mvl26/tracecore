@@ -11,7 +11,7 @@
 
 import frappe
 from frappe import _
-from frappe.utils import cint, cstr, getdate, today
+from frappe.utils import cint, cstr, flt, getdate, today
 
 from tracecore.core import audit, extension, notification
 from tracecore.environmental_hygiene import limits, plans, zones
@@ -109,6 +109,13 @@ def validate(doc):
 			_("Sampling date in the future"),
 			_("Sampling date {0} is after today.").format(frappe.format(doc.sampled_on, "Date")),
 			_("Enter the day the sample was taken."),
+		)
+	if flt(doc.result_value) < 0:
+		raise blocked(
+			"ENV_VALUE_NEGATIVE",
+			_("Result value cannot be negative"),
+			_("Result value {0} is below 0.").format(frappe.format(doc.result_value, "Float")),
+			_("Enter the value on the test report (0 or more), then save."),
 		)
 	zone = _zone(doc)
 	doc.department = zone.department

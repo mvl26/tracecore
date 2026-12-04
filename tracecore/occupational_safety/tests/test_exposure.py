@@ -124,7 +124,8 @@ class TestExposureReport(IsolatedTestCase):
 		fx.template(approve=False)
 		doc = exposure.record_handling(_report(self).name, first_aid_done=1, prophylaxis="Not Indicated")
 		self.assertFalse(doc.followups)
-		self.assertEqual(doc.status, "New")
+		# đã xử trí: không còn "Mới — chờ xử trí" (báo cáo env B2); lịch sinh khi R01 duyệt mẫu
+		self.assertEqual(doc.status, "Following Up")
 		self.assertTrue(
 			frappe.db.exists(
 				"Notification Delivery", {"event_code": "EXPOSURE_TEMPLATE_MISSING", "recipient": r01}

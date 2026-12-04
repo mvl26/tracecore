@@ -12,7 +12,7 @@ frappe.query_reports["Antimicrobial Resistance by Quarter"] = {
 		},
 		{
 			fieldname: "quarter",
-			label: __("Quarter"),
+			label: __("Quarter", null, "Microbiology Isolate"),
 			fieldtype: "Select",
 			options: ["1", "2", "3", "4"],
 			default: String(Math.floor(TC_AMR_NOW.getMonth() / 3) + 1),

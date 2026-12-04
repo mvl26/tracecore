@@ -34,6 +34,8 @@ def _columns():
 			"fieldtype": "Data",
 			"width": 200,
 		},
+		# thêm cuối (giữ thứ tự cột cũ): phiếu hay cơ hội vệ sinh tay (BRU-AUD-002)
+		{"fieldname": "unit_label", "label": _("Counted by"), "fieldtype": "Data", "width": 110},
 	]
 
 
@@ -46,5 +48,7 @@ def execute(filters=None):
 	data = []
 	for row in compliance.aggregate(filters):
 		row.rate_label = compliance.rate_label(row)
+		# phiếu vệ sinh tay đếm theo cơ hội (BRU-AUD-002): cột "Cỡ mẫu" là số cơ hội, không phải số phiếu
+		row.unit_label = _("Opportunities") if row.unit == compliance.OPPORTUNITY_UNIT else _("Audits")
 		data.append(row)
 	return _columns(), data

@@ -363,6 +363,42 @@ class TestCheckAndImport(ImportCase):
 		self.assertEqual([w["row"] for w in result["warnings"]], [3])  # đơn giá 0: cảnh báo, không chặn
 		self.assertEqual(self.counts(), before)
 
+	def set_maximum(self, code, maximum):
+		item = frappe.get_doc("Item", code)
+		item.set("reorder_levels", [])
+		item.append(
+			"reorder_levels",
+			{
+				"warehouse": self.warehouse,
+				"warehouse_reorder_level": 0,
+				"warehouse_reorder_qty": 0,
+				"material_request_type": "Purchase",
+				"tc_max_qty": maximum,
+			},
+		)
+		item.save(ignore_permissions=True)
+
+	def test_file_over_the_maximum_warns_but_is_ok_and_posts(self):  # FR-M6-10
+		self.set_maximum("F41-I-1", 5)
+		content = self.workbook([self.row("F41-I-1", "MX-1", qty=4), self.row("F41-I-1", "MX-2", qty=4)])
+		check = receipt_import.import_receipts(content, self.warehouse, dry_run=True)
+		self.assertTrue(check["ok"])
+		(warning,) = [w for w in check["warnings"] if w["code"] == "STOCK_ABOVE_MAX"]
+		self.assertEqual(
+			(warning["item"], warning["warehouse"], warning["qty_after"], warning["maximum"], warning["row"]),
+			("F41-I-1", self.warehouse, 8, 5, 2),
+		)
+		done = receipt_import.import_receipts(content, self.warehouse)
+		self.assertTrue(done["ok"])
+		self.assertEqual(len(done["stock_entries"]), 1)
+		self.assertTrue([w for w in done["warnings"] if w["code"] == "STOCK_ABOVE_MAX"])
+
+	def test_file_within_the_maximum_has_no_such_warning(self):
+		self.set_maximum("F41-I-1", 10)
+		content = self.workbook([self.row("F41-I-1", "MX-3", qty=10)])
+		result = receipt_import.import_receipts(content, self.warehouse, dry_run=True)
+		self.assertEqual([w for w in result["warnings"] if w["code"] == "STOCK_ABOVE_MAX"], [])
+
 	def test_company_not_configured_blocks(self):
 		content = self.workbook([self.row("F41-I-1", "C-1")])
 		with patch("erpnext.get_default_company", return_value=None), self.assertRaises(BlockedError) as ctx:

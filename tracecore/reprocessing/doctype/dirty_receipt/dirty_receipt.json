@@ -12,6 +12,7 @@
   "deliverer",
   "deliverer_name",
   "needs_card",
+  "return_request",
   "column_break_receipt",
   "receiver",
   "receiver_name",
@@ -74,6 +75,14 @@
    "fieldtype": "Check",
    "label": "Needs Card",
    "read_only": 1
+  },
+  {
+   "fieldname": "return_request",
+   "fieldtype": "Link",
+   "label": "Sterilization Request",
+   "options": "Dirty Return Request",
+   "read_only": 1,
+   "search_index": 1
   },
   {
    "fieldname": "column_break_receipt",
@@ -165,7 +174,7 @@
  "index_web_pages_for_search": 0,
  "is_submittable": 1,
  "links": [],
- "modified": "2026-11-01 21:30:00.000000",
+ "modified": "2026-12-01 10:00:00.000000",
  "modified_by": "Administrator",
  "module": "Reprocessing",
  "name": "Dirty Receipt",

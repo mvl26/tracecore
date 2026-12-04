@@ -2,10 +2,13 @@
  "actions": [],
  "autoname": "YC-.YYYY.-.#####",
  "creation": "2026-11-13 16:00:00.000000",
- "description": "A department's request for CSSD to pick up dirty instrument sets. It is a notice only: set and pack status change when the technician scans the set at receiving (T1). Created and submitted by the dirty return service only.",
+ "description": "A department's sterilization request (pickup of dirty instrument sets and untracked items). Sets change status only when scanned at receiving (T1). Created, received and cancelled by the dirty return service only.",
  "doctype": "DocType",
  "engine": "InnoDB",
  "field_order": [
+  "status",
+  "priority",
+  "needed_by",
   "department",
   "department_name",
   "set_count",
@@ -16,9 +19,51 @@
   "client_ts",
   "items_section",
   "items",
+  "untracked_section",
+  "untracked_items",
+  "receipt_section",
+  "dirty_receipt",
+  "received_at",
+  "extra_sets",
+  "column_break_receipt",
+  "completed_at",
+  "overdue_notified_at",
+  "cancel_section",
+  "cancel_reason",
+  "cancelled_by",
+  "cancelled_at",
   "amended_from"
  ],
  "fields": [
+  {
+   "default": "Waiting",
+   "fieldname": "status",
+   "fieldtype": "Select",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Status",
+   "options": "Waiting\nReceived\nCompleted\nCancelled",
+   "read_only": 1,
+   "allow_on_submit": 1,
+   "search_index": 1
+  },
+  {
+   "default": "Normal",
+   "fieldname": "priority",
+   "fieldtype": "Select",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Priority",
+   "options": "Normal\nUrgent",
+   "read_only": 1
+  },
+  {
+   "fieldname": "needed_by",
+   "fieldtype": "Datetime",
+   "in_list_view": 1,
+   "label": "Needed By",
+   "read_only": 1
+  },
   {
    "fieldname": "department",
    "fieldtype": "Link",
@@ -88,7 +133,92 @@
    "label": "Sets",
    "options": "Dirty Return Request Item",
    "read_only": 1,
-   "reqd": 1
+   "allow_on_submit": 1
+  },
+  {
+   "fieldname": "untracked_section",
+   "fieldtype": "Section Break",
+   "label": "Untracked Items"
+  },
+  {
+   "fieldname": "untracked_items",
+   "fieldtype": "Table",
+   "label": "Untracked Items",
+   "options": "Dirty Return Request Untracked Item",
+   "read_only": 1,
+   "allow_on_submit": 1
+  },
+  {
+   "fieldname": "receipt_section",
+   "fieldtype": "Section Break",
+   "label": "Receiving"
+  },
+  {
+   "fieldname": "dirty_receipt",
+   "fieldtype": "Link",
+   "label": "Dirty Receipt",
+   "options": "Dirty Receipt",
+   "read_only": 1,
+   "allow_on_submit": 1
+  },
+  {
+   "fieldname": "received_at",
+   "fieldtype": "Datetime",
+   "label": "Received At",
+   "read_only": 1,
+   "allow_on_submit": 1
+  },
+  {
+   "fieldname": "extra_sets",
+   "fieldtype": "Small Text",
+   "label": "Extra Sets",
+   "read_only": 1,
+   "allow_on_submit": 1
+  },
+  {
+   "fieldname": "column_break_receipt",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "completed_at",
+   "fieldtype": "Datetime",
+   "label": "Completed At",
+   "read_only": 1,
+   "allow_on_submit": 1
+  },
+  {
+   "fieldname": "overdue_notified_at",
+   "fieldtype": "Datetime",
+   "label": "Overdue Notified At",
+   "read_only": 1,
+   "allow_on_submit": 1
+  },
+  {
+   "fieldname": "cancel_section",
+   "fieldtype": "Section Break",
+   "label": "Cancellation"
+  },
+  {
+   "fieldname": "cancel_reason",
+   "fieldtype": "Small Text",
+   "label": "Cancel Reason",
+   "read_only": 1,
+   "allow_on_submit": 1
+  },
+  {
+   "fieldname": "cancelled_by",
+   "fieldtype": "Link",
+   "label": "Cancelled By",
+   "options": "User",
+   "read_only": 1,
+   "allow_on_submit": 1
+  },
+  {
+   "fieldname": "cancelled_at",
+   "fieldtype": "Datetime",
+   "label": "Cancelled At",
+   "read_only": 1,
+   "allow_on_submit": 1
   },
   {
    "fieldname": "amended_from",
@@ -103,7 +233,7 @@
  "index_web_pages_for_search": 0,
  "is_submittable": 1,
  "links": [],
- "modified": "2026-11-14 00:30:00.000000",
+ "modified": "2026-12-01 10:00:00.000000",
  "modified_by": "Administrator",
  "module": "Reprocessing",
  "name": "Dirty Return Request",

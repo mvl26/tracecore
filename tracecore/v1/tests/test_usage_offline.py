@@ -107,7 +107,7 @@ class TestUsageOffline(UsageApiCase):
 		self.assertIs(result["ok"], True, result)
 
 	def test_usage_replay_future_client_ts_is_accepted_and_logged(self):
-		"""A-160 (thay review I5): giờ sử dụng theo giờ máy khách kể cả ở tương lai; chỉ ghi Audit Log lệch giờ."""
+		"""A-168 (thay review I5): giờ sử dụng theo giờ máy khách kể cả ở tương lai; chỉ ghi Audit Log lệch giờ."""
 		moment = add_to_date(now_datetime(), hours=2).replace(microsecond=0)
 		name = frappe.db.get_value("Station Session", {"user": self.nurse, "is_open": 1})
 		frappe.db.set_value("Station Session", name, "absolute_expires_at", add_to_date(moment, hours=1))

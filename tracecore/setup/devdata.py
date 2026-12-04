@@ -105,6 +105,16 @@ def _require_administrator():
 		frappe.throw(_("Only Administrator can prepare demo accounts."), frappe.PermissionError)
 
 
+def use_totp_two_factor():
+	"""Site e2e: 2FA bằng mã TOTP (OTP App) thay OTP qua email của A-163.
+
+	Trình duyệt e2e hoàn tất 2FA thật bằng pyotp và site e2e (CI) không có Email Account gửi đi; vẫn bắt 2FA.
+	"""
+	frappe.db.set_single_value("System Settings", "two_factor_method", "OTP App")
+	frappe.clear_cache()
+	return "OTP App"
+
+
 def ensure_e2e_users(station, t4_station, password, r10_password):
 	"""CLI dev/test bootstrap; returned secrets must go only to the private E2E env file.
 
