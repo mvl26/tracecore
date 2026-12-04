@@ -1,0 +1,244 @@
+{
+ "microbiology": {
+  "profile_name": "Mẫu - Kết quả vi sinh WHONET",
+  "file_format": "CSV",
+  "encoding": "UTF-8",
+  "delimiter": ",",
+  "date_format": "dd/mm/yyyy",
+  "columns": [
+   [
+    "SPEC_NUM",
+    "lab_sample_id"
+   ],
+   [
+    "SPEC_DATE",
+    "collected_on"
+   ],
+   [
+    "ORGANISM",
+    "organism"
+   ],
+   [
+    "PATIENT_ID",
+    "patient_code"
+   ],
+   [
+    "WARD",
+    "department"
+   ],
+   [
+    "SPEC_TYPE",
+    "specimen_type"
+   ],
+   [
+    "AMP_ND10",
+    "ab:AMP"
+   ],
+   [
+    "AMK_ND30",
+    "ab:AMK"
+   ],
+   [
+    "GEN_ND10",
+    "ab:GEN"
+   ],
+   [
+    "CIP_ND5",
+    "ab:CIP"
+   ],
+   [
+    "LVX_ND5",
+    "ab:LVX"
+   ],
+   [
+    "SXT_ND1_2",
+    "ab:SXT"
+   ],
+   [
+    "TZP_ND100",
+    "ab:TZP"
+   ],
+   [
+    "CRO_ND30",
+    "ab:CRO"
+   ],
+   [
+    "CTX_ND30",
+    "ab:CTX"
+   ],
+   [
+    "CAZ_ND30",
+    "ab:CAZ"
+   ],
+   [
+    "FEP_ND30",
+    "ab:FEP"
+   ],
+   [
+    "IPM_ND10",
+    "ab:IPM"
+   ],
+   [
+    "MEM_ND10",
+    "ab:MEM"
+   ],
+   [
+    "ETP_ND10",
+    "ab:ETP"
+   ],
+   [
+    "COL_NM",
+    "ab:COL"
+   ],
+   [
+    "OXA_NM",
+    "ab:OXA"
+   ],
+   [
+    "FOX_ND30",
+    "ab:FOX"
+   ],
+   [
+    "VAN_NM",
+    "ab:VAN"
+   ],
+   [
+    "LNZ_ND30",
+    "ab:LNZ"
+   ]
+  ],
+  "description": "Hồ sơ mẫu khởi đầu (A-176), chờ file thật của bệnh viện: đối chiếu tên cột với file xuất thực tế, sửa hoặc thêm dòng ánh xạ rồi mới nhập. Tên cột theo file xuất chuẩn của WHONET (dạng rộng, mỗi kháng sinh một cột). Cột WARD là khoa; SEX (m/f) và DATE_BIRTH không ánh xạ. Kháng sinh khác: thêm dòng <tên cột> → ab:<mã WHONET>."
+ },
+ "ward_census": {
+  "profile_name": "Mẫu - Mẫu số ngày theo khoa",
+  "file_format": "Excel",
+  "date_format": "dd/mm/yyyy",
+  "columns": [
+   [
+    "Ngày",
+    "census_date"
+   ],
+   [
+    "Khoa",
+    "department"
+   ],
+   [
+    "Số người bệnh",
+    "patient_count"
+   ],
+   [
+    "Thở máy",
+    "vent_count"
+   ],
+   [
+    "Catheter tĩnh mạch trung tâm",
+    "cvc_count"
+   ],
+   [
+    "Ống thông tiểu",
+    "urinary_catheter_count"
+   ],
+   [
+    "Nhập viện",
+    "admissions"
+   ]
+  ],
+  "description": "Hồ sơ mẫu khởi đầu (A-176), chờ file thật của bệnh viện: đối chiếu tên cột với file xuất thực tế, sửa hoặc thêm dòng ánh xạ rồi mới nhập. Mỗi dòng một khoa một ngày, xuất từ HIS."
+ },
+ "surgical_list": {
+  "profile_name": "Mẫu - Danh sách phẫu thuật",
+  "file_format": "Excel",
+  "date_format": "dd/mm/yyyy",
+  "columns": [
+   [
+    "Mã người bệnh",
+    "patient_code"
+   ],
+   [
+    "Năm sinh",
+    "birth_year"
+   ],
+   [
+    "Giới tính",
+    "sex"
+   ],
+   [
+    "Khoa",
+    "department"
+   ],
+   [
+    "Mã nhóm phẫu thuật",
+    "procedure_group"
+   ],
+   [
+    "Ngày phẫu thuật",
+    "surgery_date"
+   ],
+   [
+    "ASA",
+    "asa_score"
+   ],
+   [
+    "Phân loại vết mổ",
+    "wound_class"
+   ],
+   [
+    "Thời gian mổ (phút)",
+    "duration_min"
+   ],
+   [
+    "Cấy ghép",
+    "has_implant"
+   ],
+   [
+    "Kháng sinh dự phòng",
+    "prophylaxis_given"
+   ],
+   [
+    "Tên kháng sinh",
+    "prophylaxis_agent"
+   ],
+   [
+    "Số phút trước rạch da",
+    "prophylaxis_minutes_before_incision"
+   ],
+   [
+    "Ngày ra viện",
+    "discharge_date"
+   ]
+  ],
+  "description": "Hồ sơ mẫu khởi đầu (A-176), chờ file thật của bệnh viện: đối chiếu tên cột với file xuất thực tế, sửa hoặc thêm dòng ánh xạ rồi mới nhập. Danh sách phẫu thuật xuất từ HIS hoặc phòng mổ; cột họ tên người bệnh bị bỏ qua."
+ },
+ "ic_chemical": {
+  "profile_name": "Mẫu - Hóa chất KSNK",
+  "file_format": "Excel",
+  "date_format": "dd/mm/yyyy",
+  "columns": [
+   [
+    "Ngày xuất",
+    "issue_date"
+   ],
+   [
+    "Khoa",
+    "department"
+   ],
+   [
+    "Mã vật tư",
+    "item"
+   ],
+   [
+    "Số lượng",
+    "qty"
+   ],
+   [
+    "Đơn vị tính",
+    "uom"
+   ],
+   [
+    "Số phiếu xuất",
+    "document_no"
+   ]
+  ],
+  "description": "Hồ sơ mẫu khởi đầu (A-176), chờ file thật của bệnh viện: đối chiếu tên cột với file xuất thực tế, sửa hoặc thêm dòng ánh xạ rồi mới nhập. Phiếu xuất hóa chất của khoa Dược, mỗi dòng một vật tư."
+ }
+}

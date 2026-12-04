@@ -93,6 +93,7 @@ def _staff():
 def _choices():
 	return {
 		"diseases": notifiable.diseases(),
+		"draft_diseases": notifiable.draft_count(),  # A-176 a: bệnh nháp chưa bật
 		"missing_groups": notifiable.missing_groups(),
 		"case_states": list(outbreaks.CASE_STATES),
 		"sources": list(outbreaks.SOURCES),

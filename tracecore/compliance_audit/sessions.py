@@ -111,6 +111,29 @@ def _guard_snapshot(doc):
 		)
 
 
+def _score_numbers(doc, number_bounds):
+	"""A-176 (c): câu số có ngưỡng → Đạt/Không đạt theo giá trị; ngưỡng đọc từ phiên bản mẫu của phiếu (đã duyệt nên
+	bất biến, BRU-AUD-001). Chỉ chạy khi phiếu còn Nháp: phiếu đã ghi sổ không chấm lại."""
+	bad = []
+	for row in doc.answers or ():
+		if row.answer_type != scoring.NUMBER_ITEM or row.item_code not in number_bounds:
+			continue
+		try:
+			value = scoring.parse_number(row.value)
+		except ValueError:
+			bad.append(row.item_code)
+			continue
+		row.answer = None if value is None else scoring.number_verdict(value, *number_bounds[row.item_code])
+	if bad:
+		raise blocked(
+			"AUDIT_NUMBER_INVALID",
+			_("Number not valid"),
+			_("Items {0} have a value that is not a number.").format(", ".join(bad)),
+			_("Type a number, for example 8,5, then post the audit."),
+			items=bad,
+		)
+
+
 def _self_observation():
 	return blocked(
 		"AUDIT_SELF_OBSERVATION",
@@ -146,6 +169,9 @@ def validate(doc):
 		_guard_snapshot(doc)
 	_check_people(doc)
 	template = frappe.db.get_value(templates.DOCTYPE, doc.audit_template, ["pass_threshold"], as_dict=True)
+	template = template or frappe._dict()
+	template.number_bounds = templates.number_bounds(doc.audit_template)  # A-176 (c)
+	_score_numbers(doc, template.number_bounds)
 	doc.scoring_method = frappe.db.get_value(templates.DOCTYPE, doc.audit_template, "scoring_method")
 	hand_hygiene.validate(doc)  # FEAT-061: cơ hội vệ sinh tay (BRU-AUD-002)
 	# FEAT-072 (A-149 Q1): phiếu cắt ngang mang mã BN và có thể gắn đợt thiết bị; phiếu khác không có mã BN
@@ -154,7 +180,7 @@ def validate(doc):
 	else:
 		prevalence.reject_patient(doc)
 		bundle.validate(doc)  # FEAT-062: phiếu gói dự phòng gắn đợt thiết bị (FR-M12-07)
-	doc.score_pct, doc.result, critical = scoring.score(doc, template or frappe._dict())
+	doc.score_pct, doc.result, critical = scoring.score(doc, template)
 	doc.critical_failed = 1 if critical else 0
 
 
@@ -179,7 +205,10 @@ def before_submit(doc):
 	no_note = [
 		row.item_code
 		for row in doc.answers
-		if row.answer == scoring.FAIL and not (row.note or "").strip() and not row.photo
+		if row.answer == scoring.FAIL
+		and row.answer_type != scoring.NUMBER_ITEM  # câu số: giá trị đã ghi là bằng chứng (A-176 c)
+		and not (row.note or "").strip()
+		and not row.photo
 	]
 	if no_note:
 		raise blocked(

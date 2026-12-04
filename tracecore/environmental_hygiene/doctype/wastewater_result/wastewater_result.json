@@ -7,6 +7,7 @@
   "parameter",
   "unit",
   "value",
+  "value_entered",
   "below_detection",
   "limit_applied",
   "result"
@@ -33,8 +34,14 @@
    "label": "Value",
    "in_list_view": 1,
    "columns": 1,
-   "description": "A result of 0 or not detected: tick Not Detected (an empty value is not entered).",
+   "description": "A result of 0 is a valid result. Leave empty if not yet entered; tick Not Detected for a not-detected result.",
    "non_negative": 1
+  },
+  {
+   "fieldname": "value_entered",
+   "fieldtype": "Check",
+   "label": "Value Entered",
+   "hidden": 1
   },
   {
    "fieldname": "below_detection",
@@ -63,7 +70,7 @@
  ],
  "index_web_pages_for_search": 0,
  "links": [],
- "modified": "2026-12-04 10:36:39.011301",
+ "modified": "2026-12-04 15:00:00.000000",
  "modified_by": "Administrator",
  "module": "Environmental Hygiene",
  "name": "Wastewater Result",

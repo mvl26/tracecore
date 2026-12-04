@@ -6,6 +6,8 @@ A-142).
 - ``manual_preview`` (POST, không ghi) / ``manual_entry`` (POST, ``@idempotent``): nhập tay có ghi nguồn, bước xác
   nhận; Audit Log ``Manual Entry`` (UC-46 bước 3).
 - ``choose_source`` (POST, ``@idempotent``): R09/R01 chọn nguồn giữ khi trùng (FR-M12-12.1).
+- ``cancel_entry`` / ``amend_entry`` (POST, ``@idempotent``, A-176 d): hủy dòng đã ghi sổ (bắt buộc lý do) / sửa = hủy
+  + bản sửa có ``amended_from``; cùng quyền ghi với chọn nguồn; Audit Log Cancel/Create/Submit có lý do.
 
 Import file dùng ``tracecore.v1.imports.check/run`` với loại ``ic_chemical``. Lỗi nghiệp vụ trả body
 ``{ok: false, error: {title, reason, action}}`` để màn hiện ``alert-error`` inline.
@@ -41,6 +43,50 @@ def _can_write() -> bool:
 	)
 
 
+def _can_cancel() -> bool:
+	return _can_write() and bool(frappe.has_permission(chemicals.DOCTYPE, "cancel"))
+
+
+ENTRY_LIMIT = 300
+
+
+def _entries(year, quarter):
+	"""Dòng đã ghi sổ của quý (mới trước): nguồn kèm chứng từ (``source_ref``) và ghi chú nguồn (``source_note``)."""
+	rows = frappe.get_all(
+		chemicals.DOCTYPE,
+		filters={"docstatus": 1, "period": ["in", chemicals.quarter_periods(year, quarter)]},
+		fields=[
+			"name",
+			"period",
+			"department",
+			"department_name",
+			"item",
+			"item_name",
+			"qty",
+			"uom",
+			"qty_litre",
+			"source",
+			"source_ref",
+			"source_note",
+			"duplicate_status",
+			"amended_from",
+		],
+		order_by="period desc, creation desc",
+		limit_page_length=ENTRY_LIMIT,
+	)
+	names = dict(
+		frappe.get_all(
+			"Department",
+			filters={"name": ["in", list({row.department for row in rows}) or [""]]},
+			fields=["name", "department_name"],
+			as_list=True,
+		)
+	)
+	for row in rows:
+		row.department_name = row.department_name or names.get(row.department) or row.department
+	return rows
+
+
 def _block(title, reasons, action):
 	return {"ok": False, "error": {"title": title, "reason": " ".join(reasons), "action": action}}
 
@@ -72,6 +118,9 @@ def overview(year=None, quarter=None):
 		"vendors": vendors.overview(),
 		"unaudited": vendors.unaudited(year, quarter),
 		"report": f"/app/query-report/{REPORT}",
+		# A-176 (d): dòng đã ghi sổ của quý; nút Hủy / Sửa khi có quyền hủy
+		"can_cancel": _can_cancel(),
+		"entries": _entries(year, quarter),
 	}
 	if can_import:
 		# R09 không đọc DocType Import Mapping Profile (R10/R11 soạn hồ sơ); tên hồ sơ không nhạy cảm
@@ -213,6 +262,76 @@ def choose_source(period=None, department=None, item=None, source=None, reason=N
 			_("Source not chosen"), [frappe.utils.strip_html(str(error))], _("Check the entry and try again.")
 		)
 	return {"ok": True, "cancelled": cancelled}
+
+
+def _require_cancel():
+	require_any_role(*WRITE_ROLES)
+	if not frappe.has_permission(chemicals.DOCTYPE, "cancel"):
+		raise frappe.PermissionError(_("You are not allowed to cancel chemical consumption."))
+
+
+def _refused(title, error):
+	frappe.clear_last_message()
+	return _block(title, [frappe.utils.strip_html(str(error))], _("Check the entry and try again."))
+
+
+@frappe.whitelist(methods=["POST"])
+@idempotent
+def cancel_entry(name=None, reason=None, client_ts=None):
+	"""Hủy một dòng hóa chất đã ghi sổ (A-176 d): ``{ok: true, name}``; thiếu lý do → ``{ok: false, error}``."""
+	_require_screen()
+	parse_client_ts(client_ts)
+	_require_cancel()
+	if not (reason or "").strip():
+		return _block(
+			_("Row not cancelled"),
+			[_("No reason was given for cancelling this row.")],
+			_("Type why the row is cancelled, then cancel again."),
+		)
+	try:
+		doc = chemicals.cancel_entry(name, reason)
+	except frappe.DoesNotExistError:
+		raise
+	except frappe.ValidationError as error:
+		return _refused(_("Row not cancelled"), error)
+	return {"ok": True, "name": doc.name}
+
+
+@frappe.whitelist(methods=["POST"])
+@idempotent
+def amend_entry(name=None, values=None, reason=None, confirm=0, client_ts=None):
+	"""Sửa một dòng đã ghi sổ (A-176 d): hủy dòng cũ + ghi sổ bản sửa có ``amended_from``; ``{ok: true, name}``."""
+	_require_screen()
+	parse_client_ts(client_ts)
+	_require_cancel()
+	values = _manual_values(values)
+	if not (reason or "").strip():
+		return _block(
+			_("Row not edited"),
+			[_("No reason was given for editing this row.")],
+			_("Type why the row is edited, then save again."),
+		)
+	if not cint(confirm):
+		return _block(
+			_("Confirmation needed"),
+			[_("A manually entered quantity is saved only after the person entering it confirms it.")],
+			_("Check the summary and choose Confirm and save."),
+		)
+	reasons = chemicals.problems(values)
+	if reasons:
+		return _block(_("Row not edited"), reasons, _("Correct the entry and check it again."))
+	try:
+		doc = chemicals.amend_entry(name, values, reason)
+	except frappe.DoesNotExistError:
+		raise
+	except frappe.ValidationError as error:
+		return _refused(_("Row not edited"), error)
+	return {
+		"ok": True,
+		"name": doc.name,
+		"amended_from": doc.amended_from,
+		"duplicate_status": frappe.db.get_value(chemicals.DOCTYPE, doc.name, "duplicate_status"),
+	}
 
 
 @frappe.whitelist(methods=["GET"])

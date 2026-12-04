@@ -58,7 +58,23 @@ const TcKsnkScr67 = {
 		return Number(text);
 	},
 
-	// Cùng luật với server (BRU-ENV-005): pass / fail / none (chưa nhập); gõ sai báo tại chỗ: chữ → invalid, âm → negative
+	// Dòng gửi server (A-176): value_entered = 1 khi ô có số, kể cả 0; trống hoặc KPH = 0. Chữ gửi nguyên văn để
+	// server chặn WW_VALUE_INVALID (không bỏ qua thành Chưa nhập).
+	entry(raw, kph) {
+		const text = String(raw === null || raw === undefined ? "" : raw).trim();
+		const value = TcKsnkScr67.parse(text);
+		if (!kph && text && !Number.isFinite(value))
+			return { below_detection: 0, value: text, value_entered: 1 };
+		const entered = !kph && Number.isFinite(value);
+		return {
+			below_detection: kph ? 1 : 0,
+			value: entered ? value : 0,
+			value_entered: entered ? 1 : 0,
+		};
+	},
+
+	// Cùng luật với server (BRU-ENV-005): pass / fail / none (chưa nhập, ô trống); 0 là kết quả hợp lệ (A-176);
+	// gõ sai báo tại chỗ: chữ → invalid, âm → negative
 	judge(limit, raw, kph) {
 		const low = Number(limit.min_value) || 0;
 		const high = Number(limit.max_value) || 0;
@@ -67,7 +83,6 @@ const TcKsnkScr67 = {
 		const value = TcKsnkScr67.parse(raw);
 		if (!Number.isFinite(value)) return "invalid";
 		if (value < 0) return "negative";
-		if (value === 0) return "none";
 		if (limit.detect_only) return value > 0 ? "fail" : "pass";
 		if (high && value > high) return "fail";
 		if (low && value < low) return "fail";
@@ -374,8 +389,8 @@ const TcKsnkScr67 = {
 		if (!row) return `<td class="is-num">—</td>`;
 		const value = row.below_detection
 			? __("Not detected")
-			: row.value
-			? self.num(row.value)
+			: row.value_entered || Number(row.value)
+			? self.num(row.value || 0)
 			: "";
 		if (inlet) return `<td class="is-num">${esc(value || "—")}</td>`;
 		if (!value) return `<td class="is-num tc-ww-missing">${esc(__("Missing"))}</td>`;
@@ -788,14 +803,8 @@ const TcKsnkScr67 = {
 		const save = (submit) => {
 			const results = state.params.map((p, i) => {
 				const kph = body.querySelector(`input[data-kph][data-index="${i}"]`).checked;
-				const value = self.parse(
-					body.querySelector(`input.tc-ww-value[data-index="${i}"]`).value
-				);
-				return {
-					parameter: p.parameter,
-					below_detection: kph ? 1 : 0,
-					value: kph || Number.isNaN(value) ? 0 : value,
-				};
+				const raw = body.querySelector(`input.tc-ww-value[data-index="${i}"]`).value;
+				return { parameter: p.parameter, ...self.entry(raw, kph) };
 			});
 			self.post(
 				TC_WW_RECORD,

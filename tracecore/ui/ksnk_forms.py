@@ -42,7 +42,8 @@ FORMS = {
 	"Microbiology Isolate": {"write": False},
 	"MDRO Rule": {"write": True},
 	"Cluster Alert Rule": {"write": True},
-	"Communicable Disease": {"write": True},
+	# draft_flag: ô Check "Ngừng dùng" của bản nháp nạp sẵn (A-176 a): danh sách và form ghi rõ "Nháp, chưa bật"
+	"Communicable Disease": {"write": True, "draft_flag": "disabled"},
 	"Isolation Order": {"write": False},
 	"Isolation Room": {"write": True},
 	"Outbreak Investigation": {"write": False},
@@ -85,7 +86,11 @@ def doctype_of(value):
 def options(doctype):
 	"""Tùy chọn hiển thị của form trong khu (submit_when, choices, link_filters, open_days)."""
 	spec = FORMS.get(doctype) or {}
-	return {key: spec[key] for key in ("submit_when", "choices", "link_filters", "open_days") if key in spec}
+	return {
+		key: spec[key]
+		for key in ("submit_when", "choices", "link_filters", "open_days", "draft_flag")
+		if key in spec
+	}
 
 
 def writable(doctype):

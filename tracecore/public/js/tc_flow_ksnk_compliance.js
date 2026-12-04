@@ -25,6 +25,8 @@ const TCK_CHEM = {
 	preview: "tracecore.v1.ic_chemical.manual_preview",
 	entry: "tracecore.v1.ic_chemical.manual_entry",
 	choose: "tracecore.v1.ic_chemical.choose_source",
+	cancel: "tracecore.v1.ic_chemical.cancel_entry", // A-176 (d)
+	amend: "tracecore.v1.ic_chemical.amend_entry",
 	check: "tracecore.v1.imports.check",
 	run: "tracecore.v1.imports.run",
 	batch: "tracecore.v1.imports.batch",
@@ -72,6 +74,53 @@ const TcKsnkCompliance = {
 	statusLabel(status) {
 		const [tone, label] = TCK_TEMPLATE_STATUS[status] || ["neutral", status];
 		return [tone, __(label, null, "Audit Template")];
+	},
+
+	// ---- A-176 (c): ngưỡng câu dạng số ----
+	// số gõ theo quy ước Việt Nam: "8,5" = 8.5, "1.234,5" = 1234.5; trống → null; không đọc được → NaN
+	decimal(text) {
+		if (text === null || text === undefined) return null;
+		if (typeof text === "number") return text;
+		let value = String(text).replace(/\s/g, "");
+		if (!value) return null;
+		if (value.includes(",")) value = value.replace(/\./g, "").replace(",", ".");
+		return /^[-+]?(\d+\.?\d*|\.\d+)$/.test(value) ? Number(value) : NaN;
+	},
+
+	// ngưỡng đã lưu (ô Data, số chuẩn "8.5"): rỗng = không đặt ngưỡng phía đó; "0" là ngưỡng bằng 0 thật
+	bound(value) {
+		const number = TcKsnkCompliance.decimal(value);
+		return number === null || isNaN(number) ? null : number;
+	},
+
+	numText(value) {
+		return String(value).replace(".", ",");
+	},
+
+	// dòng "khoảng hợp lệ" dưới câu số; không đặt ngưỡng → ""
+	rangeText(item) {
+		const low = TcKsnkCompliance.bound(item && item.min_value);
+		const high = TcKsnkCompliance.bound(item && item.max_value);
+		const text = TcKsnkCompliance.numText;
+		if (low !== null && high !== null)
+			return __("Valid range: {0} to {1}", [text(low), text(high)]);
+		if (low !== null) return __("Valid range: at least {0}", [text(low)]);
+		if (high !== null) return __("Valid range: at most {0}", [text(high)]);
+		return "";
+	},
+
+	// ghép giá trị câu số (st.form["value:<mã>"]) vào danh sách câu trả lời gửi server
+	withValues(template, answersJson, form) {
+		const rows = JSON.parse(answersJson || "[]");
+		((template && template.items) || []).forEach((item) => {
+			if (item.answer_type !== "Number") return;
+			const value = String((form || {})[`value:${item.item_code}`] || "").trim();
+			if (!value) return;
+			const row = rows.find((one) => one.item_code === item.item_code);
+			if (row) row.value = value;
+			else rows.push({ item_code: item.item_code, answer: "", note: "", value });
+		});
+		return JSON.stringify(rows);
 	},
 
 	// thanh bước của Ghi phiếu: ✓ cho bước đã qua, chữ đậm cho bước đang làm
@@ -419,6 +468,7 @@ window.TcKsnkPanels["ghi-phieu"] = {
 					: ""
 			}
 			${item.guidance ? `<p class="tlw-hint">${area.esc(item.guidance)}</p>` : ""}
+			${item.answer_type === "Number" ? this.numberHtml(area, st, item) : ""}
 			${
 				scored
 					? `<div class="tck-ans">${button(
@@ -449,6 +499,21 @@ window.TcKsnkPanels["ghi-phieu"] = {
 					: ""
 			}
 			<div class="tck-dots">${dots}</div></div>`;
+	},
+
+	// A-176 (c): câu dạng số có ô giá trị (nhận dấu phẩy thập phân) và dòng khoảng hợp lệ nếu mẫu đặt ngưỡng
+	numberHtml(area, st, item) {
+		const range = TcKsnkCompliance.rangeText(item);
+		return `${area.field(
+			__("Value", null, "Audit Answer"),
+			area.input(
+				`value:${item.item_code}`,
+				(st.form || {})[`value:${item.item_code}`],
+				`type="text" inputmode="decimal" autocomplete="off" placeholder="${area.esc(
+					__("For example: 8,5")
+				)}"`
+			)
+		)}${range ? `<p class="tlw-hint">${area.esc(range)}</p>` : ""}`;
 	},
 
 	formHtml(area, st, context, template) {
@@ -676,6 +741,7 @@ window.TcKsnkPanels["ghi-phieu"] = {
 			answers,
 			notes
 		);
+		args.answers = TcKsnkCompliance.withValues(template, args.answers, form); // A-176 (c)
 		const sig = JSON.stringify(args);
 		if (!st.pending || st.pending.sig !== sig)
 			st.pending = { sig, key: TcFlow.uuid(), ts: TcFlow.clientTs() };
@@ -1760,7 +1826,9 @@ window.TcKsnkPanels["mau-phieu"] = {
 									__("Choices, one per line")
 							  )}"${off}>${area.esc(item.options || "")}</textarea>`
 							: ""
-					}</div>${
+					}${
+					item.answer_type === "Number" ? this.boundsHtml(area, item, index, off) : ""
+				}</div>${
 					can
 						? `<button type="button" class="tck-link" data-k="it-remove" data-index="${index}">${area.esc(
 								__("Remove", null, "KSNK")
@@ -1844,6 +1912,79 @@ window.TcKsnkPanels["mau-phieu"] = {
 					"Only the head of infection control approves templates; one failed critical item fails the whole audit."
 				)
 			)}</p><span class="tck-sp"></span>${actions.join("")}</div>`;
+	},
+
+	// A-176 (c): ngưỡng câu dạng số (không bắt buộc); ngoài khoảng thì câu chấm Không đạt
+	boundsHtml(area, item, index, off) {
+		const box = (field, label) => {
+			const raw =
+				item[field] === null || item[field] === undefined ? "" : String(item[field]);
+			const number = TcKsnkCompliance.bound(raw);
+			// số chuẩn của server ("8.5") hiện theo quy ước Việt Nam ("8,5"); chữ đang gõ dở giữ nguyên
+			const shown =
+				number !== null && !raw.includes(",") ? TcKsnkCompliance.numText(number) : raw;
+			return `<input class="tcf-input" type="text" inputmode="decimal" autocomplete="off" data-f="it:${index}:${field}" value="${area.esc(
+				shown
+			)}" placeholder="${area.esc(label)}" aria-label="${area.esc(
+				`${label} · ${__("Question {0}", [index + 1])}`
+			)}"${off}>`;
+		};
+		return `<div class="tlw-row">${box("min_value", __("Minimum value"))}${box(
+			"max_value",
+			__("Maximum value")
+		)}</div><p class="tlw-hint">${area.esc(
+			__(
+				"Optional. An answer outside the range fails the question; leave empty for no limit."
+			)
+		)}</p>`;
+	},
+
+	// kiểm ngưỡng trước khi lưu: đọc dấu phẩy thập phân; trả {items} đã đổi sang số hoặc {problem} để hiện inline
+	itemsForSave(items) {
+		const out = [];
+		for (let index = 0; index < (items || []).length; index += 1) {
+			const item = { ...items[index] };
+			if (item.answer_type === "Number") {
+				const label = `${__("Question {0}", [index + 1])}${
+					item.question ? ` (${item.question})` : ""
+				}`;
+				for (const field of ["min_value", "max_value"]) {
+					const value = TcKsnkCompliance.decimal(item[field]);
+					if (value !== null && isNaN(value))
+						return {
+							problem: {
+								title: __("Number limits not valid"),
+								reason: __("{0}: the limit {1} is not a number.", [
+									label,
+									item[field],
+								]),
+								action: __("Type a number, for example 8,5, or leave it empty."),
+							},
+						};
+					// ô Data của server: rỗng = không đặt ngưỡng, "0" là ngưỡng bằng 0; gửi số chuẩn "8.5"
+					item[field] = value === null ? "" : String(value);
+				}
+				const low = TcKsnkCompliance.bound(item.min_value);
+				const high = TcKsnkCompliance.bound(item.max_value);
+				if (low !== null && high !== null && low > high)
+					return {
+						problem: {
+							title: __("Number limits not valid"),
+							reason: __("{0}: the minimum {1} is greater than the maximum {2}.", [
+								label,
+								TcKsnkCompliance.numText(low),
+								TcKsnkCompliance.numText(high),
+							]),
+							action: __("Correct the limits, then save again."),
+						},
+					};
+			} else {
+				delete item.min_value;
+				delete item.max_value;
+			}
+			out.push(item);
+		}
+		return { items: out };
 	},
 
 	// hỏi lại trước thao tác khó quay lui: rời form khi còn thay đổi chưa lưu, duyệt (khóa) phiên bản
@@ -1981,7 +2122,7 @@ window.TcKsnkPanels["mau-phieu"] = {
 			st.edit.items[Number(index)][field] =
 				field === "is_critical" ? (value ? 1 : 0) : value;
 			st.dirty = true;
-			if (field === "answer_type") area.refresh(); // hiện / ẩn ô các lựa chọn
+			if (field === "answer_type") area.refresh(); // hiện / ẩn ô các lựa chọn, ô ngưỡng câu số
 		} else if (name.startsWith("sf:")) st.sched[name.slice(3)] = value;
 	},
 
@@ -2048,7 +2189,12 @@ window.TcKsnkPanels["mau-phieu"] = {
 				if (values[key] === "" || values[key] === undefined || values[key] === null)
 					delete values[key];
 			});
-			values.items = (st.edit.items || []).map((item) => ({ ...item }));
+			const checked = this.itemsForSave(st.edit.items); // A-176 (c): ngưỡng câu số
+			if (checked.problem) {
+				st.notice = checked.problem;
+				return area.refresh();
+			}
+			values.items = checked.items;
 			return this.write(
 				area,
 				st,
@@ -2244,9 +2390,9 @@ window.TcKsnkPanels["hoa-chat"] = {
 				: `<div class="tck-headrow"><div class="tlw-row">${period}</div>${tools}</div>${this.awaitingHtml(
 						area,
 						st
-				  )}${this.summaryHtml(
+				  )}${this.summaryHtml(area, data.summary || {})}${this.entriesHtml(
 						area,
-						data.summary || {}
+						st
 				  )}<div class="tlw-actions"><a class="tcf-btn tcf-btn-secondary" href="${area.esc(
 						`/api/method/${TCK_CHEM.exportReport}?${new URLSearchParams({
 							year: st.year,
@@ -2295,6 +2441,74 @@ window.TcKsnkPanels["hoa-chat"] = {
 		)}<td class="tck-num">${area.esc(
 			per(total.hand_rub_per_1000)
 		)}</td><td></td></tr></tbody></table>`;
+	},
+
+	// A-176 (d): nguồn của một dòng = loại nguồn + chứng từ nguồn + ghi chú nguồn (không chỉ "Nhập tay")
+	sourceText(row) {
+		return [TcKsnkCompliance.sourceLabel(row.source), row.source_ref, row.source_note]
+			.filter(Boolean)
+			.join(" · ");
+	},
+
+	// A-176 (d): dòng đã ghi sổ của quý; người có quyền hủy thấy nút Sửa / Hủy (Hủy hỏi lý do ngay dưới dòng)
+	entriesHtml(area, st) {
+		const rows = st.data.entries || [];
+		if (!rows.length) return "";
+		const can = st.data.can_cancel;
+		const body = rows
+			.map((row) => {
+				const actions = can
+					? `<td><div class="tlw-actions"><button type="button" class="tcf-btn tcf-btn-secondary" data-k="c-amend" data-name="${area.esc(
+							row.name
+					  )}">${area.esc(
+							__("Edit", null, "KSNK")
+					  )}</button><button type="button" class="tcf-btn tcf-btn-secondary" data-k="c-ask" data-name="${area.esc(
+							row.name
+					  )}">${area.esc(__("Cancel", null, "KSNK"))}</button></div></td>`
+					: "";
+				const ask =
+					can && st.cancelAsk === row.name
+						? `<tr><td colspan="${
+								can ? 7 : 6
+						  }"><div class="tlw-msg" data-tone="warn" role="alert"><p class="tlw-msg-title">${area.esc(
+								__("Cancel row {0}?", [row.name])
+						  )}</p><p>${area.esc(
+								__(
+									"A cancelled row no longer counts in the totals. It stays in the history with its reason."
+								)
+						  )}</p>${area.field(
+								__("Reason for cancelling"),
+								area.input(
+									"c_reason",
+									(st.form || {}).c_reason,
+									'type="text" autocomplete="off"'
+								)
+						  )}<div class="tlw-actions"><button type="button" class="tcf-btn tcf-btn-secondary" data-k="c-no">${area.esc(
+								__("Back")
+						  )}</button><button type="button" class="tcf-btn" data-k="c-yes" data-name="${area.esc(
+								row.name
+						  )}">${area.esc(__("Cancel this row"))}</button></div></div></td></tr>`
+						: "";
+				return `<tr><td class="tcf-mono">${area.esc(row.name)}</td><td>${area.esc(
+					TcFlowKsnk.monthLabel(row.period)
+				)}</td><td>${area.esc(row.department_name || row.department)}</td><td>${area.esc(
+					row.item_name || row.item
+				)}</td><td class="tck-num">${area.esc(
+					`${TcFlowKsnk.number(row.qty)} ${__(row.uom || "", null, "UOM")}`
+				)}</td><td>${area.esc(this.sourceText(row))}</td>${actions}</tr>${ask}`;
+			})
+			.join("");
+		return `<h3 class="tck-h">${area.esc(
+			__("Posted rows ({0})", [rows.length])
+		)}</h3><table class="tlw-table"><thead><tr><th>${area.esc(
+			__("Code", null, "KSNK")
+		)}</th><th>${area.esc(__("Month"))}</th><th>${area.esc(
+			__("Department")
+		)}</th><th>${area.esc(__("Chemical", null, "KSNK"))}</th><th class="tck-num">${area.esc(
+			__("Quantity")
+		)}</th><th>${area.esc(__("Source"))}</th>${
+			can ? `<th>${area.esc(__("Actions", null, "KSNK"))}</th>` : ""
+		}</tr></thead><tbody>${body}</tbody></table>`;
 	},
 
 	awaitingRows(st) {
@@ -2399,7 +2613,18 @@ window.TcKsnkPanels["hoa-chat"] = {
 		return `<button type="button" class="tck-link" data-k="panel" data-panel="">‹ ${area.esc(
 			__("IC chemicals")
 		)}</button>
-			<h2 class="tck-h2">${area.esc(__("Manual entry (with source)"))}</h2>
+			<h2 class="tck-h2">${area.esc(
+				st.amend ? __("Edit row {0}", [st.amend]) : __("Manual entry (with source)")
+			)}</h2>${
+			st.amend
+				? `<p class="tlw-hint">${area.esc(
+						__(
+							"Saving cancels row {0} and posts a corrected row that refers to it; the old row stays in the history.",
+							[st.amend]
+						)
+				  )}</p>`
+				: ""
+		}
 			<form data-k="m-check"><div class="tck-box"><div class="tlw-row">${area.field(
 				__("Month"),
 				area.select("m_period", months, form.m_period || months[0][0])
@@ -2429,7 +2654,15 @@ window.TcKsnkPanels["hoa-chat"] = {
 				)}"`
 			),
 			true
-		)}</div>${previewHtml}
+		)}${
+			st.amend
+				? area.field(
+						__("Reason for editing"),
+						area.input("m_reason", form.m_reason, 'type="text" autocomplete="off"'),
+						true
+				  )
+				: ""
+		}</div>${previewHtml}
 			<div class="tck-bottom"><span class="tck-sp"></span>${
 				preview
 					? `<button type="button" class="tcf-btn tcf-btn-secondary" data-k="m-edit">${area.esc(
@@ -2527,10 +2760,15 @@ window.TcKsnkPanels["hoa-chat"] = {
 	// chưa có hồ sơ ánh xạ cột cho file khoa Dược: nói rõ phải làm gì; người có quyền tạo mở form riêng ngay trong khu
 	noProfileHtml(area, data) {
 		if ((data.profiles || []).length) return "";
+		// A-176 (b): nút mở form riêng Import Mapping Profile ngay trong khu (area.deskLink), không sang Desk
 		const create = data.can_create_profile
-			? `<div class="tlw-actions"><a class="tcf-btn" href="/app/import-mapping-profile/new?import_kind=${encodeURIComponent(
-					data.import_kind || ""
-			  )}">+ ${area.esc(__("New column mapping profile"))}</a></div>`
+			? `<div class="tlw-actions">${area.deskLink(
+					`/app/import-mapping-profile/new?import_kind=${encodeURIComponent(
+						data.import_kind || ""
+					)}`,
+					`+ ${__("New column mapping profile")}`,
+					true
+			  )}</div>`
 			: "";
 		return `<div class="tlw-msg" data-tone="warn" role="status"><p class="tlw-msg-title">${area.esc(
 			__("No column mapping profile for pharmacy files yet")
@@ -2637,7 +2875,102 @@ window.TcKsnkPanels["hoa-chat"] = {
 		}
 		if (action === "panel") {
 			st.panel = el.dataset.panel || null;
+			if (st.amend) {
+				// rời form sửa: không giữ số đã điền sẵn của dòng cũ
+				st.amend = null;
+				st.preview = null;
+				st.form = { ...(st.form || {}), m_qty: "", m_note: "", m_reason: "" };
+			}
 			return area.refresh();
+		}
+		// ---- A-176 (d): hủy / sửa dòng đã ghi sổ ----
+		if (action === "c-ask") {
+			st.cancelAsk = el.dataset.name;
+			st.form = { ...(st.form || {}), c_reason: "" };
+			return area.refresh();
+		}
+		if (action === "c-no") {
+			st.cancelAsk = null;
+			return area.refresh();
+		}
+		if (action === "c-yes") {
+			const name = el.dataset.name;
+			const reason = String((st.form || {}).c_reason || "").trim();
+			if (!reason) {
+				st.notice = {
+					title: __("Reason required"),
+					reason: __("No reason was given for cancelling row {0}.", [name]),
+					action: __("Type why the row is cancelled, then cancel again."),
+				};
+				return area.refresh();
+			}
+			const outcome = await area.send(st, TCK_CHEM.cancel, {
+				name,
+				reason,
+				client_ts: TcFlow.clientTs(),
+			});
+			if (!outcome.ok) {
+				st.notice = outcome.error;
+				return area.refresh();
+			}
+			st.cancelAsk = null;
+			st.form = { ...(st.form || {}), c_reason: "" };
+			await this.load(area, st, true);
+			st.notice = { tone: "pass", title: __("Row {0} cancelled", [name]) };
+			area.refresh();
+			return area.reloadCounts();
+		}
+		if (action === "c-amend") {
+			const row = (st.data.entries || []).find((one) => one.name === el.dataset.name);
+			if (!row) return area.refresh();
+			st.amend = row.name;
+			st.cancelAsk = null;
+			st.preview = null;
+			st.panel = "manual";
+			st.form = {
+				...(st.form || {}),
+				m_period: row.period,
+				m_department: row.department,
+				m_item: row.item,
+				m_qty: TcKsnkCompliance.numText(row.qty),
+				m_note: row.source_note || row.source_ref || "",
+				m_reason: "",
+			};
+			return area.refresh();
+		}
+		if (action === "m-save" && st.amend) {
+			const reason = String((st.form || {}).m_reason || "").trim();
+			if (!reason) {
+				st.notice = {
+					title: __("Reason required"),
+					reason: __("No reason was given for editing row {0}.", [st.amend]),
+					action: __("Type why the row is edited, then save again."),
+				};
+				return area.refresh();
+			}
+			const name = st.amend;
+			const outcome = await area.send(st, TCK_CHEM.amend, {
+				name,
+				values: JSON.stringify(this.manualValues(st)),
+				reason,
+				confirm: 1,
+				client_ts: TcFlow.clientTs(),
+			});
+			if (!outcome.ok) {
+				st.notice = outcome.error;
+				return area.refresh();
+			}
+			st.amend = null;
+			st.preview = null;
+			st.panel = null;
+			st.form = { ...(st.form || {}), m_qty: "", m_note: "", m_reason: "" };
+			await this.load(area, st, true);
+			st.notice = {
+				tone: "pass",
+				title: __("Row {0} edited: new row {1}", [name, outcome.data.name]),
+			};
+			area.refresh();
+			return area.reloadCounts();
 		}
 		if (action === "m-check") {
 			const outcome = await area.send(st, TCK_CHEM.preview, {

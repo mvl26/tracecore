@@ -671,9 +671,26 @@ class TcKsnkSheet {
 				? `<p class="tck-lead tcf-mono">${area.esc(entry.name)}</p>`
 				: ""
 		}</div><div class="tck-chips">${this.statusDot(entry)}</div></div>
-			<div data-sf-notice>${area.msgHtml(entry.notice)}</div>
+			<div data-sf-notice>${area.msgHtml(entry.notice)}</div>${this.draftHtml(entry, doc)}
 			<form class="tck-sf" data-k="sf-save" autocomplete="off" novalidate>${sections}
 			${this.confirmHtml(entry)}${this.actionsHtml(entry)}</form>`;
+	}
+
+	// A-176 a: bản nháp nạp sẵn (ô "Ngừng dùng" đang chọn) — ghi rõ chưa bật và cách bật ngay trên form này
+	draftHtml(entry, doc) {
+		const flag = (entry.meta.form || {}).draft_flag;
+		if (!flag || !entry.name || !Number(doc[flag])) return "";
+		const field = (entry.meta.fields || []).find((row) => row.fieldname === flag);
+		return this.area.msgHtml({
+			tone: "warn",
+			title: __("Draft, not enabled"),
+			reason: __(
+				"This entry was loaded as a starting draft and is not offered for selection until it is enabled."
+			),
+			action: this.canEdit(entry)
+				? __("Review it, untick {0} and save to enable it.", [field ? field.label : flag])
+				: __("Ask the head of infection control to review and enable it."),
+		});
 	}
 
 	actionsHtml(entry) {
@@ -1016,10 +1033,12 @@ class TcKsnkSheet {
 				  )}</button>`
 				: "";
 		const columns = entry.columns || [];
+		// A-176 a: danh mục có bản nháp nạp sẵn (ô Check "Ngừng dùng") ghi rõ bằng chữ dòng nào chưa bật
+		const flag = (meta.form || {}).draft_flag;
 		const head = `<tr><th>${area.esc(__("Code", null, "Document status"))}</th>${columns
 			.map((column) => `<th>${area.esc(column.label)}</th>`)
 			.join("")}${
-			meta.is_submittable ? `<th>${area.esc(__("Status"))}</th>` : ""
+			meta.is_submittable || flag ? `<th>${area.esc(__("Status"))}</th>` : ""
 		}<th></th></tr>`;
 		const status = (row) => {
 			if (row.docstatus === 1)
@@ -1028,6 +1047,10 @@ class TcKsnkSheet {
 				return area.dot("fail", __("Cancelled", null, "Document status"));
 			return area.dot("neutral", __("Draft", null, "Document status"));
 		};
+		const draftDot = (row) =>
+			Number(row[flag])
+				? area.dot("warn", __("Draft, not enabled"))
+				: area.dot("pass", __("In use", null, "KSNK"));
 		const rows = (entry.rows || [])
 			.map(
 				(row) => `<tr><td><b class="tcf-mono">${area.esc(row.name)}</b>${
@@ -1041,7 +1064,13 @@ class TcKsnkSheet {
 								this.display(entry, column, row[column.fieldname], "")
 							)}</td>`
 					)
-					.join("")}${meta.is_submittable ? `<td>${status(row)}</td>` : ""}
+					.join("")}${
+					meta.is_submittable
+						? `<td>${status(row)}</td>`
+						: flag
+						? `<td>${draftDot(row)}</td>`
+						: ""
+				}
 					<td><button type="button" class="tcf-btn tcf-btn-secondary" data-k="sf-open" data-name="${area.esc(
 						row.name
 					)}">${area.esc(__("Open"))}</button></td></tr>`

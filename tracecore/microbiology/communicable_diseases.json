@@ -1,0 +1,332 @@
+[
+ {
+  "disease_code": "A-POLIO",
+  "disease_name": "Bại liệt",
+  "disease_group": "A",
+  "legal_ref": "Luật Phòng, chống bệnh truyền nhiễm 2007 (03/2007/QH12), Điều 3 khoản 1 điểm a"
+ },
+ {
+  "disease_code": "A-H5N1",
+  "disease_name": "Cúm A-H5N1",
+  "disease_group": "A",
+  "legal_ref": "Luật Phòng, chống bệnh truyền nhiễm 2007 (03/2007/QH12), Điều 3 khoản 1 điểm a"
+ },
+ {
+  "disease_code": "A-PLAGUE",
+  "disease_name": "Dịch hạch",
+  "disease_group": "A",
+  "legal_ref": "Luật Phòng, chống bệnh truyền nhiễm 2007 (03/2007/QH12), Điều 3 khoản 1 điểm a"
+ },
+ {
+  "disease_code": "A-SMALLPOX",
+  "disease_name": "Đậu mùa",
+  "disease_group": "A",
+  "legal_ref": "Luật Phòng, chống bệnh truyền nhiễm 2007 (03/2007/QH12), Điều 3 khoản 1 điểm a"
+ },
+ {
+  "disease_code": "A-VHF",
+  "disease_name": "Sốt xuất huyết do vi rút Ebola, Lassa hoặc Marburg",
+  "disease_group": "A",
+  "legal_ref": "Luật Phòng, chống bệnh truyền nhiễm 2007 (03/2007/QH12), Điều 3 khoản 1 điểm a"
+ },
+ {
+  "disease_code": "A-WNV",
+  "disease_name": "Sốt Tây sông Nin (Nile)",
+  "disease_group": "A",
+  "legal_ref": "Luật Phòng, chống bệnh truyền nhiễm 2007 (03/2007/QH12), Điều 3 khoản 1 điểm a"
+ },
+ {
+  "disease_code": "A-YELLOWFEVER",
+  "disease_name": "Sốt vàng",
+  "disease_group": "A",
+  "legal_ref": "Luật Phòng, chống bệnh truyền nhiễm 2007 (03/2007/QH12), Điều 3 khoản 1 điểm a"
+ },
+ {
+  "disease_code": "A-CHOLERA",
+  "disease_name": "Tả",
+  "disease_group": "A",
+  "legal_ref": "Luật Phòng, chống bệnh truyền nhiễm 2007 (03/2007/QH12), Điều 3 khoản 1 điểm a"
+ },
+ {
+  "disease_code": "A-SARS",
+  "disease_name": "Viêm đường hô hấp cấp nặng do vi rút (SARS)",
+  "disease_group": "A",
+  "legal_ref": "Luật Phòng, chống bệnh truyền nhiễm 2007 (03/2007/QH12), Điều 3 khoản 1 điểm a"
+ },
+ {
+  "disease_code": "B-ADENO",
+  "disease_name": "Bệnh do vi rút Adeno",
+  "disease_group": "B",
+  "legal_ref": "Luật Phòng, chống bệnh truyền nhiễm 2007 (03/2007/QH12), Điều 3 khoản 1 điểm b"
+ },
+ {
+  "disease_code": "B-HIV",
+  "disease_name": "HIV/AIDS",
+  "disease_group": "B",
+  "legal_ref": "Luật Phòng, chống bệnh truyền nhiễm 2007 (03/2007/QH12), Điều 3 khoản 1 điểm b"
+ },
+ {
+  "disease_code": "B-DIPHTHERIA",
+  "disease_name": "Bạch hầu",
+  "disease_group": "B",
+  "legal_ref": "Luật Phòng, chống bệnh truyền nhiễm 2007 (03/2007/QH12), Điều 3 khoản 1 điểm b"
+ },
+ {
+  "disease_code": "B-FLU",
+  "disease_name": "Cúm",
+  "disease_group": "B",
+  "legal_ref": "Luật Phòng, chống bệnh truyền nhiễm 2007 (03/2007/QH12), Điều 3 khoản 1 điểm b"
+ },
+ {
+  "disease_code": "B-RABIES",
+  "disease_name": "Dại",
+  "disease_group": "B",
+  "legal_ref": "Luật Phòng, chống bệnh truyền nhiễm 2007 (03/2007/QH12), Điều 3 khoản 1 điểm b"
+ },
+ {
+  "disease_code": "B-PERTUSSIS",
+  "disease_name": "Ho gà",
+  "disease_group": "B",
+  "legal_ref": "Luật Phòng, chống bệnh truyền nhiễm 2007 (03/2007/QH12), Điều 3 khoản 1 điểm b"
+ },
+ {
+  "disease_code": "B-TB",
+  "disease_name": "Lao phổi",
+  "disease_group": "B",
+  "legal_ref": "Luật Phòng, chống bệnh truyền nhiễm 2007 (03/2007/QH12), Điều 3 khoản 1 điểm b"
+ },
+ {
+  "disease_code": "B-SSUIS",
+  "disease_name": "Bệnh do liên cầu lợn ở người",
+  "disease_group": "B",
+  "legal_ref": "Luật Phòng, chống bệnh truyền nhiễm 2007 (03/2007/QH12), Điều 3 khoản 1 điểm b"
+ },
+ {
+  "disease_code": "B-AMOEBIC",
+  "disease_name": "Lỵ amip (Amibe)",
+  "disease_group": "B",
+  "legal_ref": "Luật Phòng, chống bệnh truyền nhiễm 2007 (03/2007/QH12), Điều 3 khoản 1 điểm b"
+ },
+ {
+  "disease_code": "B-SHIGELLA",
+  "disease_name": "Lỵ trực trùng",
+  "disease_group": "B",
+  "legal_ref": "Luật Phòng, chống bệnh truyền nhiễm 2007 (03/2007/QH12), Điều 3 khoản 1 điểm b"
+ },
+ {
+  "disease_code": "B-MUMPS",
+  "disease_name": "Quai bị",
+  "disease_group": "B",
+  "legal_ref": "Luật Phòng, chống bệnh truyền nhiễm 2007 (03/2007/QH12), Điều 3 khoản 1 điểm b"
+ },
+ {
+  "disease_code": "B-DENGUE",
+  "disease_name": "Sốt Dengue, sốt xuất huyết Dengue",
+  "disease_group": "B",
+  "legal_ref": "Luật Phòng, chống bệnh truyền nhiễm 2007 (03/2007/QH12), Điều 3 khoản 1 điểm b"
+ },
+ {
+  "disease_code": "B-MALARIA",
+  "disease_name": "Sốt rét",
+  "disease_group": "B",
+  "legal_ref": "Luật Phòng, chống bệnh truyền nhiễm 2007 (03/2007/QH12), Điều 3 khoản 1 điểm b"
+ },
+ {
+  "disease_code": "B-TYPHUS",
+  "disease_name": "Sốt phát ban",
+  "disease_group": "B",
+  "legal_ref": "Luật Phòng, chống bệnh truyền nhiễm 2007 (03/2007/QH12), Điều 3 khoản 1 điểm b"
+ },
+ {
+  "disease_code": "B-MEASLES",
+  "disease_name": "Sởi",
+  "disease_group": "B",
+  "legal_ref": "Luật Phòng, chống bệnh truyền nhiễm 2007 (03/2007/QH12), Điều 3 khoản 1 điểm b"
+ },
+ {
+  "disease_code": "B-HFMD",
+  "disease_name": "Tay chân miệng",
+  "disease_group": "B",
+  "legal_ref": "Luật Phòng, chống bệnh truyền nhiễm 2007 (03/2007/QH12), Điều 3 khoản 1 điểm b"
+ },
+ {
+  "disease_code": "B-ANTHRAX",
+  "disease_name": "Than",
+  "disease_group": "B",
+  "legal_ref": "Luật Phòng, chống bệnh truyền nhiễm 2007 (03/2007/QH12), Điều 3 khoản 1 điểm b"
+ },
+ {
+  "disease_code": "B-VARICELLA",
+  "disease_name": "Thủy đậu",
+  "disease_group": "B",
+  "legal_ref": "Luật Phòng, chống bệnh truyền nhiễm 2007 (03/2007/QH12), Điều 3 khoản 1 điểm b"
+ },
+ {
+  "disease_code": "B-TYPHOID",
+  "disease_name": "Thương hàn",
+  "disease_group": "B",
+  "legal_ref": "Luật Phòng, chống bệnh truyền nhiễm 2007 (03/2007/QH12), Điều 3 khoản 1 điểm b"
+ },
+ {
+  "disease_code": "B-TETANUS",
+  "disease_name": "Uốn ván",
+  "disease_group": "B",
+  "legal_ref": "Luật Phòng, chống bệnh truyền nhiễm 2007 (03/2007/QH12), Điều 3 khoản 1 điểm b"
+ },
+ {
+  "disease_code": "B-RUBELLA",
+  "disease_name": "Rubella (Rubeon)",
+  "disease_group": "B",
+  "legal_ref": "Luật Phòng, chống bệnh truyền nhiễm 2007 (03/2007/QH12), Điều 3 khoản 1 điểm b"
+ },
+ {
+  "disease_code": "B-HEPATITIS",
+  "disease_name": "Viêm gan vi rút",
+  "disease_group": "B",
+  "legal_ref": "Luật Phòng, chống bệnh truyền nhiễm 2007 (03/2007/QH12), Điều 3 khoản 1 điểm b"
+ },
+ {
+  "disease_code": "B-MENINGO",
+  "disease_name": "Viêm màng não do não mô cầu",
+  "disease_group": "B",
+  "legal_ref": "Luật Phòng, chống bệnh truyền nhiễm 2007 (03/2007/QH12), Điều 3 khoản 1 điểm b"
+ },
+ {
+  "disease_code": "B-ENCEPH",
+  "disease_name": "Viêm não vi rút",
+  "disease_group": "B",
+  "legal_ref": "Luật Phòng, chống bệnh truyền nhiễm 2007 (03/2007/QH12), Điều 3 khoản 1 điểm b"
+ },
+ {
+  "disease_code": "B-LEPTO",
+  "disease_name": "Xoắn khuẩn vàng da (Leptospira)",
+  "disease_group": "B",
+  "legal_ref": "Luật Phòng, chống bệnh truyền nhiễm 2007 (03/2007/QH12), Điều 3 khoản 1 điểm b"
+ },
+ {
+  "disease_code": "B-ROTA",
+  "disease_name": "Tiêu chảy do vi rút Rota",
+  "disease_group": "B",
+  "legal_ref": "Luật Phòng, chống bệnh truyền nhiễm 2007 (03/2007/QH12), Điều 3 khoản 1 điểm b"
+ },
+ {
+  "disease_code": "B-COVID19",
+  "disease_name": "COVID-19",
+  "disease_group": "B",
+  "legal_ref": "Quyết định 3896/QĐ-BYT năm 2023 (COVID-19 chuyển từ nhóm A sang nhóm B)"
+ },
+ {
+  "disease_code": "C-CHLAMYDIA",
+  "disease_name": "Bệnh do Chlamydia",
+  "disease_group": "C",
+  "legal_ref": "Luật Phòng, chống bệnh truyền nhiễm 2007 (03/2007/QH12), Điều 3 khoản 1 điểm c"
+ },
+ {
+  "disease_code": "C-SYPHILIS",
+  "disease_name": "Giang mai",
+  "disease_group": "C",
+  "legal_ref": "Luật Phòng, chống bệnh truyền nhiễm 2007 (03/2007/QH12), Điều 3 khoản 1 điểm c"
+ },
+ {
+  "disease_code": "C-HELMINTH",
+  "disease_name": "Các bệnh do giun",
+  "disease_group": "C",
+  "legal_ref": "Luật Phòng, chống bệnh truyền nhiễm 2007 (03/2007/QH12), Điều 3 khoản 1 điểm c"
+ },
+ {
+  "disease_code": "C-GONORRHEA",
+  "disease_name": "Lậu",
+  "disease_group": "C",
+  "legal_ref": "Luật Phòng, chống bệnh truyền nhiễm 2007 (03/2007/QH12), Điều 3 khoản 1 điểm c"
+ },
+ {
+  "disease_code": "C-TRACHOMA",
+  "disease_name": "Mắt hột",
+  "disease_group": "C",
+  "legal_ref": "Luật Phòng, chống bệnh truyền nhiễm 2007 (03/2007/QH12), Điều 3 khoản 1 điểm c"
+ },
+ {
+  "disease_code": "C-CANDIDA",
+  "disease_name": "Bệnh do nấm Candida albicans",
+  "disease_group": "C",
+  "legal_ref": "Luật Phòng, chống bệnh truyền nhiễm 2007 (03/2007/QH12), Điều 3 khoản 1 điểm c"
+ },
+ {
+  "disease_code": "C-NOCARDIA",
+  "disease_name": "Bệnh do Nocardia",
+  "disease_group": "C",
+  "legal_ref": "Luật Phòng, chống bệnh truyền nhiễm 2007 (03/2007/QH12), Điều 3 khoản 1 điểm c"
+ },
+ {
+  "disease_code": "C-LEPROSY",
+  "disease_name": "Phong",
+  "disease_group": "C",
+  "legal_ref": "Luật Phòng, chống bệnh truyền nhiễm 2007 (03/2007/QH12), Điều 3 khoản 1 điểm c"
+ },
+ {
+  "disease_code": "C-CMV",
+  "disease_name": "Bệnh do vi rút Cytomegalo",
+  "disease_group": "C",
+  "legal_ref": "Luật Phòng, chống bệnh truyền nhiễm 2007 (03/2007/QH12), Điều 3 khoản 1 điểm c"
+ },
+ {
+  "disease_code": "C-HERPES",
+  "disease_name": "Bệnh do vi rút Herpes",
+  "disease_group": "C",
+  "legal_ref": "Luật Phòng, chống bệnh truyền nhiễm 2007 (03/2007/QH12), Điều 3 khoản 1 điểm c"
+ },
+ {
+  "disease_code": "C-TAPEWORM",
+  "disease_name": "Sán dây",
+  "disease_group": "C",
+  "legal_ref": "Luật Phòng, chống bệnh truyền nhiễm 2007 (03/2007/QH12), Điều 3 khoản 1 điểm c"
+ },
+ {
+  "disease_code": "C-LIVERFLUKE",
+  "disease_name": "Sán lá gan",
+  "disease_group": "C",
+  "legal_ref": "Luật Phòng, chống bệnh truyền nhiễm 2007 (03/2007/QH12), Điều 3 khoản 1 điểm c"
+ },
+ {
+  "disease_code": "C-LUNGFLUKE",
+  "disease_name": "Sán lá phổi",
+  "disease_group": "C",
+  "legal_ref": "Luật Phòng, chống bệnh truyền nhiễm 2007 (03/2007/QH12), Điều 3 khoản 1 điểm c"
+ },
+ {
+  "disease_code": "C-INTFLUKE",
+  "disease_name": "Sán lá ruột",
+  "disease_group": "C",
+  "legal_ref": "Luật Phòng, chống bệnh truyền nhiễm 2007 (03/2007/QH12), Điều 3 khoản 1 điểm c"
+ },
+ {
+  "disease_code": "C-SCRUBTYPHUS",
+  "disease_name": "Sốt mò",
+  "disease_group": "C",
+  "legal_ref": "Luật Phòng, chống bệnh truyền nhiễm 2007 (03/2007/QH12), Điều 3 khoản 1 điểm c"
+ },
+ {
+  "disease_code": "C-TRICHOMONAS",
+  "disease_name": "Bệnh do Trichomonas",
+  "disease_group": "C",
+  "legal_ref": "Luật Phòng, chống bệnh truyền nhiễm 2007 (03/2007/QH12), Điều 3 khoản 1 điểm c"
+ },
+ {
+  "disease_code": "C-COXSACKIE",
+  "disease_name": "Viêm họng, viêm miệng, viêm tim do vi rút Coxsackie",
+  "disease_group": "C",
+  "legal_ref": "Luật Phòng, chống bệnh truyền nhiễm 2007 (03/2007/QH12), Điều 3 khoản 1 điểm c"
+ },
+ {
+  "disease_code": "C-GIARDIA",
+  "disease_name": "Viêm ruột do Giardia",
+  "disease_group": "C",
+  "legal_ref": "Luật Phòng, chống bệnh truyền nhiễm 2007 (03/2007/QH12), Điều 3 khoản 1 điểm c"
+ },
+ {
+  "disease_code": "C-VPARA",
+  "disease_name": "Viêm ruột do Vibrio parahaemolyticus",
+  "disease_group": "C",
+  "legal_ref": "Luật Phòng, chống bệnh truyền nhiễm 2007 (03/2007/QH12), Điều 3 khoản 1 điểm c"
+ }
+]

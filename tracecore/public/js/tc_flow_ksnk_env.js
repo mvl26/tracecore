@@ -2116,10 +2116,11 @@ window.TcKsnkPanels["nuoc-thai"] = {
 
 	valueCell(area, row, inlet) {
 		if (!row) return "—";
+		// A-176: 0 đã nhập (value_entered) là kết quả, hiện "0"; chỉ ô trống là Thiếu
 		const value = row.below_detection
 			? __("Not detected")
-			: row.value
-			? TcKsnkEnv.num(row.value)
+			: row.value_entered || Number(row.value)
+			? TcKsnkEnv.num(row.value || 0)
 			: "";
 		if (!value) return area.esc(inlet ? "—" : __("Missing"));
 		if (!inlet && row.result === "Fail")
@@ -2320,8 +2321,7 @@ window.TcKsnkPanels["nuoc-thai"] = {
 
 	// chấm tạm theo luật server (BRU-ENV-005): không phát hiện → Vượt nếu có ngưỡng dưới; trống → chưa nhập;
 	// chỉ cần phát hiện → Vượt nếu > 0; còn lại Vượt khi > ngưỡng trên hoặc < ngưỡng dưới.
-	// Ô gõ sai báo tại chỗ, không bỏ qua: chữ → "invalid", số âm → "negative", 0 → "zero" (server lưu 0 là chưa nhập:
-	// kết quả 0 / KPH thì tick Không phát hiện)
+	// Ô gõ sai báo tại chỗ, không bỏ qua: chữ → "invalid", số âm → "negative". 0 là kết quả hợp lệ (A-176).
 	judge(limit, raw, kph) {
 		const low = Number(limit.min_value) || 0;
 		const high = Number(limit.max_value) || 0;
@@ -2330,7 +2330,6 @@ window.TcKsnkPanels["nuoc-thai"] = {
 		const value = TcKsnkEnv.parse(raw);
 		if (!Number.isFinite(value)) return "invalid";
 		if (value < 0) return "negative";
-		if (value === 0) return "zero";
 		if (limit.detect_only) return value > 0 ? "fail" : "pass";
 		if (high && value > high) return "fail";
 		if (low && value < low) return "fail";
@@ -2342,7 +2341,6 @@ window.TcKsnkPanels["nuoc-thai"] = {
 		if (verdict === "pass") return area.dot("pass", __("Pass", null, "KSNK"));
 		if (verdict === "negative") return area.dot("fail", __("Value cannot be negative"));
 		if (verdict === "invalid") return area.dot("fail", __("Not a number"));
-		if (verdict === "zero") return area.dot("warn", __("0: tick Not detected instead"));
 		return area.dot("neutral", __("Not entered"));
 	},
 
@@ -2362,14 +2360,14 @@ window.TcKsnkPanels["nuoc-thai"] = {
 	badValues(st) {
 		const results = (st.rec.params || {}).results || [];
 		const bad = results.filter((_row, index) =>
-			["negative", "invalid", "zero"].includes(this.verdict(st, index))
+			["negative", "invalid"].includes(this.verdict(st, index))
 		);
 		if (!bad.length) return null;
 		return {
 			title: __("Some values cannot be used"),
 			reason: __("Check the values of: {0}.", [bad.map((row) => row.parameter).join(", ")]),
 			action: __(
-				"Type a number of 0 or more with a decimal comma; for a result of 0 or not detected, tick Not detected."
+				"Type a number of 0 or more with a decimal comma; for a not-detected result, tick Not detected."
 			),
 		};
 	},
@@ -2771,10 +2769,13 @@ window.TcKsnkPanels["nuoc-thai"] = {
 		const results = ((rec.params || {}).results || []).map((row, index) => {
 			const kph = Boolean(form[`k:${index}`]);
 			const value = TcKsnkEnv.parse(form[`v:${index}`]);
+			// A-176: value_entered = 1 khi ô có số, kể cả 0; trống hoặc KPH = 0
+			const entered = !kph && Number.isFinite(value);
 			return {
 				parameter: row.parameter,
 				below_detection: kph ? 1 : 0,
-				value: kph || Number.isNaN(value) ? 0 : value,
+				value: entered ? value : 0,
+				value_entered: entered ? 1 : 0,
 			};
 		});
 		const result = await TcKsnkEnv.send(area, st, TCK_WW.record, {

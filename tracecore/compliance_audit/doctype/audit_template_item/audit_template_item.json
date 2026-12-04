@@ -9,6 +9,8 @@
   "question",
   "answer_type",
   "options",
+  "min_value",
+  "max_value",
   "weight",
   "is_critical",
   "guidance"
@@ -55,6 +57,20 @@
    "description": "One choice per line."
   },
   {
+   "fieldname": "min_value",
+   "fieldtype": "Data",
+   "label": "Minimum Value",
+   "depends_on": "eval:doc.answer_type==\"Number\"",
+   "description": "Optional; leave empty for no limit. An answer below this value fails the question."
+  },
+  {
+   "fieldname": "max_value",
+   "fieldtype": "Data",
+   "label": "Maximum Value",
+   "depends_on": "eval:doc.answer_type==\"Number\"",
+   "description": "Optional; leave empty for no limit. An answer above this value fails the question."
+  },
+  {
    "fieldname": "weight",
    "fieldtype": "Float",
    "label": "Weight",
@@ -78,7 +94,7 @@
  ],
  "index_web_pages_for_search": 0,
  "links": [],
- "modified": "2026-12-04 10:36:39.011301",
+ "modified": "2026-12-04 17:00:00.000000",
  "modified_by": "Administrator",
  "module": "Compliance Audit",
  "name": "Audit Template Item",
