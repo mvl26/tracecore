@@ -110,6 +110,40 @@ class TcLinenRfid {
 		this.lookup = TcLinenRfid.blankLookup();
 		this.loss = null;
 		this.lossForm = { from_date: TcLinenRfid.isoDay(30), to_date: TcLinenRfid.isoDay(0) };
+		this.lossText = {}; // chữ đã gõ chưa thành ngày hợp lệ (giữ để người dùng sửa)
+	}
+
+	// ô ngày dd/mm/yyyy có mặt nạ dùng chung của trang tc-flow (tc_flow_ksnk_form.js), thay <input type=date>
+	// của trình duyệt (hiện mm/dd/yyyy theo ngôn ngữ máy)
+	static dateKit() {
+		return (typeof window !== "undefined" && window.TcKsnkFormKit) || null;
+	}
+
+	lossDateInput(field, value, el, committed) {
+		const kit = TcLinenRfid.dateKit();
+		if (!kit) {
+			this.lossForm[field] = value;
+			return;
+		}
+		let text = String(value || "");
+		if (!committed) {
+			text = kit.mask("Date", text);
+			if (el && text !== el.value) el.value = text;
+		}
+		const day = kit.fromUser("Date", text);
+		if (day) {
+			this.lossForm[field] = day;
+			delete this.lossText[field];
+		} else this.lossText[field] = text;
+		if (el && el.setAttribute && (committed || day))
+			el.setAttribute("aria-invalid", day ? "false" : "true");
+	}
+
+	lossProblems() {
+		const labels = { from_date: __("From"), to_date: __("To") };
+		return Object.keys(this.lossText).map((field) =>
+			__("Type the date {0} as dd/mm/yyyy.", [labels[field] || field])
+		);
 	}
 
 	get view() {
@@ -471,7 +505,7 @@ class TcLinenRfid {
 			return;
 		}
 		if (this.view === "loss") {
-			if (field in this.lossForm) this.lossForm[field] = value;
+			if (field in this.lossForm) this.lossDateInput(field, value, el, committed);
 			return;
 		}
 		if (field in this.form) this.form[field] = value;
@@ -665,6 +699,9 @@ class TcLinenRfid {
 	async loadLoss() {
 		const work = this.work;
 		if (work.host.isOffline()) return this.offlineMsg();
+		const problems = this.lossProblems();
+		if (problems.length) return work.problems(problems);
+		work.msg = null; // bỏ thông báo của lần trước (vd ngày sai đã sửa)
 		work.busy = true;
 		work.render();
 		try {
@@ -1226,10 +1263,21 @@ class TcLinenRfid {
 	lossHtml() {
 		const work = this.work;
 		const form = this.lossForm;
-		const date = (field, label) => `<label class="tlw-field"><span>${tlrEsc(
-			label
-		)}</span><input class="tcf-input" type="date" data-form="rfid" data-field="${field}"
-			value="${tlrEsc(form[field])}"></label>`;
+		const kit = TcLinenRfid.dateKit();
+		const date = (field, label) => {
+			const bad = field in this.lossText;
+			const shown = bad
+				? this.lossText[field]
+				: kit
+				? kit.toUser("Date", form[field])
+				: form[field];
+			return `<label class="tlw-field"><span>${tlrEsc(
+				label
+			)}</span><input class="tcf-input" type="text" inputmode="numeric" maxlength="10"
+				data-form="rfid" data-field="${field}" value="${tlrEsc(shown)}" placeholder="${tlrEsc(
+				kit ? kit.placeholder("Date") : ""
+			)}" aria-invalid="${bad ? "true" : "false"}"></label>`;
+		};
 		const filters = `<div class="tlw-row">${date("from_date", __("From"))}${date(
 			"to_date",
 			__("To")

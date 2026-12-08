@@ -5,8 +5,9 @@ from frappe.tests.utils import FrappeTestCase
 
 from tracecore.tests.js_harness import run_js
 
-FILES = ["public/js/tc_flow_shell.js", "public/js/tc_flow_linen_rfid.js"]
-NAMES = [["TcFlow"], ["TcLinenRfid"]]
+# ô ngày dd/mm/yyyy dùng chung của trang tc-flow (TcKsnkFormKit, nạp cùng bundle trang)
+FILES = ["public/js/tc_flow_shell.js", "public/js/tc_flow_ksnk_form.js", "public/js/tc_flow_linen_rfid.js"]
+NAMES = [["TcFlow"], ["TcKsnkFormKit"], ["TcLinenRfid"]]
 
 WORK = """
 globalThis.frappe = { utils: { escape_html: (value) => esc(value) } };
@@ -244,3 +245,32 @@ class TestRfidInventoryScreen(FrappeTestCase):
 		self.assertIn("No department", out["html"])
 		self.assertIn("33.3", out["html"])
 		self.assertEqual([row["text"] for row in out["rows"]], ["3"])  # chỉ khoa có món thất lạc
+
+	def test_loss_dates_are_typed_as_dd_mm_yyyy(self):  # SCR-89, quy ước ngày dd/mm/yyyy
+		out = self.run_ui(
+			"""work.step = "rfid-loss";
+			rfid.loss = [];
+			const first = rfid.html();
+			const box = (value) => ({ value, setAttribute(key, text) { this[key] = text; } });
+			const from = box("01122026");
+			rfid.onInput("from_date", from.value, from, false);
+			const bad = box("31/02/2026");
+			rfid.onInput("to_date", bad.value, bad, true);
+			await rfid.loadLoss();
+			const blocked = { reads: work.reads.length, msg: work.msg, html: rfid.html() };
+			const good = box("08/12/2026");
+			rfid.onInput("to_date", good.value, good, true);
+			work.answer = { ok: true, rows: [] };
+			await rfid.loadLoss();
+			emit({ first, masked: from.value, invalid: bad["aria-invalid"], blocked, read: work.reads[0], msg: work.msg });"""
+		)
+		self.assertIsNone(out["msg"])  # sửa ngày rồi tải lại: bỏ khối lỗi cũ
+		self.assertNotIn('type="date"', out["first"])
+		self.assertRegex(out["first"], r'data-field="from_date"[^>]*value="\d{2}/\d{2}/\d{4}"')
+		self.assertIn("dd/mm/yyyy", out["first"])
+		self.assertEqual(out["masked"], "01/12/2026")
+		self.assertEqual(out["invalid"], "true")
+		self.assertEqual(out["blocked"]["reads"], 0)  # ngày sai: không gọi server
+		self.assertEqual(out["blocked"]["msg"]["items"], ["Type the date To as dd/mm/yyyy."])
+		self.assertIn('value="31/02/2026"', out["blocked"]["html"])  # giữ chữ đã gõ để sửa
+		self.assertEqual(out["read"]["args"], {"from_date": "2026-12-01", "to_date": "2026-12-08"})
