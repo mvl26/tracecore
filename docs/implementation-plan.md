@@ -24,6 +24,8 @@
 > **Amendment A-173 (2026-12-02):** phần thao tác KSNK toàn viện chuyển sang trang home thành năm khu trên Page `tc-flow` (Việc hôm nay, mục làm việc, màn phẳng riêng; RPC chỉ đọc `tracecore.v1.ksnk.areas`), Page `tc-ksnk` chỉ xem → **FEAT-116..121** (UI, ngoài sprint, làm lần lượt), FR-M9-48, SCR-83, SCR-84. Phần Page `tc-ksnk` chỉ xem (FEAT-121) đã rút ngày 03/12/2026 theo yêu cầu người dùng.
 
 > **Amendment A-174 (2026-12-03):** khu KSNK trên trang home không còn mở form / danh sách / báo cáo Desk: form, danh sách và báo cáo riêng trong khu, ghi qua RPC form chung `tracecore.v1.ksnk_form.*`; nội dung khu trải hết chiều rộng → **FEAT-122** (UI + RPC, ngoài sprint), FR-M9-48.5.
+
+> **Amendment A-177 (2026-12-08):** đồ vải gắn thẻ RFID quản lý từng chiếc (BA RFID M3, mã đổi số): FR-M3-11..20, BRU-LIN-008..013, NFR-RF-01..09, UC-59, SCR-85..89 → **FEAT-123..127** (ngoài sprint, làm lần lượt; §3 "Đợt A-177").
 > Thuật ngữ kỹ thuật giữ tiếng Anh (DocType, RPC, hook, Page, PWA…); nội dung tiếng Việt.
 
 ## 1. Overview
@@ -476,6 +478,44 @@ Thay mọi chỗ năm khu KSNK (FEAT-116..120) mở form / danh sách / báo cá
 - AC-122-4: Trường Password (mã người bệnh) không bao giờ có giá trị trong phản hồi `get`; ô nhập để trống khi lưu thì giữ mã cũ (NFR-PRIV-01).
 - AC-122-5: Danh sách trong khu: 50 bản mới sửa nhất, tìm theo mã / tiêu đề, cột `in_list_view`, trạng thái chữ, nút Tạo mới khi có quyền; báo cáo có bộ lọc theo định nghĩa của report, bảng (tối đa 300 dòng) và nút Tải Excel.
 - AC-122-6: Nội dung khu KSNK trải hết chiều rộng khung ở 1366 px và 1920 px như khu đồ vải, chất thải; chỉ token `--tc-*`, chuỗi qua `__()` có bản dịch `vi.csv`.
+
+### Đợt A-177 — Đồ vải gắn thẻ RFID (M3) [A-177]
+
+Nguồn: BA "Bổ sung RFID cho phân hệ Đồ vải (M3)" (07/12/2026), mã đã đổi theo A-177 D1. Năm FEAT làm lần lượt, mỗi FEAT một nhánh `feat/FEAT-NNN-<slug>` nối tiếp nhánh trước (cùng dịch vụ `tracecore/linen/rfid.py`, RPC `tracecore/v1/linen_rfid.py`, UI `public/js/tc_flow_linen_rfid.js`). Kiểm thử bằng `FrappeTestCase` theo TC-RF-01..16 của BA (dữ liệu: 3 loại bật RFID + 1 loại không bật, 2 khoa, 2 điểm đọc giả lập, EPC sinh tự động). Driver đầu đọc cố định cho `tracecore_agent` chưa xếp FEAT (chờ model thiết bị, A-177 D9).
+
+| FEAT | Mô tả | FR | BRU | SCR | Cỡ |
+| --- | --- | --- | --- | --- | --- |
+| FEAT-123 | Nền RFID: 5 DocType + 1 child, trường mới của Linen Type / Collection / Issue, quyền, phiên Gán thẻ (mở phiên, quét qua ô quét, lưu) | FR-M3-01.1, FR-M3-11, FR-M3-11.1, FR-M3-12 (phần Gán thẻ) | BRU-LIN-008 | SCR-86 | M |
+| FEAT-124 | Điểm đọc và API thiết bị: `RFID Read Point`, user API role `TC RFID Reader`, cấp lại khóa, `ingest`, `heartbeat`, lọc RSSI, giả lập đầu đọc | FR-M3-12, .1–.3, FR-M3-17 | BRU-LIN-013 | SCR-88 | M |
+| FEAT-125 | Phiên quét Thu gom / Nhập kho sạch / Cấp phát: phân loại, bộ đếm realtime, xác nhận tạo phiếu, số lần giặt, lệch cân, dòng nhập tay, chặn Hủy phiếu có dòng RFID | FR-M3-12.4, FR-M3-13, .1–.4, FR-M3-14, .1–.3 | BRU-LIN-009, 010, 013 | SCR-87, SCR-16, SCR-18 | L |
+| FEAT-126 | Thất lạc và hao hụt: job 00:00, thông báo R02, Tìm thấy, đối chiếu thêm cột RFID và chỉ tính 5 % trên dòng nhập tay, report `Linen RFID Loss` | FR-M3-15, .1, .2, FR-M3-19 | BRU-LIN-011, 012 | SCR-89 | M |
+| FEAT-127 | Kiểm kê tủ khoa, tra cứu món, thay thẻ, ghi hủy (sinh Linen Issue Hủy) | FR-M3-11.2, FR-M3-16, FR-M3-18, FR-M3-20 | BRU-LIN-008 | SCR-85, SCR-87 | M |
+
+#### Acceptance criteria FEAT-123..127 [A-177] (EARS)
+
+- AC-123-1: Khi R07 mở phiên Gán thẻ với loại bật RFID và quét 50 EPC mới rồi Lưu, hệ thống phải tạo 50 Linen Item `Clean Stock`, `wash_count` 0 và 50 sự kiện Gán thẻ (TC-RF-01).
+- AC-123-2: Nếu EPC đã có món (kể cả đã hủy) hoặc đã vô hiệu khi thay thẻ, thì hệ thống phải xếp vào nhóm Đã tồn tại và không tạo món (TC-RF-02).
+- AC-123-3: Nếu loại đồ vải chưa bật `rfid_tracked`, thì mở phiên Gán thẻ bị chặn `RFID_TYPE_NOT_TRACKED`.
+- AC-123-4: `Linen Item Event` không sửa, không xóa được (quyền và hook); `Linen Item` không xóa được.
+- AC-124-1: Khi R10 tạo RFID Read Point, hệ thống phải tạo User API `rfid-<mã>@tracecore.local` chỉ có role `TC RFID Reader` và trả khóa một lần; "Cấp lại khóa" làm khóa cũ hết hiệu lực (TC-RF-12).
+- AC-124-2: Khi điểm đọc gửi `ingest` hai lần cùng `session_ref` và EPC, hệ thống phải tăng `read_count`, không thêm dòng (TC-RF-03); EPC sai định dạng 422; điểm đọc Ngừng 403; khóa của điểm đọc khác 403; > 1.000 EPC 400.
+- AC-124-3: Thẻ có RSSI dưới `min_rssi` bị bỏ qua và cộng `filtered_count`.
+- AC-124-4: `heartbeat` cập nhật `last_heartbeat`; danh sách điểm đọc hiện Mất kết nối khi quá `heartbeat_timeout_min`.
+- AC-124-5: `ingest` 500 EPC chạy ≤ 2 giây trên site test (NFR-RF-01, đo trong test).
+- AC-125-1: Xác nhận phiên Thu gom 120 thẻ / 3 loại có cân tạo Linen Collection ghi sổ 3 dòng `entry_source = RFID` đúng số, món sang `Collected` (TC-RF-04); thẻ lạ, đã hủy không vào phiếu, món sai khoa vào phiếu kèm cảnh báo (TC-RF-05).
+- AC-125-2: Lệch cân quá 15 % → `RFID_TAGS_MISSED`, có ghi chú thì xác nhận được (TC-RF-06); không cân thì kg quy đổi.
+- AC-125-3: Xác nhận phiên Cấp phát: món `Collected` → `At Department`, `wash_count` +1, người nhận ký (TC-RF-07); món `At Department` → +1 và `missed_read` (TC-RF-08); món đạt 90 % `max_wash_cycles` → cảnh báo và `near_eol_qty` (TC-RF-09); vượt định mức cảnh báo như FR-M3-05.2.
+- AC-125-4: Phiên Nhập kho sạch: `Collected` → `Clean Stock`, +1; không tạo phiếu.
+- AC-125-5: Hai phiên Nháp chung 10 EPC xác nhận lần lượt: phiên trước giữ 10 món, phiên sau xếp 10 thẻ `Other Session`, không vào phiếu (TC-RF-14). Lỗi giữa lúc xác nhận thì không có phiếu dở, món giữ trạng thái cũ (TC-RF-15). Phiên đã xác nhận / hủy nhận thêm dữ liệu → 409.
+- AC-125-6: Phiếu có dòng RFID và dòng nhập tay lưu được; số chiếc dòng RFID không sửa được; Hủy phiếu có dòng RFID bị chặn (TC-RF-16).
+- AC-125-7: Màn phiên quét: ô quét trên cùng có focus, nhận nhiều EPC liên tiếp (chế độ bàn phím, gom 300 ms), bộ đếm cập nhật ≤ 1 giây (realtime + hỏi lại 2 giây), trạng thái loading / empty / error / offline, nút ≥ 48 px.
+- AC-125-8: Xác nhận phiên 300 thẻ ≤ 3 giây trên site test (NFR-RF-03, đo trong test).
+- AC-126-1: Món `At Department` có `last_seen_at` lùi 15 ngày → job chuyển `Suspected Missing`, ghi sự kiện, R02 nhận một thông báo gộp theo khoa; quét lại trong phiên xác nhận → sự kiện Tìm thấy (TC-RF-10). Món `Clean Stock` không bị đánh dấu.
+- AC-126-2: Report `Linen Reconciliation` và `linen.balance` có `rfid_collected`, `rfid_issued`, `rfid_missing`; cảnh báo 5 % chỉ tính dòng nhập tay.
+- AC-126-3: Report `Linen RFID Loss` theo khoa: số món, thất lạc, tỷ lệ, vòng giặt bình quân, sắp hết tuổi thọ; kỳ rỗng ra 0; xuất Excel.
+- AC-127-1: Kiểm kê tủ khoa A thiếu 3, thừa 2 món khoa B → Khớp / Thiếu 3 / Sai khoa 2; trạng thái không đổi tới khi người dùng chọn và xác nhận (TC-RF-11).
+- AC-127-2: Tra một EPC hiện thông tin món và nhật ký theo thời gian; Thay thẻ giữ lịch sử, EPC cũ không dùng lại được (TC-RF-02).
+- AC-127-3: Ghi hủy có lý do và ảnh → món `Retired`, sự kiện Hủy, Linen Issue `Dispose` 1 chiếc ghi sổ; quét lại món đã hủy báo Đã hủy (TC-RF-15).
 
 ### Đợt A-167 — Đáp ứng hồ sơ thầu "Phần số 2" (SRS v1.13) [A-167]
 

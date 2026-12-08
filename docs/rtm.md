@@ -53,6 +53,16 @@
 | FR-M3-08 | Định mức theo mẻ của chương trình giặt, sấy | Must | Active | #1847 | UC-17 | A-104 | #1847 | `linen/tests/test_laundry_equipment.py` |
 | FR-M3-09 | Lô giặt: định mức và thực tế | Must | Active | #1847 | UC-17 | A-104 | #1847 | `linen/tests/test_laundry_norm.py`, `v1/tests/test_laundry_api.py` |
 | FR-M3-10 | Góc máy và báo cáo định mức | Should | Active | #1847 | UC-17 | A-104 | #1847 | `linen/tests/test_machine_usage.py` |
+| FR-M3-11 | Gán thẻ RFID hàng loạt, thay thẻ | Must | Active | BA RFID M3 (A-177) | UC-59 | A-177 | FEAT-123, FEAT-127 | `linen/tests/test_rfid_tag.py` |
+| FR-M3-12 | Nhận dữ liệu quét (API-M3-05), phân loại thẻ | Must | Active | BA RFID M3 (A-177) | UC-59 | A-177 | FEAT-123, FEAT-124 | `linen/tests/test_rfid_ingest.py` |
+| FR-M3-13 | Thu gom / nhập kho sạch bằng phiên quét RFID | Must | Active | BA RFID M3 (A-177) | UC-16, UC-59 | A-177 | FEAT-125 | `linen/tests/test_rfid_confirm.py` |
+| FR-M3-14 | Cấp phát bằng phiên quét RFID, số lần giặt | Must | Active | BA RFID M3 (A-177) | UC-18, UC-59 | A-177 | FEAT-125 | `linen/tests/test_rfid_confirm.py` |
+| FR-M3-15 | Thất lạc nghi ngờ, Tìm thấy, đối chiếu RFID | Must | Active | BA RFID M3 (A-177) | UC-59 | A-177 | FEAT-126 | `linen/tests/test_rfid_missing.py` |
+| FR-M3-16 | Kiểm kê tủ đồ vải của khoa | Should | Active | BA RFID M3 (A-177) | UC-59 | A-177 | FEAT-127 | `linen/tests/test_rfid_inventory.py` |
+| FR-M3-17 | Điểm đọc RFID, khóa API, mất kết nối | Must | Active | BA RFID M3 (A-177) | UC-59 | A-177 | FEAT-124 | `linen/tests/test_rfid_read_point.py` |
+| FR-M3-18 | Tra lịch sử một món | Should | Active | BA RFID M3 (A-177) | UC-59 | A-177 | FEAT-127 | `linen/tests/test_rfid_inventory.py` |
+| FR-M3-19 | Báo cáo hao hụt và tuổi thọ | Should | Active | BA RFID M3 (A-177) | UC-59 | A-177 | FEAT-126 | `linen/tests/test_rfid_missing.py` |
+| FR-M3-20 | Ghi hủy một món, sinh Linen Issue Hủy | Must | Active | BA RFID M3 (A-177) | UC-59 | A-177 | FEAT-127 | `linen/tests/test_rfid_inventory.py` |
 | FR-M4-01 | Hồ sơ nhân sự | Must | Active | BR-M4 (BRD #02) | UC-19 | ADR-002; ADR-009 | FEAT-003; FEAT-036 | [FEAT-003 Employee subset](superpowers/reviews/FEAT-003-acceptance-evidence.md) |
 | FR-M4-02 | Chứng chỉ và cảnh báo hết hạn | Must | Active | BR-M4 (BRD #02) | UC-19 | ADR-014 | FEAT-036 | `hr/tests/test_certificates.py`, `v1/tests/test_staff_api.py` |
 | FR-M4-03 | Ma trận năng lực theo trạm | Must | Active | BR-M4 (BRD #02) | UC-20 | ADR-008 | FEAT-003; FEAT-037 | [FEAT-003 competency subset](superpowers/reviews/FEAT-003-acceptance-evidence.md) |
