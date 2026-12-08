@@ -2610,3 +2610,32 @@ output.tcf-input {
 .tck-decide .tlw-actions .tcf-btn {
 	white-space: nowrap;
 }
+
+/* Khu Giặt là – mục RFID (A-177, SCR-86): tóm tắt phiên gán thẻ */
+.tlw-rfid-sum {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(calc(var(--tc-role-card) * 0.7), 1fr));
+	gap: var(--tc-sp-3);
+	margin: 0;
+}
+
+.tlw-rfid-sum > div {
+	padding: var(--tc-sp-3) var(--tc-sp-4);
+	border: var(--tc-bw-hair) solid var(--tc-border-row);
+	border-radius: var(--tc-r-md);
+}
+
+.tlw-rfid-sum dt {
+	color: var(--tc-text-muted);
+	font-size: var(--tc-fs-md);
+}
+
+.tlw-rfid-sum dd {
+	margin: var(--tc-sp-1) 0 0;
+	font-size: var(--tc-fs-lg);
+	font-weight: var(--tc-fw-bold);
+}
+
+.tlw-rfid-sum .tlw-rfid-num {
+	font-size: var(--tc-fs-3xl);
+}

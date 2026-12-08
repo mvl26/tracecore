@@ -155,6 +155,8 @@ page_js = {
 		"public/js/tc_flow_shell.js",
 		"public/js/tc_flow_lead.js",
 		"public/js/tc_flow_linen.js",
+		# FEAT-123 (A-177): mục RFID của khu Giặt là (gán thẻ SCR-86)
+		"public/js/tc_flow_linen_rfid.js",
 		"public/js/tc_flow_waste.js",
 		# FEAT-116 (A-173): khu KSNK trên trang home — khung (Việc hôm nay, rail, phiên thẻ AUDIT) và khu Giám sát tuân thủ
 		"public/js/tc_flow_ksnk.js",
@@ -514,6 +516,11 @@ doc_events = {
 	"Linen Collection": dict(_AUDIT_EVENTS),
 	"Laundry Batch": dict(_AUDIT_EVENTS),  # FEAT-034, A-50: lô giặt ghi vết, không xóa
 	"Linen Issue": dict(_AUDIT_EVENTS),  # FEAT-035, A-51
+	# A-177: đồ vải RFID — món, điểm đọc, phiên quét, cài đặt ghi vết, không xóa; nhật ký món chỉ thêm (controller chặn)
+	"Linen Item": {"on_trash": "tracecore.core.audit.block_delete"},
+	"RFID Read Point": dict(_AUDIT_EVENTS),
+	"RFID Scan Session": {"on_trash": "tracecore.core.audit.block_delete"},
+	"Linen RFID Settings": dict(_AUDIT_EVENTS),
 	# chất thải (FEAT-047, A-60): loại, phiếu thu gom và túi/thùng ghi vết, không xóa
 	"Waste Type": dict(_AUDIT_EVENTS),
 	"Waste Collection": dict(_AUDIT_EVENTS),

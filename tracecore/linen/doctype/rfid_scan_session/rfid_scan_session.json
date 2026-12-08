@@ -1,0 +1,225 @@
+{
+ "actions": [],
+ "autoname": "RS-.YYYY.-.#####",
+ "creation": "2026-12-08 09:00:00.000000",
+ "description": "One RFID scan of a bag, cart or cupboard (A-177): tag, collect, stock in, issue or inventory. Draft while reading; Confirmed when the document is made; Cancelled changes nothing.",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "purpose",
+  "status",
+  "session_ref",
+  "department",
+  "department_name",
+  "column_break_main",
+  "station",
+  "read_point",
+  "operator",
+  "started_at",
+  "last_read_at",
+  "ended_at",
+  "section_options",
+  "linen_type",
+  "owner_dept",
+  "is_infectious",
+  "weight_kg",
+  "column_break_options",
+  "filtered_count",
+  "ref_doctype",
+  "ref_name",
+  "note",
+  "section_tags",
+  "tags"
+ ],
+ "fields": [
+  {
+   "fieldname": "purpose",
+   "fieldtype": "Select",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Purpose",
+   "options": "Tag\nCollect\nStock In\nIssue\nInventory",
+   "read_only": 1,
+   "reqd": 1
+  },
+  {
+   "default": "Draft",
+   "fieldname": "status",
+   "fieldtype": "Select",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Status",
+   "options": "Draft\nConfirmed\nCancelled",
+   "read_only": 1,
+   "reqd": 1,
+   "search_index": 1
+  },
+  {
+   "fieldname": "session_ref",
+   "fieldtype": "Data",
+   "label": "Session Reference",
+   "read_only": 1,
+   "reqd": 1,
+   "unique": 1
+  },
+  {
+   "fieldname": "department",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Department",
+   "options": "Department",
+   "read_only": 1
+  },
+  {
+   "fetch_from": "department.department_name",
+   "fieldname": "department_name",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Department Name",
+   "no_copy": 1,
+   "read_only": 1,
+   "translatable": 0
+  },
+  {
+   "fieldname": "column_break_main",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "station",
+   "fieldtype": "Link",
+   "label": "Station",
+   "options": "Zone Station",
+   "read_only": 1
+  },
+  {
+   "fieldname": "read_point",
+   "fieldtype": "Link",
+   "label": "Read Point",
+   "options": "RFID Read Point",
+   "read_only": 1
+  },
+  {
+   "fieldname": "operator",
+   "fieldtype": "Link",
+   "label": "Operator",
+   "options": "Employee",
+   "read_only": 1
+  },
+  {
+   "fieldname": "started_at",
+   "fieldtype": "Datetime",
+   "in_list_view": 1,
+   "label": "Started At",
+   "read_only": 1
+  },
+  {
+   "fieldname": "last_read_at",
+   "fieldtype": "Datetime",
+   "label": "Last Read At",
+   "read_only": 1
+  },
+  {
+   "fieldname": "ended_at",
+   "fieldtype": "Datetime",
+   "label": "Ended At",
+   "read_only": 1
+  },
+  {
+   "fieldname": "section_options",
+   "fieldtype": "Section Break",
+   "label": "Options"
+  },
+  {
+   "fieldname": "linen_type",
+   "fieldtype": "Link",
+   "label": "Linen Type (tagging)",
+   "options": "Linen Type",
+   "read_only": 1
+  },
+  {
+   "fieldname": "owner_dept",
+   "fieldtype": "Link",
+   "label": "Owner Department (tagging)",
+   "options": "Department",
+   "read_only": 1
+  },
+  {
+   "default": "0",
+   "fieldname": "is_infectious",
+   "fieldtype": "Check",
+   "label": "Contaminated",
+   "read_only": 1
+  },
+  {
+   "fieldname": "weight_kg",
+   "fieldtype": "Float",
+   "label": "Weight (kg)",
+   "precision": "3",
+   "read_only": 1
+  },
+  {
+   "fieldname": "column_break_options",
+   "fieldtype": "Column Break"
+  },
+  {
+   "default": "0",
+   "description": "Reads ignored because the RSSI was below the minimum of the read point.",
+   "fieldname": "filtered_count",
+   "fieldtype": "Int",
+   "label": "Filtered Reads",
+   "read_only": 1
+  },
+  {
+   "fieldname": "ref_doctype",
+   "fieldtype": "Link",
+   "label": "Document Type",
+   "options": "DocType",
+   "read_only": 1
+  },
+  {
+   "fieldname": "ref_name",
+   "fieldtype": "Dynamic Link",
+   "label": "Document",
+   "options": "ref_doctype",
+   "read_only": 1
+  },
+  {
+   "fieldname": "note",
+   "fieldtype": "Small Text",
+   "label": "Note",
+   "read_only": 1
+  },
+  {
+   "fieldname": "section_tags",
+   "fieldtype": "Section Break",
+   "label": "Tags"
+  },
+  {
+   "fieldname": "tags",
+   "fieldtype": "Table",
+   "label": "Tags",
+   "options": "RFID Scan Tag",
+   "read_only": 1
+  }
+ ],
+ "index_web_pages_for_search": 0,
+ "links": [],
+ "modified": "2026-12-08 09:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Linen",
+ "name": "RFID Scan Session",
+ "naming_rule": "Expression (old style)",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "read": 1,
+   "report": 1,
+   "role": "System Manager"
+  }
+ ],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": [],
+ "title_field": "purpose"
+}

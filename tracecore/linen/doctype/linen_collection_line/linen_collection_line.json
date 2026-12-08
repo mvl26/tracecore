@@ -11,7 +11,8 @@
   "weight_kg",
   "contaminated",
   "weight_source",
-  "variance_note"
+  "variance_note",
+  "entry_source"
  ],
  "fields": [
   {
@@ -56,12 +57,21 @@
    "fieldname": "variance_note",
    "fieldtype": "Small Text",
    "label": "Variance Note"
+  },
+  {
+   "default": "Manual",
+   "fieldname": "entry_source",
+   "fieldtype": "Select",
+   "in_list_view": 1,
+   "label": "Source",
+   "options": "Manual\nRFID",
+   "read_only": 1
   }
  ],
  "index_web_pages_for_search": 0,
  "istable": 1,
  "links": [],
- "modified": "2026-11-01 21:30:00.000000",
+ "modified": "2026-12-08 09:00:00.000000",
  "modified_by": "Administrator",
  "module": "Linen",
  "name": "Linen Collection Line",

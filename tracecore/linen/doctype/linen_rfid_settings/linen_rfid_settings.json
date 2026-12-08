@@ -1,0 +1,85 @@
+{
+ "actions": [],
+ "creation": "2026-12-08 09:00:00.000000",
+ "description": "Thresholds of RFID linen tracking (A-177).",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "missing_days_at_dept",
+  "missing_days_after_collect",
+  "column_break_wash",
+  "wash_warn_pct",
+  "weight_tolerance_pct",
+  "heartbeat_timeout_min"
+ ],
+ "fields": [
+  {
+   "default": "14",
+   "description": "An item at a department not read for more days than this becomes suspected missing.",
+   "fieldname": "missing_days_at_dept",
+   "fieldtype": "Int",
+   "label": "Missing Days at Department",
+   "non_negative": 1,
+   "reqd": 1
+  },
+  {
+   "default": "7",
+   "description": "A collected item not back in clean stock or issued for more days than this becomes suspected missing.",
+   "fieldname": "missing_days_after_collect",
+   "fieldtype": "Int",
+   "label": "Missing Days after Collection",
+   "non_negative": 1,
+   "reqd": 1
+  },
+  {
+   "fieldname": "column_break_wash",
+   "fieldtype": "Column Break"
+  },
+  {
+   "default": "90",
+   "description": "Warn to replace an item once its wash count reaches this percentage of the maximum wash cycles.",
+   "fieldname": "wash_warn_pct",
+   "fieldtype": "Int",
+   "label": "Wash Warning (%)",
+   "non_negative": 1,
+   "reqd": 1
+  },
+  {
+   "default": "15",
+   "description": "A collection whose weight differs from the tag count by more than this percentage may have missed tags.",
+   "fieldname": "weight_tolerance_pct",
+   "fieldtype": "Int",
+   "label": "Weight Tolerance (%)",
+   "non_negative": 1,
+   "reqd": 1
+  },
+  {
+   "default": "5",
+   "description": "A read point without a heartbeat for more minutes than this is shown as disconnected.",
+   "fieldname": "heartbeat_timeout_min",
+   "fieldtype": "Int",
+   "label": "Heartbeat Timeout (minutes)",
+   "non_negative": 1,
+   "reqd": 1
+  }
+ ],
+ "index_web_pages_for_search": 0,
+ "issingle": 1,
+ "links": [],
+ "modified": "2026-12-08 09:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Linen",
+ "name": "Linen RFID Settings",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "read": 1,
+   "role": "System Manager",
+   "write": 1
+  }
+ ],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": []
+}

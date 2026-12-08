@@ -1,4 +1,4 @@
-/* global TcFlow, TcFlowLead, TcLinenWork, TcWasteWork, TcFlowKsnk, TcKsnkArea */
+/* global TcFlow, TcFlowLead, TcLinenWork, TcLinenRfid, TcWasteWork, TcFlowKsnk, TcKsnkArea */
 // Page tc-flow (A-158): giao diện người dùng cho luồng xử lý dụng cụ — trang chọn vai trò, rail trạm, stepper T1–T8.
 // Khung này không tự ghi nghiệp vụ: thân mỗi trạm là màn của Page station (lớp TraceCoreStation nạp qua TcFlow.kit),
 // nên phiên thẻ, kiểm năng lực, offline, X-Idempotency-Key và client_ts chạy đúng mã hiện có. Khung chỉ đọc thêm
@@ -1872,12 +1872,16 @@ class TcFlowPage {
 		};
 		return `<p class="tcf-nav-group">${tcfEsc(__("Work steps"))}</p>
 			${TcFlow.LINEN_STEPS.map((step, index) => item(step, index + 1)).join("")}
+			<p class="tcf-nav-group">${tcfEsc(__("RFID"))}</p>
+			${TcFlow.LINEN_RFID.map((step) => item(step, "RF")).join("")}
 			<p class="tcf-nav-group">${tcfEsc(__("Follow-up section"))}</p>
 			${item(TcFlow.LINEN_SIDE, "≡")}`;
 	}
 
 	renderLinenStepper(stepper) {
-		const steps = this.linenStep === "reconcile" ? [] : TcFlow.linenSteps(this.linenStep);
+		const steps = TcFlow.LINEN_STEPS.some((step) => step.key === this.linenStep)
+			? TcFlow.linenSteps(this.linenStep)
+			: [];
 		stepper.hidden = !steps.length;
 		stepper.classList.add("tcf-stepper-linen");
 		stepper.innerHTML = steps
@@ -2001,12 +2005,14 @@ class TcFlowPage {
 	}
 
 	linenWaitTitle(key) {
+		if (TcLinenRfid.owns(key)) return this.linenWork.rfid.waitTitle();
 		if (key === "laundry") return __("Running batches and batches to rewash");
 		if (key === "issue") return __("Departments with linen not returned");
 		return __("Collected today");
 	}
 
 	linenWaitRows(key) {
+		if (TcLinenRfid.owns(key)) return this.linenWork.rfid.waitRows();
 		const board = this.linenBoard || {};
 		const hour = (value) => (value ? String(value).slice(11, 16) : "");
 		const kg = (value) => format_number(value || 0, null, 1);

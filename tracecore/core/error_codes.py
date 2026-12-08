@@ -37,6 +37,17 @@ UNMAPPED_BLOCK_CODES = frozenset(
 		"RESTOCK_PACK_USED",
 		"RESTOCK_PACK_RECALLED",
 		"RESTOCK_CHECKLIST_FAILED",
+		# A-177: đồ vải RFID — lỗi nhập liệu / chứng từ của phiên quét, không phải kiểm soát an toàn
+		"RFID_EPC_INVALID",
+		"RFID_TYPE_NOT_TRACKED",
+		"RFID_EMPTY",
+		"RFID_TAGS_MISSED",
+		"RFID_DEPARTMENT_REQUIRED",
+		"RFID_SESSION_NOT_FOUND",
+		"RFID_ITEM_NOT_FOUND",
+		"RFID_SESSION_CLOSED",
+		"RFID_EPC_IN_USE",
+		"LINEN_RFID_CANCEL_BLOCKED",
 		# A-111: xác nhận vật tư ở trạm là lỗi nhập liệu; A-112: R02 hủy lô/mẻ trên Desk là lỗi chứng từ
 		"CONSUMABLES_NOT_CONFIRMED",
 		"CONSUMABLE_INVALID",

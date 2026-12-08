@@ -108,3 +108,8 @@ DT-WWMON,Wastewater Monitoring,RWSA,R,,,,,,,,,RWS,,,"FEAT-095 A-153 W7 (FR-M15-1
 DT-DRR,Dirty Return Request,R,R,R,,,,,,,R,,,,FEAT-100 A-160: yêu cầu lấy đồ bẩn khoa gửi KSNK; chỉ đọc trên Desk - chỉ dịch vụ dirty_return tạo và ghi sổ
 DT-SIR,Set Issue Request,R,R,,,,R,,,,R,,,,FEAT-101 A-161: đề nghị cấp bộ dụng cụ khoa gửi KSNK; chỉ đọc trên Desk - chỉ dịch vụ issue_request tạo và ghi sổ
 DT-PATIENT,Patient,RW,RW,,,,,,,,RW,R,,,"FEAT-104 A-167 c1: R01/R02/R10 sửa, R11 đọc; R08 chỉ tạo qua T8 (dịch vụ usage); mã/họ tên luôn che"
+DT-LINENITEM,Linen Item,R,R,,,,,R,,R,R,,,,A-177: chỉ dịch vụ linen.rfid ghi (mọi trường chỉ đọc); không xóa
+DT-LINENEVENT,Linen Item Event,R,R,,,,,R,,,R,,,,A-177: chỉ thêm (dịch vụ ghi hàng loạt); không sửa không xóa
+DT-RFIDSCAN,RFID Scan Session,R,R,,,,,R,,,R,,,,A-177: chỉ dịch vụ linen.rfid ghi; không xóa
+DT-RFIDPOINT,RFID Read Point,,R,,,,,R,,,RW,,,,A-177 D12: R10 khai báo điểm đọc và cấp lại khóa API
+DT-RFIDSET,Linen RFID Settings,R,R,,,,,R,,,RW,,,,"A-177: R10 đặt ngưỡng thất lạc, tuổi thọ, lệch cân, mất kết nối"

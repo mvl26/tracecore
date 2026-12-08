@@ -36,8 +36,9 @@ class TestPermissionMatrix(FrappeTestCase):
 		# + Wastewater Point, Wastewater Permit, Wastewater Monitoring (FEAT-095, A-153)
 		# + Dirty Return Request (FEAT-100, A-160), Set Issue Request (FEAT-101, A-161)
 		# + Patient (FEAT-104, A-167)
-		self.assertEqual(len(rows), 109)
-		self.assertEqual(len({row.code for row in rows}), 109)
+		# + Linen Item, Linen Item Event, RFID Scan Session, RFID Read Point, Linen RFID Settings (FEAT-123, A-177)
+		self.assertEqual(len(rows), 114)
+		self.assertEqual(len({row.code for row in rows}), 114)
 		for row in rows:
 			self.assertTrue(row.doctype)
 			for role in ROLE_CODES:
