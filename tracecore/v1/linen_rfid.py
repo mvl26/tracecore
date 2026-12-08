@@ -15,11 +15,12 @@ from frappe import _
 from tracecore.core.client_time import parse_client_ts
 from tracecore.core.errors import Block, BlockedError
 from tracecore.core.idempotency import idempotent
-from tracecore.linen import collection, rfid
+from tracecore.linen import collection, rfid, rfid_device
 from tracecore.v1._common import (
 	LINEN_ROLES,
 	BadRequestError,
 	current_station_session,
+	reject_block,
 	require_any_role,
 	run_at_step,
 	station_session,
@@ -190,3 +191,86 @@ def cancel(station, session=None, client_ts=None, token=None):
 		return {"ok": True, "result": rfid.cancel(session)}
 
 	return run_at_step(FUNCTION, station, timestamp, call)
+
+
+# --- API thiết bị (FEAT-124; A-177 D12): user API của điểm đọc, không phiên thẻ, không @idempotent -----------------
+
+
+@frappe.whitelist(methods=["POST"])
+def ingest(
+	point=None,
+	session_ref=None,
+	reads=None,
+	purpose=None,
+	department=None,
+	linen_type=None,
+	owner_dept=None,
+	client_ts=None,
+):
+	"""API-M3-05: điểm đọc `point` gửi tối đa 1.000 lượt đọc vào phiên `session_ref` (chưa có thì mở với `purpose`,
+	mặc định của điểm đọc). Gửi lại cùng `session_ref` + EPC chỉ tăng `read_count` (FR-M3-12.1).
+
+	Khóa sai 401 (Frappe); không phải user của `point` hoặc điểm đọc Ngừng 403; EPC sai 422; > 1.000 lượt đọc 400.
+	Trả ``{"ok": true, "summary": {...}}``.
+	"""
+	device = rfid_device.caller_point(_text(point, "point"))
+	session_ref = _text(session_ref, "session_ref")
+	if not session_ref:
+		raise BadRequestError(_("session_ref is required."))
+	reads = _reads(reads)
+	purpose = _text(purpose, "purpose")
+	if purpose and purpose not in rfid.PURPOSES:
+		raise BadRequestError(_("purpose must be one of {0}.").format(", ".join(rfid.PURPOSES)))
+	department = _text(department, "department")
+	linen_type = _text(linen_type, "linen_type")
+	owner_dept = _text(owner_dept, "owner_dept")
+	if client_ts:
+		parse_client_ts(client_ts)
+	try:
+		summary = rfid_device.ingest(device, session_ref, reads, purpose, department, linen_type, owner_dept)
+	except BlockedError as error:
+		return reject_block(error.block, rfid.SESSION, session_ref, station=device.station)
+	return {"ok": True, "summary": summary}
+
+
+@frappe.whitelist(methods=["POST"])
+def heartbeat(point=None, fw_version=None, client_ts=None):
+	"""API-M3-07: điểm đọc báo sống; ghi `last_heartbeat`, `fw_version`. Trả ``{"ok": true, ...}``."""
+	device = rfid_device.caller_point(_text(point, "point"))
+	return {"ok": True, **rfid_device.heartbeat(device, _text(fw_version, "fw_version"))}
+
+
+# --- Desk R10 (SCR-88) ---------------------------------------------------------------------------------------------
+
+
+@frappe.whitelist(methods=["POST"])
+def reissue_key(point=None):
+	"""Cấp lại khóa API của điểm đọc (R10): khóa cũ hết hiệu lực ngay; khóa mới chỉ trả một lần."""
+	point = _text(point, "point")
+	if not point or not frappe.db.exists(rfid_device.POINT, point):
+		raise BadRequestError(_("Read point {0} does not exist.").format(point or "-"))
+	return {"ok": True, **rfid_device.reissue_key(point)}
+
+
+@frappe.whitelist(methods=["GET", "POST"])
+def points():
+	"""Trạng thái kết nối của các điểm đọc (Hoạt động / Mất kết nối theo `heartbeat_timeout_min`); chỉ đọc."""
+	if not frappe.has_permission(rfid_device.POINT, "read"):
+		raise frappe.PermissionError(_("Not permitted to read RFID read points."))
+	return {"ok": True, **rfid_device.connections()}
+
+
+@frappe.whitelist(methods=["POST"])
+def simulate(point=None, count=10, purpose=None, department=None, linen_type=None, use_items=0):
+	"""Giả lập đầu đọc (developer_mode hoặc site_config `tc_rfid_simulator`, R10): gửi lượt đọc như điểm đọc thật."""
+	point = _text(point, "point")
+	purpose = _text(purpose, "purpose")
+	if purpose and purpose not in rfid.PURPOSES:
+		raise BadRequestError(_("purpose must be one of {0}.").format(", ".join(rfid.PURPOSES)))
+	try:
+		summary = rfid_device.simulate(
+			point, count, purpose, _text(department, "department"), _text(linen_type, "linen_type"), use_items
+		)
+	except BlockedError as error:
+		return reject_block(error.block, rfid_device.POINT, point)
+	return {"ok": True, "summary": summary}
