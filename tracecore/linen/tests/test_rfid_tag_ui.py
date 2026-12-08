@@ -229,4 +229,6 @@ class TestRfidScanSessionScreen(FrappeTestCase):  # SCR-87, FEAT-125, AC-125-7
 		)
 		self.assertIsNone(out["stock"])
 		self.assertEqual(out["collect"], "RS-1")
-		self.assertEqual(out["steps"], ["rfid-tag", "rfid-collect", "rfid-stockin", "rfid-issue"])
+		self.assertEqual(
+			out["steps"], ["rfid-tag", "rfid-collect", "rfid-stockin", "rfid-issue", "rfid-inventory"]
+		)

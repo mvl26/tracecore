@@ -188,6 +188,22 @@ def _lines(value):
 	return value
 
 
+def _names(value, name):
+	"""Danh sách tên món (list hoặc chuỗi JSON của list chuỗi); trống → None."""
+	if value in (None, ""):
+		return None
+	if isinstance(value, str):
+		try:
+			value = json.loads(value)
+		except ValueError:
+			raise BadRequestError(_("{0} must be a list of linen piece codes.").format(name)) from None
+	if not isinstance(value, list) or not all(isinstance(row, str) for row in value):
+		raise BadRequestError(_("{0} must be a list of linen piece codes.").format(name))
+	if len(value) > rfid.MAX_READS:
+		raise BadRequestError(_("At most {0} reads per call.").format(rfid.MAX_READS))
+	return value
+
+
 @frappe.whitelist(allow_guest=True, methods=["POST"])
 @station_session(*LINEN_ROLES)
 @idempotent
@@ -202,6 +218,8 @@ def confirm(
 	recipient_card=None,
 	sign_method=None,
 	signature=None,
+	mark_missing=None,
+	move_here=None,
 	client_ts=None,
 	token=None,
 ):
@@ -211,6 +229,7 @@ def confirm(
 	- Thu gom: `delivered_by`, `weight_kg` (cân cả bao, tùy chọn), `note` (bắt buộc khi lệch cân), `lines` nhập tay.
 	- Nhập kho sạch: không tham số.
 	- Cấp phát: `kind` (Return/New), `recipient_card`, `sign_method` (Card/Touch), `signature`, `lines` nhập tay.
+	- Kiểm kê: `mark_missing` (món nhóm Thiếu chuyển Nghi thất lạc), `move_here` (món nhóm Sai khoa về khoa này).
 	"""
 	require_any_role(*LINEN_ROLES)
 	session = _text(session, "session")
@@ -224,6 +243,8 @@ def confirm(
 		"recipient_card": _text(recipient_card, "recipient_card"),
 		"sign_method": _text(sign_method, "sign_method"),
 		"signature": _text(signature, "signature"),
+		"mark_missing": _names(mark_missing, "mark_missing"),
+		"move_here": _names(move_here, "move_here"),
 	}
 	timestamp = parse_client_ts(client_ts)
 
@@ -347,4 +368,79 @@ def loss(station, from_date=None, to_date=None, department=None, client_ts=None,
 		station,
 		timestamp,
 		lambda: {"ok": True, "rows": rfid.loss_rows(from_date, to_date, department)},
+	)
+
+
+# --- Tra cứu món, thay thẻ, ghi hủy (FEAT-127; SCR-85; API-M3-08) -------------------------------------------------
+
+
+@frappe.whitelist(allow_guest=True, methods=["POST"])
+@station_session(*LINEN_ROLES)
+def trace(station, code=None, client_ts=None, token=None):
+	"""API-M3-08: tra một món theo EPC, EPC cũ hoặc mã món; thông tin món và nhật ký sự kiện (FR-M3-18). Chỉ đọc."""
+	require_any_role(*LINEN_ROLES)
+	code = _text(code, "code")
+	timestamp = parse_client_ts(client_ts)
+	return run_at_step(FUNCTION, station, timestamp, lambda: {"ok": True, **rfid.trace(code)})
+
+
+@frappe.whitelist(allow_guest=True, methods=["POST"])
+@station_session(*LINEN_ROLES)
+def items(station, department=None, status=None, linen_type=None, client_ts=None, token=None):
+	"""Danh sách món theo khoa đang ở, trạng thái, loại (tối đa 200); chỉ đọc."""
+	require_any_role(*LINEN_ROLES)
+	department = _text(department, "department")
+	status = _text(status, "status")
+	linen_type = _text(linen_type, "linen_type")
+	timestamp = parse_client_ts(client_ts)
+	return run_at_step(
+		FUNCTION,
+		station,
+		timestamp,
+		lambda: {"ok": True, "items": rfid.list_items(department, status, linen_type)},
+	)
+
+
+@frappe.whitelist(allow_guest=True, methods=["POST"])
+@station_session(*LINEN_ROLES)
+@idempotent
+def retag(station, item=None, epc=None, note=None, client_ts=None, token=None):
+	"""Thay thẻ một món (FR-M3-11.2): EPC mới chưa dùng; EPC cũ bị vô hiệu, món giữ lịch sử."""
+	require_any_role(*LINEN_ROLES)
+	item = _text(item, "item")
+	epc = _text(epc, "epc")
+	note = _text(note, "note")
+	timestamp = parse_client_ts(client_ts)
+	return run_at_step(
+		FUNCTION,
+		station,
+		timestamp,
+		lambda: {"ok": True, "result": rfid.retag(item, epc, note, station=station)},
+	)
+
+
+@frappe.whitelist(allow_guest=True, methods=["POST"])
+@station_session(*LINEN_ROLES)
+@idempotent
+def retire(station, item=None, reason=None, photo=None, department=None, client_ts=None, token=None):
+	"""Ghi hủy một món (FR-M3-20): `reason`, `photo` (base64 JPEG/PNG/WebP ≤ 5 MB) bắt buộc; `department` khi món không
+	ở khoa nào. Ghi sổ Linen Issue Hủy 1 chiếc."""
+	require_any_role(*LINEN_ROLES)
+	item = _text(item, "item")
+	reason = _text(reason, "reason")
+	photo = _text(photo, "photo")
+	department = _text(department, "department")
+	if not (reason or "").strip():
+		raise BadRequestError(_("reason is required."))
+	timestamp = parse_client_ts(client_ts)
+	return run_at_step(
+		FUNCTION,
+		station,
+		timestamp,
+		lambda: {
+			"ok": True,
+			"result": rfid.retire(
+				item, reason, photo, department=department, employee=_operator(), station=station
+			),
+		},
 	)

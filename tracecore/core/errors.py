@@ -369,6 +369,7 @@ HTTP_STATUS: dict[str, int] = {
 	"RFID_ITEM_NOT_FOUND": 404,
 	"RFID_SESSION_CLOSED": 409,
 	"RFID_EPC_IN_USE": 409,
+	"RFID_ITEM_RETIRED": 409,
 	"LINEN_RFID_CANCEL_BLOCKED": 409,
 	# FEAT-062 (A-141): mẫu số ngày, đợt thiết bị, phiếu gói dự phòng gắn đợt
 	"CENSUS_DUPLICATE": 409,

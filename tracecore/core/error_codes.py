@@ -47,6 +47,7 @@ UNMAPPED_BLOCK_CODES = frozenset(
 		"RFID_ITEM_NOT_FOUND",
 		"RFID_SESSION_CLOSED",
 		"RFID_EPC_IN_USE",
+		"RFID_ITEM_RETIRED",
 		"LINEN_RFID_CANCEL_BLOCKED",
 		# A-111: xác nhận vật tư ở trạm là lỗi nhập liệu; A-112: R02 hủy lô/mẻ trên Desk là lỗi chứng từ
 		"CONSUMABLES_NOT_CONFIRMED",
