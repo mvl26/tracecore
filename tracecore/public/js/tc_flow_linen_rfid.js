@@ -436,7 +436,10 @@ class TcLinenRfid {
 					result.wrong_department,
 				])
 			);
-		const excluded = Object.values(result.excluded || {}).reduce((a, b) => a + b, 0);
+		// `excluded` của server theo nhóm cảnh báo, có cả "Wrong Department" (đã vào phiếu, báo ở dòng trên)
+		const excluded = Object.entries(result.excluded || {})
+			.filter(([group]) => group !== "Wrong Department")
+			.reduce((sum, [, count]) => sum + count, 0);
 		if (excluded)
 			notes.push(
 				__("{0} tags were left out (unknown, retired or in another session).", [excluded])

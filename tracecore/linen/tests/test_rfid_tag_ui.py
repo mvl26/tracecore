@@ -194,6 +194,27 @@ class TestRfidScanSessionScreen(FrappeTestCase):  # SCR-87, FEAT-125, AC-125-7
 		self.assertIn("LNC-2026-00001", out["msg"]["title"])
 		self.assertIsNone(out["open"])
 
+	def test_collect_confirm_does_not_count_wrong_department_as_left_out(self):
+		# server trả `excluded` theo nhóm cảnh báo, gồm cả "Wrong Department" (đã vào phiếu)
+		out = self.run_ui(
+			"rfid-collect",
+			"""rfid.session = {
+				session: "RS-12", status: "Draft", department: "KHOA-A", total: 12, counted: 10,
+				results: { Valid: 9, "Wrong Department": 1, Unknown: 1, Retired: 1 },
+				types: [{ linen_type: "Ga RFID", qty: 10, weight_kg: 6 }],
+				warnings: [],
+			};
+			Object.assign(rfid.form, { delivered_by: "ĐD Lan" });
+			work.reply = { result: { items: 10, wrong_department: 1,
+				excluded: { Unknown: 1, Retired: 1, "Wrong Department": 1 },
+				collection: { collection: "LNC-2026-00002" } } };
+			rfid.confirm();
+			emit(work.msg);""",
+		)
+		text = " ".join(str(out.get(key) or "") for key in ("reason", "action"))
+		self.assertIn("1 pieces belong to another department and were included.", text)
+		self.assertIn("2 tags were left out", text)
+
 	def test_issue_confirm_uses_the_recipient_card(self):
 		out = self.run_ui(
 			"rfid-issue",
