@@ -14557,3 +14557,17 @@ Pieces by department,Số chiếc theo khoa,
 Linen staff and KSNK,Nhân viên đồ vải và KSNK,
 follow the loss rate,theo dõi tỷ lệ hao hụt,
 Loss table (Excel from the report),Bảng hao hụt (Excel từ báo cáo),
+Tag,Gán thẻ,Linen Item Event
+Collect,Thu gom,Linen Item Event
+Stock In,Nhập kho sạch,Linen Item Event
+Issue,Cấp phát,Linen Item Event
+Inventory,Kiểm kê,Linen Item Event
+Missing,Nghi thất lạc,Linen Item Event
+Found,Tìm thấy,Linen Item Event
+Re-tag,Thay thẻ,Linen Item Event
+Retire,Ghi hủy,Linen Item Event
+Clean Stock,Kho sạch,Linen Item
+At Department,Tại khoa,Linen Item
+Collected,Đã thu gom,Linen Item
+Suspected Missing,Nghi thất lạc,Linen Item
+Retired,Đã hủy,Linen Item

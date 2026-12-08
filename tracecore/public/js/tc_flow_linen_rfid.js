@@ -549,6 +549,13 @@ class TcLinenRfid {
 		this.lookup = { ...this.lookup, mode, reason: "", photo: "", photoName: "" };
 		this.work.msg = null;
 		this.work.render();
+		// Thay thẻ: thẻ mới đọc vào ô quét đầu màn, nên đưa ô quét vào tầm nhìn và focus
+		const input =
+			mode === "retag" && this.work.body && this.work.body.querySelector("#tlw-scan-input");
+		if (input) {
+			input.focus({ preventScroll: true });
+			if (input.scrollIntoView) input.scrollIntoView({ block: "nearest" });
+		}
 	}
 
 	retag(epc) {
@@ -986,7 +993,7 @@ class TcLinenRfid {
 			row.last_dept
 		)
 			return this.departmentName(row.last_dept);
-		return __(row.status);
+		return __(row.status, null, "Linen Item");
 	}
 
 	inventoryGroup(key, rows, total, title, hint, pickLabel) {
@@ -1109,7 +1116,7 @@ class TcLinenRfid {
 			cell(__("Piece"), `<span class="tcf-code">${tlrEsc(item.name)}</span>`),
 			cell(__("EPC"), `<span class="tcf-code">${tlrEsc(item.epc)}</span>`),
 			cell(__("Linen type"), tlrEsc(item.linen_type)),
-			cell(__("Status"), tlrEsc(__(item.status))),
+			cell(__("Status"), tlrEsc(__(item.status, null, "Linen Item"))),
 			cell(__("Department"), tlrEsc(this.departmentName(item.last_dept) || "-")),
 			cell(
 				__("Owning department"),

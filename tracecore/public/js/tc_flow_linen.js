@@ -1072,6 +1072,8 @@ class TcLinenWork {
 			(!document.activeElement || document.activeElement === document.body || focused)
 		)
 			target.focus({ preventScroll: true });
+		// khung bên phải của mục RFID lấy dữ liệu của màn RFID (phiên, món, hao hụt): vẽ lại cùng màn
+		if (TcLinenRfid.owns(this.step) && this.page.renderLinenWait) this.page.renderLinenWait();
 	}
 
 	collectHtml() {
