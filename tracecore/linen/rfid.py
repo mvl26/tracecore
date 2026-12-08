@@ -12,10 +12,12 @@ import re
 
 import frappe
 from frappe import _
-from frappe.utils import cint, cstr, flt, now_datetime
+from frappe.utils import cint, cstr, flt, get_datetime, now_datetime
 
 from tracecore.core import audit
 from tracecore.core.errors import Block, BlockedError
+from tracecore.linen import collection, reconcile
+from tracecore.linen import issue as issuing
 
 SESSION = "RFID Scan Session"
 TAG_DOCTYPE = "RFID Scan Tag"
@@ -114,8 +116,6 @@ def _reads(reads):
 
 
 def _check_department(department):
-	from tracecore.linen import collection
-
 	collection.check_department(department)
 
 
@@ -215,7 +215,7 @@ def _lock(name):
 	rows = (
 		frappe.db.sql(
 			"""SELECT name, status, purpose, department, linen_type, owner_dept, read_point, station, started_at,
-			is_infectious, weight_kg
+			is_infectious, weight_kg, operator
 			FROM `tabRFID Scan Session` WHERE name = %s FOR UPDATE""",
 			name,
 			as_dict=True,
@@ -629,7 +629,12 @@ def _close(session_name, now, ref_doctype=None, ref_name=None, weight_kg=None, n
 def confirm(name, **options):
 	"""Xác nhận phiên Nháp theo mục đích; mọi ghi trong một savepoint: lỗi giữa chừng thì không có gì đổi (NFR-RF-06)."""
 	session = _lock(name)
-	handler = {TAG: _confirm_tag}.get(session.purpose)
+	handler = {
+		TAG: _confirm_tag,
+		COLLECT: _confirm_collect,
+		STOCK_IN: _confirm_stock_in,
+		ISSUE: _confirm_issue,
+	}.get(session.purpose)
 	if not handler:
 		frappe.throw(_("Confirming a {0} scan is not available yet.").format(_(session.purpose)))
 	savepoint = "tc_rfid_confirm"
@@ -650,7 +655,7 @@ def _empty(session_name):
 	)
 
 
-def _confirm_tag(session):
+def _confirm_tag(session, **_unused):
 	"""Gán thẻ (FR-M3-11): mỗi EPC mới thành một `Linen Item` Kho sạch, số lần giặt 0, kèm sự kiện Gán thẻ."""
 	rows = frappe.db.sql(
 		"SELECT name, epc, tid, result FROM `tabRFID Scan Tag` WHERE parent = %s ORDER BY idx",
@@ -744,6 +749,426 @@ def _confirm_tag(session):
 		"existing": len(rows) - len(fresh),
 		"items": names,
 	}
+
+
+# --- Thu gom / Nhập kho sạch / Cấp phát (FEAT-125; FR-M3-13, FR-M3-14; BRU-LIN-009, 010, 013) ---------------------
+
+RFID_SOURCE, MANUAL_SOURCE = "RFID", "Manual"
+
+
+def _kept_rows(session):
+	"""Dòng thẻ được tính (Hợp lệ, Sai khoa) kèm món đã khóa (`FOR UPDATE`, D15). Món đã hủy sau lúc đọc → Đã hủy; món
+	được phiên khác xác nhận sau khi phiên này bắt đầu → Trùng phiên khác; cả hai không vào phiếu (BRU-LIN-013)."""
+	rows = frappe.db.sql(
+		"""SELECT name, epc, linen_item, linen_type, result FROM `tabRFID Scan Tag`
+		WHERE parent = %(parent)s AND result IN %(included)s AND linen_item IS NOT NULL ORDER BY idx""",
+		{"parent": session.name, "included": INCLUDED},
+		as_dict=True,
+	)
+	if not rows:
+		return []
+	items = {
+		row.name: row
+		for row in frappe.db.sql(
+			"""SELECT name, epc, linen_type, status, owner_dept, last_dept, missing_from, wash_count, missed_read,
+			first_use_date, last_session, last_confirmed_at
+			FROM `tabLinen Item` WHERE name IN %(names)s ORDER BY name FOR UPDATE""",
+			{"names": tuple(row.linen_item for row in rows)},
+			as_dict=True,
+		)
+	}
+	started = get_datetime(session.started_at)
+	kept, moved = [], {}
+	for row in rows:
+		item = items.get(row.linen_item)
+		if not item:
+			moved.setdefault(UNKNOWN, []).append(row.name)
+		elif item.status == RETIRED:
+			moved.setdefault(RETIRED_TAG, []).append(row.name)
+		elif (
+			item.last_session
+			and item.last_session != session.name
+			and item.last_confirmed_at
+			and get_datetime(item.last_confirmed_at) >= started
+		):
+			moved.setdefault(OTHER_SESSION, []).append(row.name)
+		else:
+			kept.append((row, item))
+	for result, names in moved.items():
+		frappe.db.sql(
+			"UPDATE `tabRFID Scan Tag` SET result = %(result)s WHERE name IN %(names)s",
+			{"result": result, "names": tuple(names)},
+		)
+	return kept
+
+
+def _by_type(kept):
+	groups = {}
+	for _row, item in kept:
+		groups.setdefault(item.linen_type, []).append(item)
+	return dict(sorted(groups.items()))
+
+
+def _std_weights(types):
+	if not types:
+		return {}
+	return {
+		row.name: flt(row.std_weight_kg)
+		for row in frappe.get_all(
+			"Linen Type", filters={"name": ["in", list(types)]}, fields=["name", "std_weight_kg"]
+		)
+	}
+
+
+def _manual_rows(lines, note):
+	"""Dòng nhập tay đi kèm phiên (A-177 D7): kiểm và quy đổi như màn thu gom; `entry_source = Manual`."""
+	if not lines:
+		return []
+	rows = collection.prepare_rows(lines, note)
+	for row in rows:
+		row["entry_source"] = MANUAL_SOURCE
+	return rows
+
+
+def _weigh(groups, weights, weight_kg, manual, note):
+	"""Kg cho các dòng RFID (A-177 D4): có cân thì kg còn lại sau dòng nhập tay chia theo chuẩn nhân số chiếc; lệch với
+	Σ chuẩn nhân số thẻ quá `weight_tolerance_pct` → `RFID_TAGS_MISSED` (cần ghi chú). Không cân thì kg quy đổi."""
+	expected = [
+		round(weights[linen_type] * len(items), collection.WEIGHT_DIGITS)
+		for linen_type, items in groups.items()
+	]
+	if not weight_kg:
+		return expected, collection.SOURCE_CONVERTED, None
+	remaining = round(
+		flt(weight_kg) - sum(flt(row.get("weight_kg")) for row in manual), collection.WEIGHT_DIGITS
+	)
+	total = sum(expected)
+	tolerance = flt(setting("weight_tolerance_pct"))
+	gap = abs(remaining - total) / total if total else 0
+	if (remaining <= 0 or round(gap * 100, 6) > tolerance) and not cstr(note).strip():
+		raise _blocked(
+			"RFID_TAGS_MISSED",
+			_("Some tags may have been missed"),
+			_(
+				"The weighed linen for the tagged pieces is {0} kg but the {1} tags read weigh {2} kg by standard ({3} % apart, more than {4} %)."
+			).format(
+				flt(remaining, 3),
+				sum(len(items) for items in groups.values()),
+				flt(total, 3),
+				flt(gap * 100, 1),
+				flt(tolerance, 1),
+			),
+			_("Read the bag again, or enter a note to confirm anyway."),
+		)
+	if remaining <= 0:
+		return expected, collection.SOURCE_CONVERTED, cstr(note).strip()
+	allocated = collection.allocate_total(
+		remaining, [(weights[linen_type], len(items)) for linen_type, items in groups.items()]
+	)
+	return allocated, "Scale", cstr(note).strip() if round(gap * 100, 6) > tolerance else None
+
+
+def _wash_changes(items):
+	"""BRU-LIN-010 (A-177 D2): rời Đã thu gom sang Kho sạch hoặc Tại khoa thì +1; món đang Tại khoa (hoặc thất lạc từ
+	Tại khoa) mà nhập kho sạch / cấp phát thì coi như sót đọc lúc thu gom: +1 và bật `missed_read`; Kho sạch thì không."""
+	plus, missed = [], []
+	for item in items:
+		state = item.missing_from if item.status == MISSING else item.status
+		if state == COLLECTED:
+			plus.append(item.name)
+		elif state == AT_DEPT:
+			plus.append(item.name)
+			missed.append(item.name)
+	return plus, missed
+
+
+def _move(items, status, session, now, department=None, plus=(), missed=(), first_use=False):
+	"""Cập nhật hàng loạt các món sang `status` (một câu SQL, NFR-RF-03)."""
+	if not items:
+		return
+	frappe.db.sql(
+		f"""UPDATE `tabLinen Item` SET status = %(status)s, missing_from = NULL, last_seen_at = %(now)s,
+		last_seen_point = %(point)s, last_session = %(session)s, last_confirmed_at = %(now)s, modified = %(now)s,
+		modified_by = %(user)s,
+		last_dept = COALESCE(%(department)s, last_dept),
+		wash_count = wash_count + IF(name IN %(plus)s, 1, 0),
+		missed_read = IF(name IN %(missed)s, 1, missed_read)
+		{", first_use_date = COALESCE(first_use_date, %(today)s)" if first_use else ""}
+		WHERE name IN %(names)s""",  # nosec B608 - phần ghép là hằng số, giá trị qua tham số
+		{
+			"status": status,
+			"now": now,
+			"point": session.read_point,
+			"session": session.name,
+			"user": frappe.session.user,
+			"department": department,
+			"plus": tuple(plus) or ("",),
+			"missed": tuple(missed) or ("",),
+			"today": now.date(),
+			"names": tuple(item.name for item in items),
+		},
+	)
+
+
+def _events(items, event_type, session, now, department=None, ref_doctype=None, ref_name=None):
+	"""Sự kiện theo mục đích, kèm Tìm thấy cho món đang nghi thất lạc (FR-M3-15.1)."""
+	events = []
+	for item in items:
+		base = {
+			"linen_item": item.name,
+			"epc": item.epc,
+			"department": department,
+			"scan_session": session.name,
+			"ref_doctype": ref_doctype,
+			"ref_name": ref_name,
+		}
+		if item.status == MISSING:
+			events.append({**base, "event_type": "Found"})
+		events.append({**base, "event_type": event_type})
+	write_events(events, now)
+
+
+def _excluded(session_name):
+	"""Số thẻ không vào phiếu theo nhóm (thẻ lạ, đã hủy, trùng phiên khác) và số món sai khoa đã vào phiếu."""
+	rows = frappe.db.sql(
+		"SELECT result, COUNT(*) FROM `tabRFID Scan Tag` WHERE parent = %s GROUP BY result", session_name
+	)
+	return {result: count for result, count in rows if result in WARNING_RESULTS}
+
+
+def _employee(session, employee):
+	return employee or session.operator
+
+
+def _confirm_collect(
+	session, employee=None, delivered_by=None, weight_kg=None, note=None, lines=None, **_unused
+):
+	"""Thu gom (FR-M3-13): Linen Collection chế độ RFID ghi sổ, mỗi loại một dòng số chiếc = số thẻ tính được; món sang
+	Đã thu gom, sự kiện Thu gom. Món sai khoa vào phiếu kèm cảnh báo (D6); thẻ lạ, đã hủy không vào."""
+	delivered_by = cstr(delivered_by).strip()
+	if not delivered_by:
+		raise _blocked(
+			"DELIVERER_NAME_REQUIRED",
+			_("Deliverer name is required"),
+			_("The collection needs the name of the person who hands the linen over."),
+			_("Type the name of the person who hands the linen over."),
+		)
+	kept = _kept_rows(session)
+	manual = _manual_rows(lines, note)
+	if not kept and not manual:
+		raise _empty(session.name)
+	groups = _by_type(kept)
+	weights = _std_weights(groups)
+	kg, source, variance_note = (
+		_weigh(groups, weights, weight_kg, manual, note) if groups else ([], None, None)
+	)
+	rows = [
+		{
+			"linen_type": linen_type,
+			"qty": len(items),
+			"weight_kg": weight,
+			"contaminated": cint(session.is_infectious),
+			"weight_source": source,
+			"variance_note": variance_note,
+			"entry_source": RFID_SOURCE,
+		}
+		for (linen_type, items), weight in zip(groups.items(), kg, strict=True)
+	]
+	for row in manual:
+		row["contaminated"] = cint(session.is_infectious)
+	doc = frappe.get_doc(
+		{
+			"doctype": "Linen Collection",
+			"department": session.department,
+			"delivered_by": delivered_by,
+			"received_by": _employee(session, employee),
+			"station": session.station,
+			"note": note,
+			"entry_mode": RFID_SOURCE,
+			"scan_session": session.name,
+			"lines": rows + manual,
+		}
+	)
+	doc.flags.tc_rfid = True
+	doc.insert()
+	doc.submit()
+	now = now_datetime()
+	items = [item for _row, item in kept]
+	_move(items, COLLECTED, session, now, department=session.department)
+	_events(items, COLLECT, session, now, session.department, doc.doctype, doc.name)
+	_close(session.name, now, doc.doctype, doc.name, flt(weight_kg) or None, note)
+	audit.log(
+		"Update",
+		SESSION,
+		session.name,
+		new={"status": CONFIRMED, "purpose": COLLECT, "collection": doc.name, "items": len(items)},
+		station=session.station,
+	)
+	return {
+		"session": session.name,
+		"collection": collection.view(doc),
+		"items": len(items),
+		"wrong_department": sum(1 for row, _item in kept if row.result == WRONG_DEPT),
+		"excluded": _excluded(session.name),
+	}
+
+
+def _confirm_stock_in(session, note=None, **_unused):
+	"""Nhập kho sạch (FR-M3-13.4, D2): món về Kho sạch, số lần giặt theo BRU-LIN-010; không tạo phiếu."""
+	kept = _kept_rows(session)
+	if not kept:
+		raise _empty(session.name)
+	items = [item for _row, item in kept]
+	plus, missed = _wash_changes(items)
+	now = now_datetime()
+	_move(items, CLEAN, session, now, plus=plus, missed=missed)
+	_events(items, STOCK_IN, session, now)
+	_close(session.name, now, note=note)
+	audit.log(
+		"Update",
+		SESSION,
+		session.name,
+		new={"status": CONFIRMED, "purpose": STOCK_IN, "items": len(items), "washed": len(plus)},
+		station=session.station,
+	)
+	return {
+		"session": session.name,
+		"items": len(items),
+		"washed": len(plus),
+		"missed_read": len(missed),
+		"excluded": _excluded(session.name),
+	}
+
+
+def _near_end(items, plus):
+	"""Món đạt `wash_warn_pct` % số lần giặt tối đa của loại sau lần giặt này (FR-M3-14.2)."""
+	limits = {
+		row.name: cint(row.max_wash_cycles)
+		for row in frappe.get_all(
+			"Linen Type",
+			filters={"name": ["in", list({item.linen_type for item in items})]},
+			fields=["name", "max_wash_cycles"],
+		)
+	}
+	pct = flt(setting("wash_warn_pct"))
+	plus = set(plus)
+	near = []
+	for item in items:
+		limit = limits.get(item.linen_type)
+		washes = cint(item.wash_count) + (1 if item.name in plus else 0)
+		if limit and washes >= limit * pct / 100:
+			near.append(
+				{"linen_item": item.name, "epc": item.epc, "linen_type": item.linen_type, "washes": washes}
+			)
+	return near
+
+
+def _confirm_issue(
+	session,
+	employee=None,
+	kind=None,
+	recipient_card=None,
+	sign_method=None,
+	signature=None,
+	note=None,
+	lines=None,
+	**_unused,
+):
+	"""Cấp phát (FR-M3-14): Linen Issue chế độ RFID ghi sổ sau khi người nhận ký; món sang Tại khoa, số lần giặt theo
+	BRU-LIN-010, món sắp hết tuổi thọ đếm vào `near_eol_qty`; vượt định mức chỉ cảnh báo (FR-M3-05.2)."""
+	kind = kind or reconcile.RETURN
+	if kind not in (reconcile.RETURN, reconcile.NEW):
+		raise _blocked(
+			"LINEN_ISSUE_KIND_INVALID",
+			_("Kind is not valid"),
+			_("Kind {0} cannot be recorded at the station.").format(kind if isinstance(kind, str) else "-"),
+			_("Choose Return or New."),
+		)
+	kept = _kept_rows(session)
+	manual = _manual_rows(lines, note)
+	for row in manual:
+		row.pop("contaminated", None)
+	if not kept and not manual:
+		raise _empty(session.name)
+	recipient = issuing._recipient(recipient_card)
+	signature = issuing._signature(sign_method, signature)
+	items = [item for _row, item in kept]
+	plus, missed = _wash_changes(items)
+	near = _near_end(items, plus)
+	near_by_type = {}
+	for row in near:
+		near_by_type[row["linen_type"]] = near_by_type.get(row["linen_type"], 0) + 1
+	groups = _by_type(kept)
+	weights = _std_weights(groups)
+	rows = [
+		{
+			"linen_type": linen_type,
+			"qty": len(group),
+			"weight_kg": round(weights[linen_type] * len(group), collection.WEIGHT_DIGITS),
+			"weight_source": collection.SOURCE_CONVERTED,
+			"entry_source": RFID_SOURCE,
+			"near_eol_qty": near_by_type.get(linen_type, 0),
+		}
+		for linen_type, group in groups.items()
+	]
+	doc = frappe.get_doc(
+		{
+			"doctype": "Linen Issue",
+			"kind": kind,
+			"department": session.department,
+			"issued_by": _employee(session, employee),
+			"station": session.station,
+			"recipient": recipient,
+			"sign_method": sign_method,
+			"signature": signature,
+			"signed_at": now_datetime(),
+			"note": note,
+			"entry_mode": RFID_SOURCE,
+			"scan_session": session.name,
+			"lines": rows + manual,
+		}
+	)
+	doc.flags.tc_rfid = True
+	doc.insert()
+	doc.submit()
+	now = now_datetime()
+	_move(items, AT_DEPT, session, now, session.department, plus, missed, first_use=True)
+	_events(items, ISSUE, session, now, session.department, doc.doctype, doc.name)
+	_close(session.name, now, doc.doctype, doc.name, note=note)
+	audit.log(
+		"Update",
+		SESSION,
+		session.name,
+		new={
+			"status": CONFIRMED,
+			"purpose": ISSUE,
+			"issue": doc.name,
+			"items": len(items),
+			"washed": len(plus),
+		},
+		station=session.station,
+	)
+	return {
+		"session": session.name,
+		"issue": issuing.view(doc),
+		"items": len(items),
+		"washed": len(plus),
+		"missed_read": len(missed),
+		"near_end_of_life": near,
+		"wrong_department": sum(1 for row, _item in kept if row.result == WRONG_DEPT),
+		"excluded": _excluded(session.name),
+	}
+
+
+def block_cancel(doc):
+	"""Không Hủy phiếu Thu gom / Cấp phát có dòng RFID (FR-M3-14.3, A-177 D10): trạng thái từng món đã đổi theo phiếu."""
+	if any(row.get("entry_source") == RFID_SOURCE for row in doc.lines):
+		raise _blocked(
+			"LINEN_RFID_CANCEL_BLOCKED",
+			_("This document cannot be cancelled"),
+			_("{0} has lines read by RFID; the pieces already moved with it.").format(doc.name),
+			_("Record a correcting document instead, or ask R02 to check the pieces with an RFID inventory."),
+		)
 
 
 def cancel(name):

@@ -64,6 +64,27 @@ const TcFlow = {
 			taker: ["Linen staff (R07)", "reads the tags, confirms the session"],
 			doc: "Linen items in clean stock",
 		},
+		{
+			key: "rfid-collect",
+			label: "Collect by RFID",
+			giver: ["Ward aide or nurse", "brings the bag of dirty linen"],
+			taker: ["Linen staff (R07)", "reads the bag, weighs it, confirms"],
+			doc: "Linen collection (RFID lines)",
+		},
+		{
+			key: "rfid-stockin",
+			label: "Stock in clean linen (RFID)",
+			giver: ["Laundry room", "washed and dried linen"],
+			taker: ["Clean linen store", "reads the linen onto the shelf"],
+			doc: "Pieces back in clean stock, one wash counted",
+		},
+		{
+			key: "rfid-issue",
+			label: "Issue by RFID",
+			giver: ["Linen staff (R07)", "reads the clean linen for the department"],
+			taker: ["Department receiver", "scans the employee card"],
+			doc: "Linen issue (RFID lines)",
+		},
 	],
 	// mục Theo dõi, ngoài stepper: chỉ đọc
 	LINEN_SIDE: {

@@ -15,6 +15,7 @@ TOLERANCE = 0.15  # FR-M3-01.4: lệch quá 15 % so với khối lượng quy đ
 WEIGHT_DIGITS = 3
 SOURCE_CONVERTED = "Converted"
 SOURCE_MANUAL = "Manual"
+RFID_SOURCE = "RFID"  # `entry_source` của dòng tạo từ phiên quét RFID (A-177)
 
 
 def _given(value):
@@ -82,6 +83,7 @@ def validate(doc):
 	hoặc loại không tồn tại để Frappe báo đúng lỗi."""
 	if not doc.lines:
 		frappe.throw(_("Add at least one line."))
+	check_rfid_lines(doc)
 	if not doc.collected_at:
 		doc.collected_at = now_datetime()
 	for row in doc.lines:
@@ -104,6 +106,8 @@ def normalize_line(row, info):
 		row.weight_source = SOURCE_MANUAL
 	if (
 		source is None
+		and row.get("entry_source")
+		!= RFID_SOURCE  # dòng RFID: kg chia từ cân cả bao, kiểm lệch theo phiên (A-177 D4)
 		and over_tolerance(info.std_weight_kg, row.qty, row.weight_kg)
 		and not (row.variance_note or "").strip()
 	):
@@ -112,6 +116,26 @@ def normalize_line(row, info):
 				"Row {0}: the weight differs from the standard weight by more than 15 %. Enter a note to keep it."
 			).format(row.idx)
 		)
+
+
+def check_rfid_lines(doc):
+	"""Dòng `entry_source = RFID` chỉ do xác nhận phiên quét tạo (`linen.rfid`, cờ `tc_rfid`): số chiếc là số thẻ đã đọc,
+	không nhập hay sửa tay (FR-M3-13, AC-125-6). Dùng chung với `Linen Issue`."""
+	if doc.flags.tc_rfid:
+		return
+	before = doc.get_doc_before_save()
+	old = {
+		row.name: (row.linen_type, row.qty)
+		for row in (before.lines if before else [])
+		if row.get("entry_source") == RFID_SOURCE
+	}
+	for row in doc.lines:
+		if row.get("entry_source") == RFID_SOURCE and old.get(row.name) != (row.linen_type, row.qty):
+			frappe.throw(
+				_(
+					"Row {0}: lines read by RFID come from a confirmed scan session and cannot be entered or changed."
+				).format(row.idx)
+			)
 
 
 def set_totals(doc):

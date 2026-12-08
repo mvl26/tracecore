@@ -161,18 +161,75 @@ def state(station, session=None, client_ts=None, token=None):
 	return run_at_step(FUNCTION, station, timestamp, call)
 
 
+def _weight(value):
+	"""Cân cả bao (kg): số dương hoặc trống."""
+	if value in (None, ""):
+		return None
+	try:
+		weight = float(value)
+	except (TypeError, ValueError):
+		raise BadRequestError(_("weight_kg must be a number.")) from None
+	if isinstance(value, bool) or not weight > 0 or weight == float("inf"):
+		raise BadRequestError(_("weight_kg must be greater than 0."))
+	return weight
+
+
+def _lines(value):
+	"""Dòng nhập tay đi kèm phiên (A-177 D7): list (hoặc chuỗi JSON) các object như `tracecore.v1.linen.collect`."""
+	if value in (None, ""):
+		return None
+	if isinstance(value, str):
+		try:
+			value = json.loads(value)
+		except ValueError:
+			raise BadRequestError(_("lines must be a list of objects.")) from None
+	if not isinstance(value, list) or not all(isinstance(row, dict) for row in value):
+		raise BadRequestError(_("lines must be a list of objects."))
+	return value
+
+
 @frappe.whitelist(allow_guest=True, methods=["POST"])
 @station_session(*LINEN_ROLES)
 @idempotent
-def confirm(station, session=None, client_ts=None, token=None):
-	"""Xác nhận phiên Nháp (R07); Gán thẻ tạo `Linen Item` cho EPC mới. Trả kết quả theo mục đích."""
+def confirm(
+	station,
+	session=None,
+	delivered_by=None,
+	weight_kg=None,
+	note=None,
+	lines=None,
+	kind=None,
+	recipient_card=None,
+	sign_method=None,
+	signature=None,
+	client_ts=None,
+	token=None,
+):
+	"""Xác nhận phiên Nháp (R07) theo mục đích (API-M3-06):
+
+	- Gán thẻ: tạo `Linen Item` cho EPC mới.
+	- Thu gom: `delivered_by`, `weight_kg` (cân cả bao, tùy chọn), `note` (bắt buộc khi lệch cân), `lines` nhập tay.
+	- Nhập kho sạch: không tham số.
+	- Cấp phát: `kind` (Return/New), `recipient_card`, `sign_method` (Card/Touch), `signature`, `lines` nhập tay.
+	"""
 	require_any_role(*LINEN_ROLES)
 	session = _text(session, "session")
+	options = {
+		"employee": _operator(),
+		"delivered_by": _text(delivered_by, "delivered_by"),
+		"weight_kg": _weight(weight_kg),
+		"note": _text(note, "note"),
+		"lines": _lines(lines),
+		"kind": _text(kind, "kind"),
+		"recipient_card": _text(recipient_card, "recipient_card"),
+		"sign_method": _text(sign_method, "sign_method"),
+		"signature": _text(signature, "signature"),
+	}
 	timestamp = parse_client_ts(client_ts)
 
 	def call():
 		_own(session, station)
-		return {"ok": True, "result": rfid.confirm(session)}
+		return {"ok": True, "result": rfid.confirm(session, **options)}
 
 	return run_at_step(FUNCTION, station, timestamp, call)
 
