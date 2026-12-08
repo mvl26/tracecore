@@ -1052,6 +1052,8 @@ scheduler_events = {
 			"tracecore.hr.reminders.run_daily",
 			# FEAT-035, FR-M3-06.1: đồ vải chênh lệch tháng > 5 % hoặc tồn khoa dưới tối thiểu → báo R02
 			"tracecore.linen.reconcile.run_daily",
+			# FEAT-126 (A-177, FR-M3-15): đồ vải RFID không được đọc quá số ngày cài đặt → Nghi thất lạc, báo R02
+			"tracecore.linen.rfid.run_missing",
 		],
 	},
 	"daily": [

@@ -4,6 +4,9 @@ architecture §5.3 DT-LINENISS, A-50 G3, G5, G6).
 - Chênh lệch = thu gom - trả - hủy (chiếc và kg); cấp mới (`New`) không tính vào chênh lệch.
 - Tồn khoa = Σ(trả + cấp mới) - Σ thu gom, cộng dồn đến hết kỳ (đồ sạch đang ở khoa).
 - Chỉ phiếu đã ghi sổ (`docstatus = 1`) được tính; kỳ không có dữ liệu cho giá trị 0.
+- A-177 D3 (RFID): dòng `entry_source = RFID` theo dõi theo từng chiếc nên chênh lệch và cảnh báo 5 % chỉ tính dòng nhập
+  tay; tồn khoa vẫn cộng mọi dòng; thêm `rfid_collected`, `rfid_issued` (trả + cấp mới), `rfid_missing` (món đang nghi
+  thất lạc, lần cuối ở khoa) (FR-M3-15.2).
 """
 
 import frappe
@@ -45,6 +48,10 @@ def _empty():
 		"disposed_kg": 0.0,
 		"new": 0,
 		"new_kg": 0.0,
+		"rfid_collected": 0,
+		"rfid_returned": 0,
+		"rfid_disposed": 0,
+		"rfid_new": 0,
 	}
 
 
@@ -53,7 +60,8 @@ def flows(department=None, linen_type=None, from_date=None, to_date=None):
 	result = {}
 	where, values = _conditions("c", "collected_at", department, linen_type, from_date, to_date)
 	for row in frappe.db.sql(
-		f"""SELECT c.department, l.linen_type, SUM(l.qty) AS qty, SUM(l.weight_kg) AS kg
+		f"""SELECT c.department, l.linen_type, SUM(l.qty) AS qty, SUM(l.weight_kg) AS kg,
+		SUM(IF(l.entry_source = 'RFID', l.qty, 0)) AS rfid
 		FROM `tabLinen Collection` c JOIN `tabLinen Collection Line` l ON l.parent = c.name
 		WHERE {where} GROUP BY c.department, l.linen_type""",  # nosec B608 - chỉ ghép điều kiện cố định, giá trị qua tham số
 		values,
@@ -62,9 +70,11 @@ def flows(department=None, linen_type=None, from_date=None, to_date=None):
 		entry = result.setdefault((row.department, row.linen_type), _empty())
 		entry["collected"] += cint(row.qty)
 		entry["collected_kg"] += row.kg or 0
+		entry["rfid_collected"] += cint(row.rfid)
 	where, values = _conditions("i", "issued_at", department, linen_type, from_date, to_date)
 	for row in frappe.db.sql(
-		f"""SELECT i.department, l.linen_type, i.kind, SUM(l.qty) AS qty, SUM(l.weight_kg) AS kg
+		f"""SELECT i.department, l.linen_type, i.kind, SUM(l.qty) AS qty, SUM(l.weight_kg) AS kg,
+		SUM(IF(l.entry_source = 'RFID', l.qty, 0)) AS rfid
 		FROM `tabLinen Issue` i JOIN `tabLinen Issue Line` l ON l.parent = i.name
 		WHERE {where} GROUP BY i.department, l.linen_type, i.kind""",  # nosec B608
 		values,
@@ -74,7 +84,35 @@ def flows(department=None, linen_type=None, from_date=None, to_date=None):
 		entry = result.setdefault((row.department, row.linen_type), _empty())
 		entry[key] += cint(row.qty)
 		entry[key + "_kg"] += row.kg or 0
+		entry["rfid_" + {RETURN: "returned", NEW: "new", DISPOSE: "disposed"}[row.kind]] += cint(row.rfid)
 	return result
+
+
+def rfid_missing(department=None, linen_type=None):
+	"""``{(khoa, loại): số món}`` đang nghi thất lạc, theo khoa lần cuối thấy món (FR-M3-15.2)."""
+	filters = {"status": "Suspected Missing"}
+	if department:
+		filters["last_dept"] = department
+	if linen_type:
+		filters["linen_type"] = linen_type
+	return {
+		(row.last_dept, row.linen_type): cint(row.qty)
+		for row in frappe.get_all(
+			"Linen Item",
+			filters=filters,
+			fields=["last_dept", "linen_type", "count(name) as qty"],
+			group_by="last_dept, linen_type",
+		)
+	}
+
+
+def manual_variance(entry):
+	"""Chênh lệch chiếc chỉ trên dòng nhập tay (A-177 D3): thu - trả - hủy, bỏ phần đọc bằng RFID."""
+	return (
+		(entry["collected"] - entry["rfid_collected"])
+		- (entry["returned"] - entry["rfid_returned"])
+		- (entry["disposed"] - entry["rfid_disposed"])
+	)
 
 
 def stock_of(entry):
@@ -96,10 +134,11 @@ def quotas(department=None):
 
 
 def variance_ratio(entry):
-	"""Tỷ lệ chênh lệch trên số chiếc thu gom; không thu gom thì 0 (không chia cho 0)."""
-	if not entry["collected"]:
+	"""Tỷ lệ chênh lệch trên số chiếc thu gom nhập tay; không thu gom nhập tay thì 0 (không chia cho 0, A-177 D3)."""
+	collected = entry["collected"] - entry["rfid_collected"]
+	if not collected:
 		return 0.0
-	return (entry["collected"] - entry["returned"] - entry["disposed"]) / entry["collected"]
+	return manual_variance(entry) / collected
 
 
 def over_variance(entry):
@@ -115,8 +154,9 @@ def rows(department=None, linen_type=None, from_date=None, to_date=None):
 	period = flows(department, linen_type, from_date, to_date)
 	cumulative = flows(department, linen_type, None, to_date) if from_date else period
 	limits = quotas(department)
+	missing = rfid_missing(department, linen_type)
 	result = []
-	for key in sorted(set(period) | set(cumulative)):
+	for key in sorted(set(period) | set(cumulative) | set(missing)):
 		entry = period.get(key) or _empty()
 		minimum, maximum = limits.get(key, (None, None))
 		result.append(
@@ -124,12 +164,14 @@ def rows(department=None, linen_type=None, from_date=None, to_date=None):
 				"department": key[0],
 				"linen_type": key[1],
 				**entry,
-				"variance": entry["collected"] - entry["returned"] - entry["disposed"],
+				"variance": manual_variance(entry),
 				"variance_kg": round(entry["collected_kg"] - entry["returned_kg"] - entry["disposed_kg"], 3),
 				"variance_pct": round(variance_ratio(entry) * 100, 1),
 				"stock": stock_of(cumulative.get(key) or _empty()),
 				"min_qty": minimum,
 				"max_qty": maximum,
+				"rfid_issued": entry["rfid_returned"] + entry["rfid_new"],
+				"rfid_missing": missing.get(key, 0),
 			}
 		)
 	return result
@@ -142,6 +184,7 @@ def balance(department):
 	"""Theo loại đang dùng: chưa trả (thu - trả - hủy, chiếc và kg), tồn khoa, định mức min/max của `department`."""
 	cumulative = flows(department)
 	limits = quotas(department)
+	missing = rfid_missing(department)
 	result = []
 	for linen_type in frappe.get_all(
 		"Linen Type", filters={"is_active": 1}, pluck="name", order_by="name asc"
@@ -159,6 +202,9 @@ def balance(department):
 				"stock": stock_of(entry),
 				"min_qty": minimum,
 				"max_qty": maximum,
+				"rfid_collected": entry["rfid_collected"],
+				"rfid_issued": entry["rfid_returned"] + entry["rfid_new"],
+				"rfid_missing": missing.get((department, linen_type), 0),
 			}
 		)
 	return result
