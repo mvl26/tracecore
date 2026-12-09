@@ -10,6 +10,7 @@ NAMES = [["TcFlow"], ["TcLinenRfid"]]
 
 WORK = """
 globalThis.frappe = { utils: { escape_html: (value) => esc(value) } };
+globalThis.format_number = (value) => String(value);
 const work = {
 	step: "rfid-tag",
 	station: "TR-LIN",
@@ -21,6 +22,9 @@ const work = {
 	host: { isOffline: () => false },
 	select: (form, field, options, current, placeholder) =>
 		`<select data-form="${form}" data-field="${field}">${options.map((o) => o[0]).join("|")}</select>`,
+	seg: (form, field, options, current) => `<seg data-field="${field}" data-current="${current}"></seg>`,
+	input: (form, field, value, label) => `<input data-field="${field}" value="${value}" aria-label="${label}">`,
+	problems(items) { this.msg = { tone: "error", items }; },
 	render() { this.rendered += 1; },
 	read: async () => ({}),
 	send(op, method, args, done) { this.sent = { op, method, args }; done(this.reply); },
@@ -91,7 +95,7 @@ class TestRfidTagScreen(FrappeTestCase):
 			'rfid.scan("E2801191A5030064C8A1F0B2"); emit({ msg: work.msg, sent: work.sent || null });'
 		)
 		self.assertEqual(out["msg"]["tone"], "error")
-		self.assertEqual(out["msg"]["title"], "No tag session open")
+		self.assertEqual(out["msg"]["title"], "No scan session open")
 		self.assertIsNone(out["sent"])
 
 	def test_session_view_counts_and_confirm(self):  # TC-RF-01, TC-RF-02
@@ -105,10 +109,13 @@ class TestRfidTagScreen(FrappeTestCase):
 			const rows = rfid.waitRows();
 			work.reply = { summary: { total: 8 } };
 			rfid.scan("E2801191A5030064C8A1F0B2");
+			rfid.scan("E2801191A5030064C8A1F0B3");
+			const before = work.sent || null;
+			rfid.flush(); // hết 300 ms: hai EPC đi chung một lần gửi
 			const scan = work.sent;
 			work.reply = { result: { created: 5, existing: 2 } };
 			rfid.confirm();
-			emit({ html, rows, scan, confirm: work.sent, msg: work.msg, session: rfid.session });"""
+			emit({ html, rows, before, scan, confirm: work.sent, msg: work.msg, session: rfid.session });"""
 		)
 		self.assertIn("Confirm tagging (5)", out["html"])
 		self.assertIn("Khoa A", out["html"])
@@ -116,7 +123,10 @@ class TestRfidTagScreen(FrappeTestCase):
 		self.assertEqual(
 			[(row["title"], row["text"]) for row in out["rows"]], [("New", "5"), ("Existing", "2")]
 		)
-		self.assertEqual(out["scan"]["args"]["reads"], ["E2801191A5030064C8A1F0B2"])
+		self.assertIsNone(out["before"])
+		self.assertEqual(
+			out["scan"]["args"]["reads"], ["E2801191A5030064C8A1F0B2", "E2801191A5030064C8A1F0B3"]
+		)
 		self.assertEqual(out["confirm"]["args"], {"station": "TR-LIN", "session": "RS-2026-00002"})
 		self.assertEqual(out["msg"]["title"], "5 pieces tagged")
 		self.assertIsNone(out["session"])
@@ -131,3 +141,92 @@ class TestRfidTagScreen(FrappeTestCase):
 	def test_no_rfid_type_shows_empty_state(self):
 		out = self.run_ui("rfid.types = []; emit(rfid.html());")
 		self.assertIn("No linen type uses RFID yet", out)
+
+
+class TestRfidScanSessionScreen(FrappeTestCase):  # SCR-87, FEAT-125, AC-125-7
+	def run_ui(self, step, body):
+		return run_js(self, FILES, NAMES, WORK + f'work.step = "{step}";\n' + body)
+
+	def test_collect_needs_a_department_then_opens_with_the_contaminated_flag(self):
+		out = self.run_ui(
+			"rfid-collect",
+			"""rfid.open();
+			const missing = work.msg.reason;
+			rfid.form.department = "KHOA-A";
+			rfid.onInput("is_infectious", "1");
+			work.reply = { session: { session: "RS-9", status: "Draft", purpose: "Collect", total: 0, results: {} } };
+			rfid.open();
+			emit({ missing, sent: work.sent.args, purpose: rfid.purpose, html: rfid.html() });""",
+		)
+		self.assertEqual(out["missing"], "The department is missing.")
+		self.assertEqual(
+			out["sent"],
+			{"station": "TR-LIN", "purpose": "Collect", "department": "KHOA-A", "is_infectious": 1},
+		)
+		self.assertEqual(out["purpose"], "Collect")
+		self.assertIn('data-field="delivered_by"', out["html"])
+		self.assertIn('data-field="weight_kg"', out["html"])
+
+	def test_collect_confirm_sends_deliverer_weight_and_note(self):
+		out = self.run_ui(
+			"rfid-collect",
+			"""rfid.session = {
+				session: "RS-10", status: "Draft", department: "KHOA-A", total: 12, counted: 10,
+				results: { Valid: 10, Unknown: 2 },
+				types: [{ linen_type: "Ga RFID", qty: 10, weight_kg: 5 }],
+				warnings: [],
+			};
+			rfid.confirm();
+			const problems = work.msg.items;
+			Object.assign(rfid.form, { delivered_by: " Hộ lý ", weight_kg: "5,4", note: "" });
+			work.reply = { result: { items: 10, excluded: { Unknown: 2 }, collection: { collection: "LNC-2026-00001" } } };
+			const html = rfid.html();
+			rfid.confirm();
+			emit({ problems, html, sent: work.sent.args, msg: work.msg, open: rfid.session });""",
+		)
+		self.assertEqual(out["problems"], ["Type the name of the person who hands the linen over."])
+		self.assertIn("Confirm (10 pieces)", out["html"])
+		self.assertIn("Khoa A", out["html"])
+		self.assertEqual(
+			out["sent"], {"station": "TR-LIN", "session": "RS-10", "delivered_by": "Hộ lý", "weight_kg": 5.4}
+		)
+		self.assertEqual(out["msg"]["tone"], "warn")
+		self.assertIn("LNC-2026-00001", out["msg"]["title"])
+		self.assertIsNone(out["open"])
+
+	def test_issue_confirm_uses_the_recipient_card(self):
+		out = self.run_ui(
+			"rfid-issue",
+			"""rfid.session = { session: "RS-11", status: "Draft", department: "KHOA-A", total: 3, counted: 3,
+				results: { Valid: 3 }, types: [], warnings: [] };
+			rfid.confirm();
+			const problems = work.msg.items;
+			rfid.form.recipient_card = "CARD-1";
+			work.reply = { result: { items: 3, near_end_of_life: [{ epc: "X" }], issue: { issue: "LNI-1" } } };
+			rfid.confirm();
+			emit({ problems, sent: work.sent.args, msg: work.msg });""",
+		)
+		self.assertEqual(out["problems"], ["The recipient scans the employee card to sign."])
+		self.assertEqual(
+			out["sent"],
+			{
+				"station": "TR-LIN",
+				"session": "RS-11",
+				"kind": "Return",
+				"recipient_card": "CARD-1",
+				"sign_method": "Card",
+			},
+		)
+		self.assertIn("near the end of their wash life", out["msg"]["reason"])
+
+	def test_each_purpose_keeps_its_own_session(self):
+		out = self.run_ui(
+			"rfid-stockin",
+			"""rfid.sessions = { Collect: { session: "RS-1", status: "Draft" } };
+			const stock = rfid.session;
+			work.step = "rfid-collect";
+			emit({ stock, collect: rfid.session.session, steps: TcFlow.LINEN_RFID.map((s) => s.key) });""",
+		)
+		self.assertIsNone(out["stock"])
+		self.assertEqual(out["collect"], "RS-1")
+		self.assertEqual(out["steps"], ["rfid-tag", "rfid-collect", "rfid-stockin", "rfid-issue"])

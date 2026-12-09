@@ -795,6 +795,7 @@ class TcLinenWork {
 	}
 
 	setField(form, field, value) {
+		if (form === "rfid") return this.rfid.onInput(field, value);
 		if (form === "laundry") {
 			this.laundryMode = value;
 			this.msg = null;

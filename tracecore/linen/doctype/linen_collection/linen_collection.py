@@ -11,3 +11,8 @@ from tracecore.linen import collection
 class LinenCollection(Document):
 	def validate(self):
 		collection.validate(self)
+
+	def before_cancel(self):
+		from tracecore.linen import rfid
+
+		rfid.block_cancel(self)  # A-177 D10: phiếu có dòng RFID không Hủy được
