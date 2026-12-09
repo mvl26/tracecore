@@ -1,0 +1,128 @@
+{
+ "actions": [],
+ "autoname": "hash",
+ "creation": "2026-12-08 09:00:00.000000",
+ "description": "Append-only event log of one RFID linen item (A-177): tag, collect, stock in, issue, inventory, missing, found, re-tag, retire.",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "linen_item",
+  "epc",
+  "old_epc",
+  "event_type",
+  "event_at",
+  "department",
+  "scan_session",
+  "ref_doctype",
+  "ref_name",
+  "user",
+  "note"
+ ],
+ "fields": [
+  {
+   "fieldname": "linen_item",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Linen Item",
+   "options": "Linen Item",
+   "read_only": 1,
+   "reqd": 1,
+   "search_index": 1
+  },
+  {
+   "fieldname": "epc",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "EPC",
+   "read_only": 1
+  },
+  {
+   "description": "EPC replaced by a re-tag; it can never be used again.",
+   "fieldname": "old_epc",
+   "fieldtype": "Data",
+   "label": "Old EPC",
+   "read_only": 1,
+   "search_index": 1
+  },
+  {
+   "fieldname": "event_type",
+   "fieldtype": "Select",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Event",
+   "options": "Tag\nCollect\nStock In\nIssue\nInventory\nMissing\nFound\nRe-tag\nRetire",
+   "read_only": 1,
+   "reqd": 1
+  },
+  {
+   "fieldname": "event_at",
+   "fieldtype": "Datetime",
+   "in_list_view": 1,
+   "label": "Event At",
+   "read_only": 1,
+   "reqd": 1
+  },
+  {
+   "fieldname": "department",
+   "fieldtype": "Link",
+   "in_standard_filter": 1,
+   "label": "Department",
+   "options": "Department",
+   "read_only": 1
+  },
+  {
+   "fieldname": "scan_session",
+   "fieldtype": "Link",
+   "label": "Scan Session",
+   "options": "RFID Scan Session",
+   "read_only": 1
+  },
+  {
+   "fieldname": "ref_doctype",
+   "fieldtype": "Link",
+   "label": "Reference Type",
+   "options": "DocType",
+   "read_only": 1
+  },
+  {
+   "fieldname": "ref_name",
+   "fieldtype": "Dynamic Link",
+   "label": "Reference",
+   "options": "ref_doctype",
+   "read_only": 1
+  },
+  {
+   "fieldname": "user",
+   "fieldtype": "Link",
+   "label": "User",
+   "options": "User",
+   "read_only": 1
+  },
+  {
+   "fieldname": "note",
+   "fieldtype": "Small Text",
+   "label": "Note",
+   "read_only": 1
+  }
+ ],
+ "in_create": 1,
+ "index_web_pages_for_search": 0,
+ "links": [],
+ "modified": "2026-12-08 09:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Linen",
+ "name": "Linen Item Event",
+ "naming_rule": "Random",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "read": 1,
+   "report": 1,
+   "role": "System Manager"
+  }
+ ],
+ "sort_field": "event_at",
+ "sort_order": "DESC",
+ "states": []
+}

@@ -2461,6 +2461,46 @@ _Nguồn: BA v1.12 §8.1 bước 1–4, §8.3 FR-M15-01..07, §8.4; TT 16/2018 �
 
 _Nguồn: đề xuất A-153 (12/11/2026, người dùng duyệt W1–W8); Luật BVMT 2020 Điều 111; NĐ 08/2022 Điều 97; QCVN 40:2025/BTNMT; QCVN 28:2010/BTNMT; GPMT của bệnh viện._
 
+### UC-59: Đồ vải gắn thẻ RFID: gán thẻ, phiên quét, thất lạc, kiểm kê, tra lịch sử [A-177]
+
+- **ID:** UC-59
+- **Actors:** R07 Nhân viên đồ vải (primary — gán thẻ, quét thu gom / nhập kho sạch / cấp phát / kiểm kê, thay thẻ, ghi hủy); R02 (nhận cảnh báo thất lạc, xem hao hụt, làm thay R07); R10 (khai báo điểm đọc, cấp khóa API); Điểm đọc RFID (tác nhân hệ thống: gửi EPC và tín hiệu hoạt động qua API-M3-05, API-M3-07); R08 ký nhận cấp phát.
+- **Description:** Loại đồ vải bật `rfid_tracked` quản lý từng chiếc (`Linen Item`, EPC). Mỗi lần quét cả bao / xe / tủ là một `RFID Scan Session`; xác nhận phiên Thu gom / Cấp phát tạo phiếu `Linen Collection` / `Linen Issue` chế độ RFID (luồng thay thế RFID của UC-16, UC-18), Nhập kho sạch và Kiểm kê chỉ đổi trạng thái món. Job hằng ngày đánh dấu Thất lạc nghi ngờ.
+- **Preconditions:** R07 đăng nhập phiên thẻ tại trạm bước LIN; loại đồ vải đã bật RFID; điểm đọc (nếu dùng đầu đọc cố định) đang Hoạt động.
+- **Postconditions (success):** Trạng thái, số lần giặt, lần đọc cuối của từng món cập nhật; `Linen Item Event` ghi mỗi thay đổi; phiếu thu gom / cấp phát ghi sổ có dòng RFID khóa số chiếc.
+- **Traces to:** FR-M3-01.1, FR-M3-11..FR-M3-20 (gồm .1–.4), FR-M3-06.1
+- **Business rules:** BRU-LIN-008..013, BRU-LIN-002 (lệch cân), BRU-LIN-004
+- **Screens:** SCR-85 (tra cứu món, thay thẻ, ghi hủy), SCR-86 (gán thẻ), SCR-87 (phiên quét), SCR-88 (điểm đọc), SCR-89 (hao hụt); SCR-16, SCR-18 sửa (nút RFID, dòng RFID khóa số)
+- **Priority:** Must (FR-M3-16, 18, 19 Should) · Frequency: mỗi lượt thu gom / cấp phát; gán thẻ khi nhập đồ mới.
+- **Related NFR:** NFR-RF-01..09, NFR-USAB-01
+
+**Main success scenario (thu gom)**
+1. R07 mở khu Đồ vải trên `tc-flow`, chọn "Quét RFID", mục đích Thu gom, khoa, cờ nhiễm, người giao; bấm Lấy cân.
+2. R07 đưa bao qua đầu đọc (cầm tay: chế độ bàn phím vào ô quét; cố định: đầu đọc gửi API-M3-05 với `session_ref` của phiên).
+3. Hệ thống cộng EPC vào phiên, phân loại, bộ đếm tổng thẻ và bảng theo loại cập nhật ≤ 1 giây; thẻ lạ, đã hủy, sai khoa, trùng phiên khác hiện ở khung cảnh báo.
+4. R07 thêm dòng nhập tay cho đồ không gắn thẻ nếu có, bấm Xác nhận.
+5. Hệ thống kiểm lệch cân, tạo và ghi sổ Linen Collection (dòng RFID theo loại, số chiếc = số thẻ hợp lệ), chuyển món sang Đã thu gom, ghi sự kiện, in biên nhận.
+
+**Alternate flows**
+- A1. Nhập kho sạch: sau giặt, quét xe đồ sạch mục đích Nhập kho sạch → món Đã thu gom về Kho sạch, số lần giặt +1 (BRU-LIN-010).
+- A2. Cấp phát: quét xe, chọn khoa nhận, người nhận quét thẻ và ký → Linen Issue ghi sổ, món sang Tại khoa; món đạt ≥ 90 % tuổi thọ báo thay mới; vượt định mức cảnh báo như FR-M3-05.2.
+- A3. Gán thẻ: chọn loại, khoa sở hữu (hoặc dùng chung), quét thẻ mới → nhóm Mới / Đã tồn tại; Lưu tạo món Kho sạch.
+- A4. Kiểm kê tủ khoa: quét tủ mục đích Kiểm kê → Khớp / Thiếu / Thừa hoặc Sai khoa; R07 chọn món Thiếu để đánh dấu thất lạc, món Sai khoa để chuyển về khoa này; chỉ món được chọn đổi trạng thái.
+- A5. Tra một món: quét / nhập EPC → thông tin và nhật ký; Thay thẻ (quét thẻ mới) hoặc Ghi hủy (lý do, ảnh) → sinh Linen Issue Hủy 1 chiếc.
+- A6. Job 00:00: món Tại khoa không đọc quá 14 ngày, Đã thu gom quá 7 ngày → Thất lạc nghi ngờ, R02 nhận một thông báo gộp theo khoa; món được đọc lại trong phiên xác nhận → Tìm thấy.
+
+**Exception flows**
+- E1. Lệch cân quá ngưỡng → "có thể sót thẻ", cần ghi chú mới xác nhận (FR-M3-13.1).
+- E2. Phiên đã xác nhận / đã hủy nhận thêm dữ liệu → 409; EPC sai định dạng → 422.
+- E3. Điểm đọc Ngừng → 403; khóa API sai → 401.
+- E4. Hai phiên cùng xác nhận chung EPC → phiên sau báo Trùng phiên khác, món không vào phiếu của phiên sau.
+- E5. Mất mạng tại trạm → màn hiện offline, không xác nhận phiên cho tới khi có mạng.
+- E6. R02 hủy phiếu có dòng RFID → bị chặn `LINEN_RFID_CANCEL_BLOCKED`; sửa bằng phiếu nhập tay hoặc phiên mới.
+
+**Open issues:** Ngưỡng 14 / 7 ngày, `max_wash_cycles` từng loại, model đầu đọc, điểm đọc cho giặt thuê ngoài, kiểm TID chống sao chép — chờ bệnh viện (BA RFID §10). Đồ vải thuộc khoa hay dùng chung (A-177 D6, tạm).
+
+_Nguồn: BA "Bổ sung RFID cho phân hệ Đồ vải (M3)" 07/12/2026; Amendment A-177._
+
 
 ## M16 — An toàn nghề nghiệp [NEW v1.12]
 
@@ -2708,6 +2748,7 @@ _Nguồn: BA v1.12 §11.2 FR-M9-24..30, §11.1; TT 16/2018 Điều 17, 20; QĐ 3
 | UC-53 | Điều tra ổ dịch và khai báo bệnh truyền nhiễm [v1.12] | M14 | R01, R11 | FR-M14-09, FR-M14-10 | SCR-61, SCR-15 |
 | UC-54 | Vệ sinh môi trường: vùng, phiếu, xét nghiệm môi trường, hạ tầng, báo cáo [v1.12] | M15 | R01, R11 | FR-M15-01, FR-M15-02, FR-M15-03, FR-M15-04, FR-M15-05, FR-M15-06, FR-M15-07 | SCR-62, SCR-52 |
 | UC-58 | Nước thải y tế: GPMT, lịch quan trắc, kết quả quan trắc [A-153] | M15 | R01, R11 | FR-M15-08, FR-M15-09, FR-M15-10, FR-M15-11, FR-M15-12, FR-M15-13 | SCR-67 |
+| UC-59 | Đồ vải gắn thẻ RFID: gán thẻ, phiên quét, thất lạc, kiểm kê, tra lịch sử [A-177] | M3 | R07, R02, R10, R08 | FR-M3-11, FR-M3-12, FR-M3-13, FR-M3-14, FR-M3-15, FR-M3-16, FR-M3-17, FR-M3-18, FR-M3-19, FR-M3-20 | SCR-85..89, SCR-16, SCR-18 |
 | UC-55 | Báo cáo và theo dõi phơi nhiễm nghề nghiệp; tiêm chủng nhân viên [v1.12] | M16 | Nhân viên/R08, R11, R01, R02 | FR-M16-01, FR-M16-02, FR-M16-03, FR-M16-04, FR-M16-05, FR-M16-06, FR-M16-07, FR-M16-08, FR-M16-09 | SCR-63, SCR-64, SCR-15 |
 | UC-56 | An toàn thực phẩm và truyền thông người bệnh [v1.12] | M17 | R11, R01, R08 | FR-M17-01, FR-M17-02, FR-M17-03, FR-M17-04, FR-M17-05, FR-M17-06 | SCR-65, SCR-52, SCR-62, SCR-61 |
 | UC-57 | Bảng chỉ số KSNK toàn viện, báo cáo Hội đồng, Cổng khoa, tự đánh giá QĐ 38, nhập file ngoài, xuất hồ sơ [v1.12] | M9 | R01, R13, R12, R10 | FR-M9-24, FR-M9-25, FR-M9-26, FR-M9-27, FR-M9-28, FR-M9-29, FR-M9-30 | SCR-66, SCR-43, SCR-42 |

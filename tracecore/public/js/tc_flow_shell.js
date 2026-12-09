@@ -55,6 +55,16 @@ const TcFlow = {
 			doc: "Linen issue and printed receipt",
 		},
 	],
+	// mục RFID (A-177), ngoài stepper: quản lý từng chiếc đồ vải gắn thẻ UHF
+	LINEN_RFID: [
+		{
+			key: "rfid-tag",
+			label: "Tag linen (RFID)",
+			giver: ["New linen", "a UHF tag sewn on each piece"],
+			taker: ["Linen staff (R07)", "reads the tags, confirms the session"],
+			doc: "Linen items in clean stock",
+		},
+	],
 	// mục Theo dõi, ngoài stepper: chỉ đọc
 	LINEN_SIDE: {
 		key: "reconcile",
@@ -138,6 +148,8 @@ const TcFlow = {
 
 	linenStep(key) {
 		if (key === TcFlow.LINEN_SIDE.key) return TcFlow.LINEN_SIDE;
+		const rfid = TcFlow.LINEN_RFID.find((step) => step.key === key);
+		if (rfid) return rfid;
 		return TcFlow.LINEN_STEPS.find((step) => step.key === key) || TcFlow.LINEN_STEPS[0];
 	},
 

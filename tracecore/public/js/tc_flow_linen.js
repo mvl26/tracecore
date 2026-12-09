@@ -1,4 +1,4 @@
-/* global TcFlow */
+/* global TcFlow, TcLinenRfid */
 // FEAT-114 (A-171, AC-114-9, SCR-81): form riêng của ba bước khu Giặt là – Đồ vải trên Page tc-flow, theo đúng mẫu
 // người dùng duyệt (docs/design-refs/A-171/demo-do-vai.html). Khung không tự xác thực: phiên thẻ, token, X-TC-Station
 // do lớp trạm của khung (host.rpc) gửi, nên quy tắc của RPC trạm (phiên thẻ, năng lực trạm, @idempotent) giữ nguyên.
@@ -392,6 +392,7 @@ class TcLinenWork {
 		this.finish = TcFlowLinen.blankFinish();
 		this.issue = TcFlowLinen.blankIssue();
 		this.strokes = 0;
+		this.rfid = new TcLinenRfid(this); // mục RFID của khu (A-177, SCR-86)
 		this.attempts = new TcFlowLinen.Attempts(
 			() => TcFlow.uuid(),
 			() => TcFlow.clientTs()
@@ -429,6 +430,7 @@ class TcLinenWork {
 		this.finish = TcFlowLinen.blankFinish();
 		this.issue = TcFlowLinen.blankIssue();
 		this.laundryMode = "start";
+		this.rfid.reset();
 	}
 
 	async read(method, args) {
@@ -441,6 +443,7 @@ class TcLinenWork {
 
 	async load() {
 		if (!this.ready) return this.render();
+		if (TcLinenRfid.owns(this.step)) return this.rfid.load();
 		try {
 			if (!this.types) {
 				this.state = "loading";
@@ -700,6 +703,7 @@ class TcLinenWork {
 	scan(raw) {
 		const text = String(raw || "").trim();
 		if (!text) return;
+		if (TcLinenRfid.owns(this.step)) return this.rfid.scan(text);
 		if (this.step === "collect") {
 			if (!TcFlowLinen.addType(this.collect, this.types, text))
 				this.msg = {
@@ -750,6 +754,7 @@ class TcLinenWork {
 		const action = button.dataset.tlw;
 		const value = button.dataset.value;
 		const id = button.dataset.id;
+		if (action.startsWith("rfid-")) return this.rfid.onClick(action);
 		if (action === "seg") {
 			this.setField(button.dataset.form, button.dataset.field, value);
 			return this.render();
@@ -832,6 +837,7 @@ class TcLinenWork {
 		const field = el.dataset && el.dataset.field;
 		if (!form || !field) return;
 		const value = el.type === "checkbox" ? el.checked : el.value;
+		if (form === "rfid") return this.rfid.onInput(field, value);
 		if (form === "line") {
 			const line = this.collect.lines.find((row) => row.id === el.dataset.id);
 			if (!line) return;
@@ -1001,6 +1007,7 @@ class TcLinenWork {
 	}
 
 	scanPlaceholder() {
+		if (TcLinenRfid.owns(this.step)) return this.rfid.placeholder();
 		if (this.step === "laundry") return __("Scan a washer code…");
 		if (this.step === "issue") return __("Receiver scans the employee card…");
 		return __("Scan or type a linen type to add a line…");
@@ -1039,6 +1046,7 @@ class TcLinenWork {
 				`<button type="button" class="tcf-btn tcf-btn-secondary" data-tlw="retry-load">${tlwEsc(
 					__("Retry")
 				)}</button>`;
+		else if (TcLinenRfid.owns(this.step)) panel = this.rfid.html();
 		else if (this.step === "laundry") panel = this.laundryHtml();
 		else if (this.step === "issue") panel = this.issueHtml();
 		else panel = this.collectHtml();
@@ -1050,7 +1058,9 @@ class TcLinenWork {
 			this.busy
 		}">
 			<h3>${tlwEsc(
-				`${TcFlow.LINEN_STEPS.indexOf(step) + 1}. ${__(step.label)}`
+				TcFlow.LINEN_STEPS.includes(step)
+					? `${TcFlow.LINEN_STEPS.indexOf(step) + 1}. ${__(step.label)}`
+					: __(step.label)
 			)}</h3>${panel}</section>`;
 		this.bindPad();
 		const target =

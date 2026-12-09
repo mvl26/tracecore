@@ -1,0 +1,212 @@
+{
+ "actions": [],
+ "autoname": "LI-.########",
+ "creation": "2026-12-08 09:00:00.000000",
+ "description": "One linen piece with an RFID UHF tag (A-177): status, wash count, last read. Only the RFID service writes it.",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "epc",
+  "tid",
+  "linen_type",
+  "owner_dept",
+  "column_break_status",
+  "status",
+  "missing_from",
+  "wash_count",
+  "missed_read",
+  "first_use_date",
+  "section_seen",
+  "last_seen_at",
+  "last_seen_point",
+  "last_dept",
+  "column_break_seen",
+  "last_session",
+  "last_confirmed_at",
+  "section_retired",
+  "retired_at",
+  "retired_reason",
+  "retired_photo",
+  "retire_issue"
+ ],
+ "fields": [
+  {
+   "description": "EPC of the tag: upper-case hex, 24 or 32 characters.",
+   "fieldname": "epc",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "EPC",
+   "read_only": 1,
+   "reqd": 1,
+   "unique": 1
+  },
+  {
+   "fieldname": "tid",
+   "fieldtype": "Data",
+   "label": "TID",
+   "read_only": 1
+  },
+  {
+   "fieldname": "linen_type",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Linen Type",
+   "options": "Linen Type",
+   "read_only": 1,
+   "reqd": 1
+  },
+  {
+   "description": "Owning department; empty means shared linen.",
+   "fieldname": "owner_dept",
+   "fieldtype": "Link",
+   "in_standard_filter": 1,
+   "label": "Owner Department",
+   "options": "Department",
+   "read_only": 1
+  },
+  {
+   "fieldname": "column_break_status",
+   "fieldtype": "Column Break"
+  },
+  {
+   "default": "Clean Stock",
+   "fieldname": "status",
+   "fieldtype": "Select",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Status",
+   "options": "Clean Stock\nAt Department\nCollected\nSuspected Missing\nRetired",
+   "read_only": 1,
+   "reqd": 1,
+   "search_index": 1
+  },
+  {
+   "description": "Status before the item was marked suspected missing.",
+   "fieldname": "missing_from",
+   "fieldtype": "Data",
+   "label": "Missing From",
+   "read_only": 1
+  },
+  {
+   "default": "0",
+   "fieldname": "wash_count",
+   "fieldtype": "Int",
+   "in_list_view": 1,
+   "label": "Wash Count",
+   "read_only": 1
+  },
+  {
+   "default": "0",
+   "description": "Set when the item came back without being read at collection.",
+   "fieldname": "missed_read",
+   "fieldtype": "Check",
+   "label": "Missed Collection Read",
+   "read_only": 1
+  },
+  {
+   "fieldname": "first_use_date",
+   "fieldtype": "Date",
+   "label": "First Use Date",
+   "read_only": 1
+  },
+  {
+   "fieldname": "section_seen",
+   "fieldtype": "Section Break",
+   "label": "Last Read"
+  },
+  {
+   "fieldname": "last_seen_at",
+   "fieldtype": "Datetime",
+   "in_list_view": 1,
+   "label": "Last Seen At",
+   "read_only": 1,
+   "search_index": 1
+  },
+  {
+   "fieldname": "last_seen_point",
+   "fieldtype": "Link",
+   "label": "Last Read Point",
+   "options": "RFID Read Point",
+   "read_only": 1
+  },
+  {
+   "fieldname": "last_dept",
+   "fieldtype": "Link",
+   "in_standard_filter": 1,
+   "label": "Last Department",
+   "options": "Department",
+   "read_only": 1,
+   "search_index": 1
+  },
+  {
+   "fieldname": "column_break_seen",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "last_session",
+   "fieldtype": "Link",
+   "label": "Last Scan Session",
+   "options": "RFID Scan Session",
+   "read_only": 1
+  },
+  {
+   "fieldname": "last_confirmed_at",
+   "fieldtype": "Datetime",
+   "label": "Last Confirmed At",
+   "read_only": 1
+  },
+  {
+   "collapsible": 1,
+   "fieldname": "section_retired",
+   "fieldtype": "Section Break",
+   "label": "Retired"
+  },
+  {
+   "fieldname": "retired_at",
+   "fieldtype": "Datetime",
+   "label": "Retired At",
+   "read_only": 1
+  },
+  {
+   "fieldname": "retired_reason",
+   "fieldtype": "Small Text",
+   "label": "Retired Reason",
+   "read_only": 1
+  },
+  {
+   "fieldname": "retired_photo",
+   "fieldtype": "Attach Image",
+   "label": "Retired Photo",
+   "read_only": 1
+  },
+  {
+   "fieldname": "retire_issue",
+   "fieldtype": "Link",
+   "label": "Dispose Issue",
+   "options": "Linen Issue",
+   "read_only": 1
+  }
+ ],
+ "index_web_pages_for_search": 0,
+ "links": [],
+ "modified": "2026-12-08 09:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Linen",
+ "name": "Linen Item",
+ "naming_rule": "Expression (old style)",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "read": 1,
+   "report": 1,
+   "role": "System Manager"
+  }
+ ],
+ "search_fields": "epc,linen_type",
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": [],
+ "title_field": "epc"
+}

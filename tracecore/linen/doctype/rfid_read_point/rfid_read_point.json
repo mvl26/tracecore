@@ -1,0 +1,128 @@
+{
+ "actions": [],
+ "autoname": "field:point_code",
+ "creation": "2026-12-08 09:00:00.000000",
+ "description": "RFID reader: handheld, booth, gate or desktop (A-177). Each point has its own API user that can only send reads and heartbeats.",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "point_code",
+  "point_name",
+  "device_type",
+  "default_purpose",
+  "station",
+  "column_break_status",
+  "status",
+  "min_rssi",
+  "api_user",
+  "section_heartbeat",
+  "last_heartbeat",
+  "fw_version"
+ ],
+ "fields": [
+  {
+   "fieldname": "point_code",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Point Code",
+   "reqd": 1,
+   "unique": 1
+  },
+  {
+   "fieldname": "point_name",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Point Name",
+   "reqd": 1
+  },
+  {
+   "default": "Handheld",
+   "fieldname": "device_type",
+   "fieldtype": "Select",
+   "in_list_view": 1,
+   "label": "Device Type",
+   "options": "Handheld\nBooth\nGate\nDesktop",
+   "reqd": 1
+  },
+  {
+   "default": "Collect",
+   "fieldname": "default_purpose",
+   "fieldtype": "Select",
+   "label": "Default Purpose",
+   "options": "Tag\nCollect\nStock In\nIssue\nInventory"
+  },
+  {
+   "description": "Linen station where the reader stands.",
+   "fieldname": "station",
+   "fieldtype": "Link",
+   "label": "Station",
+   "options": "Zone Station"
+  },
+  {
+   "fieldname": "column_break_status",
+   "fieldtype": "Column Break"
+  },
+  {
+   "default": "Active",
+   "fieldname": "status",
+   "fieldtype": "Select",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Status",
+   "options": "Active\nInactive",
+   "reqd": 1
+  },
+  {
+   "description": "Tags read weaker than this RSSI (dBm, e.g. -70) are ignored. Empty: no filter.",
+   "fieldname": "min_rssi",
+   "fieldtype": "Int",
+   "label": "Minimum RSSI"
+  },
+  {
+   "fieldname": "api_user",
+   "fieldtype": "Link",
+   "label": "API User",
+   "options": "User",
+   "read_only": 1
+  },
+  {
+   "fieldname": "section_heartbeat",
+   "fieldtype": "Section Break",
+   "label": "Heartbeat"
+  },
+  {
+   "fieldname": "last_heartbeat",
+   "fieldtype": "Datetime",
+   "in_list_view": 1,
+   "label": "Last Heartbeat",
+   "read_only": 1
+  },
+  {
+   "fieldname": "fw_version",
+   "fieldtype": "Data",
+   "label": "Firmware Version",
+   "read_only": 1
+  }
+ ],
+ "index_web_pages_for_search": 0,
+ "links": [],
+ "modified": "2026-12-08 09:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Linen",
+ "name": "RFID Read Point",
+ "naming_rule": "By fieldname",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "read": 1,
+   "report": 1,
+   "role": "System Manager",
+   "write": 1
+  }
+ ],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": [],
+ "title_field": "point_name"
+}

@@ -141,7 +141,7 @@ def catalog(department=None):
 	types = frappe.get_all(
 		"Linen Type",
 		filters={"is_active": 1},
-		fields=["name", "std_weight_kg", "unit_value"],
+		fields=["name", "std_weight_kg", "unit_value", "rfid_tracked"],
 		order_by="name asc",
 	)
 	quotas = {}

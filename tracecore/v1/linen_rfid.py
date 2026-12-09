@@ -1,0 +1,192 @@
+"""RPC tracecore.v1.linen_rfid.* — phiên quét RFID đồ vải ở trạm đồ vải (A-177; FR-M3-11, FR-M3-12, FR-M3-12.1;
+SCR-86, SCR-87; FEAT-123).
+
+Theo khuôn `v1.linen`: phiên thẻ nhân viên (`station_session`) → `@idempotent` cho RPC ghi → kiểm định dạng (400) →
+`run_at_step("LINEN", …)`. Từ chối nghiệp vụ (`BlockedError`) thành ``{"ok": false, "error": {...}}``. Người thao tác là
+Employee của phiên thẻ. Một phiên quét mở ở trạm nào chỉ thao tác được ở trạm đó. Thiết bị đọc gửi thẻ qua `ingest`
+(FEAT-124); ở chế độ bàn phím (A-177 D9) trạm gửi EPC qua `scan`.
+"""
+
+import json
+
+import frappe
+from frappe import _
+
+from tracecore.core.client_time import parse_client_ts
+from tracecore.core.errors import Block, BlockedError
+from tracecore.core.idempotency import idempotent
+from tracecore.linen import collection, rfid
+from tracecore.v1._common import (
+	LINEN_ROLES,
+	BadRequestError,
+	current_station_session,
+	require_any_role,
+	run_at_step,
+	station_session,
+)
+
+FUNCTION = "LINEN"
+
+
+def _text(value, name):
+	if value is not None and not isinstance(value, str):
+		raise BadRequestError(_("{0} must be a string.").format(name))
+	return value or None
+
+
+def _reads(value):
+	"""`reads` là list (hoặc chuỗi JSON của list) chuỗi EPC hoặc object ``{epc, tid, rssi, count}``; tối đa 1.000."""
+	if isinstance(value, str):
+		try:
+			value = json.loads(value)
+		except ValueError:
+			raise BadRequestError(_("reads must be a list.")) from None
+	if not isinstance(value, list) or not all(isinstance(row, str | dict) for row in value):
+		raise BadRequestError(_("reads must be a list."))
+	if len(value) > rfid.MAX_READS:
+		raise BadRequestError(_("At most {0} reads per call.").format(rfid.MAX_READS))
+	return value
+
+
+def _operator():
+	session = current_station_session()
+	return session.employee if session else None
+
+
+def _own(session_name, station):
+	"""Phiên `session_name` phải mở ở `station`; phiên của trạm khác coi như không có (không lộ dữ liệu trạm khác)."""
+	owner = (
+		frappe.db.get_value(rfid.SESSION, session_name, "station") if isinstance(session_name, str) else None
+	)
+	if not owner or owner != station:
+		raise BlockedError(
+			Block(
+				"RFID_SESSION_NOT_FOUND",
+				_("Scan session not found"),
+				_("Scan session {0} does not exist at this station.").format(session_name or "-"),
+				_("Start a new scan session."),
+			)
+		)
+
+
+@frappe.whitelist(allow_guest=True, methods=["POST"])
+@station_session(*LINEN_ROLES)
+def catalog(station, client_ts=None, token=None):
+	"""Loại đồ vải bật RFID và các khoa (khoa sở hữu khi gán thẻ); chỉ đọc."""
+	require_any_role(*LINEN_ROLES)
+	timestamp = parse_client_ts(client_ts)
+	return run_at_step(
+		FUNCTION,
+		station,
+		timestamp,
+		lambda: {
+			"ok": True,
+			"types": [row for row in collection.catalog() if row.get("rfid_tracked")],
+			"departments": collection.departments(),
+		},
+	)
+
+
+@frappe.whitelist(allow_guest=True, methods=["POST"])
+@station_session(*LINEN_ROLES)
+@idempotent
+def open(  # tên RPC theo architecture A-177 (tracecore.v1.linen_rfid.open)
+	station,
+	purpose=None,
+	department=None,
+	linen_type=None,
+	owner_dept=None,
+	is_infectious=0,
+	note=None,
+	client_ts=None,
+	token=None,
+):
+	"""Mở phiên quét Nháp cho `purpose` (Gán thẻ: `linen_type` bật RFID, `owner_dept` tùy chọn). Trả trạng thái phiên."""
+	require_any_role(*LINEN_ROLES)
+	purpose = _text(purpose, "purpose")
+	if purpose not in rfid.PURPOSES:
+		raise BadRequestError(_("purpose must be one of {0}.").format(", ".join(rfid.PURPOSES)))
+	department = _text(department, "department")
+	linen_type = _text(linen_type, "linen_type")
+	owner_dept = _text(owner_dept, "owner_dept")
+	note = _text(note, "note")
+	timestamp = parse_client_ts(client_ts)
+
+	def call():
+		doc = rfid.open_session(
+			purpose,
+			station=station,
+			operator=_operator(),
+			department=department,
+			linen_type=linen_type,
+			owner_dept=owner_dept,
+			is_infectious=is_infectious,
+			note=note,
+		)
+		return {"ok": True, "session": rfid.state(doc.name)}
+
+	return run_at_step(FUNCTION, station, timestamp, call)
+
+
+@frappe.whitelist(allow_guest=True, methods=["POST"])
+@station_session(*LINEN_ROLES)
+@idempotent
+def scan(station, session=None, reads=None, client_ts=None, token=None):
+	"""Cộng EPC đọc bằng bàn phím/đầu đọc USB vào phiên Nháp (FR-M3-12); EPC lặp chỉ tăng số lần đọc. Trả tổng hợp."""
+	require_any_role(*LINEN_ROLES)
+	session = _text(session, "session")
+	reads = _reads(reads)
+	timestamp = parse_client_ts(client_ts)
+
+	def call():
+		_own(session, station)
+		return {"ok": True, "summary": rfid.add_reads(session, reads)}
+
+	return run_at_step(FUNCTION, station, timestamp, call)
+
+
+@frappe.whitelist(allow_guest=True, methods=["POST"])
+@station_session(*LINEN_ROLES)
+def state(station, session=None, client_ts=None, token=None):
+	"""Trạng thái phiên (tổng theo loại, theo nhóm kết quả, thẻ cần chú ý); trạm gọi lại mỗi 2 giây (A-177 D14)."""
+	require_any_role(*LINEN_ROLES)
+	session = _text(session, "session")
+	timestamp = parse_client_ts(client_ts)
+
+	def call():
+		_own(session, station)
+		return {"ok": True, "session": rfid.state(session)}
+
+	return run_at_step(FUNCTION, station, timestamp, call)
+
+
+@frappe.whitelist(allow_guest=True, methods=["POST"])
+@station_session(*LINEN_ROLES)
+@idempotent
+def confirm(station, session=None, client_ts=None, token=None):
+	"""Xác nhận phiên Nháp (R07); Gán thẻ tạo `Linen Item` cho EPC mới. Trả kết quả theo mục đích."""
+	require_any_role(*LINEN_ROLES)
+	session = _text(session, "session")
+	timestamp = parse_client_ts(client_ts)
+
+	def call():
+		_own(session, station)
+		return {"ok": True, "result": rfid.confirm(session)}
+
+	return run_at_step(FUNCTION, station, timestamp, call)
+
+
+@frappe.whitelist(allow_guest=True, methods=["POST"])
+@station_session(*LINEN_ROLES)
+@idempotent
+def cancel(station, session=None, client_ts=None, token=None):
+	"""Hủy phiên Nháp; không món nào đổi."""
+	require_any_role(*LINEN_ROLES)
+	session = _text(session, "session")
+	timestamp = parse_client_ts(client_ts)
+
+	def call():
+		_own(session, station)
+		return {"ok": True, "result": rfid.cancel(session)}
+
+	return run_at_step(FUNCTION, station, timestamp, call)
