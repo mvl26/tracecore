@@ -91,6 +91,8 @@ extend_bootinfo = [
 	"tracecore.ui.page_cache.extend_bootinfo",
 	"tracecore.ui.branding.extend_bootinfo",
 	"tracecore.ui.quick_nav.extend_bootinfo",
+	# FEAT-124 (A-177): cờ giả lập đầu đọc RFID cho form RFID Read Point
+	"tracecore.linen.rfid_device.extend_bootinfo",
 ]
 
 page_js = {
