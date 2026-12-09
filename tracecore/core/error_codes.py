@@ -21,6 +21,34 @@ _BLOCK_MAP_KEY = "tracecore_error_block_map"
 # Thêm mã `Block` mới phải chọn: gán vào `setup.error_codes` hoặc ghi vào đây (test_every_block_code_mapped_or_excluded).
 UNMAPPED_BLOCK_CODES = frozenset(
 	{
+		# FEAT-122 (A-174): form riêng trong khu KSNK là lỗi nhập liệu / quyền của form, không có mã tra cứu riêng
+		"KSNK_FORM_INVALID",
+		"KSNK_FORM_NOT_FOUND",
+		"KSNK_FORM_NOT_PERMITTED",
+		"KSNK_FORM_UNKNOWN",
+		# FEAT-104 (A-167): chọn thủ thuật, bác sĩ/PTV, phòng ở T8 và yêu cầu không khớp là lỗi nhập liệu trên màn
+		"PROCEDURE_INVALID",
+		"REQUEST_MISMATCH",
+		"ROOM_INVALID",
+		"SURGEON_INVALID",
+		# FEAT-107: phiếu nhập kho là lỗi chứng từ; nhập lại kho bị tắt/không đạt checklist có thao tác Từ chối ngay trên T6
+		"RECEIPT_NOT_DRAFT",
+		"RESTOCK_DISABLED",
+		"RESTOCK_PACK_USED",
+		"RESTOCK_PACK_RECALLED",
+		"RESTOCK_CHECKLIST_FAILED",
+		# A-177: đồ vải RFID — lỗi nhập liệu / chứng từ của phiên quét, không phải kiểm soát an toàn
+		"RFID_EPC_INVALID",
+		"RFID_TYPE_NOT_TRACKED",
+		"RFID_EMPTY",
+		"RFID_TAGS_MISSED",
+		"RFID_DEPARTMENT_REQUIRED",
+		"RFID_SESSION_NOT_FOUND",
+		"RFID_ITEM_NOT_FOUND",
+		"RFID_SESSION_CLOSED",
+		"RFID_EPC_IN_USE",
+		"RFID_ITEM_RETIRED",
+		"LINEN_RFID_CANCEL_BLOCKED",
 		# A-111: xác nhận vật tư ở trạm là lỗi nhập liệu; A-112: R02 hủy lô/mẻ trên Desk là lỗi chứng từ
 		"CONSUMABLES_NOT_CONFIRMED",
 		"CONSUMABLE_INVALID",

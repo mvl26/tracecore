@@ -1,6 +1,6 @@
 """Thời điểm nghiệp vụ từ client (`client_ts`): ISO 8601 bắt buộc có offset, lưu UTC (ADR-003).
 
-Thời điểm nghiệp vụ theo giờ máy khách (A-160): `check_skew` / `check_not_future` không từ chối nữa; `client_ts` lệch
+Thời điểm nghiệp vụ theo giờ máy khách (A-168): `check_skew` / `check_not_future` không từ chối nữa; `client_ts` lệch
 giờ server (hoặc ở tương lai) quá `tc_client_ts_max_skew_seconds` (site config, mặc định 300 s) chỉ ghi Audit Log
 `Override` lý do `CLIENT_CLOCK_SKEW` để R10 chỉnh giờ trạm.
 """
@@ -58,7 +58,7 @@ def max_skew_seconds():
 
 
 def check_skew(client_ts):
-	"""`client_ts` (UTC không múi giờ) lệch giờ server quá `max_skew_seconds()` → ghi Audit Log, vẫn nhận (A-160)."""
+	"""`client_ts` (UTC không múi giờ) lệch giờ server quá `max_skew_seconds()` → ghi Audit Log, vẫn nhận (A-168)."""
 	_log_if_skewed(client_ts, abs((client_ts - utc_now()).total_seconds()))
 
 

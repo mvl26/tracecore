@@ -58,7 +58,7 @@ const TcKsnkScr47 = {
 				}>${esc(__(level))}</option>`
 		).join("");
 		const inpatient = [
-			[1, __("Yes")],
+			[1, __("Yes", null, "KSNK")],
 			[0, __("No")],
 		]
 			.map(

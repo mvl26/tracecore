@@ -255,10 +255,27 @@ def _badges(user):
 
 def _departments():
 	"""Khoa cho bộ lọc (Department có tc_is_ward). Chỉ gọi cho vai trò văn phòng KSNK (toàn viện), không có R12; danh
-	sách tên khoa không nhạy cảm nên không đòi quyền đọc Department của ERPNext."""
+	sách tên khoa không nhạy cảm nên không đòi quyền đọc Department của ERPNext. Khoa có buồng/phòng con (A-167) là nhóm
+	(``is_group``) nhưng vẫn là khoa (vd Hồi sức tích cực): chọn theo loại đơn vị, không theo ``is_group``."""
+	from tracecore.core import care_units
+
 	return frappe.get_all(
 		"Department",
-		filters={"tc_is_ward": 1, "disabled": 0, "is_group": 0},
+		filters={"tc_is_ward": 1, "disabled": 0},
+		or_filters=care_units.department_or_filters(),
+		fields=["name", "department_name"],
+		order_by="department_name asc",
+		limit_page_length=0,
+	)
+
+
+def clinical_departments():
+	"""Khoa cho ô chọn Khoa trong khu KSNK (đợt sửa 04/12/2026): khoa lâm sàng (cờ ``tc_clinical``, A-146 Q1), cùng tiêu
+	chí với ``microbiology.isolation.clinical_departments``; không lọc ``is_group`` (Hồi sức tích cực có buồng con vẫn
+	là khoa). Bộ phận hành chính ERPNext (Accounts…) và khoa demo không đánh dấu lâm sàng nên không có."""
+	return frappe.get_all(
+		"Department",
+		filters={"tc_clinical": 1, "disabled": 0},
 		fields=["name", "department_name"],
 		order_by="department_name asc",
 		limit_page_length=0,

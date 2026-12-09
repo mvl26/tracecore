@@ -6,8 +6,8 @@
   Giới hạn, tần suất là cấu hình theo giấy phép của bệnh viện, không viết trong code; mẫu quy chuẩn là file dữ liệu
   ``data/wastewater_standards.json`` (Nháp), chỉ chép vào GPMT khi R01 nạp (``template``).
 - Đợt quan trắc dùng phiên bản GPMT đã duyệt có hiệu lực tại ``sampled_on`` (``active_permit``), nạp thông số không tự
-  động của điểm, so từng dòng và lưu bản chụp giới hạn (BRU-ENV-004, BRU-ENV-005). Giá trị 0 = chưa nhập (cột Float của
-  Frappe không null); KPH đánh dấu ``below_detection``.
+  động của điểm, so từng dòng và lưu bản chụp giới hạn (BRU-ENV-004, BRU-ENV-005). Cột Float của Frappe không phân biệt ô
+  trống với 0, nên ``value_entered`` ghi ô Giá trị có số (kể cả 0, A-176); KPH đánh dấu ``below_detection``.
 - Không đạt (ghi sổ): cờ điểm "Vượt chuẩn - chờ quan trắc lại", ToDo quan trắc lại cho người phụ trách, thông báo,
   ``nc_status`` = Suggested (hoặc nối NC đã mở của chuỗi quan trắc lại). Chỉ R01 ``open_nc`` → hook
   ``tracecore_environment_nc`` (M2 tạo Incident CAPA loại Environment, M15 không import M2) hoặc ``dismiss_nc`` có lý do.
@@ -295,7 +295,8 @@ def band(limit):
 
 
 def measured(row):
-	return bool(cint(row.get("below_detection")) or flt(row.get("value")))
+	"""Đã nhập: KPH hoặc ô Giá trị có số, kể cả 0 (A-176); số khác 0 luôn là đã nhập (dữ liệu ghi thẳng)."""
+	return bool(cint(row.get("below_detection")) or cint(row.get("value_entered")) or flt(row.get("value")))
 
 
 def evaluate(limit, row):
@@ -404,6 +405,16 @@ def validate(doc):
 			_("Sampling date {0} is after today.").format(frappe.format(doc.sampled_on, "Date")),
 			_("Enter the day the sample was taken."),
 		)
+	negative = [
+		cstr(row.parameter) for row in doc.results if not cint(row.below_detection) and flt(row.value) < 0
+	]
+	if negative:
+		raise blocked(
+			"WW_VALUE_NEGATIVE",
+			_("Value cannot be negative"),
+			_("Negative value for: {0}.").format(", ".join(negative)),
+			_("Enter the value on the result report (0 or more), then save."),
+		)
 	point = _point(doc.wastewater_point)
 	doc.point_name, doc.point_type = point.point_name, point.point_type
 	_check_remonitor(doc)
@@ -435,7 +446,9 @@ def validate(doc):
 		row.unit = row.unit or limit.unit
 		row.limit_applied = snapshot(permit, limit)
 		if cint(row.below_detection):
-			row.value = 0
+			row.value, row.value_entered = 0, 0
+		elif flt(row.value):
+			row.value_entered = 1
 		row.result = None if inlet else evaluate(limit, row)
 		if measured(row):
 			done.add(key)

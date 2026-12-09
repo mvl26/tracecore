@@ -2221,7 +2221,7 @@ This account cannot store packs at this station.,Tài khoản này không đư�
 Use-by date {0},Hạn dùng {0},
 Void Reason,Lý do hết hiệu lực,
 What is wrong with the pack?,Gói bị lỗi gì?,
-Par Level,Cơ số,
+Par Level,Khấu hao (cơ số tái xử lý),
 Par Level History,Lịch sử cơ số,
 Kind,Loại cơ số,
 Department Stock,Tồn khoa,
@@ -2291,9 +2291,9 @@ Cannot load workspaces,Không tải được không gian làm việc,
 Try again,Thử lại,
 Offline,Ngoại tuyến,TraceCore Launcher
 A pack was scanned before any department was chosen.,Đã quét một gói khi chưa chọn khoa.,
-An Issue Note can only be confirmed by the issuing service.,Phiếu cấp phát chỉ được xác nhận qua chức năng cấp phát.,
-An Issue Note can only be created and changed by the issuing service.,Phiếu cấp phát chỉ được tạo và sửa qua chức năng cấp phát.,
-An Issue Note cannot be cancelled; return the packs instead.,Phiếu cấp phát không hủy được; hãy hoàn trả gói.,
+An Issue Note can only be confirmed by the issuing service.,Phiếu xuất kho vô khuẩn chỉ được xác nhận qua chức năng cấp phát.,
+An Issue Note can only be created and changed by the issuing service.,Phiếu xuất kho vô khuẩn chỉ được tạo và sửa qua chức năng cấp phát.,
+An Issue Note cannot be cancelled; return the packs instead.,Phiếu xuất kho vô khuẩn không hủy được; hãy hoàn trả gói.,
 Approve and issue,Duyệt và cấp phát,
 Approved At,Duyệt lúc,Issue Note
 Ask R02 to scan the card and enter the PIN here.,Nhờ giám sát CSSD quét thẻ và nhập PIN tại đây.,
@@ -2305,7 +2305,7 @@ Back to packs,Quay lại danh sách gói,
 Change department,Đổi khoa,
 "Check the set status, or call R02.","Kiểm tra trạng thái bộ, hoặc gọi giám sát CSSD.",
 Choose the department again from the list.,Chọn lại khoa trong danh sách.,
-Choose the department again to open a new issue note.,Chọn lại khoa để mở phiếu cấp phát mới.,
+Choose the department again to open a new issue note.,Chọn lại khoa để mở phiếu xuất kho vô khuẩn mới.,
 Choose the department first,Chọn khoa trước,
 Choose the department that receives the packs,Chọn khoa nhận gói,
 "Choose the department, then scan the packs...","Chọn khoa, rồi quét các gói...",
@@ -2327,16 +2327,16 @@ FEFO Note,Ghi chú FEFO,Issue Note Pack
 FEFO note,Ghi chú FEFO,
 In department,Tại khoa,
 In sterile store,Trong kho vô khuẩn,
-Issue Note,Phiếu cấp phát,
-Issue Note Pack,Gói trong phiếu cấp phát,
-Issue note confirmed.,Phiếu cấp phát đã xác nhận.,
-Issue note is already confirmed,Phiếu cấp phát đã được xác nhận,
-Issue note is not signed,Phiếu cấp phát chưa được ký,
-Issue note not found,Không tìm thấy phiếu cấp phát,
-Issue note {0} confirmed,Phiếu cấp phát {0} đã xác nhận,
-Issue note {0} does not exist.,Phiếu cấp phát {0} không tồn tại.,
-Issue note {0} has been confirmed and cannot change.,Phiếu cấp phát {0} đã xác nhận và không sửa được.,
-Issue note {0} has no packs yet.,Phiếu cấp phát {0} chưa có gói nào.,
+Issue Note,Phiếu xuất kho vô khuẩn,
+Issue Note Pack,Gói trong phiếu xuất kho vô khuẩn,
+Issue note confirmed.,Phiếu xuất kho vô khuẩn đã xác nhận.,
+Issue note is already confirmed,Phiếu xuất kho vô khuẩn đã được xác nhận,
+Issue note is not signed,Phiếu xuất kho vô khuẩn chưa được ký,
+Issue note not found,Không tìm thấy phiếu xuất kho vô khuẩn,
+Issue note {0} confirmed,Phiếu xuất kho vô khuẩn {0} đã xác nhận,
+Issue note {0} does not exist.,Phiếu xuất kho vô khuẩn {0} không tồn tại.,
+Issue note {0} has been confirmed and cannot change.,Phiếu xuất kho vô khuẩn {0} đã xác nhận và không sửa được.,
+Issue note {0} has no packs yet.,Phiếu xuất kho vô khuẩn {0} chưa có gói nào.,
 Issue this pack with note,Cấp gói này kèm ghi chú,
 "Issue {0} instead, or enter a note if the department asked for this Set ID.","Hãy cấp {0}, hoặc nhập ghi chú nếu khoa yêu cầu đúng Set ID này.",
 Issued At,Cấp phát lúc,Issue Note
@@ -2347,23 +2347,23 @@ Max,Tối đa,
 Min,Tối thiểu,
 Move the pack to this issue note,Chuyển gói sang phiếu này,
 "Move the pack to this issue note, or remove it from {0}.","Chuyển gói sang phiếu này, hoặc bỏ gói khỏi {0}.",
-New issue note,Phiếu cấp phát mới,
+New issue note,Phiếu xuất kho vô khuẩn mới,
 Next: the recipient scans the employee card and signs.,Tiếp theo: người nhận quét thẻ nhân viên và ký.,
 No department is available to issue to.,Chưa có khoa nào để cấp phát.,
-No packs on the issue note,Phiếu cấp phát chưa có gói,
+No packs on the issue note,Phiếu xuất kho vô khuẩn chưa có gói,
 No par level set,Chưa đặt cơ số,
 Nothing was drawn in the signature box.,Chưa có nét nào trong khung chữ ký.,
 Open the issuing screen on a T7 station.,Mở màn cấp phát trên trạm T7.,
 Over maximum,Vượt cơ số tối đa,
 "Over maximum, allowed","Vượt tối đa, được phép",
 Over-par Approved By,Người duyệt vượt cơ số,Issue Note
-Pack is on another issue note,Gói đang ở phiếu cấp phát khác,
+Pack is on another issue note,Gói đang ở phiếu xuất kho vô khuẩn khác,
 Pack {0} is already on draft issue note {1}.,Gói {0} đang nằm trên phiếu nháp {1}.,
 Pack {0} is {1}; only a pack in the sterile store can be issued.,Gói {0} đang ở trạng thái {1}; chỉ cấp phát được gói trong kho vô khuẩn.,
 Packs on this issue note ({0}),Gói trên phiếu ({0}),
 Par Level Check,Kết quả kiểm cơ số,Issue Note
-Print issue note,In phiếu cấp phát,
-"Print the issue note, then start the next one.","In phiếu cấp phát, rồi làm phiếu kế tiếp.",
+Print issue note,In phiếu xuất kho vô khuẩn,
+"Print the issue note, then start the next one.","In phiếu xuất kho vô khuẩn, rồi làm phiếu kế tiếp.",
 R02 PIN,PIN của giám sát CSSD,
 R02 approval,Giám sát CSSD duyệt,
 R02 approves,Giám sát CSSD duyệt,
@@ -2403,7 +2403,7 @@ Suggest issuing more,Gợi ý cấp bổ sung,
 Tap the department that receives the packs.,Chạm vào khoa nhận gói.,
 The card does not belong to an active employee.,Thẻ không thuộc nhân viên đang làm việc.,
 The department would hold more sets than its maximum for: {0}.,Khoa sẽ giữ nhiều bộ hơn cơ số tối đa với: {0}.,
-The recipient has not signed issue note {0}.,Người nhận chưa ký phiếu cấp phát {0}.,
+The recipient has not signed issue note {0}.,Người nhận chưa ký phiếu xuất kho vô khuẩn {0}.,
 The signature drawn on the screen is empty or too large.,Chữ ký vẽ trên màn hình trống hoặc quá lớn.,
 This account cannot issue packs at this station.,Tài khoản này không cấp phát gói tại trạm này.,
 This note,Phiếu này,
@@ -2416,7 +2416,7 @@ Within par level,Trong cơ số,
 {0} is not a {1} issuing station.,{0} không phải trạm cấp phát {1}.,
 {0} pack(s) issued to {1}.,Đã cấp {0} gói cho {1}.,
 {0}: {1} more pack(s) to reach the minimum,{0}: cần thêm {1} gói để đạt tối thiểu,
-Issue note,Phiếu cấp phát,TC Issue Note
+Issue note,Phiếu xuất kho vô khuẩn,TC Issue Note
 Not confirmed yet,Chưa xác nhận,TC Issue Note
 Department,Khoa,TC Issue Note
 Issued at,Cấp phát lúc,TC Issue Note
@@ -3965,7 +3965,7 @@ CSSD Group,Nhóm vật tư CSSD,
 Item Group,Nhóm hàng,
 ERPNext item group; empty uses All Item Groups.,Nhóm hàng ERPNext; để trống thì dùng All Item Groups.,
 Indicator Class,Loại chỉ thị,
-Par levels,Cơ số,
+Par levels,Khấu hao (cơ số tái xử lý),
 Par Kind,Loại cơ số,
 Instrument code or set type code.,Mã dụng cụ hoặc mã loại bộ.,
 Required for a department stock par level.,Bắt buộc với cơ số tồn khoa.,
@@ -5186,7 +5186,7 @@ Cost Note,Ghi chú chi phí,
 Cost and Parts,Chi phí và phụ tùng,
 Count of one set unit against its pinned BOM at station T3. Submitting it records the T3 step gate.,Kết quả đếm một bộ dụng cụ theo BOM đã cố định tại trạm T3. Ghi sổ sẽ ghi nhận cổng kiểm soát T3.,
 Counted,Số đếm được,
-Counted by,Người đếm,
+Counted by,Đơn vị đếm,
 Counted by (warehouse),Người đếm (kho),
 Counted qty,SL đếm được,
 Counters,Bộ đếm,
@@ -5315,8 +5315,8 @@ Instruments Confirmed,Đã xác nhận dụng cụ,
 Instruments at Their Limit,Dụng cụ đã đạt giới hạn,
 Is Connected,Có kết nối,
 Is Open,Đang mở,
-Issue note,Phiếu cấp phát,
-"Issue note of the T7 issuing station: several sterile packs handed to one department, signed by the recipient. Created, filled and submitted by the issuing service only.","Phiếu cấp phát của trạm cấp phát T7: nhiều gói vô khuẩn giao cho một khoa, có chữ ký người nhận. Chỉ dịch vụ cấp phát được tạo, điền và ghi sổ.",
+Issue note,Phiếu xuất kho vô khuẩn,
+"Issue note of the T7 issuing station: several sterile packs handed to one department, signed by the recipient. Created, filled and submitted by the issuing service only.","Phiếu xuất kho vô khuẩn của trạm cấp phát T7: nhiều gói vô khuẩn giao cho một khoa, có chữ ký người nhận. Chỉ dịch vụ cấp phát được tạo, điền và ghi sổ.",
 Issued At,Cấp phát lúc,
 Issued By,Người cấp phát,
 Issued By (User),Người cấp phát (Người dùng),
@@ -6148,7 +6148,7 @@ Scan the shelf location.,Quét vị trí kệ.
 Confirm to put the pack away.,Xác nhận để cất gói vào kệ.
 Choose the department request to fill.,Chọn yêu cầu của khoa cần cấp.
 Scan each pack you hand over.,Quét từng gói bàn giao.
-Confirm and print the issue note.,Xác nhận và in phiếu cấp phát.
+Confirm and print the issue note.,Xác nhận và in phiếu xuất kho vô khuẩn.
 Scan the Cycle ID on the pack before use.,Quét Cycle ID trên gói trước khi dùng.
 Enter the patient code and the surgery code.,Nhập mã bệnh nhân và mã ca phẫu thuật.
 Confirm the use of the pack.,Xác nhận sử dụng gói.
@@ -7137,7 +7137,7 @@ Reprocessing and traceability,"Tái xử lý, truy xuất",TraceCore Launcher
 Linen,Đồ vải,TraceCore Launcher
 Human resources,Nhân sự,TraceCore Launcher
 Supplies stock,Kho vật tư,TraceCore Launcher
-Par levels,Cơ số,TraceCore Launcher
+Par levels,Khấu hao (cơ số tái xử lý),TraceCore Launcher
 Medical waste,Chất thải y tế,TraceCore Launcher
 Reports and administration,"Báo cáo, quản trị",TraceCore Launcher
 Notifications,Thông báo,TraceCore Launcher
@@ -7572,7 +7572,7 @@ A CSSD supervisor must handle this load,Cần giám sát CSSD xử lý mẻ này
 Loads waiting for release ({0}),Mẻ chờ giải phóng ({0}),
 Waiting for release,Chờ giải phóng,
 Waiting for release - {0},Chờ giải phóng – {0},
-Pack {0} belongs to {1}; this issue note is for {2}.,Gói {0} thuộc {1}; phiếu cấp phát này cho {2}.,
+Pack {0} belongs to {1}; this issue note is for {2}.,Gói {0} thuộc {1}; phiếu xuất kho vô khuẩn này cho {2}.,
 "Check the department. To issue it anyway, enter the reason and confirm.","Kiểm tra lại khoa. Nếu vẫn cấp, nhập lý do rồi xác nhận.",
 Why issue this pack to this department?,Vì sao cấp gói này cho khoa này?,
 Issue this pack anyway,Vẫn cấp gói này,
@@ -8113,7 +8113,7 @@ Default indicator {0} cannot be used for this set: choose a class 5 or 6 chemica
 Suggested,Đề xuất,
 Empty,Trống,
 {0} pack(s) of this set type,{0} gói cùng loại bộ,
-Scan into the Issue Note box of Pack Trace,Quét vào ô Phiếu cấp phát ở màn Tra cứu,TC Issue Note
+Scan into the Issue Note box of Pack Trace,Quét vào ô Phiếu xuất kho vô khuẩn ở màn Tra cứu,TC Issue Note
 Scan to press this button,Quét để bấm nút này,
 Station Screen,Màn hình trạm,
 Command QR next to Buttons,QR mã lệnh cạnh nút,
@@ -8739,7 +8739,7 @@ Audit schedule for period {0},Lịch giám sát kỳ {0},
 n = {0},n = {0},
 Not scored,Không tính điểm,
 "Pass rate, whole hospital",Tỷ lệ đạt toàn viện,
-{0}/{1} audits passed,{0}/{1} phiếu đạt,
+{0}/{1} audits passed,{0}/{1} phiếu Đạt,
 Audits posted,Phiếu đã ghi sổ,
 Audits with a failed critical item,Phiếu có mục trọng yếu không đạt,
 Non-conformance suggested,Đã đề nghị mở NC,
@@ -11327,7 +11327,7 @@ Review,Xem xét,Cluster Alert
 Review Reason,Lý do xem xét,
 Reviewed By,Người xem xét,
 Reviewed On,Ngày xem xét,
-"Set by the legal expert (Circular 15/2026/TT-BYT, OQ-V12-03). Empty = no deadline computed.","Do chuyên gia pháp chế nhập (TT 15/2026/TT-BYT, OQ-V12-03). Để trống = không tính hạn.",
+"Set by the legal expert (Circular 15/2026/TT-BYT, OQ-V12-03). Empty = no deadline computed.","Theo văn bản hiện hành, do bộ phận pháp chế xác nhận. Để trống = không tính hạn khai báo.",
 Set the reporting hours of group {0} in IC Program Settings.,Đặt số giờ khai báo của nhóm {0} trong Cài đặt chương trình KSNK.,
 Set thresholds,Đặt ngưỡng,
 Sign in to record notifiable disease reports.,Đăng nhập để ghi khai báo bệnh truyền nhiễm.,
@@ -11406,7 +11406,7 @@ Opened,Đã mở,Foodborne Event
 Dismissed,Không mở,Foodborne Event
 Session Date,Ngày truyền thông,
 Audience,Đối tượng,
-Attendees,Số người,IC Education Session
+Attendees,Số người tham dự,IC Education Session
 Topic (Measure Group),Chủ đề (nhóm biện pháp),
 Subject,Nội dung,IC Education Session
 Communication Material,Tài liệu truyền thông,
@@ -12006,9 +12006,7 @@ Set {0} is in the request twice.,Bộ {0} bị lặp trong yêu cầu.
 "Refresh the list, then send the request again.",Làm mới danh sách rồi gửi lại yêu cầu.
 Set {0} is not at this department or is already in a request waiting for pickup.,Bộ {0} không ở khoa này hoặc đã nằm trong một yêu cầu đang chờ lấy.
 A pickup request can only be created from the department portal.,Yêu cầu lấy đồ bẩn chỉ được tạo từ cổng khoa.
-A pickup request cannot be cancelled; it closes when the sets are received at T1.,Yêu cầu lấy đồ bẩn không hủy được; yêu cầu tự đóng khi bộ được tiếp nhận tại T1.
 A pickup request cannot be deleted.,Yêu cầu lấy đồ bẩn không xóa được.
-Dirty Return Request,Yêu cầu lấy đồ bẩn
 Dirty Return Request Item,Dòng yêu cầu lấy đồ bẩn
 Requested At,Gửi lúc,Dirty Return Request
 Requested By,Người gửi,Dirty Return Request
@@ -12208,4 +12206,2369 @@ The override was not rejected,Chưa từ chối được đề nghị ghi đè
 Open the head of infection control workspace,Vào khu Trưởng khoa KSNK
 month must be in the form YYYY-MM.,month phải có dạng YYYY-MM.
 date must be in the form YYYY-MM-DD.,date phải có dạng YYYY-MM-DD.
+Your TraceCore account has been created.,Tài khoản TraceCore của bạn đã được tạo.,
+Username: {0},Tên đăng nhập: {0},
+The system administrator will give you a temporary password in person. It is never sent by email.,Quản trị hệ thống sẽ trao trực tiếp mật khẩu tạm cho bạn. Mật khẩu không bao giờ được gửi qua email.,
+At your first sign-in you must set a new password.,Lần đăng nhập đầu tiên bạn phải đặt mật khẩu mới.,
+"If your role uses two-factor authentication, a verification code will be sent to this email.","Nếu vai trò của bạn dùng xác thực hai bước, mã xác minh sẽ được gửi về email này.",
+Sign in at: {0},Đăng nhập tại: {0},
+Your TraceCore account,Tài khoản TraceCore của bạn,
 "Employee {0} is linked to login account {1}; unlink the account before deleting.","Nhân viên {0} đang gắn tài khoản đăng nhập {1}; gỡ tài khoản trước khi xóa."
+Add ward or room,Thêm buồng/phòng
+All standard sets of {0} have been recorded.,Đã ghi đủ bộ tiêu chuẩn của {0}.
+"Ask the CSSD head nurse to add its standard sets, or request set types one by one.","Nhờ điều dưỡng trưởng CSSD khai bộ tiêu chuẩn, hoặc đề nghị từng loại bộ."
+Care Unit,Khoa / buồng / phòng,Label Template
+"Choose a procedure type from the list, or leave it empty.","Chọn loại hình phẫu thuật trong danh sách, hoặc để trống."
+"Choose a procedure type from the list, then send the request again.",Chọn loại hình phẫu thuật trong danh sách rồi gửi lại đề nghị.
+"Choose a room from the list, or leave the room empty.","Chọn phòng trong danh sách, hoặc để trống ô phòng."
+Choose the unit type (ward or room) of {0}.,Chọn loại đơn vị (buồng hoặc phòng) cho {0}.
+"Clinical specialty of this set type; the list of set types can be filtered by it.",Chuyên khoa của loại bộ; danh sách loại bộ lọc được theo chuyên khoa.,Instrument Set Type
+"Instrument set types and quantities usually needed for this procedure type. Suggested on issue requests and at T8.",Các loại bộ và số lượng thường cần cho loại hình phẫu thuật này; được gợi ý khi lập đề nghị cấp và tại T8.,Surgical Procedure Group
+Not chosen,Không chọn
+Not chosen: request set types one by one,Không chọn: đề nghị từng loại bộ
+Operating Room,Phòng mổ,Department
+Patient Room,Phòng bệnh,Department
+Procedure Room,Phòng thủ thuật,Department
+Ward,Buồng,Department
+Other,Khác,Department
+Hospital Department,Khoa,Care Unit
+Ward,Buồng,Care Unit
+Operating Room,Phòng mổ,Care Unit
+Procedure Room,Phòng thủ thuật,Care Unit
+Patient Room,Phòng bệnh,Care Unit
+Other,Khác,Care Unit
+Procedure Type,Loại hình phẫu thuật,Usage Record
+Procedure type,Loại hình phẫu thuật
+Procedure type not found,Không tìm thấy loại hình phẫu thuật
+Procedure type {0} does not exist.,Loại hình phẫu thuật {0} không tồn tại.
+Procedure type {0} has no standard sets.,Loại hình phẫu thuật {0} chưa có bộ tiêu chuẩn.
+Room (from list),Phòng (chọn trong danh sách),Usage Record
+Room not in this department,Phòng không thuộc khoa này
+Specialty,Chuyên khoa,Instrument Set Type
+Standard Sets,Bộ tiêu chuẩn,Surgical Procedure Group
+Standard sets to request: {0},Bộ tiêu chuẩn sẽ đề nghị: {0}
+Still missing for {0}: {1}.,Còn thiếu theo {0}: {1}.
+Surgical Procedure Standard Set,Bộ tiêu chuẩn của loại hình phẫu thuật
+Unit Code,Mã đơn vị,Department
+Unit Type,Loại đơn vị,Department
+"Department, ward or room in the department tree. A department used by TraceCore gets Hospital Department automatically.","Khoa, buồng hoặc phòng trong cây khoa. Khoa dùng TraceCore tự nhận loại Khoa.",Department
+QR code KP-#### issued by TraceCore; it is never reused.,Mã QR KP-#### do TraceCore cấp; không cấp lại.,Department
+Unit type {0} is not valid.,Loại đơn vị {0} không hợp lệ.
+a department without a unit type,khoa chưa có loại đơn vị
+active units: {0},đơn vị con đang dùng: {0}
+packs at the department: {0},gói đang ở khoa: {0}
+{0} cannot be disabled while it still has {1}. Disable the units or return the packs first.,Không thể vô hiệu {0} khi còn {1}. Hãy vô hiệu các đơn vị con hoặc thu gói về trước.
+{0} cannot be placed under {1} ({2}).,{0} không thể đặt dưới {1} ({2}).
+{0} is not an active room of {1}.,{0} không phải phòng đang dùng của {1}.
+{0} requests were sent for the standard sets.,Đã gửi {0} đề nghị cho các bộ tiêu chuẩn.
+Hospital Department,Khoa,Department
+"Instrument set types and quantities usually needed for this procedure type. Suggested on issue requests and at T8.",Các loại bộ và số lượng thường cần cho loại hình phẫu thuật này; được gợi ý khi lập đề nghị cấp và tại T8.
+Academic Title,"Học hàm, học vị",Employee
+Admitted On,Ngày vào viện,Patient
+"Choose a surgeon from the list, or scan the surgeon's staff card.","Chọn bác sĩ trong danh sách, hoặc quét thẻ nhân viên của bác sĩ."
+Confirm the use of this pack.,Xác nhận sử dụng gói này.
+Full patient code,Mã bệnh nhân đầy đủ
+Full patient name,Họ tên bệnh nhân đầy đủ
+Kept only when the hospital turns on Store patient names in TraceCore Settings (off by default). Stored encrypted and always shown hidden.,"Chỉ lưu khi bệnh viện bật Lưu họ tên người bệnh trong Cài đặt TraceCore (mặc định tắt). Lưu mã hóa, luôn hiển thị dạng che.",Patient
+Not a surgeon,Không phải bác sĩ phẫu thuật
+"Off by default. When on, the Patient list can keep the patient name, stored encrypted and always shown hidden; only R01/R11 can view it with a reason. Decided by the hospital and its legal team.","Mặc định tắt. Khi bật, danh mục Bệnh nhân được lưu họ tên (mã hóa, luôn che); chỉ R01/R11 xem đầy đủ khi có lý do. Bệnh viện và bộ phận pháp chế quyết định.",TraceCore Settings
+Only infection control staff can view the full patient name.,Chỉ nhân viên kiểm soát nhiễm khuẩn được xem đầy đủ họ tên bệnh nhân.
+Patient Code (hidden),Mã bệnh nhân (che),Patient
+Patient Name (hidden),Họ tên bệnh nhân (che),Patient
+Patient code already belongs to {0}.,Mã bệnh nhân đã thuộc hồ sơ {0}.
+Patient code is required.,Cần nhập mã bệnh nhân.
+Patient {0} does not exist.,Không có bệnh nhân {0}.
+Practice License No.,Số chứng chỉ hành nghề,Employee
+Specialty,Chuyên khoa,Employee
+Store patient names,Lưu họ tên người bệnh,TraceCore Settings
+"Stored encrypted; lists and reports show it hidden. Only R01/R11 can view the full code, with a reason.",Lưu mã hóa; danh sách và báo cáo luôn che. Chỉ R01/R11 xem đầy đủ khi có lý do.,Patient
+Surgeon (from list),Phẫu thuật viên (chọn trong danh sách),Usage Record
+Surgeon (scan the card or choose),Phẫu thuật viên (quét thẻ hoặc chọn)
+Surgeon / Practitioner,Bác sĩ / Phẫu thuật viên,Employee
+Surgeon {0} selected,Đã chọn phẫu thuật viên {0}
+The surgeon card was scanned.,Đã quét thẻ của bác sĩ.
+Treating Department,Khoa điều trị,Patient
+Unknown field.,Trường không hợp lệ.
+View Patient Name,Xem họ tên bệnh nhân,Audit Log
+View full patient name,Xem họ tên đầy đủ
+Year of Birth,Năm sinh,Patient
+{0} is not an active surgeon or practitioner.,{0} không phải bác sĩ / phẫu thuật viên đang làm việc.
+"Tick for doctors and surgeons chosen or scanned at T8.","Đánh dấu bác sĩ, phẫu thuật viên để chọn hoặc quét thẻ tại T8.",Employee
+"Patient of the usage scans at T8. The code is stored encrypted and always shown hidden.","Bệnh nhân của các lần quét sử dụng tại T8. Mã lưu mã hóa, luôn hiển thị dạng che.",Patient
+Patient Code (hidden),Mã bệnh nhân (che)
+Patient Name (hidden),Họ tên bệnh nhân (che)
+Treating Department,Khoa điều trị
+Store patient names,Lưu họ tên người bệnh,
+Patient name storage,Cấu hình lưu họ tên,
+"Off by default. When on, names are stored encrypted and shown masked.","Mặc định Tắt. Khi bật, họ tên được lưu mã hóa và luôn hiện dạng che.",
+Patient names will be stored.,Từ giờ sẽ lưu họ tên người bệnh.,
+Patient names will not be stored.,Từ giờ không lưu họ tên người bệnh.,
+Only R01 or R10 may change whether patient names are stored.,Chỉ trưởng khoa KSNK (R01) hoặc quản trị (R10) được đổi cấu hình lưu họ tên người bệnh.,
+Maximum Stock,Tồn tối đa,
+Maximum Stock,Tồn tối đa,Item Reorder
+Excess,Phần dư thừa,
+Stock above maximum,Tồn vượt tối đa,
+Stock above this level raises an excess alert. 0 or empty means no maximum.,Tồn vượt mức này sẽ báo Dư thừa. Để 0 hoặc trống là không đặt tối đa.,Item Reorder
+Row #{0}: maximum stock cannot be negative.,Dòng #{0}: tồn tối đa không được âm.,
+"Enter 0 for no maximum, or a positive quantity.","Nhập 0 nếu không đặt tối đa, hoặc một số dương.",
+Row #{0}: minimum stock ({1}) is greater than maximum stock ({2}).,Dòng #{0}: tồn tối thiểu ({1}) lớn hơn tồn tối đa ({2}).,
+Lower the minimum or raise the maximum.,Hạ tồn tối thiểu hoặc nâng tồn tối đa.,
+{0} is above the maximum stock of warehouse {1}: {2} of {3},{0} vượt tồn tối đa của kho {1}: {2} trên mức tối đa {3},
+Stock will exceed the maximum,Tồn sẽ vượt tối đa,
+The stock of these items will exceed the maximum; the receipt can still be posted:,Tồn của các vật tư sau sẽ vượt tối đa; phiếu nhập vẫn ghi sổ được:,
+"{0} in warehouse {1}: {2} after receiving, maximum {3}","{0} tại kho {1}: sau nhập là {2}, tối đa {3}",
+"Stock of {0} in warehouse {1} will be {2}, above the maximum {3}; the stock is still received.","Tồn {0} tại kho {1} sẽ là {2}, vượt tối đa {3}; hàng vẫn được nhập.",
+Sterile Stock,Kho vô khuẩn,
+Stock Alert,Cảnh báo tồn,Par Level
+Alert Since,Cảnh báo từ,Par Level
+Packs In Sterile Stock,Số gói trong kho vô khuẩn,Par Level
+Last Checked,Kiểm gần nhất,Par Level
+Excess,Dư thừa,Par Level
+Sterile stock below minimum,Kho vô khuẩn dưới cơ số tối thiểu,
+Sterile stock above maximum,Kho vô khuẩn vượt cơ số tối đa,
+Maximum must be at least 1 for a sterile stock par level.,Cơ số tối đa của kho vô khuẩn phải từ 1 trở lên.,
+"Sterile stock of {0}: {1} packs, minimum {2}","Kho vô khuẩn {0}: còn {1} gói, tối thiểu {2}",
+"Sterile stock of {0}: {1} packs, maximum {2}","Kho vô khuẩn {0}: còn {1} gói, tối đa {2}",
+"Sets of the same type to bring back or process first:","Bộ cùng loại nên ưu tiên thu về hoặc xử lý:",
+"waiting to be processed","đang chờ xử lý",
+"over the department par","khoa đang vượt cơ số",
+Above maximum,Dư thừa,Stock Alert
+Set close to its cycle limit,Bộ sắp hết cơ số chu trình,
+Stock Alert State,Trạng thái cảnh báo tồn,Item Reorder
+Stock Alert Since,Cảnh báo tồn từ lúc,Item Reorder
+Open stock alert of this warehouse (set by the daily job).,Cảnh báo tồn đang mở của kho này (do tác vụ hằng ngày đặt).,
+Warning threshold: {0} cycles left.,Ngưỡng cảnh báo: còn {0} chu trình.,
+Instrument {0}: {1} cycles left,Dụng cụ {0}: còn {1} chu trình,
+Set {0} ({1}) has {2} cycles left,Bộ {0} ({1}) còn {2} chu trình,
+Sterile stock alerts,Cảnh báo tồn kho vô khuẩn,
+no sterile stock alert,không có cảnh báo tồn kho vô khuẩn,
+In stock,Tồn,Operations Dashboard
+Minimum – maximum,Tối thiểu – tối đa,
+Since,Từ lúc,
+Shortage,Thiếu,Operations Dashboard
+Excess,Dư,Operations Dashboard
+Sterile store shortage or excess,Kho vô khuẩn thiếu hoặc dư,
+Items above maximum stock,Vật tư vượt tồn tối đa,
+In stock / maximum,Tồn / tối đa,
+no item above maximum,không có vật tư vượt tồn tối đa,
+Below,Dưới tối thiểu,Item Reorder
+Above,Vượt tối đa,Item Reorder
+State,Trạng thái,Operations Dashboard
+Within par,Còn trong cơ số,
+Par override,Đang ghi đè cơ số,
+{0} of {1} cycles left,Còn {0}/{1} chu trình,
+{0} extra cycles left on override {1},Còn {0} chu trình ghi đè ({1}),
+limit of instrument {0},theo cơ số dụng cụ {0},
+Dirty Return Request,Phiếu yêu cầu tiệt trùng,
+Dirty Return Request Untracked Item,Dòng dụng cụ/vật tư không mã,
+Status,Trạng thái,Dirty Return Request
+Priority,Mức ưu tiên,Dirty Return Request
+Needed By,Cần trả trước,Dirty Return Request
+Untracked Items,Dụng cụ/vật tư không mã,Dirty Return Request
+Receiving,Tiếp nhận,Dirty Return Request
+Dirty Receipt,Phiếu tiếp nhận,Dirty Return Request
+Received At,Tiếp nhận lúc,Dirty Return Request
+Extra Sets,Bộ thừa,Dirty Return Request
+Completed At,Hoàn thành lúc,Dirty Return Request
+Overdue Notified At,Đã báo quá hạn lúc,Dirty Return Request
+Cancellation,Hủy phiếu,Dirty Return Request
+Cancel Reason,Lý do hủy,Dirty Return Request
+Cancelled By,Người hủy,Dirty Return Request
+Cancelled At,Hủy lúc,Dirty Return Request
+Waiting,Chờ lấy,Dirty Return Request
+Received,Đã tiếp nhận,Dirty Return Request
+Completed,Hoàn thành,Dirty Return Request
+Cancelled,Đã hủy,Dirty Return Request
+Normal,Thường,Dirty Return Request
+Urgent,Gấp,Dirty Return Request
+T1 Result,Kết quả T1,Dirty Return Request Item
+Received,Đã nhận,Dirty Return Request Item
+Missing,Thiếu,Dirty Return Request Item
+Description,Mô tả,Dirty Return Request Untracked Item
+Qty,Số lượng,Dirty Return Request Untracked Item
+Note,Ghi chú,Dirty Return Request Untracked Item
+Received Qty,Số thực nhận,Dirty Return Request Untracked Item
+Sterilization Request,Phiếu yêu cầu tiệt trùng,Dirty Receipt
+Urgent sterilization request overdue,Phiếu yêu cầu tiệt trùng Gấp quá hạn,
+No set or untracked item was chosen.,Chưa chọn bộ hay dụng cụ không mã nào.,
+"Tick at least one set or add an untracked item, then send the request again.","Đánh dấu ít nhất một bộ hoặc thêm một dụng cụ không mã, rồi gửi lại phiếu.",
+Each untracked item needs a description and a quantity from 1 to {0}.,Mỗi dụng cụ không mã cần có mô tả và số lượng từ 1 đến {0}.,
+"Fix the untracked item lines, then send the request again.","Sửa các dòng không mã, rồi gửi lại phiếu.",
+Priority {0} is not valid.,Mức ưu tiên {0} không hợp lệ.,
+"Choose Normal or Urgent, then send the request again.","Chọn Thường hoặc Gấp, rồi gửi lại phiếu.",
+An urgent request needs the time the sets are needed back.,Phiếu Gấp cần có thời điểm cần trả.,
+"Enter the needed-by time, then send the request again.","Nhập thời điểm cần trả, rồi gửi lại phiếu.",
+The needed-by time {0} is already past.,Thời điểm cần trả {0} đã qua.,
+"Enter a later time, then send the request again.","Nhập thời điểm muộn hơn, rồi gửi lại phiếu.",
+The request was not cancelled,Chưa hủy được phiếu,
+Request {0} does not exist.,Phiếu {0} không tồn tại.,
+Refresh the list.,Tải lại danh sách.,
+Request {0} is {1}; only a request waiting for pickup can be cancelled.,Phiếu {0} đang ở trạng thái {1}; chỉ hủy được phiếu đang chờ lấy.,
+Only the person who made request {0} or R02 can cancel it.,Chỉ người lập phiếu {0} hoặc R02 được hủy phiếu.,
+Ask {0} or R02 to cancel the request.,Nhờ {0} hoặc R02 hủy phiếu.,
+The reason for cancelling is required.,Bắt buộc nhập lý do hủy.,
+Type the reason.,Nhập lý do.,
+Sterilization request cannot be received,Không tiếp nhận được theo phiếu yêu cầu tiệt trùng,
+Request {0} does not exist in TraceCore.,Phiếu {0} không có trong TraceCore.,
+"Check the request slip, or receive the sets without it.","Kiểm tra lại phiếu, hoặc tiếp nhận bộ không theo phiếu.",
+"Request {0} is {1}, not waiting for pickup.","Phiếu {0} đang ở trạng thái {1}, không còn chờ lấy.",
+"Receive the sets without the request slip, or ask the department for the right slip.","Tiếp nhận bộ không theo phiếu, hoặc hỏi khoa đúng phiếu.",
+"Request {0} belongs to {1}, not to the department of this receipt.","Phiếu {0} của {1}, không phải khoa của phiếu tiếp nhận này.",
+"Open a new receipt for that department, then scan the request slip.","Mở phiếu tiếp nhận mới cho khoa đó, rồi quét phiếu yêu cầu.",
+Urgent sterilization request {0} of {1} is past its needed-by time {2},Phiếu yêu cầu tiệt trùng Gấp {0} của {1} đã quá thời điểm cần trả {2},
+"A sterilization request can only be cancelled from the department portal, with a reason.","Phiếu yêu cầu tiệt trùng chỉ hủy được từ cổng khoa, kèm lý do.",
+Code {0} is not a sterilization request.,Mã {0} không phải phiếu yêu cầu tiệt trùng.,
+Scan the QR code printed on the sterilization request slip.,Quét mã QR in trên phiếu yêu cầu tiệt trùng.,
+Received sets differ from the request,Bộ thực nhận khác phiếu yêu cầu,
+{0} set(s) of request {1} were not scanned; {2} scanned set(s) are not on the request.,{0} bộ của phiếu {1} chưa quét; {2} bộ đã quét không có trong phiếu.,
+"Scan the missing sets, or confirm to submit the receipt with the differences.","Quét các bộ còn thiếu, hoặc xác nhận ghi sổ phiếu với phần chênh lệch.",
+untracked must be an object of line name to a whole number.,untracked phải là object tên dòng → số nguyên.,
+Submit with the differences,Ghi sổ với phần chênh lệch,
+Urgent: needed by {0},Gấp: cần trả trước {0},
+"Urgent, overdue","Gấp, đã quá hạn",
+Request {0},Phiếu {0},
+Scan the QR code of the sterilization request slip to compare the sets.,Quét mã QR của phiếu yêu cầu tiệt trùng để đối chiếu bộ.,
+Not scanned yet,Chưa quét,
+Scanned sets not on the request: {0},Bộ đã quét không có trong phiếu: {0},
+{0} (requested {1}),{0} (yêu cầu {1}),
+Sterilization request {0}: {1}/{2} sets scanned,Phiếu yêu cầu tiệt trùng {0}: đã quét {1}/{2} bộ,
+Untracked items: quantity received,Dụng cụ không mã: số thực nhận,
+Sterilization request,Phiếu yêu cầu tiệt trùng,
+Print request,In phiếu,
+Needed back by (required when urgent),Cần trả trước (bắt buộc khi Gấp),
+Untracked instruments and supplies,"Dụng cụ, vật tư không mã",
+Add untracked item,Thêm dụng cụ không mã,
+Send sterilization request,Gửi phiếu yêu cầu tiệt trùng,
+Quantity,Số lượng,
+Waiting for pickup,Chờ lấy,
+Missing at T1,Thiếu khi tiếp nhận,
+Being reprocessed,Đang xử lý,
+Ready in sterile store,Sẵn sàng trong kho vô khuẩn,
+Returned to the department,Đã trả về khoa,
+Closed (disposed or end of life),Đã đóng (thanh lý hoặc hết vòng đời),
+{0}/{1} sets returned,Đã trả {0}/{1} bộ,
+No set with a code,Không có bộ có mã,
+{0} untracked line(s),{0} dòng không mã,
+Cancel request,Hủy phiếu,
+Needed by,Cần trả trước,
+Open sterilization requests,Phiếu yêu cầu tiệt trùng đang mở,
+No open sterilization request.,Không có phiếu yêu cầu tiệt trùng đang mở.,
+The request could not be printed,Không in được phiếu,
+Check the connection and print again.,Kiểm tra kết nối rồi in lại.,
+Reason for cancelling request {0},Lý do hủy phiếu {0},
+Keep request,Giữ phiếu,
+Request {0} was cancelled.,Đã hủy phiếu {0}.,
+Scan at receiving T1,Quét tại trạm tiếp nhận T1,
+URGENT: needed back by {0},GẤP: cần trả trước {0},
+Cancelled: {0},Đã hủy: {0},
+Sets ({0}),Bộ dụng cụ ({0}),
+No set with a code.,Không có bộ có mã.,
+Department hands over,Khoa bàn giao,
+CSSD receives,KSNK nhận,
+"Signature, full name","Ký, ghi rõ họ tên",
+Set {0} is {1}; only a set at a department can return to sterile stock.,Bộ {0} đang {1}; chỉ bộ đang ở khoa mới nhập lại kho vô khuẩn được.
+Set {0} is {1}; only a set at a department can be sent back for receipt.,Bộ {0} đang {1}; chỉ bộ đang ở khoa mới chuyển về chờ tiếp nhận được.
+Pack {0} returned to stock on {1},"Gói {0} đã nhập lại kho, kệ {1}"
+Receipt {0}: {1} packs,Phiếu {0}: {1} gói
+Pack {0} was not taken back into stock,Gói {0} không được nhập lại kho
+The Cycle ID is voided; the set is waiting for receipt.,Cycle ID đã bị hủy hiệu lực; bộ chờ tiếp nhận.
+Take the set to the dirty zone.,Đưa bộ về khu bẩn.
+Receipt {0} booked,Đã ghi sổ phiếu {0}
+{0} packs,{0} gói
+The print dialog opens; scan the next pack to start a new receipt.,Hộp thoại in đang mở; quét gói tiếp theo để bắt đầu phiếu mới.
+Return to sterile stock,Nhập lại kho vô khuẩn
+Returned by {0},Khoa trả: {0}
+At the department {0} h (max {1} h),Ở khoa {0} giờ (tối đa {1} giờ)
+Within the use-by date,Còn hạn dùng
+"Tick every item that passes, then scan the shelf code (KE-).","Tick mọi mục đạt, rồi quét mã kệ (KE-)."
+Refuse return: void the Cycle ID,Từ chối nhập lại: hủy Cycle ID
+Sterile stock receipt,Phiếu nhập kho vô khuẩn
+Sterile stock return note,Phiếu nhập lại kho
+Open receipts,Phiếu đang mở
+Book and print receipt,Ghi sổ và in phiếu
+Sterile Receipt,Phiếu nhập kho vô khuẩn
+Sterile stock receipt {0} does not exist.,Phiếu nhập kho vô khuẩn {0} không tồn tại.
+"Reload the screen, or call R02.","Tải lại màn hình, hoặc gọi R02."
+Receipt is already booked,Phiếu đã ghi sổ
+Sterile stock receipt {0} has already been booked or cancelled.,Phiếu nhập kho vô khuẩn {0} đã ghi sổ hoặc đã hủy.
+Scan the next pack; a new receipt opens by itself.,Quét gói tiếp theo; phiếu mới tự mở.
+Only R01 or R10 may change the return to sterile stock setting.,Chỉ R01 hoặc R10 được đổi cấu hình nhập lại kho.
+Maximum hours at the department must be greater than 0.,Số giờ tối đa ở khoa phải lớn hơn 0.
+"Package intact: not torn, wet or opened","Bao gói nguyên vẹn: không rách, ướt, mở"
+External indicator passed,Chỉ thị ngoài đạt
+Carried back in a closed box,Vận chuyển về trong hộp kín
+Return to sterile stock is off,Nhập lại kho đang tắt
+Pack {0} was issued to a department; this hospital does not take returned packs back into stock.,Gói {0} đã xuất cho khoa; bệnh viện không nhận gói khoa trả vào lại kho.
+Take the set to the dirty zone; receiving voids the Cycle ID.,Đưa bộ về khu bẩn; trạm tiếp nhận sẽ hủy Cycle ID.
+Pack was used,Gói đã sử dụng
+Pack {0} was scanned as used on a patient and cannot go back into stock.,"Gói {0} đã quét sử dụng cho người bệnh, không nhập lại kho được."
+Take the set to the dirty zone for reprocessing.,Đưa bộ về khu bẩn để tái xử lý.
+Pack is under recall,Gói đang bị thu hồi
+Pack {0} belongs to a load with a recall order and cannot go back into stock.,"Gói {0} thuộc mẻ đang có lệnh thu hồi, không nhập lại kho được."
+Follow the recall order: hand the pack to R02.,Làm theo lệnh thu hồi: giao gói cho R02.
+At the department for at most {0} hours (now {1} hours),Ở khoa không quá {0} giờ (hiện {1} giờ)
+Within the use-by date ({0}),Còn hạn dùng ({0})
+Checklist not passed,Checklist không đạt
+Pack {0} cannot go back into stock yet.,Gói {0} chưa nhập lại kho được.
+"Tick every item that passes, or press Refuse return if an item fails.","Tick mọi mục đạt, hoặc bấm Từ chối nhập lại nếu có mục không đạt."
+Pack was not issued,Gói chưa được xuất kho
+Pack {0} is {1}; only a pack returned by a department can be refused.,Gói {0} đang {1}; chỉ gói khoa trả về mới từ chối nhập lại được.
+Scan a pack returned by a department.,Quét gói do khoa trả về.
+Return to sterile stock refused: {0},Từ chối nhập lại kho: {0}
+Return to Sterile Stock,Nhập lại kho vô khuẩn
+Allow return to sterile stock,Cho phép nhập lại kho vô khuẩn
+Off: a pack returned unopened by a department goes back to the dirty zone and its Cycle ID is voided at receiving. On: the sterile storage station takes it back after a checklist. Only R01 or R10 may change this.,"Tắt: gói khoa trả chưa mở về khu bẩn, trạm tiếp nhận hủy Cycle ID. Bật: trạm kho vô khuẩn nhận lại gói sau khi đạt checklist. Chỉ R01 hoặc R10 được đổi."
+Maximum hours at the department,Số giờ tối đa ở khoa
+Sterile stock receipt: the packs stored (or returned unopened by a department) in one session at the sterile storage station. Created and filled by the sterile storage service only.,Phiếu nhập kho vô khuẩn: các gói cất kệ (hoặc khoa trả về chưa mở) trong một lần làm việc tại trạm kho vô khuẩn. Chỉ dịch vụ kho vô khuẩn tạo và thêm gói.
+Receipt Type,Loại phiếu
+Stored By,Người nhập kho
+Started At,Bắt đầu lúc
+Submitted At,Ghi sổ lúc
+Source Loads,Mẻ nguồn
+Cancellation,Hủy phiếu
+Cancel Reason,Lý do hủy
+Required to cancel the receipt. Cancelling does not take the packs out of the sterile store.,Bắt buộc khi hủy phiếu. Hủy phiếu không đưa gói ra khỏi kho vô khuẩn.
+A Sterile Receipt can only be created by the sterile storage service.,Phiếu nhập kho vô khuẩn chỉ được tạo qua chức năng kho vô khuẩn.
+Packs on a Sterile Receipt are added by scanning at the sterile storage station.,Gói của phiếu nhập kho chỉ được thêm bằng cách quét tại trạm kho vô khuẩn.
+The receipt has no packs.,Phiếu chưa có gói nào.
+Only R01 or R02 may cancel a sterile stock receipt.,Chỉ R01 hoặc R02 được hủy phiếu nhập kho vô khuẩn.
+Enter the cancel reason before cancelling the receipt.,Nhập lý do hủy trước khi hủy phiếu.
+Return to sterile stock settings,Cấu hình nhập lại kho
+Sterile Receipt Item,Gói của phiếu nhập kho vô khuẩn
+"One pack on a sterile stock receipt: shelf, use-by date and source load; for a return also the department and the checklist.","Một gói của phiếu nhập kho vô khuẩn: kệ, hạn dùng, mẻ nguồn; phiếu nhập lại có thêm khoa trả và checklist."
+Returned by Department,Khoa trả
+Returned by Department Name,Tên khoa trả
+Hours at Department,Số giờ ở khoa
+Checklist,Checklist
+Not booked yet,Chưa ghi sổ
+Stored by,Người nhập kho
+Booked at,Ghi sổ lúc
+Source loads,Mẻ nguồn
+Hours at department,Số giờ ở khoa
+Checked by,Người kiểm tra
+Not booked yet,Chưa ghi sổ,TC Sterile Receipt
+Cancelled: {0},Đã hủy: {0},TC Sterile Receipt
+Stored by,Người nhập kho,TC Sterile Receipt
+Booked at,Ghi sổ lúc,TC Sterile Receipt
+Source loads,Mẻ nguồn,TC Sterile Receipt
+Hours at department,Số giờ ở khoa,TC Sterile Receipt
+Checked by,Người kiểm tra,TC Sterile Receipt
+Returned by,Khoa trả,TC Sterile Receipt
+Sterile stock return note,Phiếu nhập lại kho,TC Sterile Receipt
+Sterile stock receipt,Phiếu nhập kho vô khuẩn,TC Sterile Receipt
+Station,Trạm,TC Sterile Receipt
+Started at,Bắt đầu lúc,TC Sterile Receipt
+No.,STT,TC Sterile Receipt
+Cycle ID,Cycle ID,TC Sterile Receipt
+Set name,Tên bộ,TC Sterile Receipt
+Location,Vị trí,TC Sterile Receipt
+Location,Vị trí
+Use-by date,Hạn sử dụng,TC Sterile Receipt
+Load,Mẻ,TC Sterile Receipt
+Total: {0} packs,Tổng: {0} gói,TC Sterile Receipt
+Page {0}/{1},Trang {0}/{1},TC Sterile Receipt
+Printed {0} by {1},In lúc {0} bởi {1},TC Sterile Receipt
+CSSD Real-time Stock,Tồn kho thời gian thực CSSD
+Instrument Usage Frequency,Tần suất sử dụng dụng cụ
+Instrument Life and Depreciation,Khấu hao và tuổi thọ dụng cụ
+Sterile Storage Safety,An toàn lưu kho vô khuẩn
+CSSD management reports,Báo cáo quản trị CSSD
+"Live stock, usage frequency, instrument life and storage safety.","Tồn kho thời gian thực, tần suất sử dụng, tuổi thọ dụng cụ và an toàn lưu kho."
+Awaiting putaway,Chờ nhập kệ
+Whole sterile store,Toàn kho vô khuẩn
+Awaiting receipt at T1,Chờ tiếp nhận tại T1
+No station,Chưa có trạm
+No department,Chưa có khoa
+Stored too long,Lưu kho quá lâu
+Take the pack to the dirty area for reprocessing,Đưa gói về khu bẩn để tái xử lý
+Return the pack to CSSD for reprocessing,Trả gói về CSSD để tái xử lý
+Issue this pack first (FEFO),Ưu tiên cấp phát gói này (FEFO)
+Use this pack first or return it to CSSD,Ưu tiên sử dụng gói này hoặc trả về CSSD
+Check the wrapping before issuing,Kiểm tra bao gói trước khi cấp phát
+Check the wrapping before use,Kiểm tra bao gói trước khi sử dụng
+Location Type,Loại vị trí
+Packs / Sets,Số gói / bộ
+Earliest Expiry,Hạn sớm nhất
+Par Minimum,Cơ số tối thiểu
+Par Maximum,Cơ số tối đa
+Against Par,So với cơ số
+Rank,Hạng
+Sterilization Cycles,Số chu trình tiệt khuẩn
+Patient Uses,Số lần dùng cho người bệnh
+Turnover (Cycles per Set),Vòng quay (chu trình/bộ)
+Average Days per Cycle,Số ngày trung bình một vòng
+In Use Since,Đưa vào sử dụng từ
+Age (Days),Tuổi (ngày)
+Remaining (%),Còn lại (%)
+Expected End of Life,Dự kiến hết vòng đời
+Repairs,Số lần sửa chữa
+Instruments Replaced,Số dụng cụ thay thế
+Shelf,Kệ
+Holding Department,Khoa đang giữ
+Days Stored,Số ngày đã lưu
+Action Needed,Hành động cần làm
+Processing station,Trạm đang xử lý
+Awaiting receipt,Chờ tiếp nhận
+Set type: {0},Loại bộ: {0}
+No data for the chosen filters.,Không có dữ liệu cho bộ lọc đã chọn.
+Most used,Dùng nhiều nhất
+Least used,Dùng ít nhất
+Ranking,Xếp hạng
+Top N (0 = all),Top N (0 = tất cả)
+Remaining at Most (%),Còn lại tối đa (%)
+Expiring Within (Days),Sắp hết hạn trong (ngày)
+Maximum Storage Days,Số ngày lưu kho tối đa
+Empty: use the value in TraceCore Settings.,Để trống: dùng giá trị trong Cài đặt TraceCore.
+Expiring Soon Within (Days),Sắp hết hạn trong vòng (ngày)
+Sterile packs expiring within this many days are listed on the sterile store dashboard and in the Sterile Storage Safety report.,Gói vô khuẩn hết hạn trong số ngày này được liệt kê trên dashboard kho vô khuẩn và trong Báo cáo an toàn lưu kho.
+Packs kept longer than this many days in the sterile store or at a department are listed in the Sterile Storage Safety report. Leave empty to skip the check.,Gói lưu ở kho vô khuẩn hoặc tại khoa quá số ngày này được liệt kê trong Báo cáo an toàn lưu kho. Để trống thì không kiểm.
+"Account {0} already has data and cannot be deleted. Untick 'Enabled' to disable the account instead.","Tài khoản {0} đã phát sinh dữ liệu, không thể xóa. Vui lòng bỏ tick 'Đã bật' để vô hiệu hóa.",
+Cannot delete account,Không thể xóa tài khoản,
+Laundry and linen,Giặt là – Đồ vải,
+"Collect dirty linen from departments, run laundry batches in house or outsourced, issue clean linen and reconcile collected, returned and disposed linen.","Thu gom đồ bẩn từ khoa, lô giặt (tại chỗ hoặc thuê ngoài), cấp phát đồ sạch, đối chiếu thu – trả – hủy.",
+Collect → Laundry batch → Issue · Reconcile,Thu gom → Lô giặt → Cấp phát · Đối chiếu,
+Scan card at the laundry,Quét thẻ vào nhà giặt,
+No linen station for your account,Tài khoản chưa có trạm đồ vải,
+Collected – returned – disposed,Đối chiếu thu – trả – hủy,
+Collect dirty linen,Thu gom đồ bẩn,
+Issue linen,Cấp phát,
+Ward aide or nurse,Hộ lý / điều dưỡng khoa,
+brings dirty linen to the laundry,mang đồ bẩn xuống nhà giặt,
+Linen staff (R07),NV đồ vải (R07),
+"counts, weighs, separates contaminated linen","đếm, cân, tách đồ nhiễm",
+Linen collection and printed receipt,Phiếu thu gom + biên nhận in,
+Laundry room,Nhà giặt,
+"dirty linen, contaminated and clean kept apart","đồ bẩn đã thu, tách nhiễm và không nhiễm",
+"Washer and dryer, or outsourced laundry",Máy giặt – sấy hoặc đơn vị giặt thuê,
+"washes, dries, checks clean and dry","giặt, sấy, kiểm sạch – khô",
+"Laundry batch (Running, then Passed or Failed)",Lô giặt (Đang chạy → Đạt / Không đạt),
+hands clean linen to the department,giao đồ sạch cho khoa,
+Department receiver,Người nhận của khoa,
+scans the card or signs on screen,quét thẻ hoặc ký cảm ứng,
+Linen issue and printed receipt,Phiếu cấp đồ vải + biên nhận in,
+Linen collections,Phiếu thu gom,
+by department and month,"theo khoa, theo tháng",
+Linen issues and disposals,Phiếu cấp phát và phiếu hủy,
+variance above 5 % is flagged,chênh lệch trên 5 % được đánh dấu,
+Variance table (Excel from the report),Bảng chênh lệch (xuất Excel từ báo cáo),
+Work steps,Luồng công việc,
+Hands over,Bên giao,
+Receives,Bên nhận,
+Could not load the waiting work,Không tải được việc đang chờ,
+Running batches and batches to rewash,Lô đang chạy / cần giặt lại,
+Departments with linen not returned,Khoa còn đồ chưa trả,
+Collected today,Đã thu hôm nay,
+Needs rewash,Cần giặt lại,
+{0} pieces not returned,chưa trả {0} chiếc,
+{0} pieces,{0} chiếc,
+Not contaminated,Không nhiễm,
+Nothing waiting at this step.,Không có việc chờ ở bước này.,
+Could not load the reconciliation,Không tải được đối chiếu,
+Open the Linen Reconciliation report (Excel),Mở báo cáo Đối chiếu đồ vải (Excel),
+No linen moved in this month.,Tháng này chưa có đồ vải thu hoặc cấp.,
+Over 5 %,Vượt 5 %,
+Within limit,Trong ngưỡng,
+Variance = collected − returned − disposed. Departments see their own figures in the department portal.,Chênh lệch = thu − trả − hủy. Khoa xem số của mình ở Cổng khoa.,
+Month must be in the form YYYY-MM.,Tháng phải theo dạng YYYY-MM.,
+Collected (pieces),Thu (chiếc),
+Returned (pieces),Trả (chiếc),
+Disposed (pieces),Hủy (chiếc),
+Variance (pieces),Chênh lệch (chiếc),
+Follow-up section,Theo dõi,
+Department stock below the minimum,Tồn khoa dưới định mức,
+Choose a linen type for every line.,Chọn loại đồ vải cho mọi dòng.,
+Type the outsourced laundry.,Nhập đơn vị giặt thuê.,
+Choose a washer that is ready.,Chọn máy giặt đang Sẵn sàng.,
+Choose the wash program.,Chọn chương trình giặt.,
+Enter the load weight in kg.,Nhập số kg nạp.,
+Choose the running batch.,Chọn lô đang chạy.,
+"Actual use differs from the norm by more than {0} %, enter the reason.","Số thực tế lệch định mức quá {0} %, nhập lý do.",
+Enter the pieces to issue.,Nhập số chiếc cấp.,
+The receiver scans the employee card.,Người nhận quét thẻ nhân viên.,
+Could not load the department balance,Không tải được số chưa trả và tồn khoa,
+Check the connection and choose the department again.,Kiểm tra kết nối rồi chọn lại khoa.,
+The station is offline.,Trạm đang mất kết nối.,
+"Reconnect, then record again. Nothing was saved.",Kết nối lại rồi ghi sổ lại. Chưa có gì được lưu.,
+"Fix the values, then record again.",Sửa các giá trị rồi ghi sổ lại.,
+Not sure it was recorded,Chưa chắc đã ghi sổ,
+"Press the button again: the same request is sent, nothing is recorded twice.","Bấm lại nút: hệ thống gửi đúng yêu cầu cũ, không ghi hai lần.",
+Some values are missing or need confirmation.,Còn thiếu giá trị hoặc cần xác nhận.,
+"Fix the values, then press the button again.",Sửa các giá trị rồi bấm lại nút.,
+{0} pieces · {1} kg,{0} chiếc · {1} kg,
+"When washing and drying are done, choose Complete batch.",Giặt và sấy xong thì chọn Hoàn tất lô.,
+Batch {0} recorded as Failed,Lô {0} ghi Không đạt,
+Chemicals deducted · cost {0} · {1} per kg,Đã trừ hóa chất · chi phí {0} · {1}/kg,
+The receiver signs in the box.,Người nhận ký vào khung.,
+Linen issue {0} recorded,Đã ghi sổ phiếu cấp {0},
+"{0} pieces to {1}, received by {2}","{0} chiếc cho {1}, người nhận {2}",
+Not a linen type,Không phải loại đồ vải,
+{0} is not an active linen type.,{0} không phải loại đồ vải đang dùng.,
+"Scan or type the name of a linen type, or choose it in the table.","Quét hoặc gõ tên loại đồ vải, hoặc chọn trong bảng.",
+Washer not available,Máy giặt không dùng được,
+{0} is not a washer that is ready.,{0} không phải máy giặt đang Sẵn sàng.,
+"Scan a washer that is ready, or choose it below.",Quét máy giặt đang Sẵn sàng hoặc chọn bên dưới.,
+Wash this batch again,Giặt lại lô này,
+Go to step: {0},Sang bước: {0},
+Scan a washer code…,Quét mã máy giặt…,
+Receiver scans the employee card…,Người nhận quét thẻ nhân viên…,
+Scan or type a linen type to add a line…,Quét hoặc gõ tên loại đồ vải để thêm dòng…,
+Scan your employee card in the box above to start.,Quét thẻ nhân viên ở ô phía trên để bắt đầu.,
+Could not load the form,Không tải được biểu mẫu,
+Shared from the cart weight,Chia từ cân tổng của xe,
+Choose linen type,Chọn loại đồ vải,
+standard {0} kg per piece,chuẩn {0} kg/chiếc,
+Read scale,Lấy cân,
+Confirm typed weight,Xác nhận kg gõ tay,
+Differs by more than 15 % from the converted weight ({0} kg).,Lệch quá 15 % so với kg quy đổi ({0} kg).,
+"Reason to keep the weight, e.g. wet linen","Lý do giữ số cân, ví dụ: đồ ướt",
+"Scan or type a linen type above, or add a line.","Quét hoặc gõ loại đồ vải ở ô trên, hoặc thêm dòng.",
+Department handing over,Khoa giao,
+Choose department,Chọn khoa,
+Weighing,Cách cân,
+Weigh each type,Cân từng loại,
+Weigh the whole cart,Cân tổng của xe,
+Cart total weight (kg),Kg tổng của xe,
+Weight source,Nguồn kg,
+Contaminated or not,Nhiễm / không,
+"Type pieces or weight, the other is converted from the standard weight. Mark contaminated linen per bag.","Nhập số chiếc hoặc kg, giá trị còn lại tự quy đổi theo khối lượng chuẩn. Đánh dấu đồ nhiễm theo bao.",
+Record and print receipt,Ghi sổ và in biên nhận,
+Washing batch {0} again; the new batch is linked to it.,Giặt lại lô {0}; lô mới liên kết với lô cũ.,
+Load {0} kg,Tải {0} kg,
+No washer is ready.,Không có máy giặt nào Sẵn sàng.,
+Chemical by the program norm,Hóa chất theo định mức chương trình,
+Batch type,Loại lô,
+In house,Giặt tại viện,
+One batch holds one kind: contaminated and clean linen are never mixed.,Một lô chỉ một luồng: không trộn đồ nhiễm với đồ không nhiễm.,
+Outsourced laundry,Đơn vị giặt thuê,
+Price per kg (VND),Giá/kg (₫),
+Load weight (kg),Kg nạp,
+Wash program,Chương trình giặt,
+Choose program,Chọn chương trình,
+Choose a washer first,Chọn máy giặt trước,
+Chemicals are filled from the program norm; adjust if the real use differs.,Hóa chất điền theo định mức chương trình; sửa nếu dùng thực tế khác.,
+Start the laundry batch,Bắt đầu lô giặt,
+No batch is running.,Không có lô nào đang chạy.,
+Chosen,Đã chọn,
+Choose dryer,Chọn máy sấy,
+Drying program,Chương trình sấy,
+Drying temperature (°C),Nhiệt độ sấy (°C),
+Drying time (minutes),Thời gian sấy (phút),
+Actual,Thực tế,
+Washing power (kWh),Điện giặt (kWh),
+Water (L),Nước (L),
+Actual use differs from the norm by more than {0} %.,Số thực tế lệch định mức quá {0} %.,
+Started,Bắt đầu,
+The batch will be recorded as Failed; you can wash it again right after.,Lô sẽ ghi Không đạt; có thể giặt lại ngay sau đó.,
+Choose the batch that has finished washing.,Chọn lô đã giặt xong.,
+Choose the department to see what it has not got back yet.,Chọn khoa để xem số đồ vải khoa chưa được trả.,
+Issue (pieces),Cấp (chiếc),
+Over maximum by {0},Vượt tối đa {0},
+"Over the maximum par level: only a warning, the issue can still be recorded.","Vượt định mức tối đa: chỉ cảnh báo, vẫn ghi sổ được.",
+Receiver signs here,Người nhận ký vào đây,
+Issue type,Loại phiếu,
+New from store,Cấp mới từ kho,
+Receiving department,Khoa nhận,
+Receiver confirms by,Người nhận xác nhận bằng,
+Card scan,Quét thẻ,
+Receiver card,Thẻ người nhận,
+Card scanned,Đã quét thẻ,
+Scan the receiver card in the box at the top,Người nhận quét thẻ ở ô phía trên,
+Disposal of damaged linen is recorded on the Desk with a reason and a photo.,"Hủy đồ vải hỏng ghi trên Desk, cần lý do và ảnh.",
+Passed,Đạt,Linen Workspace
+Failed,Không đạt,Linen Workspace
+Washer,Máy giặt,Linen Workspace
+Dryer,Máy sấy,Linen Workspace
+Note,Ghi chú,Linen Workspace
+Reason,Lý do,Linen Workspace
+Action,Hành động,Linen Workspace
+Remove,Bỏ dòng,Linen Workspace
+Quantity,Số lượng,Linen Workspace
+Batch,Lô giặt,Linen Workspace
+Linen,Đồ vải,Linen Workspace
+Clean,Sạch,Linen Workspace
+Dry,Khô,Linen Workspace
+Use,Tiêu hao,Linen Workspace
+Norm,Định mức,Linen Workspace
+Choose,Chọn,Linen Workspace
+Pieces,Số chiếc,Linen Workspace
+Outsourced,Thuê ngoài,Linen Workspace
+Received by,Người nhận,Linen Workspace
+Handed over by,Người giao,Linen Workspace
+Not recorded,Chưa ghi sổ,Linen Workspace
+Not recorded yet,Chưa ghi sổ,Linen Workspace
+Contaminated,Nhiễm,Linen Workspace
+A held bag does not count in the weight of its collection until R02 releases it.,Túi bị giữ không tính vào kg của phiếu thu gom cho tới khi R02 mở túi.,
+"Bag back to collected, weight added to the collection","Túi về Đã thu gom, kg cộng lại vào phiếu",
+Bags on hold,Túi bị giữ,
+Bags stored with location and storage deadline,"Túi Đang lưu giữ, có vị trí và hạn lưu",
+Bags to store and bags close to the limit,Túi chờ nhập kho và túi sắp quá hạn lưu,
+Collect at the department,Thu gom tại khoa,
+"Collect waste at the departments, give the department a receipt, store the bags in the temporary waste store and hand them over to a licensed treatment vendor.","Thu gom tại khoa, biên nhận với khoa, nhập kho lưu giữ tạm, bàn giao đơn vị xử lý có giấy phép.",
+"Collect → Store → Hand over · Bags on hold, documents","Thu gom → Nhập kho → Bàn giao · Túi bị giữ, chứng từ",
+Department staff (R08),Người giao của khoa (R08),
+Hand over to the treatment vendor,Bàn giao đơn vị xử lý,
+Handed over,Ngày giao,
+Handover no longer waiting for documents,Phiếu bàn giao hết chờ chứng từ,
+Licensed treatment vendor,Đơn vị xử lý có giấy phép,
+Misclassified bags,Túi phân loại sai,
+No bag is on hold.,Không có túi bị giữ.,
+No handover is waiting for documents.,Không có phiếu bàn giao chờ chứng từ.,
+No receipt yet,Chưa biên nhận,
+No waste station for your account,Tài khoản chưa có trạm chất thải,
+Open the bags on the Desk to release them (R02),Mở danh sách túi trên Desk để mở túi (R02),
+Open the handovers on the Desk to attach the documents,Mở danh sách phiếu bàn giao trên Desk để đính chứng từ,
+Receipt confirmed,Khoa đã biên nhận,
+Refresh,Làm mới,
+Scan card for medical waste,Quét thẻ vào chất thải,
+Supervisor (R02) on the Desk,Giám sát (R02) trên Desk,
+Temporary waste store,Nhập kho lưu giữ tạm,
+The scan of the hazardous waste document is attached on the Desk form of the handover.,Bản scan chứng từ chất thải nguy hại đính trên form phiếu bàn giao ở Desk.,
+Waiting for handover,Chờ bàn giao,
+Waiting for hazardous waste documents,Chờ chứng từ CTNH,
+Waiting {0} days,Chờ {0} ngày,
+"Waste collection, bag codes and receipt","Phiếu thu gom, mã túi và biên nhận",
+Waste handover and treatment cost,Phiếu bàn giao và chi phí xử lý,
+Waste in the store by type,Tồn kho chất thải theo loại,
+Waste staff (R07),NV chất thải (R07),
+Waste staff or accountant on the Desk,NV chất thải hoặc kế toán trên Desk,
+Waste store (R07),Kho chất thải (R07),
+collected {0},thu gom {0},
+limit {0},hạn {0},
+{0} kg on hold,{0} kg bị giữ,
+{0} past the limit,{0} túi quá hạn,
+scans the employee card; the department comes from the card,quét thẻ nhân viên; khoa lấy từ thẻ,
+"records type, bags and weight; the department scans again for the receipt","ghi loại, số túi, kg; khoa quét lại thẻ để biên nhận",
+brings the bags to the waste store,đưa túi về kho chất thải,
+location for the waste type; storage time counted from collection,vị trí đúng loại; giờ lưu tính từ lúc thu gom,
+hands bags over oldest first and weighs them,"giao túi cũ trước, cân giao",
+representative writes the name and signs,đại diện ghi họ tên và ký,
+"held, with a non-conformance for the department","bị giữ, có NC cho khoa",
+confirms the department sorted them again,xác nhận khoa đã phân loại lại,
+sends the hazardous waste document later,gửi chứng từ CTNH sau,
+enters the number and attaches the scan,"nhập số chứng từ, đính bản scan",
+Waste treatment vendor,Đơn vị xử lý chất thải,
+Enter the handed-over weight of {0}.,Nhập kg bàn giao của {0}.,
+Give the reason for leaving older bags in the store.,Ghi lý do để lại túi cũ hơn trong kho.,
+"Enter the hazardous waste document, transporter and contract, or tick Document comes later.","Nhập số chứng từ CTNH, đơn vị vận chuyển và số hợp đồng, hoặc chọn Chứng từ gửi sau.",
+Type the name of the vendor representative.,Nhập tên đại diện đơn vị xử lý.,
+The vendor representative signs in the box.,Đại diện đơn vị xử lý ký vào khung.,
+Give the reason for the weight difference.,Ghi lý do chênh lệch kg.,
+R02 scans or types their card.,R02 quét hoặc nhập mã thẻ.,
+R02 enters their PIN.,R02 nhập PIN.,
+{0} misclassified bags are on hold until R02 releases them.,{0} túi phân loại sai bị giữ cho tới khi R02 mở túi.,
+The department acknowledged collection {0},Khoa đã xác nhận phiếu thu gom {0},
+Print the receipt for the department if needed.,In biên nhận cho khoa nếu cần.,
+Choose the treatment vendor.,Chọn đơn vị xử lý.,
+The handover is not started,Chưa lập phiếu bàn giao,
+Add at least one bag to the handover.,Thêm ít nhất một túi vào phiếu bàn giao.,
+The handover is not complete,Phiếu bàn giao chưa đủ,
+Treatment cost: {0}.,Chi phí xử lý: {0}.,
+The department is taken from the card.,Khoa lấy theo thẻ người giao.,
+Converted from bags,Quy đổi từ số túi,
+standard {0} kg per bag,chuẩn {0} kg/túi,
+Correctly sorted,Phân loại đúng,
+Misclassified bags are held until R02 releases them; a nonconformity is opened for the department.,Túi phân loại sai bị giữ cho tới khi R02 mở túi; hệ thống mở sự không phù hợp cho khoa.,
+"What is misclassified, e.g. a battery in the yellow bag","Phân loại sai thế nào, ví dụ: pin trong túi vàng",
+Handed over by {0} · {1},Người giao: {0} · {1},
+Weigh each line,Cân từng dòng,
+Sorting,Phân loại,
+Acknowledgement by the department,Khoa xác nhận,
+Ask the ward staff to scan their card in the box at the top.,Nhờ người của khoa quét thẻ ở ô phía trên.,
+Storage location: {0} {1},Vị trí lưu giữ: {0} {1},
+Cold room,Kho lạnh,
+Scan each bag (CT-) to store it here.,Quét từng túi (CT-) để nhập vào vị trí này.,
+"Scan the location (KE-), then scan each bag (CT-). Scanning a collection (TG-) stores all its bags at their default location.",Quét vị trí (KE-) rồi quét từng túi (CT-). Quét phiếu thu gom (TG-) thì nhập cả phiếu vào vị trí mặc định của từng loại.,
+Last temperature: {0},Nhiệt độ gần nhất: {0},
+Waste in the store,Chất thải trong kho,
+license valid to {0},giấy phép đến {0},
+Only vendors with a valid license and contract can be chosen.,Chỉ chọn được đơn vị còn giấy phép và hợp đồng.,
+Hazardous waste document,Chứng từ chất thải nguy hại,
+Document is here,Có chứng từ ngay,
+The document scan and the minutes photo are attached on the Desk form.,Bản quét chứng từ và ảnh biên bản đính trên form Desk.,
+The weight differs by more than {0} %: R02 approves on this station.,Kg chênh quá {0} %: R02 duyệt ngay tại trạm này.,
+Handover {0} to {1},Phiếu bàn giao {0} cho {1},
+Scan each bag (CT-) or add the oldest bags of a type.,Quét từng túi (CT-) hoặc thêm các túi cũ nhất của một loại.,
+Oldest bags,Túi cũ nhất,
+No bag yet.,Chưa có túi nào.,
+Weight handed over,Kg bàn giao,
+Difference,Chênh lệch,KSNK
+Vendor representative signs here,Đại diện đơn vị xử lý ký vào đây,
+You sign for the hospital with the card of this station session.,Bạn ký thay bệnh viện bằng thẻ của phiên trạm này.,
+Urgent,Gấp,KSNK
+For information,Để biết
+Could not load the data,Không tải được dữ liệu
+No connection,Mất kết nối
+The data below may be out of date; saving waits for the connection.,Số liệu dưới đây có thể chưa mới; thao tác lưu chờ có kết nối.
+Today's tasks,Việc hôm nay
+Work items,Mục làm việc
+No infection control work for your account,Tài khoản chưa có việc KSNK nào
+Your roles do not include any infection control work item.,Vai trò của tài khoản không có mục làm việc KSNK nào.
+Ask R10 for access.,Đề nghị R10 cấp quyền.
+This work item is not available yet.,Mục này chưa có trên trang home.
+{0} tasks waiting in {1}; urgent tasks first.,{0} việc cần xử lý trong khu {1}; việc gấp ở trên cùng.
+No task to handle today.,Không có việc nào cần xử lý hôm nay.
+Do it now,Làm ngay
+No audit station for your account,Tài khoản chưa có trạm giám sát
+Audits are recorded on a station with the AUDIT function.,Phiếu giám sát được ghi trên trạm có chức năng AUDIT.
+Ask R10 to give your account an audit station.,Đề nghị R10 gán trạm giám sát cho tài khoản.
+Scan your employee card: the observer of the audit is the employee of the card.,Quét thẻ nhân viên: người giám sát của phiếu là nhân viên của thẻ.
+Scan the card...,Quét thẻ...
+Checking the card...,Đang kiểm tra thẻ...
+Scan card to start,Quét thẻ để bắt đầu
+Card not read,Chưa đọc được thẻ
+No card number was read.,Không đọc được số thẻ.
+Scan the employee card again.,Quét lại thẻ nhân viên.
+Card not checked,Chưa kiểm tra được thẻ
+Check the connection and scan again.,Kiểm tra kết nối rồi quét lại.
+Card not accepted,Thẻ không được chấp nhận
+The station did not accept the card.,Trạm không chấp nhận thẻ này.
+Change observer,Đổi người giám sát
+No department you can audit. Ask R10 to set your departments.,Chưa có khoa nào bạn được giám sát. Đề nghị R10 gán khoa.
+Station session ended,Phiên trạm đã kết thúc
+The card session of the audit station has ended.,Phiên thẻ của trạm giám sát đã kết thúc.
+Scan your employee card again; the audit you filled is kept on this screen.,Quét lại thẻ nhân viên; phiếu đã điền vẫn giữ trên màn này.
+"Choose the department, then an approved template. Posted audits count toward the schedule coverage.",Chọn khoa rồi chọn mẫu phiếu đã duyệt. Phiếu ghi sổ được tính vào độ phủ của lịch giám sát.
+By opportunity,Theo cơ hội
+All or none,Đạt khi đủ tất cả
+Weighted score,Điểm có trọng số
+Approved templates,Mẫu phiếu đã duyệt
+No approved template is in effect. R01 approves templates in Templates and schedules.,Chưa có mẫu phiếu đã duyệt đang hiệu lực. R01 duyệt mẫu ở mục Mẫu phiếu & lịch.
+Change template,Đổi mẫu phiếu
+Audit mode,Hình thức
+For example: room 3,Ví dụ: buồng 3
+Profession of the observed person,Nghề nghiệp người được quan sát
+Employee ID of the observed person (optional),Mã NV người được quan sát (không bắt buộc)
+Post the audit,Ghi sổ phiếu
+Audit not sent yet,Phiếu chưa gửi được
+There was no answer from the server; the audit may not be saved.,Máy chủ chưa trả lời; phiếu có thể chưa được lưu.
+"Post the audit again: the same audit is sent, so it is not saved twice.",Bấm Ghi sổ phiếu lại: hệ thống gửi đúng phiếu này nên không lưu hai lần.
+Score {0}. Feedback was sent to the department.,Điểm {0}. Phản hồi đã gửi khoa.
+A critical item failed: the head of infection control decides on a non-conformance in the compliance report.,Có mục trọng yếu Không đạt: Trưởng khoa KSNK quyết định mở sự không phù hợp ở Báo cáo tuân thủ.
+"Each opportunity: tap the profession, the moment, then the action; it is sent at once.","Mỗi cơ hội: chạm nghề nghiệp, thời điểm rồi hành động; cơ hội được gửi ngay."
+Hand hygiene template,Mẫu phiếu vệ sinh tay
+No approved hand hygiene template is in effect.,Chưa có mẫu vệ sinh tay đã duyệt đang hiệu lực.
+Sending,Đang gửi,KSNK
+opportunities,cơ hội
+compliance (hand rub + hand wash) / opportunities,tuân thủ (sát khuẩn + rửa tay) / cơ hội
+Profession (kept for the next opportunity),Nghề nghiệp (giữ cho cơ hội sau)
+"Moment — tap a moment, then the action",Thời điểm — chạm một thời điểm rồi chạm hành động
+Technique,Kỹ thuật
+Correct technique,Đúng kỹ thuật
+Not correct,Chưa đúng
+Gloves instead of hand hygiene,Găng thay cho vệ sinh tay
+No opportunity yet.,Chưa có cơ hội nào.
+{0} opportunities not sent yet,{0} cơ hội chưa gửi được
+"{0} opportunities, each sent at once","{0} cơ hội, gửi ngay từng cơ hội"
+Send again,Gửi lại
+Post the audit ({0} opportunities),Ghi sổ phiếu ({0} cơ hội)
+The audit has no opportunity.,Phiếu chưa có cơ hội nào.
+"Record at least one opportunity, then post the audit.",Ghi ít nhất một cơ hội rồi ghi sổ phiếu.
+Opportunities not sent yet,Còn cơ hội chưa gửi
+{0} opportunities have not reached the server.,{0} cơ hội chưa tới máy chủ.
+"Choose Send again, then post the audit.",Bấm Gửi lại rồi ghi sổ phiếu.
+"{0} opportunities, compliance {1}. Feedback was sent to the department.","{0} cơ hội, tuân thủ {1}. Phản hồi đã gửi khoa."
+Template library,Thư viện mẫu phiếu
+Starter templates come with the application as drafts; updates never overwrite a template the hospital edited.,Mẫu khởi tạo đi kèm ứng dụng ở dạng Nháp; cập nhật ứng dụng không ghi đè mẫu bệnh viện đã sửa.
+Approve version {0},Duyệt phiên bản {0}
+Version {0} is approved and locked; create a new version to change it. Audits already filled keep version {0}.,Phiên bản {0} đã duyệt và khóa; muốn sửa phải tạo phiên bản mới. Phiếu đã ghi giữ phiên bản {0}.
+Template code,Mã mẫu
+Audit type,Loại giám sát
+Scoring method,Cách chấm
+Bundle type,Loại gói dự phòng
+Minimum sample per department per month,Cỡ mẫu tối thiểu / khoa / tháng
+Pass threshold (%),Ngưỡng đạt (%)
+Legal reference,Căn cứ pháp lý
+Answer type,Kiểu trả lời
+Add item,Thêm mục
+Only the head of infection control approves templates; one failed critical item fails the whole audit.,Chỉ Trưởng khoa KSNK duyệt mẫu; một mục trọng yếu Không đạt thì cả phiếu Không đạt.
+Audit schedules this period,Lịch giám sát kỳ này
+Edit,Sửa,KSNK
+Edit schedule {0},Sửa lịch {0}
+Approved template,Mẫu phiếu (đã duyệt)
+Target per department,Chỉ tiêu mỗi khoa
+Assignee (employee ID),Người phụ trách (mã nhân viên)
+Draft saved,Đã lưu nháp
+Template approved and locked,Đã duyệt và khóa mẫu
+New draft version created,Đã tạo phiên bản Nháp mới
+Schedule saved,Đã lưu lịch
+Apply,Áp dụng,KSNK
+pass rate ({0}/{1} audits),tỷ lệ đạt ({0}/{1} phiếu)
+audits posted in {0} departments,phiếu đã ghi sổ ở {0} khoa
+audits with a failed critical item,phiếu có mục trọng yếu Không đạt
+feedback sent to departments,đã phản hồi khoa
+Pass rate = passed audits / scored audits; only posted audits count.,Tỷ lệ đạt = phiếu đạt / phiếu có kết quả; chỉ tính phiếu đã ghi sổ.
+Open the report to export Excel / PDF,Mở báo cáo để xuất Excel / PDF
+Pass rate,Tỷ lệ đạt
+Average score,Điểm trung bình
+Critical failed,Trọng yếu Không đạt
+Hand hygiene by moment,Vệ sinh tay theo thời điểm
+Hand hygiene by profession,Vệ sinh tay theo nghề nghiệp
+Critical item failed,Mục trọng yếu Không đạt
+Back,Quay lại
+Open non-conformance,Mở sự không phù hợp
+Do not open (give reason),Không mở (ghi lý do)
+Only the head of infection control and IC staff decide. Score and failed items are sent to the department automatically when the audit is posted.,Chỉ Trưởng khoa KSNK và chuyên trách KSNK quyết định. Điểm và mục không đạt tự gửi khoa khi ghi sổ phiếu.
+Latest posted audits,Phiếu ghi sổ gần đây
+Non-conformance {0} opened for audit {1},Đã mở sự không phù hợp {0} cho phiếu {1}
+No non-conformance for audit {0}; the reason is in the audit log,Không mở sự không phù hợp cho phiếu {0}; lý do đã ghi nhật ký
+No census,Chưa có mẫu số
+IC chemicals by department (litres),Hóa chất KSNK theo khoa (lít)
+"Hand rub per 1,000 patient-days",Sát khuẩn tay / 1.000 ngày nằm viện
+Choose source,Chọn nguồn
+No chemical consumption in this quarter.,Chưa có số liệu hóa chất trong quý này.
+Items with two sources are not counted yet,Mặt hàng có hai nguồn nên chưa tính
+Sources: {0},Nguồn: {0}
+Keep source,Giữ nguồn
+Source of the figure,Nguồn số liệu
+For example: pharmacy stock book of December,Ví dụ: sổ xuất kho khoa Dược tháng 12
+Column mapping profile,Hồ sơ ánh xạ cột
+Uploading the file...,Đang tải file lên...
+rows,dòng
+valid,hợp lệ
+"already imported, skipped","đã nhập, bỏ qua"
+errors,lỗi
+Row,Dòng,KSNK
+Check the file,Kiểm tra file
+License expired,Giấy phép hết hạn
+Outsourced service vendors,Đơn vị thuê ngoài
+Service,Dịch vụ
+License,Giấy phép,KSNK
+Contract,Hợp đồng
+Last evaluation,Lần đánh giá gần nhất
+Not evaluated this quarter,Chưa đánh giá quý này
+No outsourced service vendor.,Chưa có đơn vị thuê ngoài.
+The system only warns and logs; stopping a contract is the hospital's decision. A vendor is evaluated with an audit of type Outsourced Service.,Hệ thống chỉ cảnh báo và ghi nhật ký; ngừng hợp đồng là quyết định của bệnh viện. Đánh giá đơn vị là phiếu giám sát loại Dịch vụ thuê ngoài.
+Saved {0},Đã lưu {0}
+This month has two sources; choose the source to keep below.,Tháng này có hai nguồn số liệu; chọn nguồn giữ ở dưới.
+No reason was given for the source kept.,Chưa ghi lý do giữ nguồn.
+"Type why this source is kept, then choose again.",Ghi lý do giữ nguồn này rồi bấm lại.
+"Source {0} kept for {1}, {2}","Đã giữ nguồn {0} cho {1}, {2}"
+File not uploaded,Chưa tải được file
+The file could not be uploaded to the server.,Không tải được file lên máy chủ.
+Check the connection and choose the file again.,Kiểm tra kết nối rồi chọn lại file.
+"Structure, council and network; annual plan and documents; training; self-assessment; dossier.","Cơ cấu, Hội đồng, mạng lưới; kế hoạch năm và văn bản; đào tạo; tự đánh giá QĐ 38; gói hồ sơ."
+"Audits and hand hygiene, templates and schedules, compliance report and NC decisions, IC chemicals.","Ghi phiếu giám sát và vệ sinh tay, mẫu phiếu & lịch, báo cáo tuân thủ và quyết định NC, hóa chất KSNK."
+"HAI cases by case definition, patient-day census, SSI surveillance, point-prevalence survey.","Ca NKBV theo định nghĩa ca, mẫu số ngày, giám sát NKVM, điều tra cắt ngang."
+"Microbiology results and MDRO, isolation orders, outbreaks and notifications.","Kết quả vi sinh và đa kháng, lệnh cách ly, ổ dịch và khai báo."
+"Occupational exposure, immunization, environmental hygiene, wastewater, food safety.","Phơi nhiễm nghề nghiệp, tiêm chủng, vệ sinh môi trường, nước thải, ATTP."
+Record an audit,Ghi phiếu giám sát
+Hand hygiene by opportunity,Vệ sinh tay theo cơ hội
+Templates and schedules,Mẫu phiếu & lịch giám sát
+Compliance report and NC,Báo cáo tuân thủ & NC
+Chemicals and outsourcing,Hóa chất & thuê ngoài
+{0} items waiting,{0} việc đang chờ
+Open {0},Vào khu {0},tc-flow
+Waiting for a decision,Chờ quyết định
+Suggested non-conformances ({0}),Đề nghị mở NC ({0})
+{0} audits waiting for a non-conformance decision,{0} phiếu chờ quyết định mở NC
+{0} chemical items to choose a source for or vendor licenses expired,{0} mặt hàng hóa chất chờ chọn nguồn hoặc đơn vị thuê ngoài hết hạn giấy phép
+Reason,Lý do,KSNK
+Audit,Phiếu
+Pass,Đạt,Audit Session
+Fail,Không đạt,Audit Session
+Yes,Có,Hand Hygiene Opportunity
+No,Không,Hand Hygiene Opportunity
+Setup,Thiết lập,KSNK
+Hello {0},Chào {0},KSNK
+{0} tasks are waiting for you today.,Hôm nay còn {0} việc cần bạn xử lý.
+Work done now and then; each line opens its own screen.,Việc ít làm; mỗi dòng mở một màn riêng.
+Scan your employee card,Quét thẻ nhân viên
+The person who scans the card is the observer of the audit.,Người quét thẻ là người giám sát của phiếu.
+Hold the card to the reader...,Đưa thẻ vào đầu đọc...
+Start,Bắt đầu
+{0}/{1} audits this period · still missing,{0}/{1} phiếu kỳ này · còn thiếu
+{0}/{1} audits this period · complete,{0}/{1} phiếu kỳ này · đủ
+Which department are you auditing?,Giám sát khoa nào?
+The bar under each department is the number of audits done this period against the target.,Thanh dưới mỗi khoa là số phiếu đã làm kỳ này so với chỉ tiêu.
+By opportunity — opens Hand hygiene,Theo cơ hội — mở tab Vệ sinh tay
+{0} questions · {1},{0} câu · {1}
+Choose the template,Chọn mẫu phiếu
+This template has no question.,Mẫu phiếu này chưa có câu hỏi.
+Question {0},Câu {0}
+Question {0} of {1} · {2} · {3},Câu {0} / {1} · {2} · {3}
+Critical item,Mục trọng yếu
+Why it failed (required),Ghi chú vì sao không đạt (bắt buộc)
+"More details (optional): audit mode, location, observed person","Thêm thông tin (không bắt buộc): hình thức, vị trí, người được quan sát"
+Previous question,Câu trước
+Next question,Câu tiếp
+{0}/{1} answered — choose an answer to go to the next question,Đã chấm {0}/{1} câu — chọn đáp án để sang câu tiếp
+Audit {0} posted · {1},Phiếu {0} đã ghi sổ · {1}
+Feedback was sent to the department. A critical item failed: the head of infection control decides on a non-conformance.,Kết quả đã gửi khoa. Có mục trọng yếu không đạt: Trưởng khoa KSNK quyết định có mở NC.
+Feedback was sent to the department head and the department network member.,Kết quả đã tự gửi trưởng khoa và mạng lưới viên của khoa.
+Next audit — same department,Phiếu tiếp theo — cùng khoa
+Another department,Khoa khác
+Hand hygiene in which department?,Vệ sinh tay ở khoa nào?
+compliance,tuân thủ
+Who is observed?,Ai đang được quan sát?
+Which moment?,Thời điểm nào?
+What did they do?,Họ đã làm gì?
+Tapping the action records it at once; then choose the next moment.,"Chạm hành động là ghi ngay, rồi chọn thời điểm tiếp theo."
+Choose the moment first.,Chọn thời điểm trước.
+Send again ({0}),Gửi lại ({0})
+Finish and post ({0} opportunities),Kết thúc và ghi sổ ({0} cơ hội)
+Last month,Tháng trước
+This quarter,Quý này
+This month,Tháng này
+Results: {0},Kết quả: {0}
+Only posted audits count.,Chỉ tính phiếu đã ghi sổ.
+hospital pass rate ({0}/{1} audits),tỷ lệ đạt toàn viện ({0}/{1} phiếu)
+hand hygiene compliance ({0} opportunities),tuân thủ vệ sinh tay ({0} cơ hội)
+audits waiting for a non-conformance decision,phiếu chờ quyết định NC
+Your decision is needed,Cần bạn quyết định
+sample not complete ({0}),chưa đủ mẫu ({0})
+{0} audits,{0} phiếu
+{0} opportunities,{0} cơ hội
+"Filter and details: audit type, template, profession, table by template, latest audits","Lọc và chi tiết: loại giám sát, mẫu, nghề nghiệp, bảng theo mẫu, phiếu gần đây"
+Do not open…,Không mở…
+Audit schedules,Lịch giám sát
+General,Thông tin chung,KSNK
+Questions ({0}),Câu hỏi ({0})
+Add question,Thêm câu hỏi
+target {0} per department,chỉ tiêu {0} mỗi khoa
+IC chemicals,Hóa chất KSNK
+valid rows of {0},dòng hợp lệ trên {0}
+"Choose the department and the template, then answer one question at a time.","Chọn khoa, chọn mẫu, chấm từng câu."
+"Tap the moment, then what the person did.",Chạm thời điểm rồi chạm hành động.
+"Pass rate by department, non-conformance decisions.","Tỷ lệ đạt theo khoa, quyết định NC."
+"Audit templates, versions and approval; audit schedules and coverage.","Mẫu phiếu, phiên bản và duyệt; lịch giám sát và độ phủ."
+IC chemicals by department and quarter; outsourced service vendors.,Hóa chất KSNK theo khoa và quý; đơn vị thuê ngoài.
+Done,Xong,KSNK
+Audits,Ghi phiếu,KSNK tab
+Hand hygiene,Vệ sinh tay,KSNK tab
+Results,Báo cáo,KSNK tab
+Draft,Nháp,Audit Template
+Approved,Đã duyệt,Audit Template
+Not yet effective,Chưa hiệu lực,Audit Template
+Superseded,Đã thay thế,Audit Template
+Cancelled,Đã hủy,Audit Template
+"Answer questions",Chấm điểm
+"Show {0} more",Xem thêm {0}
+The server refused the request.,Máy chủ từ chối yêu cầu.
+"Check the data or your permissions, then try again.",Kiểm tra dữ liệu hoặc quyền của bạn rồi thử lại.
+Planned beds {0} · {1},Giường kế hoạch {0} · {1}
+Structure criteria {0} · version {1} · effective from {2},Bộ tiêu chí cơ cấu {0} · phiên bản {1} · hiệu lực từ {2}
+IC structure,Cơ cấu KSNK
+Required components under Circular 16/2018. Open a line that is missing to complete it.,Thành phần bắt buộc theo Thông tư 16/2018. Bấm dòng còn thiếu để bổ sung.
+components sufficient,thành phần đủ
+departments with a full IC network,khoa có đủ mạng lưới viên KSNK
+committee term,nhiệm kỳ Hội đồng
+no committee in force,chưa có Hội đồng hiệu lực
+Doctors: {0} · Nurses / midwives / technicians: {1},Bác sĩ: {0} · Điều dưỡng / hộ sinh / KTV: {1}
+{0} departments are missing network members.,{0} khoa còn thiếu mạng lưới viên.
+Every department has its network members.,Mọi khoa đã có đủ mạng lưới viên.
+Submit committee composition {0},Ghi sổ thành phần Hội đồng {0}
+Open draft {0},Mở bản nháp {0}
+Committee composition needs attention,Thành phần Hội đồng cần xem lại
+Decision {0} · valid {1} – {2} · {3} members,Quyết định {0} · hiệu lực {1} – {2} · {3} thành viên
+No member recorded.,Chưa ghi thành viên nào.
+A recorded committee is changed by Cancel and Amend on the form; a new term is a new committee.,Hội đồng đã ghi sổ thì sửa bằng Hủy rồi Sửa đổi trên form; nhiệm kỳ mới thì lập Hội đồng mới.
+Not qualified,Chưa đạt
+Open program settings,Mở cài đặt chương trình
+Head of the facility,Người đứng đầu cơ sở
+Infection control department,Khoa KSNK
+Rounding of surveillance staff,Cách làm tròn số giám sát viên
+Document review cycle,Chu kỳ rà soát văn bản
+{0} months,{0} tháng
+Planned beds and facility level decide how many surveillance staff and which components are required.,Số giường kế hoạch và tuyến chuyên môn quyết định số giám sát viên và các thành phần bắt buộc.
+Edited in the settings form,Sửa trên form cài đặt
+Open settings form,Mở form cài đặt
+Planned beds required,Cần nhập số giường kế hoạch
+The number of planned beds is empty or not a number.,Số giường kế hoạch đang trống hoặc không phải số.
+"Enter the planned beds (0 or more), then save.",Nhập số giường kế hoạch (từ 0 trở lên) rồi lưu.
+Beds per surveillance officer not valid,Số giường cho mỗi giám sát viên không hợp lệ
+The number of beds per surveillance officer must be 1 or more.,Số giường cho mỗi giám sát viên phải từ 1 trở lên.
+"Correct the number, then save.",Sửa lại số rồi lưu.
+Committee {0} recorded with warnings,"Đã ghi sổ Hội đồng {0}, còn cảnh báo"
+The warning is kept in the Audit Log; add the missing members later.,Cảnh báo được lưu trong nhật ký; bổ sung thành viên còn thiếu sau.
+No plan for this year yet.,Năm này chưa có kế hoạch.
+Approved on {0} by {1},Đã duyệt ngày {0} bởi {1}
+Internal document register ({0} due for review),Sổ văn bản nội bộ ({0} đến hạn rà soát)
+Committee meetings ({0} open conclusions),Họp Hội đồng ({0} kết luận còn mở)
+Year-end summary,Tổng kết năm
+Responsible: {0},Phụ trách: {0}
+due {0},hạn {0}
+no evidence yet,chưa có minh chứng
+Plan {0} is waiting for your approval,Kế hoạch {0} đang chờ bạn duyệt
+Approving records the plan; later changes go through an amendment.,Duyệt sẽ ghi sổ kế hoạch; thay đổi sau đó phải lập bản sửa đổi.
+activities completed,hoạt động đã hoàn thành
+activities overdue,hoạt động quá hạn
+documents due for review,văn bản đến hạn rà soát
+Indicator values are provisional until the period is locked.,Giá trị chỉ số là tạm tính cho đến khi khóa kỳ.
+Activities to update,Hoạt động cần cập nhật
+Every activity of this plan is completed.,Mọi hoạt động của kế hoạch đã hoàn thành.
+Completed activities ({0}),Hoạt động đã hoàn thành ({0})
+Open plan,Mở kế hoạch
+Update progress,Cập nhật tiến độ
+"Minutes, attendance list, report number...","Biên bản, danh sách tham dự, số báo cáo..."
+Only the responsible person or R01 updates this activity.,Chỉ người phụ trách hoặc R01 cập nhật hoạt động này.
+review by {0},rà soát trước {0}
+Open document list,Mở danh sách văn bản
+Latest meeting {0} · {1},Cuộc họp gần nhất {0} · {1}
+No conclusion recorded in this meeting.,Cuộc họp này chưa ghi kết luận.
+Open meeting minutes,Mở biên bản họp
+Year-end summary {0},Tổng kết năm {0}
+"Activities, budget and indicators of plan {0} against their targets.","Hoạt động, kinh phí và chỉ số của kế hoạch {0} so với chỉ tiêu."
+planned budget,kinh phí kế hoạch
+indicators meeting the target,chỉ số đạt chỉ tiêu
+Print year-end summary,In tổng kết năm
+Status required,Cần chọn trạng thái
+No progress status was chosen.,Chưa chọn trạng thái tiến độ.
+"Choose Planned, In Progress or Completed, then save.","Chọn Kế hoạch, Đang làm hoặc Hoàn thành rồi lưu."
+Progress saved,Đã lưu tiến độ
+Plan {0} approved,Đã duyệt kế hoạch {0}
+"Amendment {0} created; edit it on the form, then send it for approval",Đã tạo bản sửa đổi {0}; sửa trên form rồi trình duyệt
+All trained,Đã đào tạo đủ
+Filter by department,Lọc theo khoa
+IC training {0},Đào tạo KSNK {0}
+Share of staff trained by department · the vertical mark is the target {0} %,Tỷ lệ nhân viên đã đào tạo theo khoa · vạch đứng là chỉ tiêu {0} %
+Share of staff trained by department,Tỷ lệ nhân viên đã đào tạo theo khoa
+staff trained in basic infection control ({0}/{1}),nhân viên đã đào tạo KSNK cơ bản ({0}/{1})
+"full-time staff, committee and network trained ({0}/{1})","chuyên trách, Hội đồng và mạng lưới đã đào tạo ({0}/{1})"
+trainees not trained before the start date,sinh viên chưa đào tạo trước ngày bắt đầu
+Core staff not yet trained ({0}),Nhân sự nòng cốt chưa đạt ({0})
+Student interns ({0} not trained before start),Sinh viên thực tập ({0} chưa đào tạo trước khi bắt đầu)
+Quality improvement ({0} projects),Cải tiến chất lượng ({0} dự án)
+starts {0},bắt đầu {0}
+no IC training yet,chưa đào tạo KSNK
+Open trainee list,Mở danh sách sinh viên
+score {0},điểm {0}
+items changed,mục thay đổi
+Open quality self-assessment form,Mở phiếu tự đánh giá chất lượng
+{0}: reminder sent to {1} people,{0}: đã nhắc {1} người
+{0} people have no user account and were not reminded.,{0} người chưa có tài khoản nên chưa được nhắc.
+Not prepared,Chưa lập
+Submit the self-assessment {0}?,Nộp tự đánh giá năm {0}?
+{0} criteria are not assessed or need R01 confirmation. A submitted self-assessment is locked.,{0} tiêu chí chưa đánh giá hoặc cần R01 xác nhận. Tự đánh giá đã nộp sẽ bị khóa.
+A submitted self-assessment is locked.,Tự đánh giá đã nộp sẽ bị khóa.
+Self-assessment Decision 38/QD-BYT — {0},Tự đánh giá theo QĐ 38/QĐ-BYT — {0}
+"2025–2030 criteria: automatic rows read the data, manual rows are assessed here.","Tiêu chí 2025–2030: dòng tự động lấy từ số liệu, dòng nhập tay đánh giá tại đây."
+criteria met,tiêu chí đạt
+criteria not met,tiêu chí không đạt
+not assessed or waiting for R01 confirmation,chưa đánh giá hoặc chờ R01 xác nhận
+Only R01 assesses manual criteria and submits the self-assessment.,Chỉ R01 đánh giá tiêu chí nhập tay và nộp tự đánh giá.
+You can view the self-assessment; only R01 changes it.,Bạn được xem tự đánh giá; chỉ R01 được sửa.
+Reference,Tham chiếu,KSNK
+"Document number, minutes, report...","Số văn bản, biên bản, báo cáo..."
+Automatic rows refreshed,Đã làm mới dòng tự động
+Self-assessment prepared,Đã lập tự đánh giá
+Self-assessment submitted,Đã nộp tự đánh giá
+No assessment was chosen for this criterion.,Chưa chọn kết quả đánh giá cho tiêu chí này.
+"Choose an assessment, then save.",Chọn kết quả đánh giá rồi lưu.
+Criterion saved,Đã lưu tiêu chí
+Sections ({0} of {1} chosen),Các phần (đã chọn {0}/{1})
+Creating...,Đang tạo...
+Latest dossiers,Gói hồ sơ gần đây
+A dossier is being prepared; press Refresh to see when it is ready.,Đang chuẩn bị gói hồ sơ; bấm Làm mới để xem khi xong.
+Months required,Cần chọn tháng
+The from month or the to month is empty.,Chưa chọn tháng bắt đầu hoặc tháng kết thúc.
+"Choose both months, then create the dossier.",Chọn đủ hai tháng rồi tạo gói.
+Month range not valid,Khoảng tháng không hợp lệ
+Choose a from month before or equal to the to month.,Chọn tháng bắt đầu trước hoặc bằng tháng kết thúc.
+No section chosen,Chưa chọn phần nào
+The dossier has no section to export.,Gói hồ sơ không có phần nào để xuất.
+"Choose at least one section, then create the dossier.",Chọn ít nhất một phần rồi tạo gói.
+Dossier {0} is being prepared; press Refresh to download it when it is completed,Đang chuẩn bị gói hồ sơ {0}; bấm Làm mới để tải khi hoàn thành
+Shown only on this screen; the view is recorded in the audit log.,Chỉ hiện trên màn này; lần xem được ghi vào nhật ký.
+R01 and R11 only; the reason is recorded in the audit log.,Chỉ R01 và R11; lý do được ghi vào nhật ký.
+Show the code,Xem mã
+No reason was given for viewing the full patient code.,Chưa nhập lý do xem mã người bệnh đầy đủ.
+"Enter why you need the full code, then choose Show the code.","Nhập lý do cần xem mã đầy đủ, rồi bấm Xem mã."
+"already in the system, will be updated","đã có, sẽ được cập nhật"
+Column,Cột,KSNK
+Only the first 50 errors are shown.,Chỉ hiện 50 lỗi đầu tiên.
+Import {0} is still running,Lô nhập {0} đang chạy
+More than 200 rows are saved in the background.,File trên 200 dòng được lưu ở chế độ nền.
+Check again,Kiểm lại
+Excel template (no mapping profile),File mẫu Excel (không dùng hồ sơ ánh xạ)
+File,Tệp,KSNK
+Download the template file,Tải file mẫu
+Choose another file,Chọn file khác
+"Import {0}: {1} saved, {2} updated, {3} already existed, {4} errors.","Lô nhập {0}: lưu {1}, cập nhật {2}, đã có {3}, lỗi {4}."
+Import {0} failed,Lô nhập {0} không thành công
+The server could not save the rows.,Máy chủ không lưu được các dòng.
+"Check the file, then import it again.","Kiểm tra file, rồi nhập lại."
+Import {0} is running in the background; check again in a moment.,Lô nhập {0} đang chạy nền; lát nữa kiểm lại.
+All,Tất cả,KSNK
+onset {0},khởi phát {0}
+The patient code is always masked.,Mã người bệnh luôn được che.
+waiting for a decision,chờ xác định
+confirmed,đã xác định
+excluded,đã loại trừ
+"Filter: reporting period, department","Lọc: kỳ báo cáo, khoa"
+Reporting period,Kỳ báo cáo
+All periods,Mọi kỳ
+Lock period {0},Khóa kỳ {0}
+Case information,Thông tin ca
+Time check,Kiểm thời gian
+inserted {0},đặt ngày {0}
+{0} device days,{0} ngày thiết bị
+Birth year · Sex,Năm sinh · Giới
+Admitted at,Vào viện lúc
+Onset date,Ngày khởi phát
+Infection site,Vị trí nhiễm khuẩn
+Case definition (version used),Định nghĩa ca (phiên bản áp dụng)
+Related isolates,Chủng vi sinh liên quan
+View case definition criteria,Xem tiêu chí định nghĩa ca
+Open the case form,Mở phiếu ca
+Onset at least {0} hours after admission,Khởi phát sau vào viện ít nhất {0} giờ
+Device in place at least {0} days before onset,Đặt thiết bị ít nhất {0} ngày trước khởi phát
+Time check not applicable,Không áp dụng kiểm thời gian
+Thresholds of the case definition,Ngưỡng thời gian của định nghĩa ca
+This case definition has no time threshold.,Định nghĩa ca này không có ngưỡng thời gian.
+Device days of the episode,Số ngày thiết bị của đợt
+Reporting period {0} is locked,Kỳ báo cáo {0} đã khóa
+The case cannot be changed until R01 unlocks the period.,Không sửa được ca cho đến khi R01 mở khóa kỳ.
+Confirmed by {0} on {1},{0} xác định lúc {1}
+Exclusion reason,Lý do loại trừ
+Current status,Trạng thái hiện tại,KSNK
+The reporting period is locked.,Kỳ báo cáo đã khóa.
+The case has already been decided.,Ca đã được quyết định.
+Only R11 and R01 can confirm or exclude a case.,Chỉ R11 và R01 được xác định hoặc loại trừ ca.
+Exclude case {0},Loại trừ ca {0}
+The reason is kept with the case and in the audit log.,Lý do được lưu cùng ca và trong nhật ký.
+Exclusion reason (required),Lý do loại trừ (bắt buộc)
+Confirm exclusion,Xác nhận loại trừ
+Your decision,Quyết định của bạn
+"Read the case definition criteria on the Desk form, then decide.","Đọc tiêu chí định nghĩa ca trên Desk, rồi quyết định."
+Exception reason (required: the time check is not met),Lý do ngoại lệ (bắt buộc: chưa đạt kiểm thời gian)
+Confirm HAI case,Xác định ca NKBV
+Exclude…,Loại trừ…
+No isolate linked to this case yet.,Ca chưa gắn chủng vi sinh nào.
+Linked isolates,Chủng đã gắn
+Isolates of the same patient,Chủng của cùng người bệnh
+Previous step,Bước trước
+Next: time check,Tiếp: kiểm thời gian
+Next: decision,Tiếp: quyết định
+Next: link isolate,Tiếp: gắn chủng
+Link isolate {0},Gắn chủng {0}
+Choose an isolate,Chọn một chủng
+Locked by {0} on {1},{0} khóa lúc {1}
+Indicators saved for the month,Đã lưu chỉ số của tháng
+Lock period {0}?,Khóa kỳ {0}?
+Census and cases of the month can no longer change; the month's indicators are calculated and saved.,Mẫu số và ca của tháng sẽ không sửa được nữa; chỉ số của tháng được tính và lưu.
+Confirm lock,Xác nhận khóa
+Unlock period {0},Mở khóa kỳ {0}
+The reason is recorded in the audit log; locking again recalculates the indicators.,Lý do được ghi vào nhật ký; khóa lại sẽ tính lại chỉ số.
+Confirm unlock,Xác nhận mở khóa
+Unlock…,Mở khóa…
+Lock a month when its census and cases are final; only R01 locks and unlocks.,Khóa tháng khi mẫu số và ca đã chốt; chỉ R01 khóa và mở khóa.
+Only R01 locks and unlocks reporting periods.,Chỉ R01 khóa và mở khóa kỳ báo cáo.
+Exclusion reason required,Cần lý do loại trừ
+No reason was given for excluding the case.,Chưa nhập lý do loại trừ ca.
+"Enter why the case is excluded, then confirm.","Nhập lý do loại trừ ca, rồi xác nhận."
+Exception reason required,Cần lý do ngoại lệ
+The time check of the case definition is not met.,Ca chưa đạt kiểm thời gian theo định nghĩa ca.
+"Enter why the case is confirmed anyway, or exclude the case.","Nhập lý do vẫn xác định ca, hoặc loại trừ ca."
+Case {0} excluded; the reason is in the audit log,Đã loại trừ ca {0}; lý do đã ghi vào nhật ký
+Case {0} confirmed,Đã xác định ca {0}
+Isolate {0} linked to case {1},Đã gắn chủng {0} vào ca {1}
+No reason was given for unlocking the period.,Chưa nhập lý do mở khóa kỳ.
+"Enter why the period is unlocked, then confirm.","Nhập lý do mở khóa kỳ, rồi xác nhận."
+Period {0} locked; the indicators of the month are saved,Đã khóa kỳ {0}; đã lưu chỉ số của tháng
+Period {0} unlocked; the reason is in the audit log,Đã mở khóa kỳ {0}; lý do đã ghi vào nhật ký
+surgery {0},mổ ngày {0}
+NNIS {0},NNIS {0}
+Register a surgery,Đăng ký ca mổ
+SSI follow-up after discharge,Theo dõi NKVM sau ra viện
+Tap a surgery that is due to record the result of the follow-up.,Bấm một ca mổ đến hạn để ghi kết quả theo dõi.
+follow-ups due today,lần theo dõi đến hạn hôm nay
+surgeries under surveillance,ca mổ đang giám sát
+"SSI rate, month {0}","tỷ lệ NKVM, tháng {0}"
+prophylaxis on time,KSDP đúng thời điểm
+Due now,Đến hạn
+Recent surgeries under surveillance ({0}),Ca mổ giám sát gần đây ({0})
+This follow-up is no longer open.,Lần theo dõi này không còn mở.
+Result of the follow-up,Kết quả theo dõi
+Note,Ghi chú,KSNK
+"For example: wound dry, no fever","Ví dụ: vết mổ khô, không sốt"
+"After saving, create the suspected HAI case on the next screen.","Sau khi lưu, tạo ca NKBV nghi ngờ ở màn kế tiếp."
+Save result,Lưu kết quả
+Choose a result first,Chọn kết quả trước
+Create suspected HAI case,Tạo ca NKBV nghi ngờ
+Case definition,Định nghĩa ca
+"Patient code, birth year, sex and department are copied from the surgery; R11 or R01 then confirms the case under HAI cases.","Mã người bệnh, năm sinh, giới và khoa chép từ ca mổ; sau đó R11 hoặc R01 xác định ca ở mục Ca NKBV."
+This surgery was not found.,Không tìm thấy ca mổ này.
+done {0},đã làm {0}
+not done yet,chưa làm
+The follow-up schedule is created when the discharge date is entered.,Lịch theo dõi được tạo khi nhập ngày ra viện.
+Edit surgery,Sửa ca mổ
+Open the form,Mở phiếu
+The reporting period of this surgery is locked,Kỳ báo cáo của ca mổ này đã khóa
+Only the discharge date and the follow-ups can change.,Chỉ sửa được ngày ra viện và các lần theo dõi.
+NNIS index not calculated,Chưa tính được chỉ số NNIS
+"ASA score, wound class or duration is missing.","Thiếu điểm ASA, loại vết mổ hoặc thời gian mổ."
+Edit the surgery and complete them.,Sửa ca mổ và nhập đủ các mục này.
+NNIS index,Chỉ số NNIS
+ASA score,Điểm ASA
+Wound class,Loại vết mổ
+Duration,Thời gian mổ,KSNK
+Discharge date,Ngày ra viện
+HAI case,Ca NKBV
+Created from this surgery,Tạo từ ca mổ này
+Edit surgery {0},Sửa ca mổ {0}
+Register a surgery under surveillance,Đăng ký ca mổ giám sát
+"NNIS index, surveillance window and prophylaxis timing are calculated when saved.","Chỉ số NNIS, cửa sổ giám sát và thời điểm KSDP được tính khi lưu."
+Patient,Người bệnh,KSNK
+Patient code (required),Mã người bệnh (bắt buộc)
+Birth year,Năm sinh
+Department (required),Khoa (bắt buộc)
+Procedure group (required),Nhóm phẫu thuật (bắt buộc)
+Surgery date (required),Ngày mổ (bắt buộc)
+Antibiotic prophylaxis,Kháng sinh dự phòng
+Prophylaxis given,Có dùng KSDP
+Minutes before incision,Số phút trước rạch da
+Import surgery list,Nhập danh sách mổ
+Surgery lists from HIS come in only as files through a column mapping profile.,Danh sách mổ từ HIS chỉ nhập bằng file qua hồ sơ ánh xạ cột.
+Result required,Cần chọn kết quả
+No result was chosen for the follow-up.,Chưa chọn kết quả theo dõi.
+"Choose Negative, SSI suspected or Unreachable, then save.","Chọn Âm tính, Nghi ngờ NKVM hoặc Không liên lạc được, rồi lưu."
+Date required,Cần nhập ngày
+The date of the follow-up is empty.,Chưa nhập ngày theo dõi.
+"Enter the day the follow-up was done, then save.","Nhập ngày đã theo dõi, rồi lưu."
+Result saved: SSI suspected,Đã lưu kết quả: nghi ngờ NKVM
+Create the suspected HAI case now so that it is confirmed under HAI cases.,Tạo ngay ca NKBV nghi ngờ để xác định ở mục Ca NKBV.
+Result saved for {0}: {1},Đã lưu kết quả cho {0}: {1}
+Case definition and onset date required,Cần định nghĩa ca và ngày khởi phát
+The case has no case definition or no onset date.,Ca chưa có định nghĩa ca hoặc ngày khởi phát.
+"Choose the case definition and enter the onset date, then create the case.","Chọn định nghĩa ca và nhập ngày khởi phát, rồi tạo ca."
+Suspected HAI case {0} created,Đã tạo ca NKBV nghi ngờ {0}
+Confirm or exclude it under HAI cases.,Xác định hoặc loại trừ ca ở mục Ca NKBV.
+Surveillance of {0} closed: {1},Đã đóng giám sát {0}: {1}
+Procedure group,Nhóm phẫu thuật
+Surgery date,Ngày mổ
+Required fields missing,Thiếu mục bắt buộc
+{0} empty.,{0} còn trống.
+"Fill them in, then save the surgery.","Nhập đủ, rồi lưu ca mổ."
+Surgery {0} saved,Đã lưu ca mổ {0}
+No cluster alert threshold is configured,Chưa cài ngưỡng cảnh báo cụm ca
+No cluster of cases can be detected until thresholds are set.,Chưa phát hiện được cụm ca cho đến khi cài ngưỡng.
+Mark as reviewed…,Đánh dấu đã xem xét…
+Why no investigation is needed (required),Lý do không cần điều tra (bắt buộc)
+{0} cases,{0} ca
+Day {0} · {1} patients surveyed · {2} with HAI,Ngày {0} · {1} người bệnh được khảo sát · {2} có NKBV
+No survey recorded yet,Chưa có đợt điều tra nào
+HAI report: month {0},Báo cáo NKBV tháng {0}
+"Rates per 1,000 patient days or device days; only confirmed cases count.",Tỷ suất trên 1.000 ngày nằm viện hoặc ngày thiết bị; chỉ tính ca đã xác định.
+Period,Kỳ,KSNK
+HAI rate by department (‰),Tỷ suất NKBV theo khoa (‰)
+"Details: table by department, SSI by NNIS risk index","Chi tiết: bảng theo khoa, NKVM theo chỉ số nguy cơ NNIS"
+{0}/{1} surgeries,{0}/{1} ca mổ
+SSI by procedure group and NNIS risk index,NKVM theo nhóm phẫu thuật và chỉ số nguy cơ NNIS
+SSI cases,Ca NKVM
+SSI rate,Tỷ lệ NKVM
+HAI report,Báo cáo NKBV
+The survey data could not be read.,Không đọc được số liệu điều tra.
+No approved point prevalence survey template is in effect on this day.,Ngày này không có mẫu điều tra cắt ngang đã duyệt đang hiệu lực.
+Approve the template under compliance audit templates before recording.,Duyệt mẫu ở mục Mẫu phiếu giám sát trước khi ghi.
+Day {0}. Prevalence = patients with HAI / patients surveyed.,Ngày {0}. Tỷ lệ hiện mắc = người bệnh có NKBV / người bệnh được khảo sát.
+patients surveyed,người bệnh được khảo sát
+with HAI ({0} patients),có NKBV ({0} người bệnh)
+receiving antibiotics,đang dùng kháng sinh
+Prevalence by department,Tỷ lệ hiện mắc theo khoa
+{0}/{1} patients,{0}/{1} người bệnh
+Table by department,Bảng theo khoa
+"Each patient is recorded by an encrypted patient code, never by name.","Mỗi người bệnh ghi bằng mã người bệnh đã mã hóa, không ghi họ tên."
+Record a patient — day {0},Ghi người bệnh — ngày {0}
+Which department?,Khoa nào?
+No department.,Không có khoa.
+"Patients with an open device episode, not yet surveyed","Người bệnh có đợt thiết bị đang đặt, chưa khảo sát"
+Or enter the patient code (no name),Hoặc nhập mã người bệnh (không ghi họ tên)
+Healthcare-associated infection?,Có nhiễm khuẩn bệnh viện?
+Receiving antibiotics?,Đang dùng kháng sinh?
+Change patient,Đổi người bệnh
+Save patient,Lưu người bệnh
+No patient was chosen and no patient code was entered.,Chưa chọn người bệnh và chưa nhập mã người bệnh.
+"Choose a patient with a device episode, or enter the patient code.","Chọn người bệnh có đợt thiết bị, hoặc nhập mã người bệnh."
+No reason was given for not opening an outbreak investigation.,Chưa nhập lý do không mở điều tra ổ dịch.
+"Enter why no investigation is needed, then confirm.","Nhập lý do không cần điều tra, rồi xác nhận."
+Cluster alert {0} marked as reviewed; the reason is in the audit log,Đã đánh dấu xem xét cảnh báo cụm ca {0}; lý do đã ghi vào nhật ký
+Answer required,Cần trả lời
+The question about healthcare-associated infection has no answer.,Câu hỏi có nhiễm khuẩn bệnh viện chưa được trả lời.
+"Choose Yes or No, then save the patient.","Chọn Có hoặc Không, rồi lưu người bệnh."
+Patient {0} recorded for day {1},Đã ghi người bệnh {0} cho ngày {1}
+Choose the next patient of the department.,Chọn người bệnh tiếp theo của khoa.
+Other ways,Cách khác
+Department portal: enter by hand,Cổng khoa: nhập tay
+Daily census list,Danh sách mẫu số ngày
+Device episodes,Đợt thiết bị
+Departments enter the daily census and open or close device episodes on the department portal; the file import is for data exported from HIS.,Khoa nhập mẫu số ngày và mở / đóng đợt thiết bị trên cổng khoa; nhập file dùng cho số liệu xuất từ HIS.
+Patient-day census,Mẫu số ngày nằm viện
+"Import the daily census of the wards: choose the file, check each row, then save.","Nhập mẫu số ngày của các khoa: chọn file, kiểm từng dòng, rồi lưu."
+"Check the data, then try again.",Kiểm tra lại dữ liệu rồi thử lại.
+Hide,Ẩn,KSNK
+Show,Hiện,KSNK
+Reason for viewing the full patient code,Lý do xem mã người bệnh đầy đủ
+View full patient code…,Xem mã người bệnh đầy đủ…
+Viewing the full patient code needs a reason; it is written to the audit log.,Xem mã người bệnh đầy đủ phải có lý do; lý do được ghi vào nhật ký.
+"Type the reason, then choose Show.",Nhập lý do rồi bấm Hiện.
+Microbiology and multidrug resistance,Vi sinh và đa kháng
+Statistics use only the first isolate of each patient and organism in the quarter.,Thống kê chỉ dùng chủng phân lập lần đầu của mỗi người bệnh và mỗi vi khuẩn trong quý.
+New multidrug-resistant isolates — action needed,Chủng đa kháng mới — cần xử lý
+no isolation order yet,chưa có lệnh cách ly
+Not handled,Chưa xử lý
+Open isolate,Mở chủng phân lập
+Import WHONET / CSV file,Nhập file WHONET / CSV
+Choose the file → check each row → save.,Chọn file → kiểm từng dòng → lưu.
+Enter one result by hand,Nhập tay một kết quả
+Fill in → review with the multidrug-resistant label → confirm.,Điền → xem lại có nhãn đa kháng → xác nhận.
+Repeat isolate,Chủng lặp lại
+Isolates in the last 7 days,Chủng phân lập 7 ngày qua
+"Antibiogram table: S, I, R and isolates tested","Bảng kháng sinh đồ: S, I, R và số chủng làm kháng sinh đồ"
+Antibiogram {0} · resistance rate (R),Kháng sinh đồ {0} · tỷ lệ kháng (R)
+Multidrug resistance rules,Quy tắc đa kháng
+A mapping profile tells which file column is which field.,Hồ sơ ánh xạ cho biết cột nào trong file là trường nào.
+"Create the profile, then come back to import.",Tạo hồ sơ ánh xạ rồi quay lại nhập file.
+"duplicates (lab sample ID, organism) — skipped","dòng trùng (mã mẫu xét nghiệm, vi khuẩn) — bỏ qua"
+Fill in the result,Điền kết quả
+Review,Xem lại,KSNK
+No antibiotic result,Chưa có kết quả kháng sinh
+"Multidrug-resistant label from the approved rules: {0}. On saving, infection control, the department and its network members are notified.","Nhãn đa kháng theo quy tắc đã duyệt: {0}. Khi lưu, hệ thống báo cho KSNK, khoa và mạng lưới viên KSNK của khoa."
+Add antibiotic,Thêm kháng sinh
+Result not complete,Kết quả chưa đủ
+Not filled in: {0}.,Chưa điền: {0}.
+"Fill in the fields marked *, then check again.",Điền các ô có dấu * rồi kiểm tra lại.
+Multidrug resistant: {0}. Create the isolation order from the card below.,Đa kháng: {0}. Lập lệnh cách ly từ thẻ bên dưới.
+Isolate not filled in,Chưa điền sẵn được chủng
+Isolate {0} could not be read for the isolation order.,Không đọc được chủng {0} để lập lệnh cách ly.
+Enter the patient code instead.,Hãy nhập mã người bệnh.
+patients in isolation,người bệnh đang cách ly
+multidrug-resistant isolates (7 days) without an isolation order,chủng đa kháng (7 ngày) chưa có lệnh cách ly
+clinical departments with an isolation room meeting the standard,khoa lâm sàng có phòng cách ly đạt chuẩn
+Patients in isolation in the hospital.,Người bệnh đang cách ly trong viện.
+MDRO: {0},Đa kháng: {0}
+room {0},phòng {0}
+bedside isolation,cách ly tại giường
+"For example: three negative cultures, patient discharged","Ví dụ: ba lần cấy âm tính, người bệnh ra viện"
+Only infection control ends an isolation for a multidrug-resistant organism.,Chỉ khoa KSNK kết thúc cách ly do vi khuẩn đa kháng.
+Use only for an order entered by mistake.,Chỉ dùng cho lệnh nhập nhầm.
+Confirm cancel,Xác nhận hủy
+Cancel entry (entered by mistake)…,Hủy (nhập nhầm)…
+Patient code entered,Đã nhập mã người bệnh
+Patient / isolate,Người bệnh / chủng
+From isolate {0},Từ chủng {0}
+Enter another patient code,Nhập mã người bệnh khác
+Next,Tiếp,KSNK
+Start time empty = now.,Để trống thời điểm bắt đầu = bây giờ.
+own hand-wash sink,bồn rửa tay riêng
+anteroom,phòng đệm
+negative pressure,áp lực âm
+Does not meet standard,Chưa đạt chuẩn
+Isolate at the patient's bed.,Cách ly tại giường người bệnh.
+This department has no isolation room.,Khoa này chưa có phòng cách ly.
+{0} beds,{0} giường
+in use ({0}/{1}),đang dùng ({0}/{1})
+room free,phòng trống
+checked {0},kiểm tra {0}
+clinical departments with at least 1 isolation room meeting the standard ({0}),khoa lâm sàng có ít nhất 1 phòng cách ly đạt chuẩn ({0})
+Departments without a room meeting the standard,Khoa chưa có phòng cách ly đạt chuẩn
+An isolation order needs the department and the patient code.,Lệnh cách ly cần khoa và mã người bệnh.
+Choose the department and enter the patient code (not the patient name).,Chọn khoa và nhập mã người bệnh (không nhập họ tên).
+The precaution type and the reason for isolation are required.,Bắt buộc chọn loại phòng ngừa và lý do cách ly.
+"Choose the precaution type and the reason, then continue.",Chọn loại phòng ngừa và lý do rồi tiếp tục.
+No reason was given for ending the isolation.,Chưa nhập lý do kết thúc cách ly.
+No reason was given for cancelling the order.,Chưa nhập lý do hủy lệnh.
+"Type the reason, then confirm again.",Nhập lý do rồi xác nhận lại.
+Isolation {0} ended.,Đã kết thúc cách ly {0}.
+Isolation order {0} cancelled.,Đã hủy lệnh cách ly {0}.
+Contact,Tiếp xúc,Isolation Order
+Male,Nam
+Female,Nữ
+Cancelled,Đã hủy,KSNK
+Outbreaks and notifications,Ổ dịch và khai báo
+Outbreaks,Ổ dịch
+Summary figures only.,Chỉ số liệu tổng hợp.
+outbreaks under investigation or control,ổ dịch đang điều tra hoặc đang kiểm soát
+cases in open outbreaks,ca trong các ổ dịch đang mở
+notifiable cases overdue for reporting,ca bệnh phải khai báo đã quá hạn báo
+since {0},từ {0}
+Cluster alert thresholds,Ngưỡng cảnh báo cụm ca
+Set the thresholds in Cluster alert thresholds.,Thiết lập ngưỡng ở mục Ngưỡng cảnh báo cụm ca.
+Cluster alerts,Cảnh báo cụm ca
+{0} cases in {1} days,{0} ca trong {1} ngày
+Threshold {0} cases / {1} days,Ngưỡng {0} ca / {1} ngày
+Why no investigation is needed,Lý do không cần điều tra
+Open outbreaks,Ổ dịch đang mở
+No open outbreak.,Không có ổ dịch đang mở.
+Ended outbreaks ({0}),Ổ dịch đã kết thúc ({0})
+diagnosed {0},chẩn đoán {0}
+report by {0},hạn báo {0}
+Ask the head of infection control to open the investigation.,Đề nghị trưởng khoa KSNK mở điều tra.
+From cluster alert {0} · {1},Từ cảnh báo cụm ca {0} · {1}
+✓ confirmed · ? suspected · × excluded — one mark = one case. Onset date axis {0} – {1}.,✓ xác định · ? nghi ngờ · × loại trừ — mỗi ký hiệu = một ca. Trục ngày khởi phát {0} – {1}.
+Reason for removing the case,Lý do bỏ ca
+Remove,Bỏ,KSNK
+Remove…,Bỏ…
+External report: {0},Báo cáo gửi ngoài: {0}
+"Opened by {0}, {1}","Mở bởi {0}, {1}"
+Detected by: {0},Phát hiện qua: {0}
+Cases ({0}),Ca ({0})
+Link cases from HAI surveillance / microbiology,Gắn ca từ giám sát NKBV / vi sinh
+Linked incidents,Sự cố đã gắn
+Cancel entry…,Hủy (nhập nhầm)…
+Link cases,Gắn ca
+Link,Gắn,KSNK
+"Cases and isolates of the outbreak departments from 60 days before the start, not linked yet.","Ca NKBV và chủng của các khoa liên quan từ 60 ngày trước ngày bắt đầu, chưa gắn vào ổ dịch."
+Add case,Thêm ca
+Action,Biện pháp,KSNK
+Responsible,Người phụ trách,KSNK
+Due Date,Hạn,KSNK
+User ID (email),Tài khoản người dùng (email)
+The action is added to the outbreak's incident (CAPA) and followed there.,Biện pháp được thêm vào sự cố (CAPA) của ổ dịch và theo dõi tại đó.
+Add action,Thêm biện pháp
+Incident CAPA code,Mã sự cố (CAPA)
+Find in the incident list,Tìm trong danh sách sự cố
+Link incident,Gắn sự cố
+Summary,Tổng kết,KSNK
+Use only for an investigation opened by mistake.,Chỉ dùng cho ổ dịch mở nhầm.
+Disease,Bệnh,KSNK
+group {0},nhóm {0}
+Print report form,In phiếu khai báo
+Not complete,Chưa đủ thông tin
+"Fill in the fields marked *, then try again.",Điền các ô có dấu * rồi thử lại.
+No reason was given for not opening an investigation.,Chưa nhập lý do không mở điều tra.
+"Type why no investigation is needed, then confirm.",Nhập lý do không cần điều tra rồi xác nhận.
+Alert {0} marked as reviewed; the reason is in the audit log.,Đã đánh dấu đã xem cảnh báo {0}; lý do đã ghi vào nhật ký.
+Outbreak investigation {0} opened.,Đã mở điều tra ổ dịch {0}.
+{0} linked to the outbreak.,Đã gắn {0} vào ổ dịch.
+Case added to the outbreak.,Đã thêm ca vào ổ dịch.
+No reason was given for removing the case.,Chưa nhập lý do bỏ ca.
+"Type the reason, then remove again.",Nhập lý do rồi bấm Bỏ lại.
+Case removed from the outbreak; the reason is in the audit log.,Đã bỏ ca khỏi ổ dịch; lý do đã ghi vào nhật ký.
+Control action added.,Đã thêm biện pháp kiểm soát.
+Incident {0} linked.,Đã gắn sự cố {0}.
+Outbreak marked as controlled.,Đã chuyển ổ dịch sang Đã kiểm soát.
+Outbreak {0} ended.,Đã kết thúc ổ dịch {0}.
+Outbreak investigation {0} cancelled.,Đã hủy điều tra ổ dịch {0}.
+Notifiable case {0} recorded.,Đã ghi ca phải khai báo {0}.
+Report {0} recorded as reported.,Đã ghi khai báo {0} là đã báo cáo.
+Report {0} cancelled.,Đã hủy khai báo {0}.
+"Type the reason in the box on the card, then confirm.",Nhập lý do vào ô trên thẻ rồi bấm Xác nhận.
+exposures in {0},ca phơi nhiễm năm {0}
+reported or treated late,báo hoặc xử trí trễ hạn
+being followed up,đang theo dõi
+staff with all required vaccines,nhân viên đủ mũi tiêm bắt buộc
+Occupational exposure,Phơi nhiễm nghề nghiệp
+Totals only; records without names.,Chỉ số liệu tổng hợp; không hiện tên.
+reported after {0},báo sau {0}
+Tap a record to see its handling and follow-up steps.,Bấm một hồ sơ để xem xử trí và các bước theo dõi.
+"Vaccines, doses and next due dates","Vắc xin, mũi tiêm và hạn mũi tiếp"
+First aid,Sơ cứu
+Post-exposure prophylaxis,Dự phòng sau phơi nhiễm
+The record is kept and marked cancelled; the reason is in the audit log.,Hồ sơ được giữ lại và đánh dấu đã hủy; lý do ghi vào nhật ký.
+Why is this record cancelled?,Vì sao hủy hồ sơ này?
+Open in Desk,Mở trên Desk
+First aid and prophylaxis,Sơ cứu và dự phòng
+after {0},sau {0}
+Decided,Đã quyết định
+Edit first aid and prophylaxis,Sửa sơ cứu và dự phòng
+No follow-up template,Chưa có mẫu theo dõi
+Done {0},Đã làm {0}
+Date done,Ngày thực hiện
+Due {0},Hạn {0}
+View the full source patient code,Xem đầy đủ mã người bệnh nguồn
+"The full code is shown here only, not saved; the view is written to the audit log.","Mã đầy đủ chỉ hiện tại đây, không lưu; lần xem được ghi vào nhật ký."
+"Record details: time, activity, source patient","Chi tiết hồ sơ: thời gian, thao tác, người bệnh nguồn"
+Scheduled,Đã lên lịch,KSNK
+{0} of staff have all required vaccines.,{0} nhân viên đủ mũi tiêm bắt buộc.
+dose {0}/{1},mũi {0}/{1}
+next due {0},hạn tiếp {0}
+First aid is not ticked and no prophylaxis decision is chosen.,Chưa đánh dấu sơ cứu và chưa chọn quyết định dự phòng.
+"Tick first aid or choose the prophylaxis decision, then record.",Đánh dấu sơ cứu hoặc chọn quyết định dự phòng rồi ghi lại.
+First aid and prophylaxis recorded for {0},Đã ghi sơ cứu và dự phòng cho {0}
+Step marked done on {0},Đã đánh dấu bước làm xong ngày {0}
+No reason was given for cancelling the record.,Chưa nhập lý do hủy hồ sơ.
+Record {0} cancelled; the reason is in the audit log,Đã hủy hồ sơ {0}; lý do ghi vào nhật ký
+Environmental hygiene {0},Vệ sinh môi trường {0}
+Totals only.,Chỉ số liệu tổng hợp.
+high-risk surfaces passed ({0}/{1}),bề mặt nguy cơ cao đạt ({0}/{1})
+environmental samples failed,mẫu môi trường không đạt
+samples behind plan,mẫu trễ kế hoạch
+{0}/{1} audits,{0}/{1} phiếu
+Failed samples — your decision is needed,Mẫu không đạt — cần anh/chị quyết định
+Result {0} {1} · limit {2},Kết quả {0} {1} · giới hạn {2}
+Resample {0} passed; the zone flag was cleared.,Mẫu lấy lại {0} đạt; đã gỡ cờ khu vực.
+The zone stays flagged until a resample passes.,Khu vực giữ cờ đến khi mẫu lấy lại đạt.
+No NC needed…,Không cần NC…
+Test results — month {0},Kết quả xét nghiệm — tháng {0}
+Last,Lần gần nhất,KSNK
+No sample behind plan.,Không có mẫu trễ kế hoạch.
+"Cleaning zones: {0} zones, {1} short of audits","Khu vực vệ sinh: {0} khu vực, {1} khu vực thiếu phiếu"
+"Infrastructure inspections: {0} due within 7 days, {1} overdue","Kiểm tra hạ tầng: {0} đến hạn trong 7 ngày, {1} quá hạn"
+Environmental limits in effect: {0},Giới hạn môi trường đang hiệu lực: {0}
+Sampling plans: {0},Kế hoạch lấy mẫu: {0}
+Samples behind plan: {0},Mẫu trễ kế hoạch: {0}
+Non-conformance {0} opened for sample {1},Đã mở NC {0} cho mẫu {1}
+No non-conformance for sample {0}; the reason is in the audit log,Không mở NC cho mẫu {0}; lý do ghi vào nhật ký
+periods monitored on time ({0}/{1}),kỳ quan trắc đúng hạn ({0}/{1})
+periods overdue,kỳ quá hạn
+points exceeded – awaiting re-monitoring,điểm vượt chuẩn – chờ quan trắc lại
+days left in the current period,ngày còn lại của kỳ hiện tại
+Medical wastewater {0},Nước thải y tế {0}
+{0} periodic monitoring points,{0} điểm quan trắc định kỳ
+Round {0} failed,Đợt {0} không đạt
+"Exceeded: {0}. The point is flagged as exceeded – awaiting re-monitoring; R01, R11 and the responsible person were notified.","Vượt: {0}. Điểm được gắn cờ vượt chuẩn – chờ quan trắc lại; đã báo R01, R11 và người phụ trách."
+Round {0} sampled {1},Đợt {0} lấy mẫu {1}
+exceeded: {0},vượt: {0}
+A non-conformance is suggested.,Đề xuất mở NC.
+"Each cell is one monitoring period; the status always has text, not only colour.","Mỗi ô là một kỳ quan trắc; trạng thái luôn có chữ, không chỉ bằng màu."
+valid until {0},hiệu lực đến {0}
+Declare the permit,Khai báo giấy phép
+NC {0},NC {0}
+Values by parameter of the latest rounds,Giá trị theo thông số của các đợt gần nhất
+Monitoring laboratories,Đơn vị quan trắc
+An expired laboratory cannot be chosen for samples taken after its expiry date.,Đơn vị quan trắc hết hạn không chọn được cho mẫu lấy sau ngày hết hạn.
+Point and date,Điểm và ngày
+Enter parameters,Nhập thông số
+Laboratory and report,Đơn vị quan trắc và phiếu kết quả
+Monitoring point,Điểm quan trắc
+"The round will fail: the point is flagged, people are notified and a non-conformance is suggested.","Đợt sẽ không đạt: điểm bị gắn cờ, hệ thống báo người liên quan và đề xuất mở NC."
+The round passes.,Đợt đạt.
+period {0},kỳ {0}
+The permit has no periodic parameter for this point.,Giấy phép không có thông số định kỳ cho điểm này.
+"Type values with a decimal comma, for example 12,5.","Nhập số với dấu phẩy thập phân, ví dụ 12,5."
+File attached,Đã đính kèm file
+Required to post; a draft can be saved without it.,Bắt buộc khi ghi sổ; lưu nháp thì chưa cần.
+Format,Định dạng,KSNK
+Excel (.xlsx),Excel (.xlsx)
+Non-conformance {0} opened for round {1},Đã mở NC {0} cho đợt {1}
+No non-conformance for round {0}; the reason is in the audit log,Không mở NC cho đợt {0}; lý do ghi vào nhật ký
+Laboratory and report number required,Cần đơn vị quan trắc và số phiếu kết quả
+The round has no monitoring unit or no result report number.,Đợt chưa có đơn vị quan trắc hoặc số phiếu kết quả.
+"Choose the monitoring unit and type the report number, then post.","Chọn đơn vị quan trắc, nhập số phiếu rồi ghi sổ."
+Result report file required,Cần file phiếu kết quả
+A round is posted only with the result report file attached.,Chỉ ghi sổ được đợt khi đã đính kèm file phiếu kết quả.
+"Attach the result report (PDF or image), then post the round.",Đính kèm phiếu kết quả (PDF hoặc ảnh) rồi ghi sổ đợt.
+Round {0} posted: {1},Đã ghi sổ đợt {0}: {1}
+Draft round {0} saved,Đã lưu nháp đợt {0}
+Permit draft {0} is ready to edit,Bản nháp giấy phép {0} đã sẵn sàng để sửa
+"Edit the draft in the permit form, then post it to approve; the current version stays in effect until then.",Sửa bản nháp trên form giấy phép rồi ghi sổ để duyệt; đến lúc đó phiên bản hiện hành vẫn hiệu lực.
+food handlers overdue for a health check,người chế biến quá hạn khám sức khỏe
+food poisoning events to decide,sự cố ngộ độc chờ quyết định
+education sessions in {0} · {1} attendees,buổi truyền thông {0} · {1} người dự
+Food safety and communication,An toàn thực phẩm và truyền thông
+No investigation needed…,Không cần điều tra…
+{0} · {1} people · {2},{0} · {1} người · {2}
+Suspected food poisoning on {0},Nghi ngộ độc thực phẩm ngày {0}
+suspected food: {0},thực phẩm nghi ngờ: {0}
+Reason for not opening an outbreak investigation,Lý do không mở điều tra ổ dịch
+Suspected food poisoning — your decision is needed,Nghi ngộ độc thực phẩm — cần anh/chị quyết định
+last check {0},khám gần nhất {0}
+Sessions,Số buổi,KSNK
+Sessions this quarter ({0}),Các buổi trong quý ({0})
+Withdraw {0},Thu hồi {0}
+Why is the document withdrawn?,Vì sao thu hồi tài liệu?
+Withdraw…,Thu hồi…
+"Kitchen audits and food samples: {0} audits failed, {1} samples failed","Giám sát bếp ăn và mẫu thực phẩm: {0} phiếu không đạt, {1} mẫu không đạt"
+Print window blocked,Cửa sổ in bị chặn
+The browser blocked the new window for printing.,Trình duyệt đã chặn cửa sổ mới để in.
+"Allow pop-ups for this site, then choose Print QR again.",Cho phép cửa sổ bật lên với trang này rồi bấm In QR lại.
+No non-conformance for event {0}; the reason is in the audit log,Không mở NC cho sự cố {0}; lý do ghi vào nhật ký
+No outbreak investigation for event {0}; the reason is in the audit log,Không điều tra ổ dịch cho sự cố {0}; lý do ghi vào nhật ký
+Document {0} withdrawn,Đã thu hồi tài liệu {0}
+Non-conformance {0} opened for event {1},Đã mở NC {0} cho sự cố {1}
+Document {0} issued; its QR code is active,Đã ban hành tài liệu {0}; mã QR đã hoạt động
+Pass,Đạt,Wastewater period
+Exceeded,Vượt,Wastewater period
+Missing,Thiếu,Wastewater period
+Due,Đến hạn,Wastewater period
+Overdue,Quá hạn,Wastewater period
+Not yet due,Chưa tới,Wastewater period
+Automatic,Tự động,Wastewater period
+No permit,Chưa có giấy phép,Wastewater period
+Cancel,Hủy,KSNK
+Yes,Có,KSNK
+Download,Tải xuống
+IC training,Đào tạo KSNK
+Dossier for an inspection team,Gói hồ sơ cho đoàn kiểm tra
+Environmental hygiene,Vệ sinh môi trường
+"Council, network by department, surveillance staff.","Hội đồng, mạng lưới theo khoa, nhân sự giám sát."
+"Activities, targets, documents, council meetings.","Hoạt động, chỉ tiêu, văn bản, họp Hội đồng."
+"Share trained by department, trainees, improvement.","Tỷ lệ đã đào tạo theo khoa, sinh viên, cải tiến."
+"2025–2030 criteria: automatic and manual rows, submit the self-assessment.","Tiêu chí 2025–2030: dòng tự động và nhập tay, nộp tự đánh giá."
+"Build a package by month, download the ZIP with its SHA-256 code.","Tạo gói theo tháng, tải ZIP kèm mã SHA-256."
+"Read the case definition, check the criteria, decide.","Đọc định nghĩa ca, kiểm tiêu chí, quyết định."
+"Call patients due after surgery, record the result.","Gọi người bệnh đến hạn sau mổ, ghi kết quả."
+"HAI rates by department, point-prevalence survey.","Tỷ lệ NKBV theo khoa, điều tra cắt ngang."
+"Import the census file: choose file, check each row, save.","Nhập file mẫu số: chọn file, kiểm từng dòng, lưu."
+Import WHONET / CSV or enter one result by hand.,Nhập file WHONET / CSV hoặc nhập tay một kết quả.
+"Choose the patient, the precaution, then the room.","Chọn người bệnh, phòng ngừa rồi chọn phòng."
+"Cluster alerts, investigations, notifiable diseases.","Cảnh báo cụm ca, điều tra ổ dịch, bệnh phải khai báo."
+"First aid, prophylaxis, follow-up schedule step by step.","Sơ cứu, dự phòng, lịch theo dõi theo từng bước."
+Test results and non-conformance decisions.,Kết quả xét nghiệm và quyết định NC.
+"Monitoring by point and period, permit.","Quan trắc theo điểm và kỳ, giấy phép."
+"Food poisoning events, handler health checks, communication.","Sự cố ngộ độc, khám sức khỏe người chế biến, truyền thông."
+Structure,Cơ cấu,KSNK tab
+Plan,Kế hoạch,KSNK tab
+Training,Đào tạo,KSNK tab
+HAI cases,Ca NKBV,KSNK tab
+SSI follow-up,Theo dõi NKVM,KSNK tab
+Report,Báo cáo,KSNK tab
+Microbiology,Vi sinh,KSNK tab
+Isolation,Cách ly,KSNK tab
+Outbreaks,Ổ dịch,KSNK tab
+Exposure,Phơi nhiễm,KSNK tab
+Environment,Môi trường,KSNK tab
+Wastewater,Nước thải,KSNK tab
+Food safety,ATTP,KSNK tab
+"Not multidrug resistant by the approved rules.",Không đa kháng theo quy tắc đã duyệt.
+"Set the deadline in IC Program Settings.",Cài thời hạn trong Cài đặt chương trình KSNK.
+"2025-2030 criteria: automatic and manual rows, submit the self-assessment.",Tiêu chí 2025-2030: dòng tự động và nhập tay, nộp tự đánh giá.
+A cancelled document stays in the records and cannot be used again.,Chứng từ đã hủy vẫn lưu trong hồ sơ và không dùng lại được.
+Add row,Thêm dòng
+After it is submitted it cannot be edited; it can only be cancelled.,"Sau khi ghi sổ thì không sửa được nữa, chỉ có thể hủy."
+"Ask R10 for access, or ask a colleague who has the right.","Đề nghị R10 cấp quyền, hoặc nhờ đồng nghiệp có quyền làm."
+Cancel document,Hủy chứng từ
+Cancel this document?,Hủy chứng từ này?
+Cancelled {0},Đã hủy {0}
+"Check the file size and type, then choose it again.",Kiểm tra dung lượng và loại file rồi chọn lại.
+Choose the filters,Chọn điều kiện lọc
+"Correct the form, then save again.",Sửa lại form rồi lưu lại.
+Download Excel,Tải Excel
+"Fill in the fields marked *, then save again.",Điền các ô có dấu * rồi lưu lại.
+Form not available,Không mở được form
+Go back and use the work item screen.,Quay lại và dùng màn của mục làm việc.
+Go back to the list and choose another record.,Quay lại danh sách và chọn bản ghi khác.
+New {0},Tạo mới: {0},KSNK
+No data for these filters.,Không có dữ liệu với điều kiện lọc này.
+No file,Chưa có file
+No records yet.,Chưa có bản ghi nào.
+No rows yet.,Chưa có dòng nào.
+"No, go back","Không, quay lại"
+Record not found,Không tìm thấy bản ghi
+Remove file,Bỏ file
+Remove row,Xóa dòng
+Required fields are empty,Còn ô bắt buộc chưa điền
+Required: {0},Bắt buộc: {0}
+Save and submit,Lưu và ghi sổ
+Saved (hidden),Đã lưu (ẩn)
+Saved; leave empty to keep it,Đã lưu; để trống nếu giữ nguyên
+Search,Tìm,KSNK
+Search by code or title,Tìm theo mã hoặc tên
+Showing the 50 most recent; search to find older ones.,Đang hiện 50 bản ghi mới nhất; tìm để thấy bản cũ hơn.
+Showing {0} of {1} rows; download Excel for all.,Đang hiện {0}/{1} dòng; tải Excel để xem đủ.
+Submit this document?,Ghi sổ chứng từ này?
+Submitted {0},Đã ghi sổ {0}
+The data was not accepted.,Dữ liệu không được chấp nhận.
+The server did not accept the file.,Máy chủ không nhận file.
+This document is cancelled; it can only be viewed.,"Chứng từ đã hủy, chỉ xem được."
+This form cannot be opened in the infection control area.,Form này không mở được trong khu KSNK.
+Uploading {0}...,Đang tải lên {0}...
+View report,Xem báo cáo
+You can view this form; your roles do not allow changes.,Bạn xem được form này; vai trò của bạn không cho sửa.
+Your roles do not allow this action on this form.,Vai trò của bạn không được làm thao tác này trên form.
+required,bắt buộc
+{0} {1} does not exist or was removed.,{0} {1} không tồn tại hoặc đã bị xóa.
+Saving...,Đang lưu...,KSNK
+Submitted,Đã ghi sổ,Document status
+Draft,Nháp,Document status
+Cancelled,Đã hủy,Document status
+Submit,Ghi sổ,Document status
+Code,Mã,Document status
+"The account was created but the notification email was not sent: no outgoing email account is set up.","Đã tạo tài khoản nhưng chưa gửi được thư thông báo: chưa cài tài khoản email gửi đi.",
+Due soon,Sắp đến hạn
+Handed over by,Người bàn giao
+Recorded,Đã ghi nhận
+Set Type Name,Tên loại bộ,Surgical Procedure Standard Set
+Department Name,Tên khoa,Patient
+"Hand hygiene is counted by opportunity, not by audit, so it is shown separately.","Vệ sinh tay tính theo cơ hội, không theo phiếu, nên hiện riêng.",
+Confirm opening the non-conformance,Xác nhận mở sự không phù hợp,
+Follow it from the latest posted audits under Filter and details: select the non-conformance code.,Theo dõi ở bảng Phiếu ghi sổ gần đây trong mục Lọc và chi tiết: bấm vào mã sự không phù hợp.,
+Pass rate = passed audits / scored audits; hand hygiene rows count opportunities. Average score only applies to weighted templates. Only posted audits count.,Tỷ lệ đạt = phiếu đạt / phiếu có kết quả; dòng vệ sinh tay đếm theo cơ hội. Điểm trung bình chỉ áp dụng cho mẫu chấm theo trọng số. Chỉ tính phiếu đã ghi sổ.,
+Question code,Mã câu hỏi,
+Weight,Trọng số,KSNK
+Critical,Trọng yếu,KSNK
+Chemical,Hóa chất,KSNK
+Litre,lít,UOM
+"Choices, one per line","Các lựa chọn, mỗi dòng một lựa chọn",
+Changes not saved,Thay đổi chưa được lưu,
+Leaving now discards the changes to this template.,Rời màn này sẽ bỏ các thay đổi của mẫu phiếu.,
+Keep editing,Tiếp tục sửa,
+Discard changes,Bỏ thay đổi,
+Approve version {0}?,Duyệt phiên bản {0}?,
+"An approved version is locked: it can no longer be edited, only replaced by a new version.","Phiên bản đã duyệt bị khóa: không sửa được nữa, chỉ thay bằng phiên bản mới.",
+Approve and lock,Duyệt và khóa,
+"For example: 8,5","Ví dụ: 8,5",
+New column mapping profile,Hồ sơ ánh xạ cột mới,
+No column mapping profile for pharmacy files yet,Chưa có hồ sơ ánh xạ cột cho file khoa Dược,
+"A column mapping profile tells the system which column of the pharmacy file holds the month, department, item and quantity. The file cannot be checked without one.","Hồ sơ ánh xạ cột cho hệ thống biết cột nào của file khoa Dược là tháng, khoa, hóa chất và số lượng. Chưa có hồ sơ thì không kiểm được file.",
+"Create a profile for the pharmacy file, then come back to choose the file.","Tạo hồ sơ cho file khoa Dược, rồi quay lại chọn file.",
+"Ask the infection control nurse in charge or the system administrator to create one, or use Manual entry.","Đề nghị điều dưỡng phụ trách KSNK hoặc quản trị hệ thống tạo hồ sơ, hoặc dùng Nhập tay.",
+The system only warns and logs; stopping a contract is the hospital's decision. A vendor is evaluated with an audit of type {0}.,Hệ thống chỉ cảnh báo và ghi nhật ký; dừng hợp đồng là quyết định của bệnh viện. Đơn vị được đánh giá bằng phiếu giám sát loại {0}.,
+"Vendors, licenses and contracts are kept in the supplier list of the purchasing department; this list only reads them.","Đơn vị, giấy phép và hợp đồng được quản lý trong danh sách nhà cung cấp của bộ phận mua sắm; danh sách này chỉ đọc.",
+Your roles do not allow this action.,Vai trò của bạn không được làm thao tác này.,
+Ask the head of infection control or the system administrator for access.,Đề nghị Trưởng khoa KSNK hoặc quản trị hệ thống cấp quyền.,
+No audit template chosen. Choose an approved template.,Chưa chọn mẫu phiếu. Chọn một mẫu đã duyệt.,
+Template code is required.,Chưa nhập mã mẫu.,
+"Row {0}: list the choices of the Choice question, one per line.","Dòng {0}: nhập các lựa chọn của câu Lựa chọn, mỗi dòng một lựa chọn.",
+Pass,Đạt,KSNK
+Fail,Không đạt,KSNK
+Quarter,Quý,KSNK
+Item,Mục,KSNK
+Total,Tổng số,KSNK
+Count,Số lượng,KSNK
+Communication,Truyền thông,KSNK
+Food Safety,An toàn thực phẩm,KSNK
+No,Không,Occupational Exposure
+Unknown,Không rõ,Occupational Exposure
+Outlet,Đầu ra,Wastewater Point
+Inlet,Đầu vào,Wastewater Point
+Point not in a permit in effect,Điểm chưa có trong GPMT hiệu lực,Wastewater period
+A draft of the next version is created from the current one (or the existing draft is opened). The current version stays in effect until the draft is posted.,Tạo bản nháp phiên bản kế tiếp từ bản đang dùng (hoặc mở bản nháp đã có). Bản đang dùng vẫn hiệu lực cho tới khi bản nháp được ghi sổ.,
+Add step,Thêm bước,
+"After withdrawal, the QR code shows that the document was withdrawn.","Sau khi thu hồi, mã QR sẽ báo tài liệu đã bị thu hồi.",
+Approve,Duyệt,KSNK
+Ask the head of infection control to declare the permit.,Đề nghị Trưởng khoa KSNK khai báo giấy phép.,
+Check the values of: {0}.,Kiểm tra giá trị của: {0}.,
+Choose the monitoring point,Chọn điểm quan trắc,
+"Correct the date, then try again.","Sửa lại ngày, rồi thử lại.",
+"Correct the steps, then save again.","Sửa lại các bước, rồi lưu lại.",
+Correct the values marked in the Result column.,Sửa các giá trị được đánh dấu ở cột Kết quả.,
+Create a new permit version?,Tạo phiên bản giấy phép mới?,
+Create the draft,Tạo bản nháp,
+Days after exposure,Số ngày sau phơi nhiễm,
+Draft version {0} — {1},Bản nháp phiên bản {0} — {1},
+Draft {0} is ready to edit,Bản nháp {0} đã sẵn sàng để sửa,
+Draft {0} saved,Đã lưu bản nháp {0},
+Draft — not used yet,Nháp — chưa áp dụng,
+"Each step is a follow-up task due a number of days after the exposure; only the date done is recorded, never a result.","Mỗi bước là một việc theo dõi đến hạn sau phơi nhiễm một số ngày; chỉ ghi ngày đã làm, không bao giờ ghi kết quả.",
+Edit draft,Sửa bản nháp,
+"Enter the value on the result report (0 or more), then save.","Nhập giá trị trên phiếu kết quả (từ 0 trở lên), rồi lưu.",
+"Enter the value on the test report (0 or more), then save.","Nhập giá trị trên phiếu xét nghiệm (từ 0 trở lên), rồi lưu.",
+Environmental permit in effect today,Giấy phép môi trường đang hiệu lực hôm nay,
+"Exceeded: {0}. The point is flagged as exceeded – awaiting re-monitoring; the head of infection control, the infection control supervisors and the responsible person were notified.","Vượt: {0}. Điểm được gắn cờ vượt chuẩn – chờ quan trắc lại; đã báo Trưởng khoa KSNK, giám sát viên KSNK và người phụ trách.",
+Follow-up steps not saved,Chưa lưu được các bước theo dõi,
+Follow-up templates,Mẫu theo dõi sau phơi nhiễm,
+In use: version {0} — {1},Đang dùng: phiên bản {0} — {1},
+"Infection control, the infection control supervisors and the responsible party were notified; the zone stays flagged until a resample passes.","Đã báo khoa KSNK, giám sát viên KSNK và bên chịu trách nhiệm; vùng giữ cờ tới khi mẫu lấy lại Đạt.",
+"Infection control, the infection control supervisors and the responsible person were notified.","Đã báo khoa KSNK, giám sát viên KSNK và người phụ trách.",
+Negative value for: {0}.,Giá trị âm ở: {0}.,
+No approved follow-up template for this exposure type. Approve one; the schedule of this record is created as soon as it is approved.,Loại phơi nhiễm này chưa có mẫu theo dõi đã duyệt. Hãy duyệt một mẫu; lịch theo dõi của hồ sơ này được tạo ngay khi mẫu được duyệt.,
+No approved requirement,Chưa có yêu cầu đã duyệt,
+No approved version,Chưa có phiên bản đã duyệt,
+No monitoring point is chosen.,Chưa chọn điểm quan trắc.,
+No staff member in this group.,Không có nhân viên nào trong nhóm này.,
+No step yet,Chưa có bước nào,
+Not a number,Không phải số,
+Only approved requirements count for “all doses” and the coverage rate. Changing an approved requirement returns it to draft.,Chỉ yêu cầu đã duyệt mới được dùng để chấm “đủ mũi” và tính tỷ lệ bao phủ. Sửa yêu cầu đã duyệt sẽ đưa nó về Nháp.,
+Only the head of infection control approves follow-up templates.,Chỉ Trưởng khoa KSNK duyệt mẫu theo dõi.,
+Only the head of infection control updates the permit.,Chỉ Trưởng khoa KSNK cập nhật giấy phép.,
+Opening a non-conformance is decided by the head of infection control; the suggestion was sent to them.,Việc mở sự không phù hợp do Trưởng khoa KSNK quyết định; đề xuất đã được gửi tới Trưởng khoa.,
+"Posted. The point is flagged as exceeded – awaiting re-monitoring; the head of infection control, the infection control supervisors and the responsible person were notified and a re-monitoring task was created.","Đã ghi sổ. Điểm được gắn cờ vượt chuẩn – chờ quan trắc lại; đã báo Trưởng khoa KSNK, giám sát viên KSNK, người phụ trách và tạo việc quan trắc lại.",
+Result value cannot be negative,Giá trị kết quả không được âm,
+Result value {0} is below 0.,Giá trị kết quả {0} nhỏ hơn 0.,
+Save and approve,Lưu và duyệt,
+Some values cannot be used,Có giá trị không dùng được,
+Step {0} has no name.,Bước {0} chưa có tên.,
+Step {0}: days after exposure must be a whole number from 0.,Bước {0}: số ngày sau phơi nhiễm phải là số nguyên từ 0 trở lên.,
+"Steps after an exposure, by exposure type; approved by the head of infection control",Các bước sau phơi nhiễm theo loại phơi nhiễm; Trưởng khoa KSNK duyệt,
+"Steps to follow after an exposure, by exposure type. The hospital's version is approved by the head of infection control; an approved version is not changed — a new version is drafted instead.","Các bước theo dõi sau phơi nhiễm, theo loại phơi nhiễm. Bản của bệnh viện do Trưởng khoa KSNK duyệt; bản đã duyệt không sửa — thay vào đó lập phiên bản mới.",
+"Tap a point, then Next.","Chạm chọn một điểm, rồi bấm Tiếp.",
+Template {0} approved; waiting records now have their schedule,Đã duyệt mẫu {0}; các hồ sơ đang chờ đã có lịch theo dõi,
+"Type a number of 0 or more with a decimal comma; for a result of 0 or not detected, tick Not detected.","Gõ số từ 0 trở lên, dùng dấu phẩy thập phân; kết quả 0 hoặc không phát hiện thì tick Không phát hiện.",
+Unknown exposure type {0}.,Loại phơi nhiễm {0} không có trong danh mục.,
+Vaccine requirement {0} approved,Đã duyệt yêu cầu tiêm chủng {0},
+Vaccine requirements,Yêu cầu tiêm chủng,
+Value cannot be negative,Giá trị không được âm,
+Version {0} is {1}; only a draft version can be changed.,Phiên bản {0} đang ở trạng thái {1}; chỉ sửa được bản Nháp.,
+View,Xem,
+number of doses not set,chưa nhập số mũi,
+{0} (day {1}),{0} (ngày {1}),
+{0} doses,{0} mũi,
+{0} must be written as dd/mm/yyyy (24-hour time as hh:mm).,{0} phải viết dạng dd/mm/yyyy (giờ 24 h dạng hh:mm).,
+{0} of {1} points are monitored periodically under the permit,{0}/{1} điểm quan trắc định kỳ theo giấy phép,
+{0} parameters exceeded,{0} thông số Vượt,
+{0} parameters not entered,{0} thông số chưa nhập,
+{0} parameters passed,{0} thông số Đạt,
+{0} record(s) waiting for this template to create their schedule,{0} hồ sơ đang chờ mẫu này để tạo lịch theo dõi,
+{0} · version {1} (draft),{0} · phiên bản {1} (nháp),
+Record a cleaning audit,Ghi phiếu giám sát vệ sinh,
+hh:mm,giờ:phút,
+dd/mm/yyyy hh:mm,ngày/tháng/năm giờ:phút,
+"{0}, row {1}: {2}","{0}, dòng {1}: {2}",
+This form has changes that are not saved. Leave and discard them?,Form có thay đổi chưa lưu. Rời form và bỏ các thay đổi này?,
+Entered (hidden); leave empty to keep it,Đã nhập (đang ẩn); để trống để giữ mã đã nhập,
+Some values are not valid,Có giá trị không hợp lệ,
+{0}: must not be negative,{0}: không được âm,
+{0}: not a valid date or time ({1}),{0}: ngày giờ không hợp lệ (nhập theo {1}),
+{0}: not a valid number,{0}: không phải số hợp lệ,
+"Correct these fields, then save again.","Sửa các ô này, rồi lưu lại.",
+"No record matches ""{0}"".","Không tìm thấy bản ghi khớp ""{0}"".",
+Ask the system administrator for access.,Đề nghị quản trị hệ thống cấp quyền.,
+Ask the system administrator to give your account an audit station.,Đề nghị quản trị hệ thống cấp trạm giám sát cho tài khoản.,
+Ask the system administrator to grant the infection control role you need.,Đề nghị quản trị hệ thống cấp vai trò KSNK cần dùng.,
+Present,Có mặt,KSNK
+Absent,Vắng mặt,KSNK
+Minutes,Biên bản,KSNK
+Phone,Điện thoại,KSNK
+Contact,Tiếp xúc,KSNK
+Manual,Nhập tay,KSNK
+Transferred,Chuyển viện,KSNK
+Discharge Date,Ngày ra viện,KSNK
+Content,Nội dung,KSNK
+Location,Địa điểm,KSNK
+Indicator,Chỉ số,KSNK
+Indicators,Chỉ số,KSNK
+Frequency,Tần suất,KSNK
+Opened,Đã mở,KSNK
+Import,Nhập file,KSNK
+Invited,Được mời,KSNK
+Feedback Submitted,Đã gửi phản hồi,KSNK
+Workshop,Hội thảo thực hành,KSNK
+Beginner,Cơ bản,KSNK
+Intermediate,Trung bình,KSNK
+Unknown,Không xác định,KSNK
+Step,Bước,KSNK
+Trainer Name,Tên người huấn luyện,KSNK
+Trainer Email,Email người huấn luyện,KSNK
+Event Name,Tên sự kiện,KSNK
+Event Status,Trạng thái sự kiện,KSNK
+Start Time,Giờ bắt đầu,KSNK
+End Time,Giờ kết thúc,KSNK
+Has Certificate,Có chứng chỉ,KSNK
+Contact Number,Số điện thoại liên hệ,KSNK
+Document Type,Loại chứng từ,KSNK
+Document Name,Tên chứng từ,KSNK
+For User,Người nhận,KSNK
+Read,Đã đọc,KSNK
+Message,Nội dung,KSNK
+Item Code,Mã mục,KSNK
+Items,Các mục,KSNK
+Calculation Method,Cách tính,KSNK
+Parameter,Thông số,KSNK
+Pest Control,Kiểm soát côn trùng,KSNK
+Weighted Score,Điểm theo trọng số,KSNK
+Kind,Loại chỉ số,IC Indicator
+Record,Tra hồ sơ bệnh án,SSI Follow-up
+Record,Tra hồ sơ bệnh án,Surgical Procedure Group Follow-up
+Desk,Máy tính,Occupational Exposure
+Attendees,Người tham dự,Training Event
+mm/dd/yyyy,tháng/ngày/năm,Import Mapping Profile
+App that produced this notification; used to scope app-specific panels. Derived from the reference document when not set explicitly.,Ứng dụng tạo thông báo này; dùng để lọc theo ứng dụng. Để trống thì lấy theo chứng từ tham chiếu.,Notification Log
+Email Header,Tiêu đề email,Notification Log
+Recipient & Status,Người nhận và trạng thái,Notification Log
+What the recipient receives by email when this notification fires. Mirrors Title/Description by default; set these to make the email differ from the in-app text.,Nội dung email người nhận nhận được khi có thông báo này. Mặc định giống Tiêu đề / Mô tả; điền vào nếu muốn email khác nội dung trong ứng dụng.,Notification Log
+Ended At,Kết thúc lúc,Audit Session
+"Instrument set types and quantities usually needed for this procedure type (A-167, FR-M9-35). Suggested on issue requests and at T8.",Loại bộ dụng cụ và số lượng thường cần cho nhóm phẫu thuật này. Gợi ý khi đề nghị cấp phát và tại T8.,Surgical Procedure Group
+{0} (to today),{0} (tính tới hôm nay),
+"Work item ""{0}"" does not exist in this area.","Khu này không có mục ""{0}"".",
+Showing Today; choose a tab above.,Đang hiện Hôm nay; chọn một tab ở trên.,
+File not downloaded,Không tải được file,
+"Check the choices, then download again.","Kiểm tra lại các lựa chọn, rồi tải lại.",
+Only the head of infection control and the infection control supervisors; the reason is recorded in the audit log.,Chỉ Trưởng khoa KSNK và nhân viên giám sát KSNK; lý do được ghi vào nhật ký kiểm tra.,
+No HAI case matches the filters.,Không có ca NKBV nào khớp bộ lọc.,
+Clear the filters to see the cases of every period and department.,Bỏ lọc để xem ca của mọi kỳ và mọi khoa.,
+Clear filters,Bỏ lọc,KSNK
+The case cannot be changed until the head of infection control unlocks the period.,Ca không sửa được cho tới khi Trưởng khoa KSNK mở khóa kỳ.,
+Only the infection control supervisors and the head of infection control can confirm or exclude a case.,Chỉ nhân viên giám sát KSNK và Trưởng khoa KSNK được xác định hoặc loại trừ ca.,
+"Read the case definition criteria (button at step 1, Case information), then decide.","Đọc tiêu chí định nghĩa ca (nút ở bước 1, Thông tin ca), rồi quyết định.",
+Can be locked after the month ends,Khóa được sau khi hết tháng,
+"Lock a month after it ends, when its census and cases are final; only the head of infection control locks and unlocks.","Khóa một tháng sau khi tháng kết thúc, khi mẫu số và ca đã chốt; chỉ Trưởng khoa KSNK khóa và mở khóa.",
+Only the head of infection control locks and unlocks reporting periods.,Chỉ Trưởng khoa KSNK khóa và mở khóa kỳ báo cáo.,
+overdue follow-ups,lần theo dõi quá hạn,
+Due today and overdue,Đến hạn hôm nay và quá hạn,
+The last follow-up is not due until {0},Lần theo dõi cuối chưa đến hạn (hạn {0}),
+This follow-up is not due until {0},Lần theo dõi này chưa đến hạn (hạn {0}),
+An infection can still appear before that day; record the result early only if the patient was really reached.,Nhiễm khuẩn vẫn có thể xuất hiện trước ngày đó; chỉ ghi kết quả sớm khi đã thật sự liên lạc được với người bệnh.,
+"Patient code, birth year, sex and department are copied from the surgery; an infection control supervisor or the head of infection control then confirms the case under HAI cases.","Mã người bệnh, năm sinh, giới và khoa được chép từ ca mổ; sau đó nhân viên giám sát KSNK hoặc Trưởng khoa KSNK xác định ca ở mục Ca NKBV.",
+ASA score (required),Điểm ASA (bắt buộc),
+Survey day not valid,Ngày điều tra không hợp lệ,
+The from month {0} is after the to month {1}.,Từ tháng {0} sau đến tháng {1}.,
+Choose a from month that is not after the to month.,Chọn từ tháng không sau đến tháng.,
+Only the head of infection control can lock or unlock a period.,Chỉ Trưởng khoa KSNK được khóa hoặc mở khóa kỳ.,
+Period not over,Kỳ chưa kết thúc,
+The period {0} ends on {1}; its census and cases are not final yet.,Kỳ {0} kết thúc ngày {1}; mẫu số và ca của kỳ chưa chốt.,
+Lock the period after the month ends and every department has entered its census.,Khóa kỳ sau khi hết tháng và mọi khoa đã nhập đủ mẫu số.,
+"A suspected case is not submitted from the form: save it as a draft, then confirm or exclude it at the Decision step of the HAI case.","Ca Nghi ngờ không ghi sổ từ form: lưu nháp, rồi xác định hoặc loại trừ ở bước Quyết định của ca NKBV.",
+"Save the case, open it under HAI cases and decide at the Decision step.","Lưu ca, mở ca ở mục Ca NKBV rồi quyết định ở bước Quyết định.",
+{0} suspected HAI cases waiting for a decision,{0} ca NKBV Nghi ngờ chờ quyết định,
+{0} SSI follow-ups due today or overdue,{0} lần theo dõi NKVM đến hạn hôm nay hoặc quá hạn,
+Period not valid,Kỳ không hợp lệ,KSNK
+Open audit templates,Mở mẫu phiếu giám sát,
+Microbiology results are entered by infection control staff: WHONET / CSV file or one result by hand. New isolates appear below.,Kết quả vi sinh do nhân viên KSNK nhập: file WHONET / CSV hoặc nhập tay từng kết quả. Chủng mới hiện ở dưới.,
+"New multidrug-resistant isolates, antibiogram; results from a WHONET / CSV file or by hand.","Chủng đa kháng mới, kháng sinh đồ; kết quả nhập từ file WHONET / CSV hoặc nhập tay.",
+Mapping profiles,Hồ sơ ánh xạ cột,
+How to create the profile,Cách tạo hồ sơ ánh xạ,
+"Give the profile a name, keep the import type microbiology and choose the file format (CSV or Excel) of the laboratory file.","Đặt tên hồ sơ, giữ loại nhập microbiology và chọn định dạng (CSV hoặc Excel) của file phòng xét nghiệm.",
+"In Columns, add one line per file column: the column title as written in the file, and the import field it fills.","Ở bảng Cột, mỗi cột của file thêm một dòng: tiêu đề cột đúng như trong file và trường nhập mà cột đó điền vào.",
+"Fields marked * must be mapped. Save the profile, then come back here to import.",Trường có dấu * bắt buộc phải ánh xạ. Lưu hồ sơ rồi quay lại đây để nhập file.,
+Import field,Trường nhập,
+Meaning,Ý nghĩa,KSNK
+Download the Excel template with these columns,Tải mẫu Excel có sẵn các cột này,
+{0} draft(s) awaiting approval by the head of infection control,{0} bản nháp chờ trưởng khoa KSNK duyệt,
+Departments create and end their isolation orders on the department portal; infection control follows all departments.,Các khoa tạo và kết thúc lệnh cách ly của khoa mình trên Cổng khoa; KSNK theo dõi mọi khoa.,
+Only the head of infection control opens and ends an outbreak investigation.,Chỉ trưởng khoa KSNK mở và kết thúc điều tra ổ dịch.,
+The reporting deadline follows the disease group A/B/C set in IC Program Settings. Report on the national surveillance system; TraceCore only tracks whether it was reported.,Hạn khai báo theo nhóm bệnh A/B/C đặt trong Cài đặt chương trình KSNK. Khai báo trên hệ thống giám sát quốc gia; TraceCore chỉ theo dõi đã khai báo hay chưa.,
+The communicable disease list is empty.,Danh mục bệnh truyền nhiễm đang trống.,
+"A notifiable case needs a disease from the hospital list, with its group A, B or C.","Ca phải khai báo cần chọn một bệnh trong danh mục của bệnh viện, kèm nhóm A, B hoặc C.",
+"Add the diseases to report (code, name, group A/B/C, legal reference), then come back.","Thêm các bệnh phải khai báo (mã, tên, nhóm A/B/C, căn cứ pháp lý) rồi quay lại.",
+Add communicable disease,Thêm bệnh truyền nhiễm,
+Type a name or choose from the list,Gõ tên hoặc chọn trong danh sách,
+{0} case(s) began before the outbreak start date {1}.,{0} ca khởi phát trước ngày bắt đầu ổ dịch {1}.,
+Check the start date of the outbreak or the onset date of these cases.,Kiểm tra lại ngày bắt đầu ổ dịch hoặc ngày khởi phát của các ca này.,
+Or choose a multidrug-resistant isolate,Hoặc chọn một chủng đa kháng,
+"Open isolation order of patient {0}, {1}","Mở lệnh cách ly của người bệnh {0}, {1}",
+The due date {0} is before the outbreak start date {1}.,Hạn {0} trước ngày bắt đầu ổ dịch {1}.,
+"Check the due date, then add the action again.","Kiểm tra lại hạn, rồi thêm hành động lại.",
+Minimum Cases,Số ca tối thiểu,
+Minimum Cases,Số ca tối thiểu,Cluster Alert Rule
+Rule Code,Mã quy tắc,
+Count Intermediate as Resistant,Tính trung gian (I) là kháng,
+Additional Alert Roles,Vai trò nhận cảnh báo thêm,
+Antibiotics,Kháng sinh,
+Organism Group,Nhóm vi khuẩn,
+"Short label shown on isolates, for example MRSA.","Nhãn ngắn hiện trên chủng, ví dụ MRSA.",
+"One role per line, notified in addition to infection control staff.","Mỗi dòng một vai trò, được báo thêm ngoài nhân viên KSNK.",
+Resistant to any,Kháng bất kỳ,
+Resistant to all,Kháng tất cả,
+Resistant in at least N classes,Kháng ở ít nhất N nhóm,
+Minimum Resistant Classes,Số nhóm kháng tối thiểu,
+Droplet,Giọt bắn,
+Airborne,Đường không khí,
+Combined,Kết hợp,
+Minimum Isolates per Antibiogram Pair,Số chủng tối thiểu mỗi cặp kháng sinh đồ,
+Import Type,Loại nhập,Import Batch
+Needs confirmation by the head of infection control,Cần Trưởng khoa KSNK xác nhận,
+Only counts are checked until the head of infection control reviews and approves the draft criteria (TT 16/2018).,Hệ thống chỉ kiểm phần đếm cho đến khi Trưởng khoa KSNK rà soát và duyệt bộ tiêu chí Nháp (TT 16/2018).,
+Draft structure criteria {0} is waiting for your approval,Bộ tiêu chí cơ cấu Nháp {0} đang chờ bạn duyệt,
+Approving puts it in force and replaces the previous version; an approved version cannot be changed.,Duyệt thì bộ tiêu chí có hiệu lực và thay bản trước; bản đã duyệt không sửa được.,
+Review criteria,Xem bộ tiêu chí,
+Approve criteria,Duyệt bộ tiêu chí,
+Approving...,Đang duyệt...,
+Structure criteria {0} approved,Đã duyệt bộ tiêu chí cơ cấu {0},
+Structure criteria could not be approved,Không duyệt được bộ tiêu chí cơ cấu,
+Reload the screen; only a draft version can be approved.,Tải lại màn hình; chỉ duyệt được bản Nháp.,
+The infection control department edits; the IC committee views; network members see only their own department.,Khoa KSNK sửa; Hội đồng KSNK xem; mạng lưới viên chỉ xem khoa mình.,
+Deactivating the last member of a group puts the department on the missing list and alerts the head of infection control.,Vô hiệu người cuối cùng của một nhóm sẽ đưa khoa vào danh sách thiếu và báo Trưởng khoa KSNK.,
+Create amendment,Lập bản sửa đổi,
+month {0},tháng {0},
+"Each value is the latest month calculated; the training screen counts up to today, so its rate can differ.",Mỗi giá trị là của tháng gần nhất đã tính; màn Đào tạo tính đến hôm nay nên tỷ lệ có thể khác.,
+Only the responsible person or the head of infection control updates this activity.,Chỉ người chủ trì hoặc Trưởng khoa KSNK cập nhật hoạt động này.,
+Documents within 30 days of the review date move to Review needed and the head of infection control is notified.,Văn bản còn 30 ngày tới hạn rà soát chuyển Cần rà soát và báo Trưởng khoa KSNK.,
+{0} criteria are not assessed or need confirmation by the head of infection control. A submitted self-assessment is locked.,{0} tiêu chí chưa đánh giá hoặc cần Trưởng khoa KSNK xác nhận. Tự đánh giá đã nộp sẽ bị khóa.,
+not assessed or waiting for confirmation,chưa đánh giá hoặc chờ xác nhận,
+Only the head of infection control assesses manual criteria and submits the self-assessment.,Chỉ Trưởng khoa KSNK đánh giá tiêu chí nhập tay và nộp tự đánh giá.,
+You can view the self-assessment; only the head of infection control changes it.,Bạn được xem tự đánh giá; chỉ Trưởng khoa KSNK được sửa.,
+You do not have the right to view {0}.,Bạn không có quyền xem {0}.,
+You do not have the right to edit {0}.,Bạn không có quyền sửa {0}.,
+You do not have the right to create {0}.,Bạn không có quyền tạo {0}.,
+You do not have the right to submit {0}.,Bạn không có quyền ghi sổ {0}.,
+You do not have the right to cancel {0}.,Bạn không có quyền hủy {0}.,
+You do not have the right to amend {0}.,Bạn không có quyền lập bản sửa đổi {0}.,
+You do not have the right to delete {0}.,Bạn không có quyền xóa {0}.,
+"Ask the system administrator for access, or ask a colleague who has the right.","Đề nghị quản trị hệ thống cấp quyền, hoặc nhờ đồng nghiệp có quyền làm.",
+Meaning,Ý nghĩa,
+dd/mm/yyyy,ngày/tháng/năm,KSNK
+"Draft, not enabled","Nháp, chưa bật",
+This entry was loaded as a starting draft and is not offered for selection until it is enabled.,"Mục này được nạp sẵn ở dạng nháp, chưa được chọn khi nhập liệu cho tới khi bật.",
+"Review it, untick {0} and save to enable it.","Rà nội dung, bỏ chọn «{0}» rồi lưu để bật.",
+Ask the head of infection control to review and enable it.,Đề nghị Trưởng khoa KSNK rà và bật.,
+"{0} communicable diseases are drafts, not enabled yet.","{0} bệnh truyền nhiễm đang ở dạng nháp, chưa bật.",
+"The list was loaded from the Law on Prevention and Control of Infectious Diseases; a draft is not offered when recording a case.","Danh mục được nạp sẵn theo Luật Phòng, chống bệnh truyền nhiễm; bệnh nháp chưa được chọn khi khai báo ca bệnh.",
+"Open the drafts, review each disease to report at this hospital, untick Disabled and save.","Mở danh sách nháp, rà từng bệnh phải khai báo tại viện, bỏ chọn «Ngừng dùng» rồi lưu.",
+Review draft diseases,Rà bệnh nháp,
+"No column mapping profile for this file type yet. Create one that maps the columns of the HIS file to the import fields, then choose it here.","Chưa có hồ sơ ánh xạ cột cho loại file này. Tạo hồ sơ ghép cột của file xuất từ HIS với trường nhập, rồi chọn hồ sơ ở đây.",
+Disabled,Ngừng dùng,Communicable Disease
+Maximum Value,Giá trị tối đa,
+Optional; leave empty for no limit. An answer below this value fails the question.,Không bắt buộc; để trống nếu không giới hạn. Câu trả lời nhỏ hơn giá trị này thì câu không đạt.,
+Optional; leave empty for no limit. An answer above this value fails the question.,Không bắt buộc; để trống nếu không giới hạn. Câu trả lời lớn hơn giá trị này thì câu không đạt.,
+Question {0} ({1}): the limit {2} is not a number.,Câu {0} ({1}): ngưỡng {2} không phải là số.,
+Minimum value,Giá trị tối thiểu,
+Maximum value,Giá trị tối đa,
+Optional. An answer outside the range fails the question; leave empty for no limit.,Không bắt buộc. Câu trả lời ngoài khoảng thì câu không đạt; để trống nếu không giới hạn.,
+Number limits not valid,Ngưỡng câu số không hợp lệ,
+Question {0} ({1}): the minimum {2} is greater than the maximum {3}.,Câu {0} ({1}): giá trị tối thiểu {2} lớn hơn giá trị tối đa {3}.,
+{0}: the limit {1} is not a number.,{0}: ngưỡng {1} không phải là số.,
+{0}: the minimum {1} is greater than the maximum {2}.,{0}: giá trị tối thiểu {1} lớn hơn giá trị tối đa {2}.,
+"Type a number, for example 8,5, or leave it empty.","Gõ một số, ví dụ 8,5, hoặc để trống.",
+"Correct the limits, then save again.",Sửa lại ngưỡng rồi lưu lại.,
+Valid range: {0} to {1},Khoảng hợp lệ: từ {0} đến {1},
+Valid range: at least {0},Khoảng hợp lệ: từ {0} trở lên,
+Valid range: at most {0},Khoảng hợp lệ: không quá {0},
+Value,Giá trị,Audit Answer
+Number not valid,Giá trị không phải là số,
+Items {0} have a value that is not a number.,Câu {0} có giá trị không phải là số.,
+"Type a number, for example 8,5, then post the audit.","Gõ một số, ví dụ 8,5, rồi ghi sổ phiếu.",
+Chemical consumption {0} is not posted; only posted rows can be cancelled or edited.,Dòng hóa chất {0} chưa ghi sổ; chỉ hủy hoặc sửa được dòng đã ghi sổ.,
+Write why this chemical consumption is edited.,Ghi lý do sửa dòng hóa chất này.,
+Edited: {0},Sửa: {0},
+Amends {0}: {1},Sửa từ {0}: {1},
+Row not cancelled,Chưa hủy dòng,
+No reason was given for cancelling this row.,Chưa ghi lý do hủy dòng này.,
+"Type why the row is cancelled, then cancel again.",Gõ lý do hủy dòng rồi bấm hủy lại.,
+Row not edited,Chưa sửa dòng,
+No reason was given for editing this row.,Chưa ghi lý do sửa dòng này.,
+"Type why the row is edited, then save again.",Gõ lý do sửa dòng rồi lưu lại.,
+Posted rows ({0}),Dòng đã ghi sổ ({0}),
+Code,Mã,KSNK
+Actions,Thao tác,KSNK
+Cancel row {0}?,Hủy dòng {0}?,
+A cancelled row no longer counts in the totals. It stays in the history with its reason.,Dòng đã hủy không còn tính vào tổng. Dòng vẫn được giữ trong lịch sử cùng lý do hủy.,
+Cancel this row,Hủy dòng này,
+No reason was given for cancelling row {0}.,Chưa ghi lý do hủy dòng {0}.,
+Row {0} cancelled,Đã hủy dòng {0},
+Edit row {0},Sửa dòng {0},
+Saving cancels row {0} and posts a corrected row that refers to it; the old row stays in the history.,"Khi lưu, dòng {0} bị hủy và một dòng đã sửa trỏ về dòng đó được ghi sổ; dòng cũ vẫn giữ trong lịch sử.",
+Reason for editing,Lý do sửa,
+No reason was given for editing row {0}.,Chưa ghi lý do sửa dòng {0}.,
+Row {0} edited: new row {1},Đã sửa dòng {0}: dòng mới {1},
+"Type a number of 0 or more with a decimal comma; for a not-detected result, tick Not detected.","Gõ số từ 0 trở lên, dùng dấu phẩy thập phân; kết quả không phát hiện thì tick Không phát hiện.",
+"A result of 0 is a valid result. Leave empty if not yet entered; tick Not Detected for a not-detected result.","Kết quả 0 là kết quả hợp lệ. Để trống nếu chưa nhập; kết quả không phát hiện thì tick Không phát hiện.",
+Value Entered,Đã nhập giá trị,
+Value is not a number,Giá trị không phải là số,
+Not a number for: {0}.,Giá trị không phải là số ở: {0}.,
+"Type the value on the result report as a number with a decimal comma, then save.","Gõ giá trị trên phiếu kết quả dưới dạng số, dùng dấu phẩy thập phân, rồi lưu.",
+In use,Đang dùng,KSNK
+Tag code is not valid,Mã thẻ không hợp lệ,
+{0} is not an EPC of 24 or 32 hexadecimal characters.,{0} không phải mã EPC gồm 24 hoặc 32 ký tự hệ 16.,
+Read the tag again or check the reader settings.,Đọc lại thẻ hoặc kiểm tra cài đặt đầu đọc.,
+Linen type is not tracked by RFID,Loại đồ vải chưa quản lý bằng RFID,
+"Linen type {0} does not exist, is not in use, or does not have RFID turned on.","Loại đồ vải {0} không tồn tại, đã ngừng dùng hoặc chưa bật RFID.",
+"Choose a linen type with RFID, or ask R10 to turn RFID on for this type.","Chọn loại đồ vải đã bật RFID, hoặc nhờ R10 bật RFID cho loại này.",
+Purpose {0} is not valid.,Mục đích {0} không hợp lệ.,
+Department is required,Cần chọn khoa,
+A {0} scan needs the department.,Phiên quét {0} cần chọn khoa.,
+Choose the department before scanning.,Chọn khoa trước khi quét.,
+Scan session is closed,Phiên quét đã đóng,
+Scan session {0} is already {1}.,Phiên quét {0} đã ở trạng thái {1}.,
+Start a new scan session.,Mở phiên quét mới.,
+Scan session not found,Không tìm thấy phiên quét,
+Scan session {0} does not exist.,Phiên quét {0} không tồn tại.,
+Confirming a {0} scan is not available yet.,Chưa xác nhận được phiên quét {0}.,
+Nothing to confirm,Không có gì để xác nhận,
+Scan session {0} has no tag that can be used.,Phiên quét {0} không có thẻ nào dùng được.,
+"Scan the linen again, or cancel the session.","Quét lại đồ vải, hoặc hủy phiên.",
+reads must be a list.,reads phải là một danh sách.,
+At most {0} reads per call.,Mỗi lần gửi tối đa {0} lượt đọc.,
+Scan session {0} does not exist at this station.,Phiên quét {0} không có ở trạm này.,
+purpose must be one of {0}.,purpose phải là một trong: {0}.,
+No tag session open,Chưa mở phiên gán thẻ,
+Tags are only counted in an open tag session.,Thẻ chỉ được đếm trong phiên gán thẻ đang mở.,
+"Choose the linen type, press Start tagging, then read the tags.","Chọn loại đồ vải, bấm Bắt đầu gán thẻ, rồi đọc thẻ.",
+Not started yet,Chưa bắt đầu,
+The linen type is missing.,Chưa chọn loại đồ vải.,
+"Choose the linen type the tags are sewn on, then press Start tagging.","Chọn loại đồ vải được may thẻ, rồi bấm Bắt đầu gán thẻ.",
+Tag session {0} is open,Đã mở phiên gán thẻ {0},
+Read the tags with the reader. A tag read twice is counted once.,Đọc thẻ bằng đầu đọc. Một thẻ đọc hai lần chỉ tính một.,
+Press Confirm tagging when every piece is read.,Bấm Xác nhận gán thẻ khi đã đọc hết các chiếc.,
+{0} pieces tagged,Đã gán thẻ {0} chiếc,
+{0} tags were already in use and were left unchanged.,"{0} thẻ đã được dùng trước đó, giữ nguyên.",
+Every new piece is in clean stock with 0 washes.,"Mọi chiếc mới vào kho sạch, số lần giặt 0.",
+Start a new session for the next batch.,Mở phiên mới cho lô tiếp theo.,
+Tag session cancelled,Đã hủy phiên gán thẻ,
+No piece was tagged.,Không chiếc nào được gán thẻ.,
+Start a new session when ready.,Mở phiên mới khi sẵn sàng.,
+"Read tags with the reader, or type an EPC…","Đọc thẻ bằng đầu đọc, hoặc gõ mã EPC…",
+"Start a tag session, then read the tags…","Mở phiên gán thẻ, rồi đọc thẻ…",
+Tags read in this session,Thẻ đã đọc trong phiên,
+{0} tags,{0} thẻ,
+No linen type uses RFID yet. Ask the administrator to turn on RFID for a linen type.,Chưa có loại đồ vải nào dùng RFID. Nhờ quản trị bật RFID cho loại đồ vải.,
+Shared linen (no department),Đồ vải dùng chung (không thuộc khoa),
+"Each piece gets one tag. A tag already in use, or taken off a retired piece, is never given to a new piece.","Mỗi chiếc một thẻ. Thẻ đang dùng, hoặc tháo từ chiếc đã loại bỏ, không bao giờ gán cho chiếc mới.",
+Start tagging,Bắt đầu gán thẻ,
+Session,Phiên,
+Tags read,Thẻ đã đọc,
+New pieces,Chiếc mới,
+Already tagged,Đã gán thẻ,
+Tags that will not be tagged,Thẻ sẽ không được gán,
+EPC,EPC,
+Cancel session,Hủy phiên,
+Confirm tagging ({0}),Xác nhận gán thẻ ({0}),
+RFID,RFID,
+Tag linen (RFID),Gán thẻ đồ vải (RFID),
+New linen,Đồ vải mới,
+a UHF tag sewn on each piece,mỗi chiếc được may một thẻ UHF,
+"reads the tags, confirms the session","đọc thẻ, xác nhận phiên",
+Linen items in clean stock,Đồ vải từng chiếc trong kho sạch,
+RFID Read Point,Điểm đọc RFID,
+Point Code,Mã điểm đọc,
+Handheld,Cầm tay,
+Booth,Buồng quét,
+Desktop,Để bàn,
+Default Purpose,Mục đích mặc định,
+Collect,Thu gom,
+Stock In,Nhập kho sạch,
+Inventory,Kiểm kê,
+Linen station where the reader stands.,Trạm đồ vải đặt đầu đọc.,
+Minimum RSSI,RSSI tối thiểu,
+"Tags read weaker than this RSSI (dBm, e.g. -70) are ignored. Empty: no filter.","Thẻ đọc yếu hơn mức RSSI này (dBm, ví dụ -70) bị bỏ qua. Để trống: không lọc.",
+API User,Người dùng API,
+Heartbeat,Tín hiệu kết nối,
+Last Heartbeat,Tín hiệu kết nối gần nhất,
+Firmware Version,Phiên bản firmware,
+RFID Scan Session,Phiên quét RFID,
+Purpose,Mục đích,
+Session Reference,Mã tham chiếu phiên,
+Read Point,Điểm đọc,
+Last Read At,Lần đọc cuối,
+Options,Tùy chọn,
+Linen Type (tagging),Loại đồ vải (gán thẻ),
+Owner Department (tagging),Khoa sở hữu (gán thẻ),
+Filtered Reads,Lượt đọc bị lọc,
+Reads ignored because the RSSI was below the minimum of the read point.,Lượt đọc bị bỏ qua vì RSSI thấp hơn mức tối thiểu của điểm đọc.,
+Tags,Thẻ,
+RFID Tracked,Quản lý bằng RFID,
+Track each piece of this type with an RFID tag (A-177).,Quản lý từng chiếc của loại này bằng thẻ RFID (A-177).,
+Maximum Wash Cycles,Số lần giặt tối đa,
+Expected number of washes in the life of one piece; empty: no lifetime warning.,Số lần giặt dự kiến trong vòng đời một chiếc; để trống: không cảnh báo tuổi thọ.,
+RFID Scan Tag,Thẻ trong phiên quét RFID,
+TID,TID,
+Linen Item,Đồ vải từng chiếc,
+Valid,Hợp lệ,RFID tag result
+New,Mới,RFID tag result
+Existing,Đã có,RFID tag result
+Unknown,Thẻ lạ,RFID tag result
+Retired,Đã vô hiệu,RFID tag result
+Wrong Department,Sai khoa,RFID tag result
+Other Session,Thuộc phiên khác,RFID tag result
+Wrong Department,Sai khoa,
+Other Session,Thuộc phiên khác,
+Read Count,Số lần đọc,
+Max RSSI,RSSI lớn nhất,
+First Read At,Lần đọc đầu,
+Linen RFID Settings,Cài đặt RFID đồ vải,
+Missing Days at Department,Số ngày tại khoa để coi là thất lạc,
+An item at a department not read for more days than this becomes suspected missing.,Chiếc ở khoa không được đọc quá số ngày này thì thành nghi thất lạc.,
+Missing Days after Collection,Số ngày sau thu gom để coi là thất lạc,
+A collected item not back in clean stock or issued for more days than this becomes suspected missing.,Chiếc đã thu gom mà quá số ngày này chưa về kho sạch hoặc chưa cấp phát thì thành nghi thất lạc.,
+Wash Warning (%),Ngưỡng cảnh báo số lần giặt (%),
+Warn to replace an item once its wash count reaches this percentage of the maximum wash cycles.,Cảnh báo thay chiếc khi số lần giặt đạt tỷ lệ này so với số lần giặt tối đa.,
+Weight Tolerance (%),Dung sai khối lượng (%),
+A collection whose weight differs from the tag count by more than this percentage may have missed tags.,Lượt thu gom có khối lượng lệch với số thẻ đọc quá tỷ lệ này có thể đã sót thẻ.,
+Heartbeat Timeout (minutes),Thời gian mất tín hiệu (phút),
+A read point without a heartbeat for more minutes than this is shown as disconnected.,Điểm đọc không gửi tín hiệu quá số phút này thì hiện là mất kết nối.,
+Near End of Life,Sắp hết tuổi thọ,
+Pieces on this line that reached the wash warning of their type.,Số chiếc trong dòng này đã đạt ngưỡng cảnh báo số lần giặt của loại.,
+Linen Item Event,Nhật ký đồ vải từng chiếc,
+Old EPC,EPC cũ,
+EPC replaced by a re-tag; it can never be used again.,EPC bị thay khi gắn lại thẻ; không bao giờ dùng lại.,
+Event,Sự kiện,
+Found,Tìm thấy,
+Re-tag,Gắn lại thẻ,
+Retire,Loại bỏ,
+Event At,Thời điểm,
+Scan Session,Phiên quét,
+Reference Type,Loại chứng từ,
+"EPC of the tag: upper-case hex, 24 or 32 characters.","EPC của thẻ: hệ 16 chữ hoa, 24 hoặc 32 ký tự.",
+Owner Department,Khoa sở hữu,
+Owning department; empty means shared linen.,Khoa sở hữu; để trống là đồ vải dùng chung.,
+Clean Stock,Kho sạch,
+Suspected Missing,Nghi thất lạc,
+Missing From,Thất lạc từ trạng thái,
+Status before the item was marked suspected missing.,Trạng thái trước khi chiếc bị đánh dấu nghi thất lạc.,
+Wash Count,Số lần giặt,
+Missed Collection Read,Sót đọc khi thu gom,
+Set when the item came back without being read at collection.,Đánh dấu khi chiếc quay về mà không được đọc lúc thu gom.,
+First Use Date,Ngày bắt đầu dùng,
+Last Read,Lần đọc gần nhất,
+Last Seen At,Thấy lần cuối lúc,
+Last Read Point,Điểm đọc gần nhất,
+Last Department,Khoa gần nhất,
+Last Scan Session,Phiên quét gần nhất,
+Last Confirmed At,Xác nhận gần nhất lúc,
+Retired At,Loại bỏ lúc,
+Retired Photo,Ảnh khi loại bỏ,
+Dispose Issue,Phiếu hủy đồ vải,
+session_ref is required.,Cần có session_ref.,
+Read point {0} does not exist.,Điểm đọc {0} không tồn tại.,
+Not permitted to read RFID read points.,Không có quyền xem điểm đọc RFID.,
+RFID reader {0},Đầu đọc RFID {0},
+Only R10 can manage RFID read points.,Chỉ R10 được quản lý điểm đọc RFID.,
+This API key does not belong to read point {0}.,Khóa API này không thuộc điểm đọc {0}.,
+Read point {0} is inactive.,Điểm đọc {0} đã ngừng.,
+Scan session {0} belongs to another read point.,Phiên quét {0} thuộc điểm đọc khác.,
+The RFID reader simulator is turned off on this site.,Giả lập đầu đọc RFID đang tắt trên site này.,
+"Minimum RSSI is in dBm and must be 0 (no filter) or negative, e.g. -70.","RSSI tối thiểu tính bằng dBm, phải là 0 (không lọc) hoặc số âm, ví dụ -70.",
+API user {0} was created for this read point. API key: {1}; API secret: {2}. Copy them into the reader now: the secret is shown only once.,Đã tạo user API {0} cho điểm đọc này. API key: {1}; API secret: {2}. Chép vào đầu đọc ngay: secret chỉ hiện một lần.,
+Read point API key,Khóa API của điểm đọc,
+Disconnected,Mất kết nối,
+No heartbeat in the last {0} minutes.,Không nhận tín hiệu trong {0} phút qua.,
+Reissue API key,Cấp lại khóa API,
+Issue a new API key? The current key stops working at once.,Cấp khóa API mới? Khóa hiện tại hết hiệu lực ngay.,
+API key: {0}; API secret: {1}. Copy them into the reader now: the secret is shown only once.,API key: {0}; API secret: {1}. Chép vào đầu đọc ngay: secret chỉ hiện một lần.,
+Simulate reads,Giả lập đọc thẻ,
+Read tagged items,Đọc đồ vải đã gán thẻ,
+Send,Gửi,
+Session {0}: {1} tags,Phiên {0}: {1} thẻ,
+Some tags may have been missed,Có thể đã sót thẻ,
+"The weighed linen for the tagged pieces is {0} kg but the {1} tags read weigh {2} kg by standard ({3} % apart, more than {4} %).","Khối lượng cân của đồ gắn thẻ là {0} kg nhưng {1} thẻ đã đọc nặng {2} kg theo chuẩn (lệch {3} %, quá {4} %).",
+"Read the bag again, or enter a note to confirm anyway.","Đọc lại bao, hoặc nhập ghi chú để vẫn xác nhận.",
+This document cannot be cancelled,Không hủy được phiếu này,
+{0} has lines read by RFID; the pieces already moved with it.,{0} có dòng đọc bằng RFID; các chiếc đồ vải đã đổi trạng thái theo phiếu.,
+"Record a correcting document instead, or ask R02 to check the pieces with an RFID inventory.","Lập phiếu điều chỉnh thay thế, hoặc nhờ R02 kiểm kê RFID các chiếc này.",
+weight_kg must be a number.,weight_kg phải là số.,
+weight_kg must be greater than 0.,weight_kg phải lớn hơn 0.,
+No scan session open,Chưa mở phiên quét,
+Tags are only counted in an open scan session.,Thẻ chỉ được đếm trong phiên quét đang mở.,
+"Fill in the form, press Start scanning, then read the tags.","Điền thông tin, bấm Bắt đầu quét, rồi đọc thẻ.",
+The department is missing.,Chưa chọn khoa.,
+"Choose the department, then press Start scanning.","Chọn khoa, rồi bấm Bắt đầu quét.",
+Scan session {0} is open,Đã mở phiên quét {0},
+Press Confirm when every piece is read.,Bấm Xác nhận khi đã đọc hết các chiếc.,
+The recipient scans the employee card to sign.,Người nhận quét thẻ nhân viên để ký nhận.,
+{0} pieces belong to another department and were included.,"{0} chiếc thuộc khoa khác, đã tính vào phiếu.",
+"{0} tags were left out (unknown, retired or in another session).","{0} thẻ không tính (thẻ lạ, đã hủy hoặc thuộc phiên khác).",
+{0} pieces are near the end of their wash life: plan to replace them.,{0} chiếc sắp hết tuổi thọ giặt: lên kế hoạch thay.,
+{0} pieces collected,Đã thu gom {0} chiếc,
+{0} pieces issued,Đã cấp phát {0} chiếc,
+{0} pieces back in clean stock,{0} chiếc đã về kho sạch,
+Every piece read was recorded.,Mọi chiếc đã đọc đều được ghi nhận.,
+Scan session cancelled,Đã hủy phiên quét,
+No piece was changed.,Không chiếc nào thay đổi.,
+"Start a scan session, then read the tags…","Mở phiên quét, rồi đọc thẻ…",
+Return after washing,Trả sau giặt,
+Read the whole bag. Pieces of another department are counted with a warning; unknown and retired tags are left out.,Đọc cả bao. Chiếc của khoa khác vẫn tính kèm cảnh báo; thẻ lạ và thẻ đã hủy không tính.,
+Read the clean linen before handing it over. Each piece leaving the laundry counts one wash.,Đọc đồ sạch trước khi giao. Mỗi chiếc rời nhà giặt tính một lần giặt.,
+Read the washed linen as it goes back on the shelf. Each piece coming from the laundry counts one wash.,Đọc đồ đã giặt khi đưa lên kệ. Mỗi chiếc từ nhà giặt về tính một lần giặt.,
+Start scanning,Bắt đầu quét,
+Pieces counted,Số chiếc được tính,
+Need attention,Cần chú ý,
+Standard weight (kg),Khối lượng chuẩn (kg),
+No tag read yet.,Chưa đọc thẻ nào.,
+Tags that need attention,Thẻ cần chú ý,
+Confirm ({0} pieces),Xác nhận ({0} chiếc),
+"Bag weight (kg), optional","Cân cả bao (kg), không bắt buộc",
+Note (needed when the weight is far off),Ghi chú (cần khi cân lệch nhiều),
+Recipient card,Thẻ người nhận,
+Row {0}: lines read by RFID come from a confirmed scan session and cannot be entered or changed.,"Dòng {0}: dòng đọc bằng RFID lấy từ phiên quét đã xác nhận, không nhập hay sửa tay được.",
+Collect by RFID,Thu gom bằng RFID,
+Stock in clean linen (RFID),Nhập kho sạch (RFID),
+Issue by RFID,Cấp phát bằng RFID,
+brings the bag of dirty linen,mang bao đồ bẩn tới,
+"reads the bag, weighs it, confirms","đọc bao, cân, xác nhận",
+Linen collection (RFID lines),Phiếu thu gom (dòng RFID),
+washed and dried linen,đồ đã giặt sấy,
+Clean linen store,Kho đồ sạch,
+reads the linen onto the shelf,đọc đồ vải khi lên kệ,
+"Pieces back in clean stock, one wash counted","Đồ về kho sạch, tính một lần giặt",
+reads the clean linen for the department,đọc đồ sạch giao cho khoa,
+scans the employee card,quét thẻ nhân viên,
+Linen issue (RFID lines),Phiếu cấp phát (dòng RFID),
+Not read for too long while {0}.,Quá lâu không đọc được khi đang {0}.,
+{0} linen pieces suspected missing: {1},{0} chiếc đồ vải nghi thất lạc: {1},
+{0}: {1} pieces,{0}: {1} chiếc,
+Pieces in Use,Số chiếc đang dùng,
+Loss (%),Hao hụt (%),
+Missing in Period,Thất lạc trong kỳ,
+Retired in Period,Thanh lý trong kỳ,
+Average Washes,Số lần giặt trung bình,
+From Date,Từ ngày,
+To Date,Đến ngày,
+RFID Collected,Thu gom RFID,
+RFID Issued,Cấp phát RFID,
+RFID Suspected Missing,Nghi thất lạc (RFID),
+Linen RFID Loss,Hao hụt đồ vải RFID,
+Linen suspected missing (RFID),Đồ vải nghi thất lạc (RFID),
+Card,Thẻ,
+Signature,Chữ ký,
+Received By,Người nhận,
+Not found in the department inventory.,Không thấy khi kiểm kê tủ khoa.,
+Linen piece not found,Không tìm thấy món đồ vải,
+No linen piece has the tag or code {0}.,Không có món đồ vải nào mang thẻ hoặc mã {0}.,
+"Read the tag again, or type the piece code (LI-...).","Đọc lại thẻ, hoặc gõ mã món (LI-...).",
+Linen piece is retired,Món đồ vải đã hủy,
+{0} was retired; its tag cannot be used again.,{0} đã hủy; thẻ của món không dùng lại được.,
+Tag a new piece instead.,Gán thẻ cho món mới.,
+Tag is already used,Thẻ đã được dùng,
+"Tag {0} belongs, or once belonged, to a linen piece.",Thẻ {0} đang hoặc đã từng gắn với một món đồ vải.,
+Use a new tag that has never been sewn on.,Dùng thẻ mới chưa từng may lên món nào.,
+{0} is not at a department and has no owner department.,{0} không ở khoa nào và không có khoa sở hữu.,
+Choose the department the disposal is counted against.,Chọn khoa được tính phiếu hủy.,
+{0} must be a list of linen piece codes.,{0} phải là danh sách mã món đồ vải.,
+reason is required.,Thiếu reason (lý do).,
+{0} pieces matched,{0} chiếc khớp,
+{0} missing pieces found again,{0} chiếc thất lạc đã tìm thấy,
+{0} pieces moved to this department,{0} chiếc chuyển về khoa này,
+{0} pieces marked suspected missing,{0} chiếc chuyển Nghi thất lạc,
+Inventory recorded,Đã ghi kiểm kê,
+{0} pieces were not read and kept their status.,"{0} chiếc không đọc được, giữ nguyên trạng thái.",
+Start a new session for the next cupboard.,Mở phiên mới cho tủ tiếp theo.,
+"Reconnect, then try again. Nothing was saved.",Kết nối lại rồi thử lại. Chưa có gì được lưu.,
+Read the tag again.,Đọc lại thẻ.,
+Could not look up the piece,Không tra cứu được món,
+Tag replaced on {0},Đã thay thẻ cho {0},
+The old tag {0} can no longer be used.,Thẻ cũ {0} không dùng lại được nữa.,
+The piece keeps its whole history.,Món giữ nguyên toàn bộ lịch sử.,
+Type the reason for disposal.,Nhập lý do hủy.,
+Take a photo of the piece.,Chụp ảnh món đồ vải.,
+{0} retired,Đã hủy {0},
+Disposal {0} records one piece.,Phiếu hủy {0} ghi 1 chiếc.,
+If the tag is read again it shows as retired.,Đọc lại thẻ này sẽ báo Đã hủy.,
+Could not load the report,Không tải được báo cáo,
+Check the dates and try again.,Kiểm tra khoảng ngày rồi thử lại.,
+Read the new tag for {0}…,Đọc thẻ mới cho {0}…,
+"Read a tag, or type the EPC or piece code (LI-...)…","Đọc thẻ, hoặc gõ EPC hay mã món (LI-...)…",
+Choose the period below…,Chọn khoảng ngày bên dưới…,
+Latest events of this piece,Sự kiện gần nhất của món,
+Departments with suspected missing linen,Khoa có đồ vải nghi thất lạc,
+{0} of {1} pieces,{0} / {1} chiếc,
+Read every piece in the department cupboard. Nothing changes until you choose the pieces and confirm.,Đọc mọi món trong tủ của khoa. Không món nào đổi trạng thái cho tới khi chọn món và xác nhận.,
+Never read,Chưa từng đọc,
+Showing {0} of {1} pieces.,Đang hiện {0} / {1} chiếc.,
+Choose all / none,Chọn tất cả / bỏ chọn,
+Piece,Món,
+Recorded at,Đang ghi ở,
+Last seen,Thấy lần cuối,
+Matched,Khớp,
+Extra or wrong department,Thừa / Sai khoa,
+"Missing: recorded at this department, not read","Thiếu: ghi ở khoa này, không đọc được",
+Choose the pieces that are really gone: they become suspected missing.,Chọn món thực sự không còn: món chuyển Nghi thất lạc.,
+Mark missing,Báo thất lạc,
+"Extra or wrong department: read here, recorded elsewhere","Thừa / Sai khoa: đọc được ở đây, đang ghi ở nơi khác",
+Choose the pieces that stay here: they move to this department.,Chọn món giữ lại ở đây: món chuyển về khoa này.,
+Move here,Chuyển về khoa này,
+Confirm inventory ({0} changes chosen),Xác nhận kiểm kê ({0} thay đổi đã chọn),
+Read the tag of a linen piece to see where it is and its history.,Đọc thẻ một món đồ vải để xem món đang ở đâu và lịch sử của món.,
+Washes,Số lần giặt,
+{0} of {1},{0} / {1},
+Missed read at collection,Sót đọc khi thu gom,
+Old tag {0},Thẻ cũ {0},
+No event yet.,Chưa có sự kiện.,
+A retired piece cannot be changed; its tag is never used again.,Món đã hủy không sửa được; thẻ của món không bao giờ dùng lại.,
+Read the new tag in the scan box above. The old tag can no longer be used.,Đọc thẻ mới vào ô quét phía trên. Thẻ cũ sẽ không dùng lại được.,
+Reason for disposal,Lý do hủy,
+Take the photo again,Chụp lại ảnh,
+Take a photo,Chụp ảnh,
+No photo yet,Chưa có ảnh,
+Retire this piece,Ghi hủy món này,
+Replace tag,Thay thẻ,
+Retire piece,Ghi hủy,
+No linen piece with an RFID tag yet.,Chưa có món đồ vải gắn thẻ RFID.,
+Pieces in use,Số chiếc đang dùng,
+Suspected missing,Nghi thất lạc,
+Missing in period,Thất lạc trong kỳ,
+Retired in period,Thanh lý trong kỳ,
+Average washes,Số lần giặt trung bình,
+Near end of life,Sắp hết tuổi thọ,
+The full report with Excel export is Linen RFID Loss on the Desk.,"Báo cáo đầy đủ, xuất Excel: Hao hụt đồ vải RFID trên Desk.",
+Department cupboard inventory (RFID),Kiểm kê tủ khoa (RFID),
+Department cupboard,Tủ đồ vải của khoa,
+the linen kept at the department,đồ vải đang để ở khoa,
+Linen staff (R07) or R02,Nhân viên đồ vải (R07) hoặc R02,
+"reads the cupboard, chooses what to change","đọc cả tủ, chọn món cần đổi",
+"Matched, missing and wrong-department pieces","Món khớp, thiếu và sai khoa",
+Look up a linen piece (RFID),Tra cứu món đồ vải (RFID),
+A linen piece with a tag,Món đồ vải có thẻ,
+read the tag or type its code,đọc thẻ hoặc gõ mã món,
+"sees the history, replaces the tag or retires it","xem lịch sử, thay thẻ hoặc ghi hủy",
+Piece history; disposal recorded for a retired piece,Lịch sử món; món hủy có phiếu hủy,
+RFID linen loss,Hao hụt đồ vải RFID,
+Pieces by department,Số chiếc theo khoa,
+"in use, suspected missing, retired","đang dùng, nghi thất lạc, đã hủy",
+Linen staff and KSNK,Nhân viên đồ vải và KSNK,
+follow the loss rate,theo dõi tỷ lệ hao hụt,
+Loss table (Excel from the report),Bảng hao hụt (Excel từ báo cáo),
+Tag,Gán thẻ,Linen Item Event
+Collect,Thu gom,Linen Item Event
+Stock In,Nhập kho sạch,Linen Item Event
+Issue,Cấp phát,Linen Item Event
+Inventory,Kiểm kê,Linen Item Event
+Missing,Nghi thất lạc,Linen Item Event
+Found,Tìm thấy,Linen Item Event
+Re-tag,Thay thẻ,Linen Item Event
+Retire,Ghi hủy,Linen Item Event
+Clean Stock,Kho sạch,Linen Item
+At Department,Tại khoa,Linen Item
+Collected,Đã thu gom,Linen Item
+Suspected Missing,Nghi thất lạc,Linen Item
+Retired,Đã hủy,Linen Item
+Type the date {0} as dd/mm/yyyy.,Gõ ngày {0} theo dạng dd/mm/yyyy.,

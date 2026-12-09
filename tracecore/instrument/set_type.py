@@ -15,7 +15,7 @@ import frappe
 from frappe import _
 from frappe.utils import cint, escape_html
 
-from tracecore.core import ci_class
+from tracecore.core import ci_class, extension
 from tracecore.instrument import bom_versions, catalog, shelf_life
 
 DOCTYPE = "Instrument Set Type"
@@ -211,6 +211,22 @@ def check_method_against_boms(doc) -> None:
 	)
 
 
+def instrument_limits(codes) -> dict:
+	"""``{mã: số chu trình tối đa hiệu lực}``: cơ số riêng, chưa có thì cơ số nhóm do M8 trả qua hook (FEAT-105)."""
+	codes = sorted(set(codes))
+	limits = {
+		row.name: cint(row.max_cycles)
+		for row in frappe.get_all(
+			"Instrument", filters={"name": ["in", codes]}, fields=["name", "max_cycles"]
+		)
+	}
+	for found in extension.run("tracecore_instrument_limits", {"codes": codes}):
+		for code, info in found.items():
+			if code in limits and limits[code] <= 0:
+				limits[code] = cint(info.get("value"))
+	return limits
+
+
 def derived_max_cycles(set_type: str, version: int | None = None) -> dict:
 	"""Cơ số bộ suy ra (UC-02 bước 6) từ BOM phiên bản `version` (mặc định: phiên bản hiệu lực hôm nay).
 
@@ -230,12 +246,7 @@ def derived_max_cycles(set_type: str, version: int | None = None) -> dict:
 	)
 	if not codes:
 		return result
-	cycles = {
-		row.name: cint(row.max_cycles)
-		for row in frappe.get_all(
-			"Instrument", filters={"name": ["in", list(codes)]}, fields=["name", "max_cycles"]
-		)
-	}
+	cycles = instrument_limits(codes)
 	defined = {code: value for code, value in cycles.items() if value > 0}
 	result["undefined"] = sorted(code for code in codes if cycles.get(code, 0) <= 0)
 	if defined:

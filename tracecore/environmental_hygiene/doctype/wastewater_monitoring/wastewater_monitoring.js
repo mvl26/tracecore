@@ -19,7 +19,9 @@ frappe.ui.form.on("Wastewater Monitoring", {
 	},
 	load_parameters(frm) {
 		if (frm.doc.docstatus !== 0 || !frm.doc.wastewater_point || !frm.doc.sampled_on) return;
-		const filled = (frm.doc.results || []).some((row) => row.value || row.below_detection);
+		const filled = (frm.doc.results || []).some(
+			(row) => row.value_entered || row.value || row.below_detection
+		);
 		if (filled) return;
 		frappe.call({
 			method: "tracecore.v1.wastewater.parameters",
@@ -42,5 +44,19 @@ frappe.ui.form.on("Wastewater Monitoring", {
 					);
 			},
 		});
+	},
+});
+
+// A-176 (BRU-ENV-005): Float của Frappe không phân biệt ô trống với 0. Ô Giá trị có số (kể cả 0) → value_entered = 1;
+// xóa trống (Desk trả null) → 0. Tick Không phát hiện → bỏ cờ (server đặt value = 0).
+frappe.ui.form.on("Wastewater Result", {
+	value(frm, cdt, cdn) {
+		const row = locals[cdt][cdn];
+		const entered = row.value !== null && row.value !== undefined && row.value !== "";
+		frappe.model.set_value(cdt, cdn, "value_entered", entered && !row.below_detection ? 1 : 0);
+	},
+	below_detection(frm, cdt, cdn) {
+		const row = locals[cdt][cdn];
+		if (row.below_detection) frappe.model.set_value(cdt, cdn, "value_entered", 0);
 	},
 });

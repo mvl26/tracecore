@@ -115,4 +115,12 @@ def badges(user):
 	"""Hook ``tracecore_ksnk_badges``: số phiếu chờ quyết định NC trên mục Báo cáo tuân thủ (R01/R11)."""
 	if not can_decide(user):
 		return {}
-	return {BADGE_SLUG: frappe.db.count(DOCTYPE, {"docstatus": 1, "nc_status": SUGGESTED})}
+	# cùng phạm vi quyền với danh sách ``pending`` ở màn Báo cáo, để "Hôm nay" và Báo cáo cùng một số
+	names = frappe.get_list(
+		DOCTYPE,
+		filters={"docstatus": 1, "nc_status": SUGGESTED},
+		pluck="name",
+		limit_page_length=0,
+		user=user,
+	)
+	return {BADGE_SLUG: len(names)}

@@ -53,6 +53,16 @@
 | FR-M3-08 | Định mức theo mẻ của chương trình giặt, sấy | Must | Active | #1847 | UC-17 | A-104 | #1847 | `linen/tests/test_laundry_equipment.py` |
 | FR-M3-09 | Lô giặt: định mức và thực tế | Must | Active | #1847 | UC-17 | A-104 | #1847 | `linen/tests/test_laundry_norm.py`, `v1/tests/test_laundry_api.py` |
 | FR-M3-10 | Góc máy và báo cáo định mức | Should | Active | #1847 | UC-17 | A-104 | #1847 | `linen/tests/test_machine_usage.py` |
+| FR-M3-11 | Gán thẻ RFID hàng loạt, thay thẻ | Must | Active | BA RFID M3 (A-177) | UC-59 | A-177 | FEAT-123, FEAT-127 | `linen/tests/test_rfid_tag.py` |
+| FR-M3-12 | Nhận dữ liệu quét (API-M3-05), phân loại thẻ | Must | Active | BA RFID M3 (A-177) | UC-59 | A-177 | FEAT-123, FEAT-124 | `linen/tests/test_rfid_ingest.py` |
+| FR-M3-13 | Thu gom / nhập kho sạch bằng phiên quét RFID | Must | Active | BA RFID M3 (A-177) | UC-16, UC-59 | A-177 | FEAT-125 | `linen/tests/test_rfid_confirm.py` |
+| FR-M3-14 | Cấp phát bằng phiên quét RFID, số lần giặt | Must | Active | BA RFID M3 (A-177) | UC-18, UC-59 | A-177 | FEAT-125 | `linen/tests/test_rfid_confirm.py` |
+| FR-M3-15 | Thất lạc nghi ngờ, Tìm thấy, đối chiếu RFID | Must | Active | BA RFID M3 (A-177) | UC-59 | A-177 | FEAT-126 | `linen/tests/test_rfid_missing.py` |
+| FR-M3-16 | Kiểm kê tủ đồ vải của khoa | Should | Active | BA RFID M3 (A-177) | UC-59 | A-177 | FEAT-127 | `linen/tests/test_rfid_inventory.py` |
+| FR-M3-17 | Điểm đọc RFID, khóa API, mất kết nối | Must | Active | BA RFID M3 (A-177) | UC-59 | A-177 | FEAT-124 | `linen/tests/test_rfid_read_point.py` |
+| FR-M3-18 | Tra lịch sử một món | Should | Active | BA RFID M3 (A-177) | UC-59 | A-177 | FEAT-127 | `linen/tests/test_rfid_inventory.py` |
+| FR-M3-19 | Báo cáo hao hụt và tuổi thọ | Should | Active | BA RFID M3 (A-177) | UC-59 | A-177 | FEAT-126 | `linen/tests/test_rfid_missing.py` |
+| FR-M3-20 | Ghi hủy một món, sinh Linen Issue Hủy | Must | Active | BA RFID M3 (A-177) | UC-59 | A-177 | FEAT-127 | `linen/tests/test_rfid_inventory.py` |
 | FR-M4-01 | Hồ sơ nhân sự | Must | Active | BR-M4 (BRD #02) | UC-19 | ADR-002; ADR-009 | FEAT-003; FEAT-036 | [FEAT-003 Employee subset](superpowers/reviews/FEAT-003-acceptance-evidence.md) |
 | FR-M4-02 | Chứng chỉ và cảnh báo hết hạn | Must | Active | BR-M4 (BRD #02) | UC-19 | ADR-014 | FEAT-036 | `hr/tests/test_certificates.py`, `v1/tests/test_staff_api.py` |
 | FR-M4-03 | Ma trận năng lực theo trạm | Must | Active | BR-M4 (BRD #02) | UC-20 | ADR-008 | FEAT-003; FEAT-037 | [FEAT-003 competency subset](superpowers/reviews/FEAT-003-acceptance-evidence.md) |
@@ -369,6 +379,21 @@ Bảng dưới là **tham chiếu từ bộ BA v1.10** (#15 RTM, #05 SRS, #06 UC
 | FR-M2-27 | UC-12 | SCR-71 | — (A-161) | FEAT-101 | — | `tracecore/reprocessing/tests/test_issue_request.py`, `tracecore/v1/tests/test_flow_api.py`, `tracecore/tests/test_tc_flow_page.py` |
 | FR-M9-32 | UC-14, UC-18 | SCR-70, SCR-72 | — (A-161) | FEAT-101 | — | `tracecore/reprocessing/tests/test_department_recall.py`, `tracecore/linen/tests/test_received.py`, `tracecore/v1/tests/test_flow_api.py` |
 | FR-M9-33 | UC-14, UC-15, UC-19..23, UC-29, UC-31, UC-32 | SCR-73 | — (A-162) | FEAT-102 | — | `tracecore/v1/tests/test_lead_api.py`, `tracecore/tests/test_tc_flow_page.py` |
+| FR-M1-03.11 | UC-02 | SCR-74 | — (A-167) | FEAT-103 | — | — |
+| FR-M9-34, FR-M9-34.1, FR-M9-35 | UC-13, UC-33 | SCR-74 | — (A-167) | FEAT-103 | — | — |
+| FR-M9-36, FR-M9-37, FR-M9-37.1 | UC-13 | SCR-75 | — (A-167) | FEAT-104 | — | — |
+| FR-M8-01.5, FR-M6-10, FR-M8-05, FR-M8-05.1, FR-M9-10.2 | UC-26, UC-30, UC-11 | — | — (A-167) | FEAT-105 | — | `tracecore/par/tests/test_config.py`, `tracecore/par/tests/test_check.py`, `tracecore/par/tests/test_sterile.py`, `tracecore/par/tests/test_sterile_suggest.py`, `tracecore/par/tests/test_alerts.py`, `tracecore/inventory/tests/test_alerts.py`, `tracecore/inventory/tests/test_receipt.py`, `tracecore/inventory/tests/test_items.py`, `tracecore/reprocessing/tests/test_receiving_scan.py`, `tracecore/reprocessing/tests/test_usage.py`, `tracecore/v1/tests/test_dashboard_api.py` |
+| FR-M2-26.4..26.8 | UC-05 | SCR-69 | — (A-167) | FEAT-106 | — | — |
+| FR-M2-28, FR-M2-28.1, FR-M2-29..29.3 | UC-11, UC-12 | SCR-76 | — (A-167) | FEAT-107 | — | — |
+| FR-M9-38..41 | UC-32 | SCR-77 | — (A-167, A-169) | FEAT-108 | — | `tracecore/admin_reports/tests/test_cssd_reports.py` |
+| FR-M1-02.5, FR-M1-02.6 | UC-01, UC-14 | — | — (A-167) | FEAT-109 | — | — |
+| FR-M9-42 | UC-33 | SCR-78 | — (A-167) | FEAT-110 | — | — |
+| FR-M9-43, FR-M9-44, NFR-LIC-01 | UC-33 | SCR-79 | — (A-167) | FEAT-111, FEAT-112 | — | — |
+| FR-M9-45, FR-M9-37.2 | UC-13 | SCR-80 | — (A-167) | FEAT-113 | — | — |
+| FR-M9-46 | UC-16, UC-17, UC-18 | SCR-81 | BRU-LIN-004 (A-171) | FEAT-114 | — | `tracecore/linen/tests/test_board.py`, `tracecore/v1/tests/test_linen_board_api.py`, `tracecore/tests/test_tc_flow_page.py` |
+| FR-M9-47 | UC-34, UC-35, UC-36 | SCR-82 | BRU-WST-001, BRU-WST-002 (A-172) | FEAT-115 | — | `tracecore/waste/tests/test_board.py`, `tracecore/v1/tests/test_waste_board_api.py`, `tracecore/tests/test_tc_flow_page.py` |
+| FR-M9-48, FR-M9-48.1..48.3 (48.4 rút) | UC-40..57 | SCR-83 | — (A-173) | FEAT-116..120 (FEAT-121 revert) | — | `tracecore/ui/tests/test_ksnk_work.py`, `tracecore/v1/tests/test_ksnk_areas_api.py`, `tracecore/tests/test_tc_flow_ksnk.py` |
+| FR-M9-48.5 | UC-40..57 | SCR-83 | — (A-174) | FEAT-122 | — | `tracecore/v1/tests/test_ksnk_form_api.py`, `tracecore/tests/test_tc_flow_ksnk_form.py` |
 | FR-M1-05.4, FR-M10-01.5, EI-HW-002, EI-HW-003, EI-HW-007, EI-HW-008 | BRU-ID-006 | SCR-02, SCR-38, Desk in thẻ bộ, nhãn QR đối tượng | — (A-114) | FEAT-075 | — | — |
 | FR-M10-01, FR-M10-02 | BRU-WST-001, BRU-WST-002, BRU-ID-006 | SCR-38 (mới) | — (v1.11) | — | — | — |
 | FR-M10-03 | BRU-WST-001, BRU-WST-002 | SCR-39 (mới) | — (v1.11) | — | — | — |

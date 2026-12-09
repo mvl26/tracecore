@@ -207,7 +207,7 @@ class TestSterilizingComplete(FrappeTestCase):
 		)
 
 	def test_complete_accepts_skewed_client_ts(self):
-		# A-160: giờ nạp mẻ theo giờ máy khách; lệch giờ server chỉ ghi Audit Log
+		# A-168: giờ nạp mẻ theo giờ máy khách; lệch giờ server chỉ ghi Audit Log
 		pack = make_load_ready_pack()
 		before = frappe.db.count("Sterilization Load")
 		skewed = client_time.utc_now() - timedelta(seconds=client_time.max_skew_seconds() + 3600)

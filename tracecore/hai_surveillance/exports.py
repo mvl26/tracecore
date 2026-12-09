@@ -21,8 +21,18 @@ ROLES = ("TC R01", "TC R11", "System Manager")
 
 
 def _months(filters):
-	start = filters.get("period_from") or periods.month_of(today())
-	return ssi_indicators.months_between(start, filters.get("period_to") or start)
+	start = periods.check_month(filters.get("period_from") or periods.month_of(today()))
+	end = periods.check_month(filters.get("period_to") or start)
+	if start > end:
+		raise periods.blocked(
+			"HAI_PERIOD_INVALID",
+			frappe._("Month range not valid"),
+			frappe._("The from month {0} is after the to month {1}.").format(
+				periods.label(start), periods.label(end)
+			),
+			frappe._("Choose a from month that is not after the to month."),
+		)
+	return ssi_indicators.months_between(start, end)
 
 
 def _icu_wards(department=None):

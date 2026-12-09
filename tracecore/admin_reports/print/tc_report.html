@@ -122,7 +122,7 @@
 		</tbody>
 	</table>
 
-{%- else %}
+{%- elif r.kind == "life_forecast" %}
 	{%- if r.months %}
 	<table class="tc-grid">
 		<thead><tr>
@@ -147,6 +147,24 @@
 	</table>
 	{%- else %}
 	<div class="tc-empty">{{ _("No set is expected to reach its maximum cycles in the next 12 months.") | e }}</div>
+	{%- endif %}
+{%- elif r.columns %}
+	{#- FEAT-108: 4 CSSD management reports share one table built from the Script Report columns -#}
+	{%- if r.cells %}
+	<table class="tc-grid">
+		<thead><tr>
+		{%- for col in r.columns %}<th{% if col.num %} class="tc-num"{% endif %}>{{ col.label | e }}</th>{% endfor %}
+		</tr></thead>
+		<tbody>
+		{%- for row in r.cells %}
+			<tr{% if row.total %} class="tc-total"{% endif %}>
+			{%- for value in row["values"] %}<td{% if r.columns[loop.index0].num %} class="tc-num"{% endif %}>{{ value | e }}</td>{% endfor %}
+			</tr>
+		{%- endfor %}
+		</tbody>
+	</table>
+	{%- else %}
+	<div class="tc-empty">{{ _("No data for the chosen filters.") | e }}</div>
 	{%- endif %}
 {%- endif %}
 

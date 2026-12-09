@@ -2436,6 +2436,7 @@
  },
  {
   "create": 1,
+  "delete": 1,
   "doctype": "Custom DocPerm",
   "export": 1,
   "name": "7de8b0b3f0",
@@ -2748,6 +2749,7 @@
  },
  {
   "create": 1,
+  "delete": 1,
   "doctype": "Custom DocPerm",
   "export": 1,
   "name": "b91a5b9c2d",
@@ -2887,6 +2889,7 @@
   "role": "TC R09"
  },
  {
+  "delete": 1,
   "doctype": "Custom DocPerm",
   "export": 1,
   "name": "6a5668365c",
@@ -2942,6 +2945,7 @@
  },
  {
   "create": 1,
+  "delete": 1,
   "doctype": "Custom DocPerm",
   "export": 1,
   "name": "fb9993ae51",
@@ -3012,6 +3016,7 @@
   "write": 1
  },
  {
+  "delete": 1,
   "doctype": "Custom DocPerm",
   "export": 1,
   "name": "9f6fae8b31",
@@ -3141,6 +3146,7 @@
   "role": "TC R09"
  },
  {
+  "delete": 1,
   "doctype": "Custom DocPerm",
   "export": 1,
   "name": "d86dec061b",
@@ -4236,6 +4242,7 @@
   "role": "TC R09"
  },
  {
+  "delete": 1,
   "doctype": "Custom DocPerm",
   "export": 1,
   "name": "ef0c26d0c2",
@@ -4814,6 +4821,7 @@
  },
  {
   "create": 1,
+  "delete": 1,
   "doctype": "Custom DocPerm",
   "export": 1,
   "name": "4aefa98b8a",
@@ -4946,6 +4954,7 @@
  },
  {
   "create": 1,
+  "delete": 1,
   "doctype": "Custom DocPerm",
   "export": 1,
   "name": "6cd5b0c594",
@@ -5062,6 +5071,7 @@
   "write": 1
  },
  {
+  "delete": 1,
   "doctype": "Custom DocPerm",
   "export": 1,
   "name": "6c3be78367",
@@ -5186,6 +5196,7 @@
   "write": 1
  },
  {
+  "delete": 1,
   "doctype": "Custom DocPerm",
   "export": 1,
   "name": "c2e5f1584a",
@@ -5421,6 +5432,7 @@
   "write": 1
  },
  {
+  "delete": 1,
   "doctype": "Custom DocPerm",
   "export": 1,
   "name": "6a95ba8f2e",
@@ -6649,6 +6661,17 @@
   "role": "TC R08"
  },
  {
+  "delete": 1,
+  "doctype": "Custom DocPerm",
+  "name": "af7cf78b01",
+  "parent": "Isolation Room",
+  "parentfield": "permissions",
+  "parenttype": "DocType",
+  "permlevel": 0,
+  "read": 1,
+  "role": "TC R10"
+ },
+ {
   "doctype": "Custom DocPerm",
   "export": 1,
   "name": "c2f52d38d6",
@@ -6705,6 +6728,19 @@
  {
   "doctype": "Custom DocPerm",
   "export": 1,
+  "name": "cb09581038",
+  "parent": "Surgical Procedure Group",
+  "parentfield": "permissions",
+  "parenttype": "DocType",
+  "permlevel": 0,
+  "print": 1,
+  "read": 1,
+  "report": 1,
+  "role": "TC R02"
+ },
+ {
+  "doctype": "Custom DocPerm",
+  "export": 1,
   "name": "47e85153f0",
   "parent": "Surgical Procedure Group",
   "parentfield": "permissions",
@@ -6727,6 +6763,48 @@
   "read": 1,
   "report": 1,
   "role": "TC R11"
+ },
+ {
+  "doctype": "Custom DocPerm",
+  "export": 1,
+  "name": "193c3b7972",
+  "parent": "Surgical Procedure Group",
+  "parentfield": "permissions",
+  "parenttype": "DocType",
+  "permlevel": 1,
+  "print": 1,
+  "read": 1,
+  "report": 1,
+  "role": "TC R01",
+  "write": 1
+ },
+ {
+  "doctype": "Custom DocPerm",
+  "export": 1,
+  "name": "18a9934373",
+  "parent": "Surgical Procedure Group",
+  "parentfield": "permissions",
+  "parenttype": "DocType",
+  "permlevel": 1,
+  "print": 1,
+  "read": 1,
+  "report": 1,
+  "role": "TC R02",
+  "write": 1
+ },
+ {
+  "doctype": "Custom DocPerm",
+  "export": 1,
+  "name": "4508532325",
+  "parent": "Surgical Procedure Group",
+  "parentfield": "permissions",
+  "parenttype": "DocType",
+  "permlevel": 1,
+  "print": 1,
+  "read": 1,
+  "report": 1,
+  "role": "System Manager",
+  "write": 1
  },
  {
   "create": 1,
@@ -6775,6 +6853,7 @@
  },
  {
   "create": 1,
+  "delete": 1,
   "doctype": "Custom DocPerm",
   "export": 1,
   "name": "8527d6d299",
@@ -6938,6 +7017,7 @@
   "role": "TC R08"
  },
  {
+  "delete": 1,
   "doctype": "Custom DocPerm",
   "export": 1,
   "name": "d2eb9a214a",
@@ -7086,6 +7166,7 @@
   "role": "TC R02"
  },
  {
+  "delete": 1,
   "doctype": "Custom DocPerm",
   "export": 1,
   "name": "d001576a4f",
@@ -7382,6 +7463,7 @@
  },
  {
   "create": 1,
+  "delete": 1,
   "doctype": "Custom DocPerm",
   "export": 1,
   "name": "d7d646ea8d",
@@ -7450,6 +7532,7 @@
   "write": 1
  },
  {
+  "delete": 1,
   "doctype": "Custom DocPerm",
   "export": 1,
   "name": "eccb9eb3d6",
@@ -7673,6 +7756,7 @@
   "role": "TC R02"
  },
  {
+  "delete": 1,
   "doctype": "Custom DocPerm",
   "export": 1,
   "name": "dbd0b6d176",
@@ -7929,5 +8013,330 @@
   "read": 1,
   "report": 1,
   "role": "System Manager"
+ },
+ {
+  "create": 1,
+  "delete": 1,
+  "doctype": "Custom DocPerm",
+  "export": 1,
+  "name": "aa9f037c5a",
+  "parent": "Patient",
+  "parentfield": "permissions",
+  "parenttype": "DocType",
+  "permlevel": 0,
+  "print": 1,
+  "read": 1,
+  "report": 1,
+  "role": "TC R01",
+  "write": 1
+ },
+ {
+  "create": 1,
+  "delete": 1,
+  "doctype": "Custom DocPerm",
+  "export": 1,
+  "name": "f473ec24e0",
+  "parent": "Patient",
+  "parentfield": "permissions",
+  "parenttype": "DocType",
+  "permlevel": 0,
+  "print": 1,
+  "read": 1,
+  "report": 1,
+  "role": "TC R02",
+  "write": 1
+ },
+ {
+  "create": 1,
+  "delete": 1,
+  "doctype": "Custom DocPerm",
+  "export": 1,
+  "name": "5f222855eb",
+  "parent": "Patient",
+  "parentfield": "permissions",
+  "parenttype": "DocType",
+  "permlevel": 0,
+  "print": 1,
+  "read": 1,
+  "report": 1,
+  "role": "TC R10",
+  "write": 1
+ },
+ {
+  "doctype": "Custom DocPerm",
+  "export": 1,
+  "name": "73be6f565d",
+  "parent": "Patient",
+  "parentfield": "permissions",
+  "parenttype": "DocType",
+  "permlevel": 0,
+  "print": 1,
+  "read": 1,
+  "report": 1,
+  "role": "TC R11"
+ },
+ {
+  "doctype": "Custom DocPerm",
+  "export": 1,
+  "name": "a8b3676800",
+  "parent": "Linen Item",
+  "parentfield": "permissions",
+  "parenttype": "DocType",
+  "permlevel": 0,
+  "print": 1,
+  "read": 1,
+  "report": 1,
+  "role": "TC R01"
+ },
+ {
+  "doctype": "Custom DocPerm",
+  "export": 1,
+  "name": "cf7f231f58",
+  "parent": "Linen Item",
+  "parentfield": "permissions",
+  "parenttype": "DocType",
+  "permlevel": 0,
+  "print": 1,
+  "read": 1,
+  "report": 1,
+  "role": "TC R02"
+ },
+ {
+  "doctype": "Custom DocPerm",
+  "export": 1,
+  "name": "f1849b1ff7",
+  "parent": "Linen Item",
+  "parentfield": "permissions",
+  "parenttype": "DocType",
+  "permlevel": 0,
+  "print": 1,
+  "read": 1,
+  "report": 1,
+  "role": "TC R07"
+ },
+ {
+  "doctype": "Custom DocPerm",
+  "export": 1,
+  "name": "cfda30ae2a",
+  "parent": "Linen Item",
+  "parentfield": "permissions",
+  "parenttype": "DocType",
+  "permlevel": 0,
+  "print": 1,
+  "read": 1,
+  "report": 1,
+  "role": "TC R09"
+ },
+ {
+  "doctype": "Custom DocPerm",
+  "export": 1,
+  "name": "dc165cefb9",
+  "parent": "Linen Item",
+  "parentfield": "permissions",
+  "parenttype": "DocType",
+  "permlevel": 0,
+  "print": 1,
+  "read": 1,
+  "report": 1,
+  "role": "TC R10"
+ },
+ {
+  "doctype": "Custom DocPerm",
+  "export": 1,
+  "name": "2907e70758",
+  "parent": "Linen Item Event",
+  "parentfield": "permissions",
+  "parenttype": "DocType",
+  "permlevel": 0,
+  "print": 1,
+  "read": 1,
+  "report": 1,
+  "role": "TC R01"
+ },
+ {
+  "doctype": "Custom DocPerm",
+  "export": 1,
+  "name": "79f78f1950",
+  "parent": "Linen Item Event",
+  "parentfield": "permissions",
+  "parenttype": "DocType",
+  "permlevel": 0,
+  "print": 1,
+  "read": 1,
+  "report": 1,
+  "role": "TC R02"
+ },
+ {
+  "doctype": "Custom DocPerm",
+  "export": 1,
+  "name": "b7304e4c11",
+  "parent": "Linen Item Event",
+  "parentfield": "permissions",
+  "parenttype": "DocType",
+  "permlevel": 0,
+  "print": 1,
+  "read": 1,
+  "report": 1,
+  "role": "TC R07"
+ },
+ {
+  "doctype": "Custom DocPerm",
+  "export": 1,
+  "name": "a4e46fd995",
+  "parent": "Linen Item Event",
+  "parentfield": "permissions",
+  "parenttype": "DocType",
+  "permlevel": 0,
+  "print": 1,
+  "read": 1,
+  "report": 1,
+  "role": "TC R10"
+ },
+ {
+  "doctype": "Custom DocPerm",
+  "export": 1,
+  "name": "bc36822790",
+  "parent": "RFID Scan Session",
+  "parentfield": "permissions",
+  "parenttype": "DocType",
+  "permlevel": 0,
+  "print": 1,
+  "read": 1,
+  "report": 1,
+  "role": "TC R01"
+ },
+ {
+  "doctype": "Custom DocPerm",
+  "export": 1,
+  "name": "75876540ed",
+  "parent": "RFID Scan Session",
+  "parentfield": "permissions",
+  "parenttype": "DocType",
+  "permlevel": 0,
+  "print": 1,
+  "read": 1,
+  "report": 1,
+  "role": "TC R02"
+ },
+ {
+  "doctype": "Custom DocPerm",
+  "export": 1,
+  "name": "9ea0b6c4b3",
+  "parent": "RFID Scan Session",
+  "parentfield": "permissions",
+  "parenttype": "DocType",
+  "permlevel": 0,
+  "print": 1,
+  "read": 1,
+  "report": 1,
+  "role": "TC R07"
+ },
+ {
+  "doctype": "Custom DocPerm",
+  "export": 1,
+  "name": "1ae8ccc8d8",
+  "parent": "RFID Scan Session",
+  "parentfield": "permissions",
+  "parenttype": "DocType",
+  "permlevel": 0,
+  "print": 1,
+  "read": 1,
+  "report": 1,
+  "role": "TC R10"
+ },
+ {
+  "doctype": "Custom DocPerm",
+  "export": 1,
+  "name": "cd10bd2e86",
+  "parent": "RFID Read Point",
+  "parentfield": "permissions",
+  "parenttype": "DocType",
+  "permlevel": 0,
+  "print": 1,
+  "read": 1,
+  "report": 1,
+  "role": "TC R02"
+ },
+ {
+  "doctype": "Custom DocPerm",
+  "export": 1,
+  "name": "a156ae8fc1",
+  "parent": "RFID Read Point",
+  "parentfield": "permissions",
+  "parenttype": "DocType",
+  "permlevel": 0,
+  "print": 1,
+  "read": 1,
+  "report": 1,
+  "role": "TC R07"
+ },
+ {
+  "create": 1,
+  "doctype": "Custom DocPerm",
+  "export": 1,
+  "name": "641fcba7bc",
+  "parent": "RFID Read Point",
+  "parentfield": "permissions",
+  "parenttype": "DocType",
+  "permlevel": 0,
+  "print": 1,
+  "read": 1,
+  "report": 1,
+  "role": "TC R10",
+  "write": 1
+ },
+ {
+  "doctype": "Custom DocPerm",
+  "export": 1,
+  "name": "9284de1cb5",
+  "parent": "Linen RFID Settings",
+  "parentfield": "permissions",
+  "parenttype": "DocType",
+  "permlevel": 0,
+  "print": 1,
+  "read": 1,
+  "report": 1,
+  "role": "TC R01"
+ },
+ {
+  "doctype": "Custom DocPerm",
+  "export": 1,
+  "name": "61d3121aec",
+  "parent": "Linen RFID Settings",
+  "parentfield": "permissions",
+  "parenttype": "DocType",
+  "permlevel": 0,
+  "print": 1,
+  "read": 1,
+  "report": 1,
+  "role": "TC R02"
+ },
+ {
+  "doctype": "Custom DocPerm",
+  "export": 1,
+  "name": "31c821e2a8",
+  "parent": "Linen RFID Settings",
+  "parentfield": "permissions",
+  "parenttype": "DocType",
+  "permlevel": 0,
+  "print": 1,
+  "read": 1,
+  "report": 1,
+  "role": "TC R07"
+ },
+ {
+  "create": 1,
+  "doctype": "Custom DocPerm",
+  "export": 1,
+  "name": "3c6a88b64f",
+  "parent": "Linen RFID Settings",
+  "parentfield": "permissions",
+  "parenttype": "DocType",
+  "permlevel": 0,
+  "print": 1,
+  "read": 1,
+  "report": 1,
+  "role": "TC R10",
+  "write": 1
  }
 ]

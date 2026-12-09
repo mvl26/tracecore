@@ -6,7 +6,8 @@ phân loại Spaulding hoặc phương pháp tương thích (dụng cụ có t�
 
 import frappe
 from frappe import _
-from frappe.utils import cint
+
+from tracecore.instrument import set_type
 
 DEFAULT_STATUS = "Active"
 
@@ -76,11 +77,12 @@ def execute(filters=None):
 		if names
 		else set()
 	)
+	limits = set_type.instrument_limits(names)  # cơ số riêng hoặc của nhóm (FEAT-105)
 	undefined, missing = _("Undefined"), _("Not provided")
 	data = []
 	for row in instruments:
 		gaps = {
-			"max_cycles": undefined if cint(row.max_cycles) <= 0 else "",
+			"max_cycles": undefined if limits.get(row.name, 0) <= 0 else "",
 			"image": "" if row.image else missing,
 			"ifu": "" if row.ifu else missing,
 			"spaulding_class": "" if row.spaulding_class else missing,

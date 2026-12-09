@@ -110,5 +110,13 @@
   "desk_access": 0,
   "two_factor_auth": 0,
   "disabled": 0
+ },
+ {
+  "doctype": "Role",
+  "name": "TC RFID Reader",
+  "role_name": "TC RFID Reader",
+  "desk_access": 0,
+  "two_factor_auth": 0,
+  "disabled": 0
  }
 ]

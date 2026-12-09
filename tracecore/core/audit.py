@@ -131,14 +131,15 @@ def on_document_event(doc, method):
 		if new:
 			log("Update", doc.doctype, doc.name, old=old, new=new, reason=reason)
 	else:
-		log(action, doc.doctype, doc.name, new={"docstatus": doc.docstatus})
+		log(action, doc.doctype, doc.name, new={"docstatus": doc.docstatus}, reason=reason)
 
 
 # Danh mục R10 và Administrator được xóa hẳn khi chưa có giao dịch nào liên kết (FEAT-004, A-37 d, FR-M9-16, A-64,
-# A-164 thêm Employee của M4); người khác chỉ ngừng dùng (nhân viên: trạng thái Left)
+# A-164 thêm Employee của M4, A-165 thêm danh mục còn thiếu); người khác chỉ ngừng dùng (nhân viên: trạng thái Left)
 MASTER_DOCTYPES = frozenset(
 	{
 		"Instrument",
+		"Patient",  # A-167 FEAT-104: đã có phiếu sử dụng → Frappe chặn xóa (liên kết)
 		"Instrument Group",
 		"Instrument Set Type",
 		"Par Level",
@@ -152,9 +153,40 @@ MASTER_DOCTYPES = frozenset(
 		"Process Program",
 		"Equipment Type Norm",
 		"Employee",
+		# A-165: danh mục còn thiếu nút Xóa (M3, M10, M11-M17, cấu hình nhập/xuất); trừ kỳ báo cáo, sổ mã, mẫu
+		# chuyên môn có phiên bản (submittable), dòng BOM (phiên bản bất biến) và dữ liệu gốc seed tự chèn lại khi migrate
+		"Audit Schedule",
+		"Environment Zone",
+		"Sampling Plan",
+		"Wastewater Point",
+		"IC Indicator",
+		"IC Network Member",
+		"IC Procedure Document",
+		"Linen Type",
+		"Cluster Alert Rule",
+		"Communicable Disease",
+		"Isolation Room",
+		"Import Mapping Profile",
+		"Report Export Profile",
+		"Waste Container",
+		"Waste Quota",
+		"Waste Storage Location",
+		"Waste Treatment Vendor",
+		"Waste Type",
+		# A-166: vật tư, kho, nhà cung cấp của ERPNext dùng cho kho TraceCore
+		"Item",
+		"Warehouse",
+		"Supplier",
 	}
 )
 MASTER_DELETE_ROLE = "TC R10"
+# Danh mục mà vai trò khác R10 cũng được xóa (vẫn chặn khi đã có giao dịch liên kết).
+# A-167 FR-M9-37: R01, R02 tạo, sửa, xóa Bệnh nhân như R10.
+MASTER_DELETE_EXTRA_ROLES: dict[str, frozenset[str]] = {"Patient": frozenset({"TC R01", "TC R02"})}
+
+
+def master_delete_roles(doctype) -> frozenset[str]:
+	return frozenset({MASTER_DELETE_ROLE}) | MASTER_DELETE_EXTRA_ROLES.get(doctype, frozenset())
 
 
 def _may_delete_master(doc):
@@ -163,7 +195,8 @@ def _may_delete_master(doc):
 	if doc.doctype not in MASTER_DOCTYPES or doc.get("is_system"):
 		return False
 	if user != "Administrator" and not frappe.db.exists(
-		"Has Role", {"parent": user, "parenttype": "User", "role": MASTER_DELETE_ROLE}
+		"Has Role",
+		{"parent": user, "parenttype": "User", "role": ("in", list(master_delete_roles(doc.doctype)))},
 	):
 		return False
 	if doc.doctype == "Employee" and doc.get("user_id"):

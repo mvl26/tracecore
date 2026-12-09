@@ -82,7 +82,8 @@
    "fieldname": "min_sample",
    "fieldtype": "Int",
    "label": "Minimum Sample",
-   "description": "Values with a smaller sample are marked Insufficient sample."
+   "description": "Values with a smaller sample are marked Insufficient sample.",
+   "non_negative": 1
   },
   {
    "fieldname": "section_target",
@@ -92,7 +93,8 @@
   {
    "fieldname": "national_target",
    "fieldtype": "Float",
-   "label": "Target"
+   "label": "Target",
+   "non_negative": 1
   },
   {
    "fieldname": "target_direction",
@@ -113,7 +115,7 @@
  ],
  "index_web_pages_for_search": 0,
  "links": [],
- "modified": "2026-11-06 10:00:00.000000",
+ "modified": "2026-12-04 10:36:39.011301",
  "modified_by": "Administrator",
  "name": "IC Indicator",
  "owner": "Administrator",

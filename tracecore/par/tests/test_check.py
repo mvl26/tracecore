@@ -8,6 +8,7 @@ from tracecore.par import check
 from tracecore.tests.factories import (
 	make_cycle,
 	make_instrument,
+	make_instrument_group,
 	make_par_level,
 	make_set_type,
 	make_set_unit,
@@ -36,6 +37,7 @@ def make_par_scene(used=0, max_cycles=300, caps=None, set_par=None):
 	"""Bộ (chu trình 1, T1..T3 Đạt) của loại bộ mới có BOM ``caps`` ``{hậu tố: cơ số}``; đặt ``cycles_used``.
 
 	``set_par``: ``{warn_percent, warn_count}`` → Par Level riêng của loại bộ. Trả ``(set_unit, {hậu tố: mã})``.
+	``max_cycles=0``: bộ chưa có cơ số bộ (như bộ mượn, ``loaner``): Set Unit bắt buộc > 0 khi tạo nên ghi 0 vào DB sau.
 	"""
 	caps = caps if caps is not None else {"A": None}
 	codes = {key: _code(f"PC{key}") for key in caps}
@@ -44,9 +46,11 @@ def make_par_scene(used=0, max_cycles=300, caps=None, set_par=None):
 	set_type = make_set_type(_code("PC"), bom=[(codes[key], 1) for key in caps])
 	if set_par:
 		make_par_level("Instrument Set Type", set_type.name, max_cycles=max_cycles, **set_par)
-	unit = make_set_unit(set_type.name, max_cycles=max_cycles).name
+	unit = make_set_unit(set_type.name, max_cycles=max_cycles or 300).name
 	make_cycle(unit)
 	frappe.db.set_value("Set Unit", unit, "cycles_used", used)  # bộ đếm thật là FEAT-023
+	if not max_cycles:
+		frappe.db.set_value("Set Unit", unit, "max_cycles", 0)
 	return unit, codes
 
 
@@ -163,6 +167,63 @@ class TestEvaluate(FrappeTestCase):
 		self.assertIs(type(par["percent"]), int)
 
 
+class TestRemaining(FrappeTestCase):
+	"""Số chu trình còn lại hiện khi quét bộ ở T1/T5/T7/T8 (FEAT-105, FR-M9-10.2, AC-105-3)."""
+
+	def test_own_set_limit(self):
+		unit, _codes = make_par_scene(used=40, max_cycles=300, caps={"A": None})
+		info = check.remaining(unit)
+		self.assertEqual(
+			(info["remaining"], info["max_cycles"], info["cycles_used"], info["state"], info["source"]),
+			(260, 300, 40, "ok", "set"),
+		)
+
+	def test_group_limit_is_used_when_instrument_has_none(self):
+		unit, codes = make_par_scene(used=95, max_cycles=0, caps={"A": None})
+		group = make_instrument_group(_code("GP"))
+		frappe.db.set_value("Instrument", codes["A"], "instrument_group", group)
+		make_par_level("Instrument Group", group, max_cycles=100)
+		info = check.remaining(unit)
+		self.assertEqual((info["remaining"], info["source"], info["state"]), (5, "instrument", "warn"))
+		self.assertEqual(info["instrument"], codes["A"])
+
+	def test_tighter_instrument_limit_wins_over_set_limit(self):
+		unit, codes = make_par_scene(used=50, max_cycles=300, caps={"A": 80, "B": 500})
+		info = check.remaining(unit)
+		self.assertEqual(
+			(info["remaining"], info["source"], info["instrument"]), (30, "instrument", codes["A"])
+		)
+
+	def test_exhausted_is_zero_and_blocked(self):
+		unit, _codes = make_par_scene(used=310, max_cycles=300, caps={"A": None})
+		info = check.remaining(unit)
+		self.assertEqual((info["remaining"], info["state"]), (0, "blocked"))
+
+	def test_undefined_limit_returns_none(self):
+		unit, _codes = make_par_scene(used=10, max_cycles=0, caps={"A": None})
+		self.assertIsNone(check.remaining(unit))
+
+	def test_blocked_without_override_has_no_override(self):
+		unit, _codes = make_par_scene(used=300, max_cycles=300, caps={"A": None})
+		info = check.remaining(unit)
+		self.assertEqual((info["state"], info["remaining"]), ("blocked", 0))
+		self.assertIsNone(info["override"])
+
+	def test_group_limit_uses_group_par_level_thresholds(self):
+		unit, codes = make_par_scene(used=60, max_cycles=0, caps={"A": None})
+		group = make_instrument_group(_code("GP"))
+		frappe.db.set_value("Instrument", codes["A"], "instrument_group", group)
+		make_par_level("Instrument Group", group, max_cycles=100, warn_percent=50, warn_count=1)
+		self.assertEqual(check.remaining(unit)["state"], "warn")  # còn 40 ≤ 50 % của cơ số nhóm
+		self.assertEqual(check.evaluate(unit)["state"], "warn")
+
+	def test_hook_wraps_result_for_extension_run(self):
+		unit, _codes = make_par_scene(used=40, max_cycles=300, caps={"A": None})
+		self.assertEqual(check.remaining_hook({"set_unit": unit})["remaining"], 260)
+		unit2, _codes = make_par_scene(used=10, max_cycles=0, caps={"A": None})
+		self.assertIsNone(check.remaining_hook({"set_unit": unit2}))
+
+
 class TestCheckPack(FrappeTestCase):
 	def test_under_limit_passes_without_writes(self):
 		unit, _codes = make_par_scene(used=299)
@@ -193,6 +254,19 @@ class TestCheckPack(FrappeTestCase):
 		self.assertEqual(len(audit), 1)
 		# đã Hết vòng đời: mọi trạm chặn trước khi tới kiểm cơ số (UC-31 E2)
 		self.assertEqual(step_gate.check(unit, "T4").code, "SET_END_OF_LIFE")
+
+	def test_instrument_inherits_group_par_for_warn_and_block(self):
+		unit, codes = make_par_scene(used=95, caps={"A": None})
+		group = make_instrument_group(_code("GP"))
+		frappe.db.set_value("Instrument", codes["A"], "instrument_group", group)
+		make_par_level("Instrument Group", group, max_cycles=100)
+		par = check.evaluate(unit)
+		self.assertEqual(par["state"], "warn")
+		self.assertEqual(
+			[(r["instrument"], r["max_cycles"]) for r in par["instruments"]], [(codes["A"], 100)]
+		)
+		frappe.db.set_value("Set Unit", unit, "cycles_used", 100)
+		self.assertEqual(check.evaluate(unit)["state"], "blocked")
 
 	@bru("BRU-PAR-002")
 	def test_instrument_limit_lists_exceeded_instruments(self):

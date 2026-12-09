@@ -62,8 +62,10 @@ const TcKsnkScr62 = {
 	},
 
 	resultBadge(result, esc) {
-		if (result === "Pass") return TcKsnkScr62.badge("pass", `✓ ${__("Pass")}`, esc);
-		if (result === "Fail") return TcKsnkScr62.badge("fail", `✕ ${__("Fail")}`, esc);
+		if (result === "Pass")
+			return TcKsnkScr62.badge("pass", `✓ ${__("Pass", null, "KSNK")}`, esc);
+		if (result === "Fail")
+			return TcKsnkScr62.badge("fail", `✕ ${__("Fail", null, "KSNK")}`, esc);
 		return TcKsnkScr62.badge("neutral", __("No result"), esc);
 	},
 
@@ -269,7 +271,7 @@ const TcKsnkScr62 = {
 								[r.resolved_by]
 						  )}`
 						: __(
-								"Infection control, R11 and the responsible party were notified; the zone stays flagged until a resample passes."
+								"Infection control, the infection control supervisors and the responsible party were notified; the zone stays flagged until a resample passes."
 						  )
 				)}</div>
 				${
@@ -326,7 +328,7 @@ const TcKsnkScr62 = {
 				__("Result"),
 				__("Limit (snapshot)"),
 				__("Assessment"),
-				__("Action"),
+				__("Action", null, "KSNK"),
 			],
 			body,
 			__("No environmental sample posted this month."),
@@ -405,7 +407,7 @@ const TcKsnkScr62 = {
 		return `<section class="tc-ksnk-card"><h3>${esc(
 			__("Infrastructure inspections")
 		)}</h3>${self.tableHtml(
-			[__("Item"), __("Location"), __("Last"), __("Next Due"), __("Status")],
+			[__("Item"), __("Location"), __("Last", null, "KSNK"), __("Next Due"), __("Status")],
 			body,
 			__("No infrastructure inspection posted yet."),
 			esc
@@ -602,7 +604,14 @@ const TcKsnkScr62 = {
 
 	askReason(done) {
 		frappe.prompt(
-			[{ fieldname: "reason", fieldtype: "Small Text", label: __("Reason"), reqd: 1 }],
+			[
+				{
+					fieldname: "reason",
+					fieldtype: "Small Text",
+					label: __("Reason", null, "KSNK"),
+					reqd: 1,
+				},
+			],
 			(values) => done(values.reason),
 			__("No non-conformance needed"),
 			__("Confirm")

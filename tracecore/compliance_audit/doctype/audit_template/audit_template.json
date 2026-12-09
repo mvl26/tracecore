@@ -101,13 +101,15 @@
    "fieldtype": "Int",
    "label": "Minimum Sample",
    "default": "0",
-   "description": "Per department and month. Smaller samples are marked Insufficient sample."
+   "description": "Per department and month. Smaller samples are marked Insufficient sample.",
+   "non_negative": 1
   },
   {
    "fieldname": "pass_threshold",
    "fieldtype": "Percent",
    "label": "Pass Threshold",
-   "description": "Weighted score needed to pass. Empty = pass unless a critical item fails."
+   "description": "Weighted score needed to pass. Empty = pass unless a critical item fails.",
+   "non_negative": 1
   },
   {
    "fieldname": "legal_ref",
@@ -148,7 +150,7 @@
  ],
  "index_web_pages_for_search": 0,
  "links": [],
- "modified": "2026-11-10 18:00:00.000000",
+ "modified": "2026-12-04 10:36:39.011301",
  "modified_by": "Administrator",
  "module": "Compliance Audit",
  "name": "Audit Template",

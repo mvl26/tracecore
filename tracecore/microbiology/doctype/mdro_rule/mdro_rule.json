@@ -52,7 +52,8 @@
    "fieldname": "min_classes",
    "fieldtype": "Int",
    "label": "Minimum Resistant Classes",
-   "depends_on": "eval:doc.condition=='Resistant in at least N classes'"
+   "depends_on": "eval:doc.condition=='Resistant in at least N classes'",
+   "non_negative": 1
   },
   {
    "fieldname": "count_intermediate",
@@ -144,7 +145,7 @@
  ],
  "index_web_pages_for_search": 0,
  "links": [],
- "modified": "2026-11-09 14:00:00.000000",
+ "modified": "2026-12-04 10:36:39.011301",
  "modified_by": "Administrator",
  "module": "Microbiology",
  "name": "MDRO Rule",

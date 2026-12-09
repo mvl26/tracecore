@@ -64,7 +64,8 @@
    "fieldtype": "Int",
    "in_list_view": 1,
    "label": "Dose No.",
-   "reqd": 1
+   "reqd": 1,
+   "non_negative": 1
   },
   {
    "fieldname": "given_on",
@@ -101,7 +102,7 @@
  ],
  "index_web_pages_for_search": 0,
  "links": [],
- "modified": "2026-11-09 18:00:00.000000",
+ "modified": "2026-12-04 10:36:39.011301",
  "modified_by": "Administrator",
  "module": "Occupational Safety",
  "name": "Staff Immunization",

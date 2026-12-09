@@ -206,6 +206,11 @@ V112_ROWS.update(
 )
 
 
+# FEAT-104 (A-167 b1, c1): R02 đọc nhóm phẫu thuật; DocType Patient mới, R11 đọc
+V112_ROWS["DT-SSIGRP"] = ("Surgical Procedure Group", {"R01": "RW", "R02": "R", "R10": "R", "R11": "R"})
+V112_ROWS["DT-PATIENT"] = ("Patient", {"R01": "RW", "R02": "RW", "R10": "RW", "R11": "R"})
+
+
 class TestPermissionMatrixV112(FrappeTestCase):
 	def test_thirteen_roles(self):
 		self.assertEqual(ROLE_CODES, tuple(f"R{n:02d}" for n in range(1, 14)))

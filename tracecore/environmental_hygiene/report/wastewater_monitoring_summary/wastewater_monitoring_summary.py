@@ -9,7 +9,7 @@ import frappe
 from frappe import _
 from frappe.utils import getdate, today
 
-from tracecore.environmental_hygiene import wastewater_report
+from tracecore.environmental_hygiene import wastewater, wastewater_report
 
 
 def columns():
@@ -37,7 +37,8 @@ def columns():
 def _value(row):
 	if row["below_detection"]:
 		return _("Not detected")
-	return frappe.format(row["value"], "Float") if row["value"] else ""
+	# A-176: 0 đã nhập là kết quả, hiện "0"; ô trống (chưa nhập) để trống
+	return frappe.format(row["value"], "Float") if wastewater.measured(row) else ""
 
 
 def rows(data):

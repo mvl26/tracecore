@@ -23,6 +23,7 @@ RECORD_FIELDS = (
 	"status",
 )
 DUE_SOON_DAYS = 30
+NO_REQUIREMENT = "No Requirement"
 
 
 def kpis(day=None):
@@ -68,9 +69,15 @@ def records(limit=50):
 
 def immunizations(day=None, limit=50):
 	day = getdate(day or nowdate())
+	# chỉ yêu cầu đã duyệt mới quyết định "Đủ mũi" (báo cáo env B4): Nháp / chưa có số mũi → "No Requirement"
 	doses = {
 		name: cint(doses)
-		for name, doses in frappe.get_all(config.REQUIREMENT, fields=["name", "doses_required"], as_list=True)
+		for name, doses in frappe.get_all(
+			config.REQUIREMENT,
+			filters={"status": "Approved"},
+			fields=["name", "doses_required"],
+			as_list=True,
+		)
 	}
 	rows = []
 	for row in immunization._latest_doses():
@@ -80,7 +87,10 @@ def immunizations(day=None, limit=50):
 			frappe.db.get_value("Employee", row.employee, ["employee_name", "department"], as_dict=True) or {}
 		)
 		required = doses.get(row.vaccine) or 0
-		if row.next_due:
+		if not required:
+			days_left = None
+			state = NO_REQUIREMENT
+		elif row.next_due:
 			days_left = date_diff(row.next_due, day)
 			state = (
 				"Overdue" if days_left < 0 else ("Due Soon" if days_left <= DUE_SOON_DAYS else "Scheduled")
@@ -101,7 +111,7 @@ def immunizations(day=None, limit=50):
 				"state": state,
 			}
 		)
-	order = {"Overdue": 0, "Due Soon": 1, "Scheduled": 2, "Complete": 3}
+	order = {"Overdue": 0, "Due Soon": 1, "Scheduled": 2, NO_REQUIREMENT: 3, "Complete": 4}
 	rows.sort(key=lambda r: (order[r["state"]], r["next_due"] or "9999"))
 	return rows[:limit]
 
@@ -160,6 +170,28 @@ def build(user=None, day=None):
 	}
 	if result["is_manager"]:
 		result.update(
-			{"records": records(), "immunizations": immunizations(day), "pep_alerts": pep_stock.status(day)}
+			{
+				"records": records(),
+				"immunizations": immunizations(day),
+				"pep_alerts": pep_stock.status(day),
+				# yêu cầu tiêm chủng để R01 duyệt ngay trong khu (tỷ lệ bao phủ chỉ tính bản đã duyệt)
+				"requirements": frappe.get_all(
+					config.REQUIREMENT,
+					fields=[
+						"name",
+						"status",
+						"doses_required",
+						"dose_interval_days",
+						"booster_interval_days",
+					],
+					order_by="name asc",
+				),
+				"can_approve": user_can_approve(user),
+			}
 		)
 	return result
+
+
+def user_can_approve(user=None):
+	user = user or frappe.session.user
+	return user == "Administrator" or bool(set(frappe.get_roles(user)) & set(config.APPROVER_ROLES))

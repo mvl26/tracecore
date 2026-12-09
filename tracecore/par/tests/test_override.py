@@ -254,6 +254,17 @@ class TestConsumeAndExpire(OverrideCase):
 		pack = frappe._dict(set_unit=unit, cycle_no=cycle_no or ctx["set_unit"]["current_cycle_no"])
 		override.consume(pack, ctx)
 
+	def test_remaining_follows_active_override(self):
+		# FEAT-105: hết cơ số nhưng có ghi đè hiệu lực → "override", còn = extra - đã dùng (A-18 Q9)
+		unit, name = self._approved(extra=5)
+		info = check.remaining(unit)
+		self.assertEqual((info["state"], info["remaining"]), ("override", 5))
+		self.assertEqual(info["override"]["name"], name)
+		self._pack(unit)
+		self.assertEqual(check.remaining(unit)["remaining"], 4)
+		make_cycle(unit)  # chu trình 2 vẫn nằm trong ghi đè
+		self.assertEqual(check.remaining(unit)["remaining"], 4)
+
 	@bru("BRU-PAR-004")
 	def test_each_cycle_consumes_one_and_last_one_expires(self):
 		unit, name = self._approved(extra=2)

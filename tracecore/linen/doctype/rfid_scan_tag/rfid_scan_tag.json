@@ -1,0 +1,90 @@
+{
+ "actions": [],
+ "creation": "2026-12-08 09:00:00.000000",
+ "description": "One distinct EPC read in an RFID scan session and how it was classified (A-177).",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "epc",
+  "tid",
+  "linen_item",
+  "linen_type",
+  "result",
+  "read_count",
+  "rssi_max",
+  "first_read_at"
+ ],
+ "fields": [
+  {
+   "fieldname": "epc",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "EPC",
+   "read_only": 1,
+   "reqd": 1,
+   "search_index": 1
+  },
+  {
+   "fieldname": "tid",
+   "fieldtype": "Data",
+   "label": "TID",
+   "read_only": 1
+  },
+  {
+   "fieldname": "linen_item",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "label": "Linen Item",
+   "options": "Linen Item",
+   "read_only": 1
+  },
+  {
+   "fieldname": "linen_type",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "label": "Linen Type",
+   "options": "Linen Type",
+   "read_only": 1
+  },
+  {
+   "fieldname": "result",
+   "fieldtype": "Select",
+   "in_list_view": 1,
+   "label": "Result",
+   "options": "Valid\nNew\nExisting\nUnknown\nRetired\nWrong Department\nOther Session",
+   "read_only": 1
+  },
+  {
+   "default": "1",
+   "fieldname": "read_count",
+   "fieldtype": "Int",
+   "in_list_view": 1,
+   "label": "Read Count",
+   "read_only": 1
+  },
+  {
+   "fieldname": "rssi_max",
+   "fieldtype": "Int",
+   "label": "Max RSSI",
+   "read_only": 1
+  },
+  {
+   "fieldname": "first_read_at",
+   "fieldtype": "Datetime",
+   "label": "First Read At",
+   "read_only": 1
+  }
+ ],
+ "index_web_pages_for_search": 0,
+ "istable": 1,
+ "links": [],
+ "modified": "2026-12-08 09:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Linen",
+ "name": "RFID Scan Tag",
+ "owner": "Administrator",
+ "permissions": [],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": []
+}

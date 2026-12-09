@@ -959,7 +959,11 @@ class TraceCoreStation {
 												__("Urgent", null, "Notification Center")
 										  )}</b> `
 										: ""
-								}${esc(row.subject)}</span>
+								}${esc(row.subject)}${
+								row.message
+									? `<span class="tc-notify-message">${esc(row.message)}</span>`
+									: ""
+							}</span>
 								<button type="button" class="tc-btn tc-btn-secondary" data-action="read-notification" data-name="${esc(
 									row.name
 								)}">${esc(__("Mark as read"))}</button>
@@ -1538,6 +1542,7 @@ class TraceCoreStation {
 			method.startsWith("tracecore.v1.daily_test.") ||
 			method.startsWith("tracecore.v1.receive.") ||
 			method.startsWith("tracecore.v1.linen.") ||
+			method.startsWith("tracecore.v1.linen_rfid.") || // A-177: phiên quét RFID đồ vải
 			method.startsWith("tracecore.v1.laundry.") ||
 			method.startsWith("tracecore.v1.waste.") ||
 			method.startsWith("tracecore.v1.exposure.") ||
@@ -1974,7 +1979,10 @@ class TraceCoreStation {
 				!TC_QR_SKIP.actions.includes(button.dataset.action) &&
 				!TC_QR_SKIP.pattern.test(button.dataset.action) &&
 				!button.closest(TC_QR_SKIP.containers) &&
-				!button.closest("[hidden]")
+				!button.closest("[hidden]") &&
+				// nút bước/tab đang mở (bấm không có tác dụng) và nút tự đánh dấu không cần QR (vd bước đã xong ở T5)
+				!button.hasAttribute("aria-current") &&
+				!button.hasAttribute("data-no-qr")
 		);
 	}
 

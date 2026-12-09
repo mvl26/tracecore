@@ -13,7 +13,7 @@ import frappe
 from frappe import _
 from frappe.utils import add_months, cint, get_last_day, getdate, now_datetime, today
 
-from tracecore.core import audit
+from tracecore.core import audit, care_units
 from tracecore.core.errors import Block, BlockedError
 
 DOCTYPE = "IC Reporting Period"
@@ -42,6 +42,12 @@ def period_name(month) -> str:
 	return f"KY-{check_month(month)}"
 
 
+def label(month) -> str:
+	"""Kỳ hiển thị cho người dùng dạng ``mm/yyyy`` (``KY-…`` chỉ là tên bản ghi)."""
+	year, number = check_month(month).split("-")
+	return f"{number}/{year}"
+
+
 def month_of(day) -> str:
 	return getdate(day).strftime("%Y-%m")
 
@@ -59,7 +65,7 @@ def locked_error(month, doctype=None, name=None):
 	return blocked(
 		"HAI_PERIOD_LOCKED",
 		_("Reporting period locked"),
-		_("The reporting period {0} is locked.").format(period_name(month)),
+		_("The reporting period {0} is locked.").format(label(month)),
 		_("Ask the head of infection control to unlock the period with a reason."),
 		object_type=doctype,
 		object_name=name,
@@ -77,9 +83,7 @@ def ensure_open(day, doctype=None, name=None):
 
 def _require_r01():
 	if frappe.session.user != "Administrator" and LOCK_ROLE not in frappe.get_roles():
-		raise frappe.PermissionError(
-			_("Only the head of infection control (R01) can lock or unlock a period.")
-		)
+		raise frappe.PermissionError(_("Only the head of infection control can lock or unlock a period."))
 
 
 def _reason(reason) -> str:
@@ -120,12 +124,16 @@ def lock(month):
 	"""R01 khóa kỳ (gọi lại khi đã khóa thì giữ nguyên); trả doc kỳ."""
 	_require_r01()
 	check_month(month)
-	if getdate(f"{month}-01") > getdate(today()):
+	# tháng chưa hết: khóa thì các khoa không nhập được mẫu số những ngày còn lại của tháng (FR-M13-11)
+	end = bounds(month)[1]
+	if end >= getdate(today()):
 		raise blocked(
 			"HAI_PERIOD_INVALID",
-			_("Period not valid"),
-			_("The period {0} has not started yet.").format(period_name(month)),
-			_("Choose the current or an earlier month."),
+			_("Period not over"),
+			_("The period {0} ends on {1}; its census and cases are not final yet.").format(
+				label(month), end.strftime("%d/%m/%Y")
+			),
+			_("Lock the period after the month ends and every department has entered its census."),
 		)
 	doc = _doc(month)
 	if cint(doc.locked):
@@ -189,7 +197,10 @@ def _missing_wards(month):
 		return 0
 	expected = (end - start).days + 1
 	wards = frappe.get_all(
-		"Department", filters={"tc_inpatient": 1, "disabled": 0, "is_group": 0}, pluck="name"
+		"Department",
+		filters={"tc_inpatient": 1, "disabled": 0},
+		or_filters=care_units.department_or_filters(),  # A-167: khoa có buồng/phòng con là nhóm nhưng vẫn là khoa
+		pluck="name",
 	)
 	if not wards:
 		return 0

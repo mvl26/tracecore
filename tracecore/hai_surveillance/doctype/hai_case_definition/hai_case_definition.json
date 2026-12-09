@@ -97,7 +97,8 @@
    "fieldname": "min_hours_after_admission",
    "fieldtype": "Int",
    "label": "Minimum Hours After Admission",
-   "description": "Onset earlier than this after admission needs an exception reason to confirm."
+   "description": "Onset earlier than this after admission needs an exception reason to confirm.",
+   "non_negative": 1
   },
   {
    "fieldname": "column_break_thresholds",
@@ -107,7 +108,8 @@
    "fieldname": "min_device_days_before_onset",
    "fieldtype": "Int",
    "label": "Minimum Device Days Before Onset",
-   "description": "Device in place fewer days than this before onset needs an exception reason to confirm."
+   "description": "Device in place fewer days than this before onset needs an exception reason to confirm.",
+   "non_negative": 1
   },
   {
    "fieldname": "section_criteria",
@@ -139,7 +141,7 @@
  "index_web_pages_for_search": 0,
  "is_submittable": 1,
  "links": [],
- "modified": "2026-11-10 14:00:00.000000",
+ "modified": "2026-12-04 10:36:39.011301",
  "modified_by": "Administrator",
  "module": "HAI Surveillance",
  "name": "HAI Case Definition",

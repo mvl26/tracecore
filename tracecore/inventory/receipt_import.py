@@ -19,6 +19,7 @@ from openpyxl import Workbook, load_workbook
 from openpyxl.styles import Font
 
 from tracecore.core.errors import Block, BlockedError
+from tracecore.inventory import alerts
 from tracecore.inventory.receipt import (
 	LineIssue,
 	ReceiptInvalid,
@@ -559,6 +560,7 @@ def import_receipts(content: bytes, default_warehouse: str | None = None, dry_ru
 		}
 		for number in sorted(zero_rate_rows([line for document in documents for line in document.lines]))
 	]
+	warnings += _over_maximum_warnings(documents)
 	if dry_run:
 		return {"ok": True, "rows": len(rows), "documents": len(documents), "warnings": warnings}
 
@@ -585,6 +587,31 @@ def import_receipts(content: bytes, default_warehouse: str | None = None, dry_ru
 		"stock_entries": names,
 		"warnings": warnings,
 	}
+
+
+def _over_maximum_warnings(documents: list[ImportDocument]) -> list[dict]:
+	"""FR-M6-10: mỗi cặp (vật tư, kho) sẽ vượt tồn tối đa sau khi nhập file → một cảnh báo ``STOCK_ABOVE_MAX`` (không chặn)."""
+	additions: dict[tuple[str, str], float] = {}
+	first_row: dict[tuple[str, str], int] = {}
+	for document in documents:
+		for line in document.lines:
+			pair = (line.item_code, document.warehouse)
+			additions[pair] = additions.get(pair, 0) + line.qty
+			first_row.setdefault(pair, line.row)
+	return [
+		{
+			"row": first_row[(entry["item"], entry["warehouse"])],
+			"code": "STOCK_ABOVE_MAX",
+			"item": entry["item"],
+			"warehouse": entry["warehouse"],
+			"qty_after": entry["qty_after"],
+			"maximum": entry["maximum"],
+			"reason": _(
+				"Stock of {0} in warehouse {1} will be {2}, above the maximum {3}; the stock is still received."
+			).format(entry["item"], entry["warehouse"], entry["qty_after"], entry["maximum"]),
+		}
+		for entry in alerts.projected_over_max(additions)
+	]
 
 
 def _remap(issues: list[LineIssue], excel_rows: list[int]) -> list[LineIssue]:

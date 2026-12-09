@@ -31,6 +31,7 @@ def validate(doc):
 		frappe.throw(_("Add at least one line."))
 	if doc.kind not in KINDS:
 		frappe.throw(_("Kind {0} is not valid.").format(doc.kind or "-"))
+	collection.check_rfid_lines(doc)
 	if not doc.issued_at:
 		doc.issued_at = now_datetime()
 	for row in doc.lines:

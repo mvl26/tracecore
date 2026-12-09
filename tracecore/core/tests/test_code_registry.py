@@ -21,7 +21,14 @@ class TestNextCode(FrappeTestCase):
 	def test_code_formats_match_architecture(self):
 		self.assertEqual(
 			code_registry.CODE_FORMATS,
-			{"NV": ("NV-", 5), "TB": ("TB-", 4), "KE": ("KE-", 4), "TR": ("TR-", 3), "CN": ("CN-", 5)},
+			{
+				"NV": ("NV-", 5),
+				"TB": ("TB-", 4),
+				"KE": ("KE-", 4),
+				"TR": ("TR-", 3),
+				"CN": ("CN-", 5),
+				"KP": ("KP-", 4),  # A-167 P4: khoa / buồng / phòng
+			},
 		)
 
 	@bru("BRU-ID-006")

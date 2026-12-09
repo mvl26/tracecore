@@ -82,7 +82,8 @@
    "fieldname": "min_value",
    "fieldtype": "Float",
    "label": "Minimum Value",
-   "description": "Optional lower limit; the result must not be below it."
+   "description": "Optional lower limit; the result must not be below it.",
+   "non_negative": 1
   },
   {
    "fieldname": "limit_value",
@@ -90,7 +91,8 @@
    "label": "Limit Value",
    "reqd": 1,
    "in_list_view": 1,
-   "description": "Upper limit; the result must not exceed it."
+   "description": "Upper limit; the result must not exceed it.",
+   "non_negative": 1
   },
   {
    "fieldname": "unit",
@@ -133,7 +135,7 @@
  ],
  "index_web_pages_for_search": 0,
  "links": [],
- "modified": "2026-11-10 18:00:00.000000",
+ "modified": "2026-12-04 10:36:39.011301",
  "modified_by": "Administrator",
  "module": "Environmental Hygiene",
  "name": "Environmental Limit",

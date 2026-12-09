@@ -109,6 +109,7 @@ def rows(year):
 			continue
 		row["status_label"] = _(row.status)
 		row["project_type_label"] = _(row.project_type)
+		row["measure_group_label"] = _(row.measure_group) if row.measure_group else ""
 		projects.append(row)
 	done = sum(
 		1

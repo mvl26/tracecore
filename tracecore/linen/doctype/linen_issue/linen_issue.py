@@ -15,3 +15,8 @@ class LinenIssue(Document):
 
 	def before_submit(self):
 		issue.before_submit(self)
+
+	def before_cancel(self):
+		from tracecore.linen import rfid
+
+		rfid.block_cancel(self)  # A-177 D10: phiếu có dòng RFID không Hủy được

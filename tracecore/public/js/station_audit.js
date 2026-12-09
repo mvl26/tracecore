@@ -73,6 +73,43 @@ const TcAudit = {
 			.map((item) => item.item_code);
 	},
 
+	// A-176 (c): khoảng hợp lệ của câu số; ngưỡng là ô Data số chuẩn ("8.5"): rỗng = không đặt, "0" là ngưỡng 0 thật
+	rangeText(item) {
+		const bound = (value) => {
+			if (value === null || value === undefined || String(value).trim() === "") return null;
+			const number = Number(value);
+			return isNaN(number) ? null : number;
+		};
+		const text = (value) => String(value).replace(".", ",");
+		const low = bound(item && item.min_value);
+		const high = bound(item && item.max_value);
+		if (low !== null && high !== null)
+			return __("Valid range: {0} to {1}", [text(low), text(high)]);
+		if (low !== null) return __("Valid range: at least {0}", [text(low)]);
+		if (high !== null) return __("Valid range: at most {0}", [text(high)]);
+		return "";
+	},
+
+	// câu trả lời gửi server: Đạt/Không đạt, ghi chú và giá trị câu số (A-176 c)
+	payloadAnswers(template, answers, notes, values) {
+		const vals = values || {};
+		return JSON.stringify(
+			((template && template.items) || [])
+				.filter(
+					(item) =>
+						answers[item.item_code] ||
+						notes[item.item_code] ||
+						String(vals[item.item_code] || "").trim()
+				)
+				.map((item) => ({
+					item_code: item.item_code,
+					answer: answers[item.item_code] || "",
+					note: notes[item.item_code] || "",
+					value: String(vals[item.item_code] || "").trim(),
+				}))
+		);
+	},
+
 	resultLabel(state) {
 		if (state.result === "Fail" && state.critical)
 			return { cls: "r", label: __("Fail — critical item") };
@@ -112,6 +149,7 @@ class AuditForm {
 		this.form = {};
 		this.answers = {};
 		this.notes = {};
+		this.values = {}; // A-176 (c): giá trị câu số
 		this.notice = null;
 		this.pending = null; // phiếu chưa có câu trả lời dứt khoát: Thử lại gửi lại y nguyên key + client_ts
 		this.updatePlaceholder();
@@ -212,6 +250,7 @@ class AuditForm {
 				this.hygiene = null;
 				this.answers = {};
 				this.notes = {};
+				this.values = {};
 				this.notice = null;
 				this.show();
 			},
@@ -245,6 +284,7 @@ class AuditForm {
 				: null;
 		this.answers = {};
 		this.notes = {};
+		this.values = {};
 		this.notice = null;
 		this.form = { mode: "Announced", started_at: clientTs() };
 		this.show();
@@ -260,6 +300,10 @@ class AuditForm {
 	captureNotes() {
 		this.result.querySelectorAll("[data-aud-note]").forEach((box) => {
 			this.notes[box.dataset.audNote] = box.value;
+		});
+		this.values = this.values || {};
+		this.result.querySelectorAll("[data-aud-value]").forEach((box) => {
+			this.values[box.dataset.audValue] = box.value; // A-176 (c)
 		});
 		const subject = this.result.querySelector("#tc-aud-subject");
 		if (subject) this.form.subject_employee = subject.value.trim();
@@ -351,15 +395,7 @@ class AuditForm {
 			environment_zone: this.form.environment_zone || "", // FEAT-070
 			next_due: this.form.next_due || "", // FEAT-070
 			supplier: this.form.supplier || "", // FEAT-073
-			answers: JSON.stringify(
-				(this.template.items || [])
-					.filter((item) => this.answers[item.item_code] || this.notes[item.item_code])
-					.map((item) => ({
-						item_code: item.item_code,
-						answer: this.answers[item.item_code] || "",
-						note: this.notes[item.item_code] || "",
-					}))
-			),
+			answers: TcAudit.payloadAnswers(this.template, this.answers, this.notes, this.values),
 		};
 		if (
 			!this.pending ||
@@ -667,6 +703,17 @@ class AuditForm {
 		)}</div></section>`;
 	}
 
+	// A-176 (c): ô giá trị câu số (≥ 48 px theo .tc-field) và dòng khoảng hợp lệ dưới câu hỏi nếu mẫu đặt ngưỡng
+	numberHtml(item) {
+		const range = TcAudit.rangeText(item);
+		return `<label class="tc-field">${esc(__("Value", null, "Audit Answer"))}
+				<input type="text" inputmode="decimal" autocomplete="off" data-aud-value="${esc(
+					item.item_code
+				)}" value="${esc((this.values || {})[item.item_code] || "")}" placeholder="${esc(
+			__("For example: 8,5")
+		)}"></label>${range ? `<p class="tc-hint">${esc(range)}</p>` : ""}`;
+	}
+
 	itemHtml(item) {
 		const value = this.answers[item.item_code];
 		const button = (answer, label, icon) => {
@@ -685,6 +732,7 @@ class AuditForm {
 				: ""
 		}</p>
 			${item.guidance ? `<p class="tc-hint">${esc(item.guidance)}</p>` : ""}
+			${item.answer_type === "Number" ? this.numberHtml(item) : ""}
 			${
 				scored
 					? `<div class="tc-aud-answers">${button(

@@ -29,6 +29,10 @@ SCREEN_SLUG = alerts.SCREEN_SLUG
 RECENT_DAYS = 7
 RECENT_LIMIT = 50
 REPORT = "Antimicrobial Resistance by Quarter"
+# hồ sơ ánh xạ cột mở bằng form riêng trong khu, điền sẵn loại import (không có hồ sơ mẫu: OQ-V12-05 chưa chốt)
+PROFILE_FORM = f"/app/import-mapping-profile/new?import_kind={imports.KEY}"
+PROFILE_LIST = f"/app/import-mapping-profile?import_kind={imports.KEY}"
+TEMPLATE = f"/api/method/tracecore.v1.imports.template?kind={imports.KEY}"
 WRITE_ROLES = ("TC R11", "System Manager")
 HISTORY_ROLES = ("TC R01", "TC R11", "TC R12", "System Manager")
 RECENT_FIELDS = (
@@ -127,6 +131,11 @@ def overview(year=None, quarter=None, organism=None):
 		"can_manual": can_write,
 		"import_kind": imports.KEY,
 		"profiles": [],
+		"import_columns": [],
+		"import_guide": [],
+		"profile_form": PROFILE_FORM,
+		"profile_list": PROFILE_LIST,
+		"template": TEMPLATE,
 		"catalog": [],
 		"pending": None,
 		"recent": [],
@@ -146,6 +155,17 @@ def overview(year=None, quarter=None, organism=None):
 			fields=["name", "file_format"],
 			order_by="name asc",
 		)
+		kind = importer.get_kind(imports.KEY)
+		result["import_columns"] = [
+			{
+				"field": column.field,
+				"label": _(column.label),
+				"required": column.required,
+				"help": _(column.help) if column.help else "",
+			}
+			for column in kind.columns
+		]
+		result["import_guide"] = [_(text) for text in kind.guide]
 		result["catalog"] = frappe.get_all(
 			"Organism",
 			filters={"disabled": 0},

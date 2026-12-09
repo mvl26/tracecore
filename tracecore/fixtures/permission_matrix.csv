@@ -59,14 +59,14 @@ DT-IMPMAP,Import Mapping Profile,R,,,,,,,,,RW,RW,,,"FEAT-056 A-113 (plan D3, F-2
 DT-ICCOM,IC Committee,RWSA,,,,,,,,,R,R,,R,"FEAT-057 A-113 (FR-M11-01.4, FR-M11-02): Hội đồng KSNK ghi sổ; R01 tạo/sửa/ghi sổ/hủy; R10, R11, R13 đọc"
 DT-ICNET,IC Network Member,RW,RW,,,,,,,,R,R,R,R,"FEAT-057 A-113 (FR-M11-01.4, FR-M11-03): R01, R02 sửa mạng lưới; R12 chỉ khoa mình (User Permission Department, A-132 d)"
 DT-ICPLAN,IC Annual Plan,RWA,,,,,,,,,R,R,,RS,"FEAT-058 A-133 (FR-M11-01.4, FR-M11-04, BRU-ICP-004): R01 lập, sửa Nháp, lập bản sửa đổi; chỉ R13 ghi sổ = duyệt; R10, R11 đọc"
-DT-ICDOC,IC Procedure Document,RW,,,,,,,,,R,R,R,R,"FEAT-058 A-133 (FR-M11-07): sổ văn bản nội bộ toàn viện; R12 đọc quy trình hiện hành (FR-M16-01)"
+DT-ICDOC,IC Procedure Document,RW,,,,,,,,,R,R,R,R,FEAT-058 A-133 (FR-M11-07): sổ văn bản nội bộ toàn viện; R12 đọc quy trình hiện hành (FR-M16-01)
 DT-ICMEET,IC Committee Meeting,RWSA,,,,,,,,,R,R,,R,"FEAT-058 A-133 (FR-M11-08): biên bản họp Hội đồng; R01 ghi sổ sinh việc theo dõi; R10, R11, R13 đọc"
 DT-AUDTPL,Audit Template,RWS,R,,,,,,R,,R,RW,R,R,"FEAT-060 A-113/A-134 (plan D1): ghi sổ = R01 duyệt, khóa phiên bản; R11 soạn nháp"
-DT-AUDSCH,Audit Schedule,RW,RW,,,,,,,,R,R,,R,"FEAT-060 A-113 (plan D1): R01/R02 lập lịch giám sát (FR-M12-08.2)"
+DT-AUDSCH,Audit Schedule,RW,RW,,,,,,,,R,R,,R,FEAT-060 A-113 (plan D1): R01/R02 lập lịch giám sát (FR-M12-08.2)
 DT-AUDSES,Audit Session,RWSA,R,,,,,,RWS,,,RWS,RWS,,"FEAT-060 A-113 (plan D1): R08/R12 khoa mình (User Permission Department), R11 mọi khoa; R01 hủy phiếu nhập sai; R13 chỉ xem báo cáo tổng hợp"
-DT-ORG,Organism,RW,,,,,,,,,RW,R,,R,"FEAT-067 A-136: danh mục vi sinh vật mã WHONET; R13 đọc để lọc báo cáo kháng thuốc"
+DT-ORG,Organism,RW,,,,,,,,,RW,R,,R,FEAT-067 A-136: danh mục vi sinh vật mã WHONET; R13 đọc để lọc báo cáo kháng thuốc
 DT-MICISO,Microbiology Isolate,R,,,,,,,,,,RW,,,"FEAT-067 A-136 (FR-M14-01.3, ADR-010): R11 import/nhập tay (tạo qua dịch vụ, không sửa); R13 không đọc dữ liệu người bệnh"
-DT-MDRO,MDRO Rule,RWS,,,,,,,,,,R,,R,"FEAT-067 A-136 (BRU-MDR-001): quy tắc đa kháng có phiên bản; R01 ghi sổ = duyệt"
+DT-MDRO,MDRO Rule,RWS,,,,,,,,,,R,,R,FEAT-067 A-136 (BRU-MDR-001): quy tắc đa kháng có phiên bản; R01 ghi sổ = duyệt
 DT-IMPBATCH,Import Batch,,R,,,,,,,,R,R,,,"FEAT-067 A-136: R11 xem kết quả lô import vi sinh; giữ R02, R10 như FEAT-011"
 DT-ICTRN,Trainee Induction,RW,RW,,,,,,,,R,R,R,R,"FEAT-059 A-135 (FR-M11-11, UC-42): R01, R02 ghi sinh viên thực tập; R12 chỉ khoa mình (User Permission Department)"
 DT-OCCEXP,Occupational Exposure,RW,,,,,,,,,,RW,,,"FEAT-071 A-137 j (FR-M16-05, BRU-OCC-003): chỉ R01, R11; nhân viên báo và xem hồ sơ của mình qua RPC; R02, R13 chỉ số liệu tổng hợp"
@@ -85,7 +85,7 @@ DT-ICQD38,IC QD38 Criterion,RW,,,,,,,,,R,R,,R,"FEAT-065 A-145 (FR-M9-29, NFR-MAI
 DT-ICSA,IC Self Assessment,RWS,,,,,,,,,R,R,,R,"FEAT-065 A-145 (FR-M9-29, .1): R01 lập và ghi sổ tự đánh giá năm; R10, R11, R13 đọc"
 DT-ISOORD,Isolation Order,RWSA,,,,,,,RWS,,,RWSA,RWS,,"FEAT-068 A-146 Q5 (FR-M14-06, BRU-MDR-003): R08, R12 tạo/đóng lệnh khoa mình (lệnh do đa kháng chỉ R01, R11 đóng); R01, R11 mọi khoa, hủy khi nhập nhầm; có mã BN — R13 không đọc"
 DT-ISOROOM,Isolation Room,RW,,,,,,,R,,,R,R,R,"FEAT-068 A-146 Q2, Q5 (FR-M14-07): R01 duy trì phòng và đánh giá đạt; R08, R12 đọc phòng khoa mình; R11, R13 đọc"
-DT-SSIGRP,Surgical Procedure Group,RW,,,,,,,,,R,R,,,"FEAT-064 A-147 a (FR-M13-07, BRU-HAI-004): R01 cấu hình T, cửa sổ, lịch theo dõi và bật giám sát; R10, R11 đọc"
+DT-SSIGRP,Surgical Procedure Group,RW,R,,,,,,,,R,R,,,"FEAT-064 A-147 a (FR-M13-07, BRU-HAI-004): R01 cấu hình T, cửa sổ, lịch theo dõi và bật giám sát; R10, R11 đọc; A-167 b1: R02 đọc, sửa riêng bảng Bộ tiêu chuẩn (permlevel 1)"
 DT-SSI,Surgical Surveillance,RW,,,,,,,,,,RW,,,"FEAT-064 A-147 b, m (FR-M13-07..09, ADR-010): R11 đăng ký ca và ghi theo dõi, R01 toàn quyền; có mã BN — R08, R10, R12, R13 không đọc; không ai xóa"
 DT-REXP,Report Export Profile,RW,,,,,,,,,RW,RW,,,"FEAT-064 A-147 Q1 (FR-M13-12, BRU-RPT-002): hồ sơ ánh xạ cột xuất báo cáo theo mẫu cơ quan quản lý"
 DT-ENVRISK,Environment Risk Level,RW,R,,,,,,R,,R,R,R,R,"FEAT-070 A-148 a (FR-M15-01, BRU-ENV-001): R01 cấu hình mức nguy cơ và số phiếu tối thiểu; R02, R08, R10, R11, R12, R13 đọc; ngưng dùng thay vì xóa"
@@ -107,3 +107,9 @@ DT-WWPERMIT,Wastewater Permit,RWS,R,,,,,,,,R,R,,,"FEAT-095 A-153 W2 (FR-M15-08, 
 DT-WWMON,Wastewater Monitoring,RWSA,R,,,,,,,,,RWS,,,"FEAT-095 A-153 W7 (FR-M15-10, FR-M15-13.1): R11 (gồm người phụ trách HTXLNT được cấp R11) ghi đợt và ghi sổ; R01 toàn quyền, hủy khi nhập nhầm; R02 đọc; R13 chỉ xem tổng hợp trên SCR-67"
 DT-DRR,Dirty Return Request,R,R,R,,,,,,,R,,,,FEAT-100 A-160: yêu cầu lấy đồ bẩn khoa gửi KSNK; chỉ đọc trên Desk - chỉ dịch vụ dirty_return tạo và ghi sổ
 DT-SIR,Set Issue Request,R,R,,,,R,,,,R,,,,FEAT-101 A-161: đề nghị cấp bộ dụng cụ khoa gửi KSNK; chỉ đọc trên Desk - chỉ dịch vụ issue_request tạo và ghi sổ
+DT-PATIENT,Patient,RW,RW,,,,,,,,RW,R,,,"FEAT-104 A-167 c1: R01/R02/R10 sửa, R11 đọc; R08 chỉ tạo qua T8 (dịch vụ usage); mã/họ tên luôn che"
+DT-LINENITEM,Linen Item,R,R,,,,,R,,R,R,,,,A-177: chỉ dịch vụ linen.rfid ghi (mọi trường chỉ đọc); không xóa
+DT-LINENEVENT,Linen Item Event,R,R,,,,,R,,,R,,,,A-177: chỉ thêm (dịch vụ ghi hàng loạt); không sửa không xóa
+DT-RFIDSCAN,RFID Scan Session,R,R,,,,,R,,,R,,,,A-177: chỉ dịch vụ linen.rfid ghi; không xóa
+DT-RFIDPOINT,RFID Read Point,,R,,,,,R,,,RW,,,,A-177 D12: R10 khai báo điểm đọc và cấp lại khóa API
+DT-RFIDSET,Linen RFID Settings,R,R,,,,,R,,,RW,,,,"A-177: R10 đặt ngưỡng thất lạc, tuổi thọ, lệch cân, mất kết nối"

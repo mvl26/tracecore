@@ -80,6 +80,16 @@ class TestReceivingScan(ReceivingCase):
 			self.code_of(self.scan, self.receipt, self.new_set("End of Life")), "SET_END_OF_LIFE"
 		)
 
+	def test_scan_shows_cycles_remaining(self):
+		unit = self.new_set()
+		frappe.db.set_value("Set Unit", unit, {"max_cycles": 300, "cycles_used": 40})
+		self.assertEqual(self.scan(self.receipt, unit)["item"]["cycles_remaining"]["remaining"], 260)
+
+	def test_scan_without_limit_has_no_number(self):
+		unit = self.new_set()
+		frappe.db.set_value("Set Unit", unit, "max_cycles", 0)
+		self.assertIsNone(self.scan(self.receipt, unit)["item"]["cycles_remaining"])
+
 	@bru("BRU-FLOW-002")
 	def test_duplicate_scan_adds_no_second_row(self):
 		unit = self.new_set()
@@ -106,7 +116,7 @@ class TestReceivingScan(ReceivingCase):
 		self.assertEqual(self.code_of(self.scan, self.receipt, self.new_set()), "RECEIPT_CLOSED")
 
 	def test_station_clock_far_from_the_server_clock_is_accepted_and_logged(self):
-		# A-160: lệch giờ trạm không chặn quét, chỉ ghi Audit Log Override
+		# A-168: lệch giờ trạm không chặn quét, chỉ ghi Audit Log Override
 		stale = self.now() - timedelta(hours=3)
 		before = frappe.db.count("Audit Log", {"reason": client_time.SKEW_REASON})
 		self.scan(self.receipt, self.new_set(), client_ts=stale)

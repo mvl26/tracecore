@@ -3716,3 +3716,63 @@ class TestStationPhoto(FrappeTestCase):
 			"Take the photo again (JPEG, PNG or WebP, up to 5 MB).",
 		):
 			self.assertTrue(rows.get(text), msg=text)
+
+
+T8_JS_PATH = "public/js/station_t8.js"
+
+
+class TestT8RoomAndProcedure(FrappeTestCase):
+	"""FEAT-103 (A-167 a1, c1): T8 chọn phòng của khoa và loại hình phẫu thuật, không bắt buộc."""
+
+	def _run(self, body):
+		return run_js(
+			self,
+			[T8_JS_PATH],
+			[["T8Usage", "t8StandardCheckText", "t8SurgeonFor"]],
+			"const t8 = Object.create(T8Usage.prototype);\nt8.draft = {};\n" + body,
+		)
+
+	def test_room_is_a_select_when_the_department_has_rooms_else_free_text(self):
+		out = self._run(
+			"""t8.options = {rooms: [{name: "P1", department_name: "Phòng mổ 1"}], procedures: []};
+			t8.draft = {room_unit: "P1"};
+			const withRooms = t8.roomHtml();
+			t8.options = {rooms: [], procedures: []};
+			emit({withRooms, without: t8.roomHtml(), proc: t8.procedureHtml()});"""
+		)
+		self.assertIn('<select id="tc-t8-room_unit">', out["withRooms"])
+		self.assertIn('value="P1" selected', out["withRooms"])
+		self.assertIn('id="tc-t8-room"', out["without"])
+		self.assertEqual(out["proc"], "")
+
+	def test_standard_check_text_lists_missing_sets_or_says_complete(self):
+		out = self._run(
+			"""emit([
+				t8StandardCheckText(null),
+				t8StandardCheckText({procedure_name: "Mổ lấy thai", missing: []}),
+				t8StandardCheckText({procedure_name: "Mổ lấy thai", missing: [{set_name: "Bộ mổ đẻ", missing: 1}]}),
+			]);"""
+		)
+		self.assertIsNone(out[0])
+		self.assertIn("Mổ lấy thai", out[1])
+		self.assertIn("Bộ mổ đẻ " + chr(0xD7) + "1", out[2])  # dấu nhân dựng bằng chr (RUF001)
+
+	def test_surgeon_card_scan_matches_a_practitioner(self):
+		out = self._run(
+			"""const list = [{name: "NV-00010", employee_name: "Bs A", card: "THE-BSA"}];
+			emit([t8SurgeonFor(list, "the-bsa"), t8SurgeonFor(list, "NV-00010"), t8SurgeonFor(list, "CY-261201-0001")]);"""
+		)
+		self.assertEqual(out[0]["name"], "NV-00010")
+		self.assertEqual(out[1]["name"], "NV-00010")
+		self.assertIsNone(out[2])
+
+	def test_surgeon_is_a_select_when_practitioners_exist(self):
+		out = self._run(
+			"""t8.options = {surgeons: [{name: "NV-00010", employee_name: "Bs A", title: "ThS"}]};
+			const withList = t8.surgeonHtml();
+			t8.options = {surgeons: []};
+			emit({withList, without: t8.surgeonHtml()});"""
+		)
+		self.assertIn('<select id="tc-t8-surgeon_employee">', out["withList"])
+		self.assertIn("ThS Bs A", out["withList"])
+		self.assertIn('id="tc-t8-surgeon"', out["without"])

@@ -343,6 +343,22 @@ html:has(.tc-work) {
 	gap: var(--tc-touch-gap);
 }
 
+/* FEAT-105 T5 (FR-M9-10.2): số chu trình còn lại của bộ vừa quét ở T1/T5/T7/T8 */
+.tc-cycles-left {
+	margin: var(--tc-sp-2) 0;
+	font-size: var(--tc-fs-base);
+}
+
+.tc-cycles-source {
+	color: var(--tc-text-muted);
+}
+
+.tc-notify-message {
+	display: block;
+	white-space: pre-line;
+	font-size: var(--tc-fs-base);
+}
+
 .tc-notify-urgent {
 	color: var(--tc-fail-text);
 }
@@ -1449,7 +1465,7 @@ html:has(.tc-work) {
 
 .tc-t5-pack {
 	display: grid;
-	grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr) minmax(0, 2fr) auto;
+	grid-template-columns: minmax(0, 1.2fr) minmax(0, 1.4fr) minmax(0, 1fr) auto;
 	align-items: center;
 	gap: var(--tc-sp-3);
 	padding: var(--tc-sp-3) 0;
@@ -1475,11 +1491,62 @@ html:has(.tc-work) {
 	display: flex;
 	flex-direction: column;
 	gap: var(--tc-sp-1);
+	grid-column: 1;
+	min-width: 0;
+	overflow-wrap: anywhere;
+}
+
+/* Mỗi phần tử của dòng gói có ô riêng: khối số chu trình (FEAT-105) không đẩy lệch cổng bước và nút Bỏ.
+   Hàng 1: mã bộ | thông tin gói | số chu trình | nút Bỏ; hàng 2: cổng bước trải hết chiều ngang. */
+.tc-t5-pack-info {
+	grid-column: 2;
+	min-width: 0;
+	overflow-wrap: anywhere;
+}
+
+.tc-t5-pack .tc-cycles-left {
+	grid-column: 3;
+	min-width: 0;
+	margin: 0;
+}
+
+.tc-t5-pack .tc-gates {
+	grid-column: 1 / -1;
+	margin: 0;
+}
+
+.tc-t5-pack-remove {
+	grid-column: 4;
+	grid-row: 1;
+	justify-self: end;
+}
+
+.tc-t5-pack .tc-badge {
+	white-space: normal;
+}
+
+/* Màn hẹp (kiosk thu nhỏ, máy tính bảng): hai cột, số chu trình và nút Bỏ xuống hàng riêng */
+@media (max-width: 1100px) {
+	.tc-t5-pack {
+		grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+	}
+
+	.tc-t5-pack .tc-cycles-left,
+	.tc-t5-pack-remove {
+		grid-column: 1 / -1;
+		grid-row: auto;
+		justify-self: start;
+	}
 }
 
 /* PDA (màn ≤ 480 px): một cột, nút full-width, nút chính 56 px */
 [data-surface="PDA"] .tc-t5-pack {
 	grid-template-columns: minmax(0, 1fr);
+}
+
+[data-surface="PDA"] .tc-t5-pack > * {
+	grid-column: 1 / -1;
+	grid-row: auto;
 }
 
 [data-surface="PDA"] .tc-t5 .tc-btn {
@@ -2399,4 +2466,59 @@ html:has(.tc-work) {
 
 .tc-exp-send {
 	flex: 1;
+}
+/* T6 nhập lại kho và phiếu nhập kho (SCR-76, FEAT-107): mục checklist là nút bật/tắt ≥ 48 px, có ký hiệu ☐/☑ */
+.tc-t6-checks {
+	display: flex;
+	flex-direction: column;
+	gap: var(--tc-touch-gap);
+	margin: var(--tc-sp-3) 0;
+}
+
+.tc-t6-check {
+	min-height: var(--tc-touch-min);
+	padding: var(--tc-sp-3);
+	text-align: left;
+	font-size: var(--tc-fs-lg);
+	color: var(--tc-text);
+	background: var(--tc-card);
+	border: var(--tc-bw-hair) solid var(--tc-border-input);
+	border-radius: var(--tc-r-lg);
+	cursor: pointer;
+}
+
+.tc-t6-check.is-on {
+	border-color: var(--tc-border-strong);
+	background: var(--tc-primary-soft);
+	font-weight: 600;
+}
+
+.tc-t6-receipt {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: space-between;
+	gap: var(--tc-touch-gap);
+	padding: var(--tc-sp-3) 0;
+	border-bottom: var(--tc-bw-hair) solid var(--tc-border-input);
+}
+
+.tc-t6-receipt p {
+	margin: 0;
+	font-size: var(--tc-fs-base);
+}
+
+/* PDA (màn ≤ 480 px): một cột, bảng cuộn ngang trong khối, nút full-width, nút chính 56 px */
+[data-surface="PDA"] .tc-t6-block {
+	overflow-x: auto;
+}
+
+[data-surface="PDA"] .tc-t6 .tc-btn {
+	width: 100%;
+	min-height: var(--tc-touch-station);
+}
+
+[data-surface="PDA"] .tc-t6-receipt {
+	flex-direction: column;
+	align-items: stretch;
 }

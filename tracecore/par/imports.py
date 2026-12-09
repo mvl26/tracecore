@@ -8,7 +8,7 @@ import frappe
 from frappe import _
 
 from tracecore.core.importer import Column, ImportKind, Issue, department_ref
-from tracecore.par.config import KIND_REPROCESSING, KIND_STOCK, REPROCESSING_TARGETS
+from tracecore.par.config import KIND_REPROCESSING, KIND_STERILE, KIND_STOCK, REPROCESSING_TARGETS
 
 SOURCES = ("IFU", "Estimate")
 SEPARATOR = " | "
@@ -95,7 +95,7 @@ def import_kinds():
 					"Par Kind",
 					required=True,
 					kind="select",
-					options=(KIND_REPROCESSING, KIND_STOCK),
+					options=(KIND_REPROCESSING, KIND_STOCK, KIND_STERILE),
 				),
 				Column(
 					"target_doctype",

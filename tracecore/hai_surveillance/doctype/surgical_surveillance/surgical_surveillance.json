@@ -133,7 +133,8 @@
   {
    "fieldname": "birth_year",
    "fieldtype": "Int",
-   "label": "Birth Year"
+   "label": "Birth Year",
+   "non_negative": 1
   },
   {
    "fieldname": "sex",
@@ -165,7 +166,8 @@
    "fieldname": "asa_score",
    "fieldtype": "Int",
    "label": "ASA Score",
-   "description": "1 to 5."
+   "description": "1 to 5.",
+   "non_negative": 1
   },
   {
    "fieldname": "wound_class",
@@ -180,7 +182,8 @@
   {
    "fieldname": "duration_min",
    "fieldtype": "Int",
-   "label": "Duration (minutes)"
+   "label": "Duration (minutes)",
+   "non_negative": 1
   },
   {
    "fieldname": "has_implant",
@@ -327,7 +330,7 @@
  ],
  "index_web_pages_for_search": 0,
  "links": [],
- "modified": "2026-11-10 19:00:00.000000",
+ "modified": "2026-12-04 10:36:39.011301",
  "modified_by": "Administrator",
  "name": "Surgical Surveillance",
  "owner": "Administrator",

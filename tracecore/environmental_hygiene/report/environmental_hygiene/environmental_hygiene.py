@@ -14,8 +14,15 @@ from tracecore.environmental_hygiene import report_data
 def columns():
 	return [
 		{"fieldname": "section", "label": _("Section"), "fieldtype": "Data", "width": 200},
-		{"fieldname": "item", "label": _("Item"), "fieldtype": "Data", "width": 240},
-		{"fieldname": "total", "label": _("Total"), "fieldtype": "Float", "precision": 0, "width": 90},
+		# context KSNK: bản dịch chung "Item" là "Vật tư", "Total" bị sai chính tả (báo cáo env C4)
+		{"fieldname": "item", "label": _("Item", context="KSNK"), "fieldtype": "Data", "width": 240},
+		{
+			"fieldname": "total",
+			"label": _("Total", context="KSNK"),
+			"fieldtype": "Float",
+			"precision": 0,
+			"width": 90,
+		},
 		{
 			"fieldname": "passed",
 			"label": _("Passed / On Time"),

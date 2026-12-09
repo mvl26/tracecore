@@ -231,8 +231,10 @@ def before_submit(doc):
 		raise blocked(
 			"HAI_CASE_DECISION_REQUIRED",
 			_("Decision required"),
-			_("Case {0} is still suspected.").format(doc.name),
-			_("Use Confirm case or Exclude case."),
+			_(
+				"A suspected case is not submitted from the form: save it as a draft, then confirm or exclude it at the Decision step of the HAI case."
+			),
+			_("Save the case, open it under HAI cases and decide at the Decision step."),
 		)
 	_require_decider()
 	if doc.status == EXCLUDED and not (doc.exclusion_reason or "").strip():
@@ -369,8 +371,14 @@ def detail(name):
 	row = frappe.db.get_value(DOCTYPE, name, list(DETAIL_FIELDS), as_dict=True)
 	if row.device_episode:
 		episode = frappe.db.get_value(
-			EPISODE, row.device_episode, ["device_type", "inserted_on", "device_days"], as_dict=True
+			EPISODE,
+			row.device_episode,
+			["device_type", "inserted_on", "removed_on", "device_days"],
+			as_dict=True,
 		)
+		if episode and not episode.removed_on:
+			# đợt đang đặt chưa lưu số ngày (chỉ lưu khi rút): tính đến hôm nay như danh sách đợt thiết bị
+			episode.device_days = max(date_diff(getdate(today()), getdate(episode.inserted_on)) + 1, 0)
 		row["episode"] = dict(episode) if episode else None
 	row["isolates"] = frappe.get_all(
 		"HAI Case Isolate",

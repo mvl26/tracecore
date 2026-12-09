@@ -4,6 +4,9 @@
 - Quét bộ: `scan_set` (trạng thái hợp T1, trùng, BOM + ảnh, tiếp nhận cưỡng bức của R02; FR-M2-02, FR-M2-23).
 - Xác nhận: `confirm_line` (tick, Xác nhận tất cả, ghi chú bất thường, Xác nhận bộ), `attach_photo` (FR-M2-23.1 đến .6).
 - Ghi sổ: `submit` (mở chu trình, ghim BOM, cổng T1 Đạt, hủy Cycle ID chưa dùng; FR-M2-01.3, .4, FR-M2-25).
+- Phiếu yêu cầu tiệt trùng (FEAT-106, A-167 P8, FR-M2-26.5): quét mã ``YC-`` mở phiếu hoặc `link_request`; `view`
+  kèm danh sách đối chiếu; `submit` báo thiếu/thừa (``REQUEST_MISMATCH``) tới khi KTV xác nhận, rồi ghi kết quả vào
+  phiếu yêu cầu (`dirty_return.mark_received`).
 
 M2 không import M1/M8 (lint R1): BOM và ảnh lấy qua hook ``tracecore_receipt_context``. Trạng thái Set Unit chỉ đổi qua
 `core.step_gate` (`start_cycle`, `record`); phiếu chỉ đổi ở đây bằng cờ ``flags.tc_receiving``. Từ chối nghiệp vụ là
@@ -18,6 +21,7 @@ from frappe.utils import add_days, cint, get_datetime, today
 
 from tracecore.core import client_time, extension, gs1, photo, station_auth, step_gate
 from tracecore.core.errors import Block, BlockedError
+from tracecore.reprocessing import cycles_remaining, dirty_return
 
 STEP = "T1"  # mã cổng trong step_gate
 FUNCTION = "RECEIVE"
@@ -200,7 +204,16 @@ def open_receipt(
 	if not raw and not (department or deliverer_name):
 		name = _current_draft(station, receiver)
 		return view(_draft(name, station, receiver, lock=False)) if name else None
-	if raw:
+	request = _scanned_request(raw) if raw else None
+	if request:
+		values = {
+			"department": request.department,
+			"deliverer": None,
+			"deliverer_name": request.requested_by_name or request.requested_by,
+			"needs_card": 1,
+			"return_request": request.name,
+		}
+	elif raw:
 		employee = _deliverer_from_card(raw)
 		values = {
 			"department": employee.department,
@@ -233,6 +246,37 @@ def open_receipt(
 	)
 	doc.flags.tc_receiving = True
 	doc.insert(ignore_permissions=True)
+	return view(doc)
+
+
+def _request_blocked(error):
+	return _blocked(error.code, error.title, error.reason, error.action)
+
+
+def _scanned_request(raw, department=None):
+	"""Phiếu yêu cầu tiệt trùng Waiting của mã quét `raw` (``YC-``), hoặc None khi `raw` không phải mã phiếu."""
+	scanned = gs1.parse_scan(raw)
+	if scanned["type"] != "return_request":
+		return None
+	try:
+		return dirty_return.for_receipt(scanned["id"], department)
+	except dirty_return.ReturnRejected as error:
+		raise _request_blocked(error) from None
+
+
+def link_request(receipt, raw, station, receiver):
+	"""Gắn phiếu yêu cầu tiệt trùng `raw` vào phiếu tiếp nhận nháp (mở bằng thẻ); khác khoa → REQUEST_OTHER_DEPARTMENT."""
+	doc = _draft(receipt, station, receiver)
+	request = _scanned_request(raw, doc.department)
+	if not request:
+		raise _blocked(
+			"SCAN_INVALID",
+			_("Invalid code"),
+			_("Code {0} is not a sterilization request.").format(gs1.parse_scan(raw)["raw"] or "-"),
+			_("Scan the QR code printed on the sterilization request slip."),
+		)
+	doc.return_request = request.name
+	_save(doc)
 	return view(doc)
 
 
@@ -292,6 +336,10 @@ def view(doc, detail=True):
 		"flagged_count": sum(1 for item in items if item["needs_review"]),
 		"items": items,
 		"current": item_detail(doc, waiting) if waiting else None,
+		"return_request": doc.get("return_request"),
+		"request": dirty_return.receipt_view(doc.return_request, [item.set_unit for item in doc.items])
+		if doc.get("return_request")
+		else None,
 	}
 
 
@@ -327,6 +375,7 @@ def item_detail(doc, item):
 		"note": item.abnormal_note,
 		"photo": item.abnormal_photo,
 		"force_reason": item.force_reason,
+		"cycles_remaining": cycles_remaining.of(item.set_unit),  # FEAT-105
 	}
 
 
@@ -417,7 +466,7 @@ def scan_set(
 	Chỉ nhận mã bộ; trạng thái phải hợp T1 (`step_gate.check`, FR-M2-02). Bộ đã có trong phiếu → ``duplicate`` và không
 	thêm dòng (FR-M2-01.6). `force_reason`/`reviewer_proof` (PIN proof của phiên `session`, R02) chỉ có hiệu lực khi
 	bộ bị từ chối (A-33). BOM và ảnh là phiên bản áp dụng tại ngày quét theo giờ hệ thống; chưa ghi gì vào Set Unit.
-	`client_ts` là UTC không múi giờ, lệch giờ server quá `client_time.max_skew_seconds()` → chỉ ghi Audit Log (A-160);
+	`client_ts` là UTC không múi giờ, lệch giờ server quá `client_time.max_skew_seconds()` → chỉ ghi Audit Log (A-168);
 	`offline` (phát lại, A-40): `client_ts` cũ được, nơi gọi đã chặn giờ tương lai.
 	"""
 	if not offline:
@@ -663,13 +712,16 @@ def _rejection(item, block):
 	return {"set_id": item.set_unit, "code": block.code, "reason": block.reason}
 
 
-def submit(receipt, station, receiver, client_ts):
+def submit(receipt, station, receiver, client_ts, untracked=None, ack_mismatch=False):
 	"""Ghi sổ phiếu nháp: với từng bộ void Cycle ID chưa dùng, mở chu trình (ghim BOM theo giờ quét, giờ hệ thống) và
 	ghi cổng T1 Đạt; bộ → Chờ rửa (``Processing``). Trả ``{"receipt", "sets", "flagged", "rejected", "received_at"}``.
 
 	Mọi bộ phải đã Xác nhận bộ (ITEM_NOT_CONFIRMED). Bộ không còn tiếp nhận được lúc này (bị lấy giữa chừng) bị bỏ khỏi
 	phiếu và nằm trong ``rejected`` (``{set_id, code, reason}``); không còn bộ nào → RECEIPT_EMPTY, phiếu vẫn nháp. Mọi
 	lỗi hoàn tác về savepoint: không bộ nào đổi trạng thái, phiếu vẫn nháp. `client_ts` là UTC không múi giờ.
+
+	Phiếu gắn phiếu yêu cầu tiệt trùng (FEAT-106): bộ thiếu/thừa so với yêu cầu → REQUEST_MISMATCH tới khi
+	`ack_mismatch`; `untracked` = ``{dòng không mã: số thực nhận}`` (thiếu → bằng số yêu cầu).
 	"""
 	doc = _draft(receipt, station, receiver)
 	if not doc.items:
@@ -688,14 +740,41 @@ def submit(receipt, station, receiver, client_ts):
 			_("Open each set, then press Confirm set."),
 			items=waiting,
 		)
+	_check_request(doc, ack_mismatch)
 	frappe.db.savepoint(SAVEPOINT)
 	try:
-		return _submit(doc, station, client_ts)
+		result = _submit(doc, station, client_ts)
+		_close_request(doc, result["sets"], untracked)
+		return result
 	except Exception:
 		# Sau deadlock InnoDB đã hoàn tác cả transaction (savepoint không còn): giữ lỗi gốc, bỏ lỗi rollback
 		with contextlib.suppress(Exception):
 			frappe.db.rollback(save_point=SAVEPOINT)
 		raise
+
+
+def _check_request(doc, ack_mismatch):
+	if not doc.get("return_request") or ack_mismatch:
+		return
+	state = dirty_return.receipt_view(doc.return_request, [item.set_unit for item in doc.items])
+	if state["missing"] or state["extra"]:
+		raise _blocked(
+			"REQUEST_MISMATCH",
+			_("Received sets differ from the request"),
+			_(
+				"{0} set(s) of request {1} were not scanned; {2} scanned set(s) are not on the request."
+			).format(len(state["missing"]), doc.return_request, len(state["extra"])),
+			_("Scan the missing sets, or confirm to submit the receipt with the differences."),
+			items=state["missing"] + state["extra"],
+		)
+
+
+def _close_request(doc, sets, untracked):
+	"""Sau ghi sổ: phiếu yêu cầu gắn kèm → kết quả đối chiếu; không gắn → yêu cầu đã về đủ thì Received."""
+	if doc.get("return_request"):
+		dirty_return.mark_received(doc.return_request, doc.name, sets, untracked)
+	else:
+		dirty_return.refresh_received(doc.department)
 
 
 def submit_offline(station, receiver, client_ts, receipt):

@@ -60,6 +60,35 @@ KINDS = {
 		"title": "Set End-of-Life Forecast",
 		"landscape": True,
 	},
+	# FEAT-108 (A-169): 4 báo cáo quản trị CSSD in bằng bảng chung (`generic` = hàm execute của Script Report)
+	"cssd_stock": {
+		"report": "CSSD Real-time Stock",
+		"title": "CSSD Real-time Stock",
+		"landscape": True,
+		"period": False,
+		"generic": "tracecore.admin_reports.report.cssd_real_time_stock.cssd_real_time_stock.execute",
+	},
+	"usage_frequency": {
+		"report": "Instrument Usage Frequency",
+		"title": "Instrument Usage Frequency",
+		"landscape": True,
+		"generic": "tracecore.admin_reports.report.instrument_usage_frequency.instrument_usage_frequency.execute",
+	},
+	"life_depreciation": {
+		"report": "Instrument Life and Depreciation",
+		"title": "Instrument Life and Depreciation",
+		"landscape": True,
+		"period": False,
+		"generic": "tracecore.admin_reports.report.instrument_life_and_depreciation."
+		"instrument_life_and_depreciation.execute",
+	},
+	"storage_safety": {
+		"report": "Sterile Storage Safety",
+		"title": "Sterile Storage Safety",
+		"landscape": True,
+		"period": False,
+		"generic": "tracecore.admin_reports.report.sterile_storage_safety.sterile_storage_safety.execute",
+	},
 }
 INDICATORS = {
 	"bowie_dick": "Bowie-Dick",
@@ -67,6 +96,11 @@ INDICATORS = {
 	"chemical_plasma": "Chemical (Plasma)",
 	"biological": "Biological",
 }
+
+
+def has_period(kind):
+	"""Loại báo cáo theo kỳ (kiểm kỳ, dấu TẠM); dự báo và báo cáo chụp hiện trạng thì không."""
+	return kind != "life_forecast" and KINDS[kind].get("period", True)
 
 
 # --- kỳ và khóa kỳ ---------------------------------------------------------------------------------------------
@@ -440,13 +474,15 @@ def life_forecast(filters=None, on=None):
 
 def _filter_text(kind, filters):
 	parts = []
-	if kind != "life_forecast":
+	if has_period(kind):
 		start, end = period(filters)
 		parts.append(_("Period: {0} to {1}").format(start.strftime(DATE_FORMAT), end.strftime(DATE_FORMAT)))
 	if filters.get("equipment"):
 		parts.append(_("Machine: {0}").format(filters.equipment))
 	if filters.get("department"):
 		parts.append(_("Department: {0}").format(filters.department))
+	if filters.get("set_type"):
+		parts.append(_("Set type: {0}").format(filters.set_type))
 	return " · ".join(parts)
 
 
@@ -471,13 +507,15 @@ def render_html(kind, filters, user=None):
 		"filter_text": _filter_text(kind, filters),
 		"exported_by": get_fullname(user),
 		"exported_at": now_datetime().strftime(DATETIME_FORMAT),
-		"provisional": kind != "life_forecast" and not is_locked(period(filters)[1]),
+		"provisional": has_period(kind) and not is_locked(period(filters)[1]),
 		"tc": print_tokens.token_values(),
 		"fmt_datetime": _fmt_datetime,
 		"fmt_date": lambda value: getdate(value).strftime(DATE_FORMAT) if value else "",
 		"fmt_money": lambda value: f"{flt(value):,.0f}".replace(",", "."),
 	}
-	if kind == "sterilization_log":
+	if KINDS[kind].get("generic"):
+		context.update(_generic_table(KINDS[kind]["generic"], filters))
+	elif kind == "sterilization_log":
 		context["rows"] = log_rows(filters)
 	elif kind == "ksnk_summary":
 		context["summary"] = ksnk_summary(filters)
@@ -500,6 +538,40 @@ def render_html(kind, filters, user=None):
 	)
 
 
+def _cell(value, fieldtype):
+	if value in (None, ""):
+		return ""
+	if fieldtype == "Date":
+		return getdate(value).strftime(DATE_FORMAT)
+	if fieldtype == "Datetime":
+		return _fmt_datetime(value)
+	if fieldtype == "Currency":
+		return f"{flt(value):,.0f}".replace(",", ".")
+	if fieldtype in ("Float", "Percent"):
+		text = (
+			f"{flt(value):,.2f}".rstrip("0").rstrip(".").replace(",", " ").replace(".", ",").replace(" ", ".")
+		)
+		return f"{text} %" if fieldtype == "Percent" else text
+	return str(value)
+
+
+def _generic_table(method, filters):
+	"""Cột và ô (đã định dạng dd/mm/yyyy, dấu phẩy thập phân, VND không lẻ) từ `execute` của Script Report."""
+	columns, rows = frappe.get_attr(method)(filters)[:2]
+	columns = [col for col in columns if not col.get("hidden")]
+	numeric = {"Int", "Float", "Percent", "Currency"}
+	return {
+		"columns": [{"label": col["label"], "num": col.get("fieldtype") in numeric} for col in columns],
+		"cells": [
+			{
+				"total": bool(row.get("is_total")),
+				"values": [_cell(row.get(col["fieldname"]), col.get("fieldtype")) for col in columns],
+			}
+			for row in rows
+		],
+	}
+
+
 def render_pdf(kind, filters, user=None):
 	from frappe.utils.pdf import get_pdf
 
@@ -519,11 +591,7 @@ def build_export(kind, filters, user, lang=None):
 	use_language(lang, user)
 	filters = frappe._dict(frappe.parse_json(filters) if isinstance(filters, str) else (filters or {}))
 	pdf = render_pdf(kind, filters, user)
-	suffix = (
-		f"{filters.from_date}_{filters.to_date}"
-		if kind != "life_forecast"
-		else getdate().strftime("%Y-%m-%d")
-	)
+	suffix = f"{filters.from_date}_{filters.to_date}" if has_period(kind) else getdate().strftime("%Y-%m-%d")
 	file = frappe.get_doc(
 		{"doctype": "File", "file_name": f"{kind}_{suffix}.pdf", "content": pdf, "is_private": 1}
 	).insert(ignore_permissions=True)

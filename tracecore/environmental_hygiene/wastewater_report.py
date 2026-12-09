@@ -45,7 +45,17 @@ def results(names):
 	rows = frappe.get_all(
 		wastewater.RESULT_DOCTYPE,
 		filters={"parenttype": wastewater.DOCTYPE, "parent": ["in", list(names)]},
-		fields=["parent", "idx", "parameter", "unit", "value", "below_detection", "limit_applied", "result"],
+		fields=[
+			"parent",
+			"idx",
+			"parameter",
+			"unit",
+			"value",
+			"value_entered",
+			"below_detection",
+			"limit_applied",
+			"result",
+		],
 		order_by="parent asc, idx asc",
 	)
 	by_round = {}
@@ -70,6 +80,7 @@ def summary(start, end, point=None):
 					"parameter": result.parameter,
 					"unit": result.unit,
 					"value": result.value,
+					"value_entered": result.value_entered,
 					"below_detection": result.below_detection,
 					"limit_applied": result.limit_applied,
 					"result": result.result,

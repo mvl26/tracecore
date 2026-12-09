@@ -3,7 +3,7 @@ from pathlib import Path
 
 from frappe.tests.utils import FrappeTestCase
 
-from tracecore.core.audit import MASTER_DOCTYPES
+from tracecore.core.audit import MASTER_DOCTYPES, master_delete_roles
 from tracecore.setup.permissions import (
 	ROLE_CODES,
 	build_custom_docperms,
@@ -35,8 +35,10 @@ class TestPermissionMatrix(FrappeTestCase):
 		# + Food Handler Health Check, Foodborne Event, IC Education Session (FEAT-073, A-151)
 		# + Wastewater Point, Wastewater Permit, Wastewater Monitoring (FEAT-095, A-153)
 		# + Dirty Return Request (FEAT-100, A-160), Set Issue Request (FEAT-101, A-161)
-		self.assertEqual(len(rows), 108)
-		self.assertEqual(len({row.code for row in rows}), 108)
+		# + Patient (FEAT-104, A-167)
+		# + Linen Item, Linen Item Event, RFID Scan Session, RFID Read Point, Linen RFID Settings (FEAT-123, A-177)
+		self.assertEqual(len(rows), 114)
+		self.assertEqual(len({row.code for row in rows}), 114)
 		for row in rows:
 			self.assertTrue(row.doctype)
 			for role in ROLE_CODES:
@@ -106,12 +108,19 @@ class TestPermissionMatrix(FrappeTestCase):
 		self.assertEqual(fixture, build_custom_docperms(existing))
 		self.assertTrue(all(record.get("name") for record in fixture))
 		self.assertEqual(len({record["name"] for record in fixture}), len(fixture))
-		# FEAT-004 A-37 d (FR-M9-16): chỉ R10 có delete, chỉ trên danh mục (on_trash còn kiểm chưa có giao dịch)
+		# FEAT-004 A-37 d (FR-M9-16): chỉ R10 có delete, chỉ trên danh mục (on_trash còn kiểm chưa có giao dịch);
+		# ngoại lệ A-167 FR-M9-37: R01, R02 xóa Bệnh nhân
 		deleters = {(record["parent"], record["role"]) for record in fixture if record.get("delete")}
 		self.assertTrue(deleters)
 		self.assertTrue(
-			all(role == "TC R10" and parent in MASTER_DOCTYPES for parent, role in deleters), deleters
+			all(
+				parent in MASTER_DOCTYPES and role in master_delete_roles(parent) for parent, role in deleters
+			),
+			deleters,
 		)
+		self.assertIn(("Patient", "TC R01"), deleters)
+		self.assertIn(("Patient", "TC R02"), deleters)
+		self.assertNotIn(("Instrument", "TC R01"), deleters)
 
 	def test_privileged_roles_require_two_factor_auth(self):
 		roles_path = MATRIX_PATH.with_name("role.json")

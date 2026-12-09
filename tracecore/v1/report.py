@@ -22,7 +22,7 @@ def export(kind, filters=None):
 	if not frappe.get_doc("Report", slog.KINDS[kind]["report"]).is_permitted():
 		raise frappe.PermissionError(_("You cannot export this report."))
 	filters = frappe._dict(frappe.parse_json(filters) if isinstance(filters, str) else (filters or {}))
-	if kind != "life_forecast":
+	if slog.has_period(kind):
 		slog.period(filters)
 	job = frappe.enqueue(
 		"tracecore.admin_reports.sterilization_log.build_export",

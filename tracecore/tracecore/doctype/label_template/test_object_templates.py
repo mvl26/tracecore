@@ -25,6 +25,7 @@ OBJECTS = (
 	"Wash Batch",
 	"Sterilization Load",
 	"Waste Container",
+	"Care Unit",
 )
 SCAN_TYPES = {
 	"Equipment": "equipment",
@@ -35,6 +36,7 @@ SCAN_TYPES = {
 	"Wash Batch": "wash_batch",
 	"Sterilization Load": "load",
 	"Waste Container": "container",
+	"Care Unit": "unit",
 }
 BODY = "^XA{{ qr(doc.payload, 20, 40, 6) }}^FO220,40^FD{{ text(doc.code) }}^FS^XZ"
 

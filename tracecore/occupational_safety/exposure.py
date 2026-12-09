@@ -252,8 +252,24 @@ def record_handling(name, first_aid_done=0, first_aid_at=None, prophylaxis=None,
 		_check_after_exposure(doc, moment)
 	if not doc.followups:
 		_schedule(doc)
+	# đã xử trí thì không còn "Mới — chờ xử trí"; chưa có mẫu duyệt thì lịch sinh khi R01 duyệt mẫu (schedule_waiting)
+	doc.status = "Following Up"
 	doc.save(ignore_permissions=True)
 	return doc
+
+
+def schedule_waiting(exposure_type):
+	"""Mẫu theo dõi vừa được duyệt: sinh lịch cho hồ sơ đã xử trí mà còn chờ mẫu (UC-55 E4 → bước 4)."""
+	names = frappe.get_all(
+		DOCTYPE, filters={"exposure_type": exposure_type, "status": "Following Up"}, pluck="name"
+	)
+	for name in names:
+		doc = frappe.get_doc(DOCTYPE, name)
+		if doc.followups:
+			continue
+		_schedule(doc)
+		if doc.followups:
+			doc.save(ignore_permissions=True)
 
 
 def _schedule(doc):

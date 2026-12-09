@@ -12,7 +12,7 @@
 
 import frappe
 from frappe import _
-from frappe.utils import add_days, cint, cstr, date_diff, getdate, today
+from frappe.utils import add_days, cint, cstr, date_diff, formatdate, getdate, today
 
 from tracecore.core import audit, extension, patient_code
 from tracecore.core.errors import Block, BlockedError
@@ -102,16 +102,15 @@ def prefill_from_alert(alert_name):
 		)
 		or frappe._dict()
 	)
+	label = clusters.display_label(alert)
 	return {
 		"alert": alert.name,
 		"status": alert.status,
 		"department": alert.department,
 		"department_name": alert.department_name or alert.department,
 		"organism": rule.organism,
-		"organism_or_disease": alert.key_label,
-		"title": _("Cluster of {0} in {1}").format(
-			alert.key_label, alert.department_name or alert.department
-		),
+		"organism_or_disease": label,
+		"title": _("Cluster of {0} in {1}").format(label, alert.department_name or alert.department),
 		"source_label": _("{0} cases / {1} days").format(alert.case_count, alert.window_days),
 		"cases": _alert_cases(alert),
 	}
@@ -461,6 +460,15 @@ def add_action(name, description=None, responsible=None, due_date=None):
 			_("Every action needs a description, a responsible person and a due date."),
 			_("Complete the action, then add it again."),
 		)
+	if getdate(due_date) < getdate(doc.start_date):
+		raise _block(
+			"OUTBREAK_DATE_INVALID",
+			_("Date not valid"),
+			_("The due date {0} is before the outbreak start date {1}.").format(
+				formatdate(due_date), formatdate(doc.start_date)
+			),
+			_("Check the due date, then add the action again."),
+		)
 	ctx = {
 		"outbreak": doc.name,
 		"department": doc.department,
@@ -709,6 +717,10 @@ def detail(name):
 		"summary": doc.summary,
 		"external_report_ref": doc.external_report_ref,
 		"cases": case_rows(doc),
+		# ca khởi phát trước ngày bắt đầu ổ dịch: nhắc kiểm lại ngày bắt đầu hoặc ca (không chặn)
+		"early_cases": sum(
+			1 for row in doc.cases if row.onset_date and getdate(row.onset_date) < getdate(doc.start_date)
+		),
 		"curve": epi_curve(doc),
 		"actions": actions,
 		"incidents": incidents,

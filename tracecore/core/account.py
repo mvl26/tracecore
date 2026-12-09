@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import frappe
 from frappe import _
-from frappe.utils import cint, date_diff, getdate, now_datetime, today
+from frappe.utils import cint, date_diff, escape_html, get_url, getdate, now_datetime, today
 from frappe.utils.password import check_password, get_decrypted_password, update_password
 
 from tracecore.core import audit, station_auth
@@ -64,6 +64,10 @@ def validate_user(doc, method=None):
 	before = doc.get_doc_before_save()
 	if doc.is_new():
 		require_r10(install_creation=True)
+		# A-163 a: không gửi email link đặt mật khẩu của Frappe (gửi thư riêng không chứa mật khẩu/khóa đặt lại);
+		# mật khẩu R10 đặt khi tạo là mật khẩu tạm, phải đổi ở lần đăng nhập đầu
+		doc.flags.no_welcome_mail = True
+		doc.flags.tc_temporary_password = bool(doc.get("new_password"))
 	elif before and cint(doc.enabled) != cint(before.enabled):
 		require_r10()
 	if before and str(doc.last_password_reset_date) != str(before.last_password_reset_date):
@@ -78,7 +82,51 @@ def validate_user(doc, method=None):
 			)
 
 
+def _setup_new_account(doc):
+	"""A-163 a: chạy sau khi Frappe lưu mật khẩu của User mới (on_update trong lúc insert)."""
+	if doc.flags.tc_account_ready or doc.name in frappe.STANDARD_USERS:
+		return
+	doc.flags.tc_account_ready = True
+	if doc.flags.tc_temporary_password:
+		# như R10 đặt lại (FR-M9-09.1): Frappe chuyển người dùng sang trang đổi mật khẩu khi đăng nhập
+		frappe.db.set_value("User", doc.name, "last_password_reset_date", "1900-01-01")
+	if cint(doc.send_welcome_email) and doc.email:
+		send_account_email(doc.email)
+
+
+def send_account_email(email):
+	"""Thư báo tài khoản: tên đăng nhập + link trang đăng nhập; không chứa mật khẩu hay khóa đặt lại (FR-M9-09.1)."""
+	login_url = get_url("/login")
+	lines = (
+		_("Your TraceCore account has been created."),
+		_("Username: {0}").format(escape_html(email)),
+		_(
+			"The system administrator will give you a temporary password in person. It is never sent by email."
+		),
+		_("At your first sign-in you must set a new password."),
+		_("If your role uses two-factor authentication, a verification code will be sent to this email."),
+		_("Sign in at: {0}").format(f'<a href="{escape_html(login_url)}">{escape_html(login_url)}</a>'),
+	)
+	try:
+		frappe.sendmail(
+			recipients=[email],
+			subject=_("Your TraceCore account"),
+			message="".join(f"<p>{line}</p>" for line in lines),
+		)
+	except frappe.OutgoingEmailError:
+		# chưa có Email Account gửi đi (site mới, CI): tài khoản vẫn tạo xong, báo R10 tự thông báo cho người dùng
+		frappe.clear_last_message()
+		frappe.msgprint(
+			_(
+				"The account was created but the notification email was not sent: no outgoing email account is set up."
+			),
+			indicator="orange",
+		)
+
+
 def user_updated(doc, method=None):
+	if method == "on_update" and doc.flags.in_insert:
+		_setup_new_account(doc)
 	before = doc.get_doc_before_save()
 	if before and before.enabled and not doc.enabled:
 		for employee in frappe.get_all("Employee", filters={"user_id": doc.name}, pluck="name"):
@@ -87,6 +135,51 @@ def user_updated(doc, method=None):
 		audit.log("Update", "User", doc.name, new={"event": "Account Disabled"})
 	elif method == "after_insert":
 		audit.log("Create", "User", doc.name, new={"event": "Account Created"})
+
+
+# A-170: nguồn cho biết tài khoản đã "phát sinh dữ liệu": nhật ký do chính user thực hiện (Audit Log `user`, Activity
+# Log `user` gồm cả đăng nhập) và bản ghi user tạo (Version, Comment, mọi DocType của TraceCore theo `owner`).
+# Audit Log người khác ghi VỀ tài khoản (vd "Account Created") không tính; Audit Log nằm trong ignore_links_on_delete.
+USER_ACTIVITY_SOURCES = (
+	("Activity Log", "user"),
+	("Audit Log", "user"),
+	("Version", "owner"),
+	("Comment", "owner"),
+)
+
+
+def _user_has_data(user):
+	for doctype, field in USER_ACTIVITY_SOURCES:
+		if frappe.db.exists(doctype, {field: user}):
+			return True
+	modules = frappe.get_all("Module Def", filters={"app_name": "tracecore"}, pluck="name")
+	for doctype in frappe.get_all(
+		"DocType",
+		filters={"module": ("in", modules), "istable": 0, "issingle": 0, "is_virtual": 0},
+		pluck="name",
+	):
+		if frappe.db.exists(doctype, {"owner": user}):
+			return True
+	return False
+
+
+def on_user_trash(doc, method=None):
+	"""Handler on_trash của User (A-170): chặn khi tài khoản đã đăng nhập hoặc đã có dữ liệu; còn lại để Frappe xử lý.
+
+	Frappe vẫn tự chặn tài khoản chuẩn (Administrator, Guest) và tài khoản còn liên kết (vd Employee.user_id)."""
+	if doc.name in ("Administrator", "Guest"):
+		return
+	if doc.get("last_login") or _user_has_data(doc.name):
+		frappe.throw(
+			_(
+				"Account {0} already has data and cannot be deleted. Untick 'Enabled' to disable the account instead."
+			).format(doc.name),
+			frappe.LinkExistsError,
+			title=_("Cannot delete account"),
+		)
+	if not doc.flags.tc_delete_logged:  # on_trash có thể chạy hai lần
+		doc.flags.tc_delete_logged = True
+		audit.log("Delete", "User", doc.name, old={"event": "Account Deleted", "email": doc.email})
 
 
 def validate_employee(doc, method=None):

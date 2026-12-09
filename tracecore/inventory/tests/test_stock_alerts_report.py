@@ -35,6 +35,13 @@ class TestStockAlertsReport(AlertCase):
 	def of_type(self, kind, **filters):
 		return [row for row in self.rows(**filters) if row["alert_type"] == kind]
 
+	def test_above_maximum_rows_carry_the_excess_and_no_action(self):  # FR-M6-10
+		self.set_maximum(10)
+		(row,) = [r for r in self.of_type("Above maximum", alert_type="Above maximum") if r["item"] == ITEM]
+		self.assertEqual((row["qty"], row["maximum"], row["excess"]), (15, 10, 5))
+		self.assertFalse(row.get("action"))
+		self.assertEqual({r["alert_type"] for r in self.rows(alert_type="Above maximum")}, {"Above maximum"})
+
 	def test_below_minimum_rows_carry_the_shortfall(self):  # FR-M6-06
 		self.set_minimum(20, reorder_qty=30)
 		(row,) = [r for r in self.of_type("Below minimum") if r["item"] == ITEM]

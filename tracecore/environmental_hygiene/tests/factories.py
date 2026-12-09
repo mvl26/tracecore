@@ -255,7 +255,7 @@ def make_monitoring(point, values, sampled_on="2026-10-20", lab=None, submit=Tru
 		if value == "KPH":
 			row.below_detection = 1
 		elif value is not None:
-			row.value = value
+			row.value, row.value_entered = value, 1
 	doc.insert(ignore_permissions=True)
 	if submit:
 		doc.submit()
