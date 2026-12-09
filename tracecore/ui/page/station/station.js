@@ -1542,6 +1542,7 @@ class TraceCoreStation {
 			method.startsWith("tracecore.v1.daily_test.") ||
 			method.startsWith("tracecore.v1.receive.") ||
 			method.startsWith("tracecore.v1.linen.") ||
+			method.startsWith("tracecore.v1.linen_rfid.") || // A-177: phiên quét RFID đồ vải
 			method.startsWith("tracecore.v1.laundry.") ||
 			method.startsWith("tracecore.v1.waste.") ||
 			method.startsWith("tracecore.v1.exposure.") ||

@@ -14,7 +14,7 @@ import frappe
 from frappe import _
 from frappe.utils import add_to_date, cint, cstr, flt, get_datetime, now_datetime
 
-from tracecore.core import audit, notification
+from tracecore.core import audit, notification, photo
 from tracecore.core.errors import Block, BlockedError
 from tracecore.linen import collection, reconcile
 from tracecore.linen import issue as issuing
@@ -555,6 +555,7 @@ def state(name):
 		"ref_name": doc.ref_name,
 		"started_at": str(doc.started_at) if doc.started_at else None,
 		"warnings": tags(name, WARNING_RESULTS, limit=200),
+		**({"inventory": inventory_groups(name)} if doc.purpose == INVENTORY else {}),
 	}
 
 
@@ -634,6 +635,7 @@ def confirm(name, **options):
 		COLLECT: _confirm_collect,
 		STOCK_IN: _confirm_stock_in,
 		ISSUE: _confirm_issue,
+		INVENTORY: _confirm_inventory,
 	}.get(session.purpose)
 	if not handler:
 		frappe.throw(_("Confirming a {0} scan is not available yet.").format(_(session.purpose)))
@@ -1304,3 +1306,386 @@ def loss_rows(from_date=None, to_date=None, department=None):
 		row["missing_in_period"] = events.get((dept, "Missing"), 0)
 		row["retired_in_period"] = events.get((dept, "Retire"), 0)
 	return [rows[key] for key in sorted(rows)]
+
+
+# --- Kiểm kê tủ khoa (FEAT-127; FR-M3-16; A-177 D6, D8) ------------------------------------------------------------
+
+INVENTORY_LIMIT = 500
+
+
+def inventory_groups(name):
+	"""Ba nhóm của phiên Kiểm kê: Khớp (món Tại khoa / nghi thất lạc của khoa, đọc được), Thiếu (món Tại khoa của khoa,
+	không đọc được), Thừa hoặc Sai khoa (đọc được nhưng đang ghi ở khoa khác hoặc ở kho). Chỉ đọc, không đổi món nào."""
+	session = frappe.db.get_value(SESSION, name, ["name", "department"], as_dict=True)
+	read = frappe.db.sql(
+		"""SELECT t.linen_item, t.epc, t.result, i.linen_type, i.status, i.last_dept, i.owner_dept, i.last_seen_at
+		FROM `tabRFID Scan Tag` t JOIN `tabLinen Item` i ON i.name = t.linen_item
+		WHERE t.parent = %(parent)s AND t.result IN %(included)s ORDER BY t.idx""",
+		{"parent": name, "included": INCLUDED},
+		as_dict=True,
+	)
+	missing = _not_read(session)
+	match = [row for row in read if row.result == VALID]
+	wrong = [row for row in read if row.result == WRONG_DEPT]
+	return {
+		"counts": {"match": len(match), "missing": len(missing), "wrong": len(wrong)},
+		"match": match[:INVENTORY_LIMIT],
+		"missing": missing[:INVENTORY_LIMIT],
+		"wrong": wrong[:INVENTORY_LIMIT],
+	}
+
+
+def _not_read(session, names=None, lock=False):
+	"""Món Tại khoa của khoa phiên mà phiên chưa đọc được (nhóm Thiếu); `names` lọc theo lựa chọn, `lock` khóa dòng."""
+	values = {"status": AT_DEPT, "department": session.department, "parent": session.name}
+	extra = ""
+	if names is not None:
+		if not names:
+			return []
+		extra = " AND i.name IN %(names)s"
+		values["names"] = tuple(names)
+	return frappe.db.sql(
+		f"""SELECT i.name, i.name AS linen_item, i.epc, i.linen_type, i.status, i.last_dept, i.owner_dept,
+		i.last_seen_at
+		FROM `tabLinen Item` i
+		WHERE i.status = %(status)s AND i.last_dept = %(department)s{extra}
+		AND NOT EXISTS (SELECT 1 FROM `tabRFID Scan Tag` t WHERE t.parent = %(parent)s AND t.linen_item = i.name)
+		ORDER BY i.linen_type, i.name{" FOR UPDATE" if lock else ""}""",  # nosec B608 - phần ghép là hằng số
+		values,
+		as_dict=True,
+	)
+
+
+def _names(value):
+	return list(dict.fromkeys(name for name in (value or ()) if isinstance(name, str) and name))
+
+
+def _confirm_inventory(session, mark_missing=None, move_here=None, note=None, **_unused):
+	"""Kiểm kê (FR-M3-16): món đọc được cập nhật lúc nhìn thấy và ghi sự kiện Kiểm kê; món nghi thất lạc đọc lại thì
+	Tìm thấy (BRU-LIN-011). Chỉ đổi trạng thái món người dùng chọn: `mark_missing` (trong nhóm Thiếu → Nghi thất lạc),
+	`move_here` (trong nhóm Sai khoa → Tại khoa của khoa này). Lựa chọn ngoài nhóm bị bỏ qua; không đổi số lần giặt."""
+	kept = _kept_rows(session)
+	wrong = {item.name: item for row, item in kept if row.result == WRONG_DEPT}
+	moving = [wrong[name] for name in _names(move_here) if name in wrong]
+	missing = _not_read(session, _names(mark_missing), lock=True)
+	if not kept and not missing:
+		raise _empty(session.name)
+	now = now_datetime()
+	read = [item for _row, item in kept]
+	found = [item for row, item in kept if row.result == VALID and item.status == MISSING]
+	changed = {item.name for item in found + moving}
+	_move(found + moving, AT_DEPT, session, now, department=session.department)
+	seen = [item.name for item in read if item.name not in changed]
+	if seen:
+		frappe.db.sql(
+			"""UPDATE `tabLinen Item` SET last_seen_at = %(now)s, last_seen_point = %(point)s
+			WHERE name IN %(names)s""",
+			{"now": now, "point": session.read_point, "names": tuple(seen)},
+		)
+	if missing:
+		frappe.db.sql(
+			"""UPDATE `tabLinen Item` SET status = %(missing)s, missing_from = %(previous)s, modified = %(now)s,
+			modified_by = %(user)s WHERE name IN %(names)s""",
+			{
+				"missing": MISSING,
+				"previous": AT_DEPT,
+				"now": now,
+				"user": frappe.session.user,
+				"names": tuple(item.name for item in missing),
+			},
+		)
+	_events(read, INVENTORY, session, now, session.department)
+	write_events(
+		[
+			{
+				"linen_item": item.name,
+				"epc": item.epc,
+				"event_type": "Missing",
+				"department": session.department,
+				"scan_session": session.name,
+				"note": _("Not found in the department inventory."),
+			}
+			for item in missing
+		],
+		now,
+	)
+	_close(session.name, now, note=note)
+	result = {
+		"session": session.name,
+		"matched": sum(1 for row, _item in kept if row.result == VALID),
+		"found": len(found),
+		"wrong_department": len(wrong),
+		"moved_here": len(moving),
+		"marked_missing": len(missing),
+		"missing_left": len(_not_read(session)),
+		"excluded": _excluded(session.name),
+	}
+	audit.log("Update", SESSION, session.name, new={"status": CONFIRMED, **result}, station=session.station)
+	return result
+
+
+# --- Tra cứu món, thay thẻ, ghi hủy (FEAT-127; FR-M3-11.2, FR-M3-18, FR-M3-20; BRU-LIN-008; SCR-85) -------------
+
+ITEM_FIELDS = [
+	"name",
+	"epc",
+	"tid",
+	"linen_type",
+	"owner_dept",
+	"status",
+	"missing_from",
+	"wash_count",
+	"missed_read",
+	"first_use_date",
+	"last_seen_at",
+	"last_seen_point",
+	"last_dept",
+	"retired_at",
+	"retired_reason",
+	"retired_photo",
+	"retire_issue",
+]
+
+
+def _not_found(code):
+	return _blocked(
+		"RFID_ITEM_NOT_FOUND",
+		_("Linen piece not found"),
+		_("No linen piece has the tag or code {0}.").format(cstr(code)[:40] or "-"),
+		_("Read the tag again, or type the piece code (LI-...)."),
+	)
+
+
+def find_item(code):
+	"""Tên `Linen Item` theo mã món, EPC hiện tại hoặc EPC cũ đã thay (FR-M3-18); không có → `RFID_ITEM_NOT_FOUND`."""
+	code = re.sub(r"\s+", "", cstr(code))
+	if code and frappe.db.exists(ITEM, code):
+		return code
+	epc = code.upper()
+	name = (
+		frappe.db.get_value(ITEM, {"epc": epc}, "name")
+		or frappe.db.get_value(EVENT, {"old_epc": epc, "event_type": "Re-tag"}, "linen_item")
+		if epc
+		else None
+	)
+	if not name:
+		raise _not_found(code)
+	return name
+
+
+def trace(code):
+	"""Thông tin món và nhật ký sự kiện, mới nhất trước (API-M3-08, FR-M3-18); chỉ đọc."""
+	name = find_item(code)
+	item = frappe.db.get_value(ITEM, name, ITEM_FIELDS, as_dict=True)
+	item["max_wash_cycles"] = cint(frappe.db.get_value("Linen Type", item.linen_type, "max_wash_cycles"))
+	events = frappe.get_all(
+		EVENT,
+		filters={"linen_item": name},
+		fields=[
+			"event_type",
+			"event_at",
+			"epc",
+			"old_epc",
+			"department",
+			"scan_session",
+			"ref_doctype",
+			"ref_name",
+			"user",
+			"note",
+		],
+		order_by="event_at desc, creation desc",
+		limit=500,
+	)
+	return {"item": item, "events": events}
+
+
+def list_items(department=None, status=None, linen_type=None, limit=200):
+	"""Danh sách món theo khoa đang ở, trạng thái, loại (màn tra cứu); mới thấy gần nhất trước."""
+	filters = {}
+	if department:
+		filters["last_dept"] = department
+	if status:
+		filters["status"] = status
+	if linen_type:
+		filters["linen_type"] = linen_type
+	return frappe.get_all(
+		ITEM,
+		filters=filters,
+		fields=[
+			"name",
+			"epc",
+			"linen_type",
+			"status",
+			"last_dept",
+			"owner_dept",
+			"wash_count",
+			"last_seen_at",
+		],
+		order_by="last_seen_at desc, name desc",
+		limit=min(max(cint(limit), 1), 500),
+	)
+
+
+def _lock_item(name):
+	"""Khóa món (`FOR UPDATE`) để thay thẻ / ghi hủy; món đã hủy không đổi được nữa (`RFID_ITEM_RETIRED`)."""
+	rows = (
+		frappe.db.sql(
+			"""SELECT name, epc, linen_type, status, owner_dept, last_dept
+			FROM `tabLinen Item` WHERE name = %s FOR UPDATE""",
+			name,
+			as_dict=True,
+		)
+		if isinstance(name, str) and name
+		else None
+	)
+	if not rows:
+		raise _not_found(name)
+	item = rows[0]
+	if item.status == RETIRED:
+		raise _blocked(
+			"RFID_ITEM_RETIRED",
+			_("Linen piece is retired"),
+			_("{0} was retired; its tag cannot be used again.").format(item.name),
+			_("Tag a new piece instead."),
+		)
+	return item
+
+
+def retag(name, new_epc, note=None, station=None):
+	"""Thay thẻ (FR-M3-11.2): món nhận EPC mới chưa dùng; EPC cũ ghi vào `old_epc` của sự kiện Thay thẻ nên không bao
+	giờ dùng lại (BRU-LIN-008); món giữ nguyên lịch sử."""
+	item = _lock_item(name)
+	epc = normalize_epc(new_epc)
+	if epc == item.epc or _items_by_epc([epc]) or voided_epcs([epc]):
+		raise _blocked(
+			"RFID_EPC_IN_USE",
+			_("Tag is already used"),
+			_("Tag {0} belongs, or once belonged, to a linen piece.").format(epc),
+			_("Use a new tag that has never been sewn on."),
+		)
+	now = now_datetime()
+	frappe.db.sql(
+		"""UPDATE `tabLinen Item` SET epc = %(epc)s, tid = NULL, modified = %(now)s, modified_by = %(user)s
+		WHERE name = %(name)s""",
+		{"epc": epc, "now": now, "user": frappe.session.user, "name": item.name},
+	)
+	write_events(
+		[
+			{
+				"linen_item": item.name,
+				"epc": epc,
+				"old_epc": item.epc,
+				"event_type": "Re-tag",
+				"department": item.last_dept,
+				"note": cstr(note).strip() or None,
+			}
+		],
+		now,
+	)
+	audit.log("Update", ITEM, item.name, old={"epc": item.epc}, new={"epc": epc}, station=station)
+	return {"linen_item": item.name, "epc": epc, "old_epc": item.epc}
+
+
+def _photo(content_base64):
+	try:
+		return photo.check_image(content_base64)
+	except photo.PhotoError as error:
+		raise _blocked(
+			"PHOTO_INVALID",
+			_("Photo is not valid"),
+			str(error),
+			_("Take the photo again (JPEG, PNG or WebP, up to 5 MB)."),
+		) from None
+
+
+def retire(name, reason, photo_base64, department=None, employee=None, station=None):
+	"""Ghi hủy một món (FR-M3-20, A-177 D5): lý do và ảnh bắt buộc; ghi sổ một `Linen Issue` Hủy 1 chiếc (khoa: tham số,
+	khoa đang ở hoặc khoa sở hữu), món sang Đã hủy, sự kiện Hủy. Món đã hủy đọc lại báo Đã hủy (FR-M3-14.1)."""
+	item = _lock_item(name)
+	reason = cstr(reason).strip()
+	if not reason:
+		frappe.throw(_("Enter the reason for disposing of the linen."))
+	data, suffix = _photo(photo_base64)
+	department = department or item.last_dept or item.owner_dept
+	if not department:
+		raise _blocked(
+			"RFID_DEPARTMENT_REQUIRED",
+			_("Department is required"),
+			_("{0} is not at a department and has no owner department.").format(item.name),
+			_("Choose the department the disposal is counted against."),
+		)
+	_check_department(department)
+	file_doc = frappe.get_doc(
+		{
+			"doctype": "File",
+			"file_name": f"{item.name}-{frappe.generate_hash(length=8)}.{suffix}",
+			"attached_to_doctype": ITEM,
+			"attached_to_name": item.name,
+			"content": data,
+			"is_private": 1,
+		}
+	)
+	file_doc.save(ignore_permissions=True)
+	weight = _std_weights([item.linen_type]).get(item.linen_type, 0)
+	doc = frappe.get_doc(
+		{
+			"doctype": "Linen Issue",
+			"kind": reconcile.DISPOSE,
+			"department": department,
+			"issued_by": employee,
+			"station": station,
+			"reason": reason,
+			"evidence": file_doc.file_url,
+			"entry_mode": RFID_SOURCE,
+			"lines": [
+				{
+					"linen_type": item.linen_type,
+					"qty": 1,
+					"weight_kg": round(weight, collection.WEIGHT_DIGITS),
+					"weight_source": collection.SOURCE_CONVERTED,
+					"entry_source": RFID_SOURCE,
+				}
+			],
+		}
+	)
+	doc.flags.tc_rfid = True
+	doc.insert()
+	doc.submit()
+	now = now_datetime()
+	frappe.db.sql(
+		"""UPDATE `tabLinen Item` SET status = %(retired)s, missing_from = NULL, retired_at = %(now)s,
+		retired_reason = %(reason)s, retired_photo = %(photo)s, retire_issue = %(issue)s, modified = %(now)s,
+		modified_by = %(user)s WHERE name = %(name)s""",
+		{
+			"retired": RETIRED,
+			"now": now,
+			"reason": reason,
+			"photo": file_doc.file_url,
+			"issue": doc.name,
+			"user": frappe.session.user,
+			"name": item.name,
+		},
+	)
+	write_events(
+		[
+			{
+				"linen_item": item.name,
+				"epc": item.epc,
+				"event_type": "Retire",
+				"department": department,
+				"ref_doctype": doc.doctype,
+				"ref_name": doc.name,
+				"note": reason,
+			}
+		],
+		now,
+	)
+	audit.log(
+		"Update",
+		ITEM,
+		item.name,
+		old={"status": item.status},
+		new={"status": RETIRED, "retire_issue": doc.name},
+		station=station,
+	)
+	return {"linen_item": item.name, "status": RETIRED, "issue": doc.name}

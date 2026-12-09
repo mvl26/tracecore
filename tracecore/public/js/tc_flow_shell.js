@@ -85,6 +85,30 @@ const TcFlow = {
 			taker: ["Department receiver", "scans the employee card"],
 			doc: "Linen issue (RFID lines)",
 		},
+		{
+			key: "rfid-inventory",
+			label: "Department cupboard inventory (RFID)",
+			giver: ["Department cupboard", "the linen kept at the department"],
+			taker: ["Linen staff (R07) or R02", "reads the cupboard, chooses what to change"],
+			doc: "Matched, missing and wrong-department pieces",
+		},
+	],
+	// mục Theo dõi của RFID (A-177, FEAT-127): tra cứu món, thay thẻ, ghi hủy (SCR-85); hao hụt theo khoa (SCR-89)
+	LINEN_RFID_SIDE: [
+		{
+			key: "rfid-trace",
+			label: "Look up a linen piece (RFID)",
+			giver: ["A linen piece with a tag", "read the tag or type its code"],
+			taker: ["Linen staff (R07)", "sees the history, replaces the tag or retires it"],
+			doc: "Piece history; disposal recorded for a retired piece",
+		},
+		{
+			key: "rfid-loss",
+			label: "RFID linen loss",
+			giver: ["Pieces by department", "in use, suspected missing, retired"],
+			taker: ["Linen staff and KSNK", "follow the loss rate"],
+			doc: "Loss table (Excel from the report)",
+		},
 	],
 	// mục Theo dõi, ngoài stepper: chỉ đọc
 	LINEN_SIDE: {
@@ -169,7 +193,9 @@ const TcFlow = {
 
 	linenStep(key) {
 		if (key === TcFlow.LINEN_SIDE.key) return TcFlow.LINEN_SIDE;
-		const rfid = TcFlow.LINEN_RFID.find((step) => step.key === key);
+		const rfid = [...TcFlow.LINEN_RFID, ...TcFlow.LINEN_RFID_SIDE].find(
+			(step) => step.key === key
+		);
 		if (rfid) return rfid;
 		return TcFlow.LINEN_STEPS.find((step) => step.key === key) || TcFlow.LINEN_STEPS[0];
 	},

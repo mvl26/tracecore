@@ -2631,6 +2631,7 @@ output.tcf-input {
 }
 
 .tlw-rfid-sum dd {
+	overflow-wrap: anywhere; /* EPC 24–32 ký tự Courier không tràn ô */
 	margin: var(--tc-sp-1) 0 0;
 	font-size: var(--tc-fs-lg);
 	font-weight: var(--tc-fw-bold);

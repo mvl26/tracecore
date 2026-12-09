@@ -754,7 +754,7 @@ class TcLinenWork {
 		const action = button.dataset.tlw;
 		const value = button.dataset.value;
 		const id = button.dataset.id;
-		if (action.startsWith("rfid-")) return this.rfid.onClick(action);
+		if (action.startsWith("rfid-")) return this.rfid.onClick(action, button.dataset);
 		if (action === "seg") {
 			this.setField(button.dataset.form, button.dataset.field, value);
 			return this.render();
@@ -838,7 +838,7 @@ class TcLinenWork {
 		const field = el.dataset && el.dataset.field;
 		if (!form || !field) return;
 		const value = el.type === "checkbox" ? el.checked : el.value;
-		if (form === "rfid") return this.rfid.onInput(field, value);
+		if (form === "rfid") return this.rfid.onInput(field, value, el, committed);
 		if (form === "line") {
 			const line = this.collect.lines.find((row) => row.id === el.dataset.id);
 			if (!line) return;
@@ -1072,6 +1072,8 @@ class TcLinenWork {
 			(!document.activeElement || document.activeElement === document.body || focused)
 		)
 			target.focus({ preventScroll: true });
+		// khung bên phải của mục RFID lấy dữ liệu của màn RFID (phiên, món, hao hụt): vẽ lại cùng màn
+		if (TcLinenRfid.owns(this.step) && this.page.renderLinenWait) this.page.renderLinenWait();
 	}
 
 	collectHtml() {

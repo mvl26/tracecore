@@ -1875,7 +1875,8 @@ class TcFlowPage {
 			<p class="tcf-nav-group">${tcfEsc(__("RFID"))}</p>
 			${TcFlow.LINEN_RFID.map((step) => item(step, "RF")).join("")}
 			<p class="tcf-nav-group">${tcfEsc(__("Follow-up section"))}</p>
-			${item(TcFlow.LINEN_SIDE, "≡")}`;
+			${item(TcFlow.LINEN_SIDE, "≡")}
+			${TcFlow.LINEN_RFID_SIDE.map((step) => item(step, "≡")).join("")}`;
 	}
 
 	renderLinenStepper(stepper) {

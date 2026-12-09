@@ -1,6 +1,7 @@
 """RPC tracecore.v1.linen_rfid.* (FEAT-123, A-177): phiên quét Gán thẻ ở trạm đồ vải, mã HTTP, replay idempotent,
 phiên của trạm khác không thao tác được."""
 
+import json
 import uuid
 from datetime import datetime
 from zoneinfo import ZoneInfo
@@ -137,3 +138,47 @@ class TestLinenRfidApi(IsolatedTestCase):
 			call(api.scan, session=session, reads=epcs(rfid.MAX_READS + 1))
 		with self.assertRaises(BadRequestError):
 			call(api.open, purpose="Teleport")
+
+	@bru("BRU-LIN-008")
+	def test_trace_retag_retire_over_rpc(self):  # FEAT-127, AC-127-2, AC-127-3, SCR-85
+		from tracecore.linen.tests.rfid_fixtures import set_items, tag_items
+		from tracecore.linen.tests.test_rfid_inventory import png
+
+		names = tag_items(self.sheet, epcs(1), owner_dept=self.department)
+		old = frappe.db.get_value(rfid.ITEM, names[0], "epc")
+		traced = call(api.trace, code=old)
+		self.assertEqual((traced["item"]["name"], len(traced["events"])), (names[0], 1))
+		self.assert_rejection(call(api.trace, code="LI-NOPE"), "RFID_ITEM_NOT_FOUND", 404)
+		new = epcs(1)[0]
+		retagged = call(api.retag, item=names[0], epc=new, note="Thẻ bong")
+		self.assertEqual(retagged["result"]["old_epc"], old)
+		self.assert_rejection(call(api.retag, item=names[0], epc=old), "RFID_EPC_IN_USE", 409)
+		listed = call(api.items, department=self.department, status=rfid.AT_DEPT)
+		self.assertEqual(listed["items"], [])
+		set_items(names, status=rfid.AT_DEPT, last_dept=self.department)
+		self.assertEqual([row["name"] for row in call(api.items, department=self.department)["items"]], names)
+		with self.assertRaises(BadRequestError):
+			call(api.retire, item=names[0], reason=" ", photo=png())
+		self.assert_rejection(call(api.retire, item=names[0], reason="Rách", photo="x"), "PHOTO_INVALID", 422)
+		retired = call(api.retire, item=names[0], reason="Rách", photo=png())
+		self.assertIs(retired["ok"], True, msg=retired)
+		self.assertEqual(frappe.db.get_value("Linen Issue", retired["result"]["issue"], "kind"), "Dispose")
+		self.assert_rejection(
+			call(api.retire, item=names[0], reason="Rách", photo=png()), "RFID_ITEM_RETIRED", 409
+		)
+
+	@bru("BRU-LIN-011")
+	def test_inventory_over_rpc(self):  # FEAT-127, AC-127-1
+		from tracecore.linen.tests.rfid_fixtures import set_items, tag_items
+
+		names = tag_items(self.sheet, epcs(3))
+		set_items(names, status=rfid.AT_DEPT, last_dept=self.department)
+		opened = call(api.open, purpose=rfid.INVENTORY, department=self.department)
+		session = opened["session"]["session"]
+		self.assertEqual(opened["session"]["inventory"]["counts"], {"match": 0, "missing": 3, "wrong": 0})
+		call(api.scan, session=session, reads=[frappe.db.get_value(rfid.ITEM, names[0], "epc")])
+		with self.assertRaises(BadRequestError):
+			call(api.confirm, session=session, mark_missing="not json")
+		result = call(api.confirm, session=session, mark_missing=json.dumps(names[1:2]))
+		self.assertEqual((result["result"]["matched"], result["result"]["marked_missing"]), (1, 1))
+		self.assertEqual(frappe.db.get_value(rfid.ITEM, names[1], "status"), rfid.MISSING)

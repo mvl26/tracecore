@@ -74,6 +74,7 @@ class TestLinenStationWiring(FrappeTestCase):
 		self.assertIn('case "linen":', source)
 		self.assertIn('return typeof LinenCollect !== "undefined" ? LinenCollect : null;', source)
 		self.assertIn('method.startsWith("tracecore.v1.linen.")', source)  # RPC gắn token phiên thẻ
+		self.assertIn('method.startsWith("tracecore.v1.linen_rfid.")', source)  # A-177: phiên quét RFID
 
 	def test_rpc_names_match_the_server(self):
 		source = _read(LINEN_JS)
