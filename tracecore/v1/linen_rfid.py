@@ -331,3 +331,20 @@ def simulate(point=None, count=10, purpose=None, department=None, linen_type=Non
 	except BlockedError as error:
 		return reject_block(error.block, rfid_device.POINT, point)
 	return {"ok": True, "summary": summary}
+
+
+@frappe.whitelist(allow_guest=True, methods=["POST"])
+@station_session(*LINEN_ROLES)
+def loss(station, from_date=None, to_date=None, department=None, client_ts=None, token=None):
+	"""Hao hụt đồ vải RFID theo khoa trong kỳ (SCR-89, FR-M3-19); chỉ đọc. Bản đầy đủ là report `Linen RFID Loss`."""
+	require_any_role(*LINEN_ROLES)
+	from_date = _text(from_date, "from_date")
+	to_date = _text(to_date, "to_date")
+	department = _text(department, "department")
+	timestamp = parse_client_ts(client_ts)
+	return run_at_step(
+		FUNCTION,
+		station,
+		timestamp,
+		lambda: {"ok": True, "rows": rfid.loss_rows(from_date, to_date, department)},
+	)

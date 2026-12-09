@@ -9,7 +9,17 @@ from frappe.utils import getdate, today
 
 from tracecore.linen import reconcile
 
-NUMBERS = ("collected", "returned", "disposed", "new", "variance", "stock")
+NUMBERS = (
+	"collected",
+	"returned",
+	"disposed",
+	"new",
+	"variance",
+	"stock",
+	"rfid_collected",
+	"rfid_issued",
+	"rfid_missing",
+)
 KG = ("collected_kg", "returned_kg", "disposed_kg", "new_kg", "variance_kg")
 
 
@@ -42,6 +52,10 @@ def _columns():
 		number("stock", _("Department Stock")),
 		number("min_qty", _("Min")),
 		number("max_qty", _("Max")),
+		# A-177 D3: theo dõi từng chiếc RFID; chênh lệch và % ở trên chỉ tính dòng nhập tay
+		number("rfid_collected", _("RFID Collected")),
+		number("rfid_issued", _("RFID Issued")),
+		number("rfid_missing", _("RFID Suspected Missing")),
 	]
 
 
@@ -51,7 +65,7 @@ def _total(rows):
 		total[key] = sum(row[key] for row in rows)
 	for key in KG:
 		total[key] = round(sum(row[key] for row in rows), 3)
-	collected = total["collected"]
+	collected = total["collected"] - total["rfid_collected"]  # A-177 D3: % trên số thu gom nhập tay
 	total["variance_pct"] = round(100 * total["variance"] / collected, 1) if collected else 0
 	return total
 

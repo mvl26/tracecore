@@ -12,9 +12,9 @@ import re
 
 import frappe
 from frappe import _
-from frappe.utils import cint, cstr, flt, get_datetime, now_datetime
+from frappe.utils import add_to_date, cint, cstr, flt, get_datetime, now_datetime
 
-from tracecore.core import audit
+from tracecore.core import audit, notification
 from tracecore.core.errors import Block, BlockedError
 from tracecore.linen import collection, reconcile
 from tracecore.linen import issue as issuing
@@ -1177,3 +1177,130 @@ def cancel(name):
 	now = now_datetime()
 	frappe.db.set_value(SESSION, session.name, {"status": CANCELLED, "ended_at": now}, update_modified=True)
 	return {"session": session.name, "status": CANCELLED}
+
+
+# --- Thất lạc (FEAT-126; FR-M3-15, .1, .2; BRU-LIN-011) -----------------------------------------------------------
+
+MISSING_EVENT = "LINEN_RFID_MISSING"
+
+
+def _stale(status, days, now):
+	return frappe.db.sql(
+		"""SELECT name, epc, linen_type, last_dept FROM `tabLinen Item`
+		WHERE status = %(status)s AND (last_seen_at IS NULL OR last_seen_at < %(limit)s)
+		ORDER BY last_dept, linen_type, name""",
+		{"status": status, "limit": add_to_date(now, days=-cint(days))},
+		as_dict=True,
+	)
+
+
+def run_missing(now=None):
+	"""Job 00:00 (BRU-LIN-011): món Tại khoa không được đọc quá `missing_days_at_dept` ngày, món Đã thu gom quá
+	`missing_days_after_collect` ngày → Nghi thất lạc (`missing_from` giữ trạng thái cũ), sự kiện Thất lạc; R02 nhận
+	một thông báo gộp mỗi khoa. Món Kho sạch không bị xét. Trả ``{khoa: số món}``."""
+	now = get_datetime(now) if now else now_datetime()
+	found = [(item, AT_DEPT) for item in _stale(AT_DEPT, setting("missing_days_at_dept"), now)] + [
+		(item, COLLECTED) for item in _stale(COLLECTED, setting("missing_days_after_collect"), now)
+	]
+	if not found:
+		return {}
+	for previous in (AT_DEPT, COLLECTED):
+		names = [item.name for item, state in found if state == previous]
+		if names:
+			frappe.db.sql(
+				"""UPDATE `tabLinen Item` SET status = %(missing)s, missing_from = %(previous)s, modified = %(now)s
+				WHERE name IN %(names)s""",
+				{"missing": MISSING, "previous": previous, "now": now, "names": tuple(names)},
+			)
+	write_events(
+		[
+			{
+				"linen_item": item.name,
+				"epc": item.epc,
+				"event_type": "Missing",
+				"department": item.last_dept,
+				"event_at": now,
+				"note": _("Not read for too long while {0}.").format(_(state)),
+			}
+			for item, state in found
+		],
+		now,
+	)
+	by_department = {}
+	for item, _state in found:
+		types = by_department.setdefault(item.last_dept or "", {})
+		types[item.linen_type] = types.get(item.linen_type, 0) + 1
+	for department, types in sorted(by_department.items()):
+		count = sum(types.values())
+		notification.emit(
+			MISSING_EVENT,
+			subject=_("{0} linen pieces suspected missing: {1}").format(
+				count, department or _("No department")
+			),
+			message="\n".join(
+				_("{0}: {1} pieces").format(linen_type, qty) for linen_type, qty in sorted(types.items())
+			),
+			link="/app/query-report/Linen RFID Loss" + (f"?department={department}" if department else ""),
+		)
+	return {department: sum(types.values()) for department, types in by_department.items()}
+
+
+# --- Hao hụt theo khoa (FEAT-126; FR-M3-19; BRU-LIN-012; report Linen RFID Loss, SCR-89) -------------------------
+
+
+def loss_rows(from_date=None, to_date=None, department=None):
+	"""Theo khoa (khoa lần cuối thấy món, chưa từng ra khoa thì khoa sở hữu): số món đang dùng, đang nghi thất lạc, tỷ lệ,
+	thất lạc và loại bỏ trong kỳ, vòng giặt bình quân, sắp hết tuổi thọ. Không có dữ liệu thì danh sách rỗng."""
+	pct = flt(setting("wash_warn_pct"))
+	values = {"pct": pct, "retired": RETIRED, "missing": MISSING}
+	where = "i.status != %(retired)s"
+	if department:
+		where += " AND COALESCE(i.last_dept, i.owner_dept) = %(department)s"
+		values["department"] = department
+	stock = frappe.db.sql(
+		f"""SELECT COALESCE(i.last_dept, i.owner_dept, '') AS department, COUNT(*) AS items,
+		SUM(i.status = %(missing)s) AS missing, AVG(i.wash_count) AS avg_washes,
+		SUM(t.max_wash_cycles > 0 AND i.wash_count >= t.max_wash_cycles * %(pct)s / 100) AS near_eol
+		FROM `tabLinen Item` i JOIN `tabLinen Type` t ON t.name = i.linen_type
+		WHERE {where} GROUP BY COALESCE(i.last_dept, i.owner_dept, '')""",  # nosec B608 - điều kiện là hằng số
+		values,
+		as_dict=True,
+	)
+	event_values = {"types": ("Missing", "Retire")}
+	event_where = "event_type IN %(types)s"
+	if from_date:
+		event_where += " AND DATE(event_at) >= %(from_date)s"
+		event_values["from_date"] = get_datetime(from_date).date()
+	if to_date:
+		event_where += " AND DATE(event_at) <= %(to_date)s"
+		event_values["to_date"] = get_datetime(to_date).date()
+	if department:
+		event_where += " AND department = %(department)s"
+		event_values["department"] = department
+	events = {}
+	for dept, event_type, count in frappe.db.sql(
+		f"""SELECT COALESCE(department, ''), event_type, COUNT(*) FROM `tabLinen Item Event`
+		WHERE {event_where} GROUP BY COALESCE(department, ''), event_type""",  # nosec B608
+		event_values,
+	):
+		events[(dept, event_type)] = cint(count)
+	rows = {}
+	for row in stock:
+		items, missing = cint(row["items"]), cint(row["missing"])
+		rows[row["department"]] = {
+			"department": row["department"],
+			"items": items,
+			"missing": missing,
+			"loss_pct": round(100 * missing / items, 1) if items else 0,
+			"avg_washes": round(flt(row["avg_washes"]), 1),
+			"near_eol": cint(row["near_eol"]),
+		}
+	for dept, _event_type in events:
+		rows.setdefault(
+			dept,
+			{"department": dept, "items": 0, "missing": 0, "loss_pct": 0, "avg_washes": 0, "near_eol": 0},
+		)
+	for dept, row in rows.items():
+		row["missing_in_period"] = events.get((dept, "Missing"), 0)
+		row["retired_in_period"] = events.get((dept, "Retire"), 0)
+	return [rows[key] for key in sorted(rows)]

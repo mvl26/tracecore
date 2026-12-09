@@ -53,6 +53,8 @@ EVENTS = {
 	"CONSUMPTION_FAILED": ("Automatic consumption failed", "Urgent", 0, 0, ("TC R09",)),
 	# FEAT-035: đồ vải chênh lệch thu - trả - hủy trong tháng > 5 % hoặc tồn khoa dưới tối thiểu
 	"LINEN_VARIANCE": ("Linen reconciliation variance", "Normal", 0, 0, (FALLBACK_ROLE,)),
+	# FEAT-126 (A-177, FR-M3-15): đồ vải RFID nghi thất lạc, một thông báo gộp mỗi khoa mỗi ngày
+	"LINEN_RFID_MISSING": ("Linen suspected missing (RFID)", "Normal", 0, 0, (FALLBACK_ROLE,)),
 	# FEAT-043: tồn dưới tối thiểu và lô sắp hết hạn; email cho kế toán vật tư (R09)
 	"STOCK_BELOW_MIN": ("Stock below minimum", "Normal", 1, 1, ("TC R09",)),  # T6: cả PDA (FR-M9-10.2)
 	# FEAT-105 (FR-M6-10): tồn vượt tồn tối đa của kho; email + cờ PDA cho R09
